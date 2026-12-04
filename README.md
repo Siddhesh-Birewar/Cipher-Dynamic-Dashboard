@@ -1,8 +1,8 @@
-# CIPHER — Base UI & Prototype (Dynamic Multi-Domain Grievance Intelligence Platform)
+# CIPHER — Shared Foundation & Prototype (Dynamic Multi-Domain Grievance Intelligence Platform)
 
 > [!NOTE]
-> **Current Repository Stage: Base UI & Interactive Prototype (`D01`–`D02`)**
-> This `main` branch snapshot provides the **shared Base UI design system, application shell, reusable component library, dev component showcase, and interactive layout prototypes** for both dashboards using **fictional demonstration data only**. Backend APIs, PostgreSQL persistence, production authentication, and ML prediction models are intentionally not wired yet (`D03`–`D08` / `T00`–`T14`).
+> **Current Repository Stage: Shared Foundation & Dev Prototype (`D01`–`D04`)**
+> This `main` branch snapshot provides the **shared Base UI design system, FastAPI + PostgreSQL/Alembic backend foundation, OpenAPI -> TypeScript contracts, isolated cookie+CSRF development persona authentication, RBAC/ABAC policy enforcement, and 12-case fictional mock workflows** for both dashboards. Full dynamic schema engine (`D05`), database persistence (`D05`–`D08`), production OIDC/JWT auth, and ML prediction models (`D08` / `T00`–`T14`) remain upcoming.
 
 CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**) is an agentic AI-powered, multi-domain grievance intelligence platform built as **one unified application** with **two interconnected dynamic dashboards**:
 
@@ -22,8 +22,8 @@ CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**)
 - **D01 — Project Initialization, Requirements & Architecture Freeze**: Complete (`e1d6567`).
 - **D02 — Shared UI Design System**: Complete (`3ee3887`).
 - **D03 — Frontend and Backend Foundation**: Complete (`e2924aa`).
-- **D04 — Authentication, Navigation and Mock Services**: Complete on `feature/dashboard-foundation` (isolated HttpOnly cookie + CSRF development persona auth, server-side RBAC+ABAC policy with `404` restricted masking, 12-case shared fictional repository, regenerated OpenAPI/TS types, protected `/dashboard/admin` & `/dashboard/cases/:grievanceId` flows preserving URL queue filters, and security matrix verification).
-- **D05–D06**: Dynamic configuration engine, PostgreSQL persistence schemas, and foundation acceptance release to `main`.
+- **D04 — Authentication, Navigation and Mock Services**: Complete (`4301fde`, isolated HttpOnly cookie + CSRF development persona auth, server-side RBAC+ABAC policy with `404` restricted masking, 12-case shared fictional repository, regenerated OpenAPI/TS types, protected `/dashboard/admin` & `/dashboard/cases/:grievanceId` flows preserving URL queue filters, and security matrix verification).
+- **D05–D06**: Dynamic configuration engine, PostgreSQL persistence schemas, and foundation acceptance release before parallel feature work.
 - **D07-A / D07-B**: Parallel feature development for Administrator and Individual Case Intelligence dashboards.
 
 ## Quick Start (Local Development — D04 Foundation)
