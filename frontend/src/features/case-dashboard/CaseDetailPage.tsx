@@ -300,6 +300,7 @@ export function CaseDetailPage() {
         activeTab={activeTab}
         onTabChange={handleTabChange}
         detail={detail}
+        canViewSensitiveFields={Boolean(user?.permissions.can_view_sensitive_fields)}
         definition={resolvedDefinition}
         definitionLoading={definitionQuery.isPending}
         definitionErrorMessage={definitionErrorMessage}

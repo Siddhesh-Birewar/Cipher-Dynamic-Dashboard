@@ -10,11 +10,11 @@
 
 | Classification | Count | Definition |
 |---|---:|---|
-| **Implemented** | `15` | End-to-end implemented, verified in tests & live UI |
-| **Partially implemented** | `36` | Core data or UI slice rendered; module completeness requires B01–B10 work |
-| **Foundation available** | `9` | DTO, schema, lifecycle storage, or UI primitive exists without module workflow |
+| **Implemented** | `26` | End-to-end implemented, verified in tests & live UI |
+| **Partially implemented** | `29` | Core data or UI slice rendered; module completeness requires B01 shared intake approval or B02–B10 work |
+| **Foundation available** | `8` | DTO, schema, lifecycle storage, or UI primitive exists without module workflow |
 | **Placeholder** | `13` | Explicit placeholder widget/notice rendered cleanly without backing backend service |
-| **Not implemented** | `69` | Scheduled cleanly across `B01`–`B10` milestones |
+| **Not implemented** | `66` | Scheduled cleanly across `B01` (pending approval)–`B10` milestones |
 | **Total** | **`142`** | Matches authoritative `.planning/REQUIREMENTS.md` count verbatim |
 
 ---
@@ -23,9 +23,9 @@
 
 | Module | Req Count | Implemented | Partially Implemented | Foundation Available | Placeholder | Not Implemented | Target Milestone(s) |
 |---|---:|---:|---:|---:|---:|---:|---|
-| **M01 — Case Header** | 8 | 0 | 8 (`M01-01..08`) | 0 | 0 | 0 | `B01` (D07-B) |
-| **M02 — Complainant Information** | 6 | 0 | 3 (`M02-02,04,06`) | 1 (`M02-01`) | 0 | 2 (`M02-03,05`) | `B01`, `B08` |
-| **M03 — Original Grievance** | 6 | 0 | 3 (`M03-01,05,06`) | 0 | 0 | 3 (`M03-02..04`) | `B01` (D07-B) |
+| **M01 — Case Header** | 8 | 8 (`M01-01..08`) | 0 | 0 | 0 | 0 | **Done (`B01` UI)** |
+| **M02 — Complainant Information** | 6 | 1 (`M02-04`) | 3 (`M02-01,02,06`) | 0 | 0 | 2 (`M02-03,05`) | `B01` Shared Intake (`01..03,06`), `B08` (`05`) |
+| **M03 — Original Grievance** | 6 | 2 (`M03-05,06`) | 4 (`M03-01..04`) | 0 | 0 | 0 | `B01` Shared Intake (`01..04`) / `M07` media |
 | **M04 — AI-Generated Case Summary** | 6 | 0 | 0 | 0 | 0 | 6 (`M04-01..06`) | `B02` (D07-B) |
 | **M05 — Dynamic Domain-Specific Info** | 6 | 6 (`M05-01..06`) | 0 | 0 | 0 | 0 | **Done (D05–D06)** |
 | **M06 — Priority & Severity Intelligence** | 7 | 0 | 2 (`M06-01,02`) | 0 | 0 | 5 (`M06-03..07`) | `B02`, `B07` |

@@ -16,13 +16,18 @@ import { EmptyState, ErrorState, LoadingSkeleton } from '@/shared/components/fee
 import { ContentGrid } from '@/shared/components/layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
 import { CaseActionsPanel } from './CaseActionsPanel';
+import { ComplainantInformation } from './ComplainantInformation';
 import { CaseUnavailablePanel } from './CaseUnavailablePanel';
+import type { CaseIntakeDetails } from './caseIntakeTypes';
 import { CASE_TABS, type CaseTabId } from './caseTabsMeta';
+import { OriginalGrievance } from './OriginalGrievance';
 
 export interface CaseTabPanelsProps {
   activeTab: CaseTabId;
   onTabChange: (tab: CaseTabId) => void;
   detail: GrievanceDetail;
+  canViewSensitiveFields: boolean;
+  intake?: CaseIntakeDetails | null;
   definition?: CaseDashboardDefinition;
   definitionLoading: boolean;
   definitionErrorMessage?: string | null;
@@ -54,6 +59,8 @@ export function CaseTabPanels({
   activeTab,
   onTabChange,
   detail,
+  canViewSensitiveFields,
+  intake,
   definition,
   definitionLoading,
   definitionErrorMessage,
@@ -82,10 +89,6 @@ export function CaseTabPanels({
   };
 
   const widgets = definition?.widgets ?? [];
-  const headerWidget = widgets.find((w) => w.widget_type === 'CASE_HEADER');
-  const summaryWidget = widgets.find(
-    (w) => w.widget_type === 'ORIGINAL_GRIEVANCE_SUMMARY',
-  );
   const evidenceWidget = widgets.find((w) => w.widget_type === 'EVIDENCE_PLACEHOLDER');
   const historicalWidget = widgets.find(
     (w) => w.widget_type === 'HISTORICAL_CASE_AVAILABILITY',
@@ -198,54 +201,18 @@ export function CaseTabPanels({
           />
         ) : null}
 
-        <ContentGrid columns={2}>
-          {headerWidget ? (
-            <WidgetRenderer
-              widget={headerWidget}
-              grievance={detail}
-              workflow={definition?.workflow}
-              prediction={prediction}
+        <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-5">
+            <ComplainantInformation
+              detail={detail}
+              canViewSensitiveFields={canViewSensitiveFields}
+              intake={intake}
             />
-          ) : (
-            <InformationCard
-              title="Case Metadata & Intake Context"
-              description="Core case identity and masked complainant contact"
-            >
-              <KeyValueList
-                items={[
-                  {
-                    label: 'Jurisdiction',
-                    value: `${detail.jurisdiction_label} (${detail.jurisdiction_id})`,
-                  },
-                  { label: 'Intake Channel', value: detail.intake_channel },
-                  {
-                    label: 'Masked Citizen Contact',
-                    value: detail.citizen_contact_masked,
-                  },
-                  { label: 'Submitted At (UTC)', value: detail.submitted_at, mono: true },
-                ]}
-              />
-            </InformationCard>
-          )}
-
-          {summaryWidget ? (
-            <WidgetRenderer
-              widget={summaryWidget}
-              grievance={detail}
-              workflow={definition?.workflow}
-              prediction={prediction}
-            />
-          ) : (
-            <InformationCard
-              title="Original Grievance Summary"
-              description={`Intake Channel: ${detail.intake_channel} · Submitted ${detail.submitted_at}`}
-            >
-              <p className="text-sm text-[var(--cipher-text-primary)]">
-                {detail.summary}
-              </p>
-            </InformationCard>
-          )}
-        </ContentGrid>
+          </div>
+          <div className="lg:col-span-7">
+            <OriginalGrievance detail={detail} intake={intake} />
+          </div>
+        </div>
 
         {definition ? (
           visibleSections.length === 0 ? (

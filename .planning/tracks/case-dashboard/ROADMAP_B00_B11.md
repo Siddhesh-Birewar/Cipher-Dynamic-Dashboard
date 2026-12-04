@@ -7,8 +7,8 @@
 
 | Case Milestone | Title | Modules Covered | Maps To Shared Phase | Target Status |
 |---|---|---|---|---|
-| **B00** | Audit and Dashboard Layout | All 22 modules inventory + tabbed multi-domain shell (`Overview`, `Evidence & Location`, `AI & Intelligence`, `Workflow & Actions`, `Prediction & SLA`, `Comms & Timeline`, `Analytics & Reports`) | `D07-B` Entry | **Complete in this commit** |
-| **B01** | Case Header, Complainant & Original Grievance | `M01` (finish `01..08`), `M02` (`01..06` except comm history), `M03` (`01..06` text/translation/audio/transcript) | `D07-B` | Next (`B01-PLAN.md`) |
+| **B00** | Audit and Dashboard Layout | All 22 modules inventory + tabbed multi-domain shell (`Overview`, `Evidence & Location`, `AI & Intelligence`, `Workflow & Actions`, `Prediction & SLA`, `Comms & Timeline`, `Analytics & Reports`) | `D07-B` Entry | **Complete (`0d61a7c`)** |
+| **B01** | Case Header, Complainant & Original Grievance | `M01` (`01..08` complete), `M02` (`04` complete; `01..03,06` UI + proposal), `M03` (`05,06` complete; `01..04` UI + proposal) | `D07-B` | **Partial (Independent UI complete; backend intake awaiting Shared Contract Approval)** |
 | **B02** | AI Summary, Dynamic Fields & Priority Intelligence | `M04` (`01..06`), `M05` (maintenance), `M06` (`01..07` urgency, affected population, priority rationale/override) | `D07-B` + AI `D08` | Pending |
 | **B03** | Evidence Management | `M07` (`01..07`: attachments, upload validation `PROP-08`, previews, OCR integration, evidence audit) | `D08` | Pending |
 | **B04** | Location Intelligence | `M08` (`01..06`: coordinates, interactive map, authorized nearby/recurring incident view) | `D08` | Pending |

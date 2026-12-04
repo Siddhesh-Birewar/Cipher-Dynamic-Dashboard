@@ -17,20 +17,20 @@
 ## 1. Approved Individual Case Intelligence Dashboard Requirements (M01–M22: 142 Features)
 
 ### M01 — Case Header (8 features)
-- [ ] **CASE-M01-01**: Display unique grievance ID (and tracking code)
-- [ ] **CASE-M01-02**: Display case title and short description
-- [ ] **CASE-M01-03**: Display domain and subdomain
-- [ ] **CASE-M01-04**: Display current grievance status
-- [ ] **CASE-M01-05**: Display priority and severity
-- [ ] **CASE-M01-06**: Display registration date and time
-- [ ] **CASE-M01-07**: Display assigned department and officer
-- [ ] **CASE-M01-08**: Display emergency indicator
+- [x] **CASE-M01-01**: Display unique grievance ID (and tracking code)
+- [x] **CASE-M01-02**: Display case title and short description
+- [x] **CASE-M01-03**: Display domain and subdomain
+- [x] **CASE-M01-04**: Display current grievance status
+- [x] **CASE-M01-05**: Display priority and severity
+- [x] **CASE-M01-06**: Display registration date and time
+- [x] **CASE-M01-07**: Display assigned department and officer
+- [x] **CASE-M01-08**: Display emergency indicator
 
 ### M02 — Complainant Information (6 features)
 - [ ] **CASE-M02-01**: Display citizen name or anonymized identity
 - [ ] **CASE-M02-02**: Display contact information with permission controls
 - [ ] **CASE-M02-03**: Display preferred language
-- [ ] **CASE-M02-04**: Display location and jurisdiction
+- [x] **CASE-M02-04**: Display location and jurisdiction
 - [ ] **CASE-M02-05**: Display communication history
 - [ ] **CASE-M02-06**: Enforce sensitive information masking
 
@@ -39,8 +39,8 @@
 - [ ] **CASE-M03-02**: Display translated complaint
 - [ ] **CASE-M03-03**: Play/access original voice recording, if available
 - [ ] **CASE-M03-04**: Display voice transcription
-- [ ] **CASE-M03-05**: Display complaint source or submission channel
-- [ ] **CASE-M03-06**: Display original submission timestamp
+- [x] **CASE-M03-05**: Display complaint source or submission channel
+- [x] **CASE-M03-06**: Display original submission timestamp
 
 ### M04 — AI-Generated Case Summary (6 features)
 - [ ] **CASE-M04-01**: Display short case overview
