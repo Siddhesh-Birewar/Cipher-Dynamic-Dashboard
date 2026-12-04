@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Literal, cast
 
-from sqlalchemy import Select, and_, case, func, or_, select
+from sqlalchemy import Select, and_, case, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.core.database import DatabaseManager
@@ -20,7 +20,7 @@ from app.schemas.grievance import (
     SeverityLiteral,
     SlaStateLiteral,
 )
-from app.services.grievance_repo import StoredGrievance
+from app.services.grievance_repo import StoredGrievance, VersionConflictError
 
 
 def _prediction_status_for(row: GrievanceModel) -> PredictionStatusModel:
@@ -290,20 +290,41 @@ class PostgresGrievanceRepository:
         updated_at: datetime,
         event: CaseTimelineEvent,
         lifecycle_event: GrievanceLifecycleEventRecord | None = None,
+        expected_version: int | None = None,
     ) -> StoredGrievance:
         with self._db_manager.session_factory() as session:
-            row = session.get(GrievanceModel, grievance_id)
-            if row is None:
-                raise KeyError(grievance_id)
-            row.status = new_status
-            row.updated_at = updated_at
-            if new_status == "RESOLVED" and row.first_resolved_at is None:
-                row.first_resolved_at = updated_at
+            values: dict[str, Any] = {
+                "status": new_status,
+                "updated_at": updated_at,
+                "version": GrievanceModel.version + 1,
+            }
+            if new_status == "RESOLVED":
+                values["first_resolved_at"] = func.coalesce(
+                    GrievanceModel.first_resolved_at, updated_at
+                )
             elif new_status == "CLOSED":
-                row.verified_closed_at = updated_at
+                values["verified_closed_at"] = updated_at
             elif new_status == "REOPENED":
-                row.reopened_at = updated_at
-            row.version += 1
+                values["reopened_at"] = updated_at
+
+            stmt = update(GrievanceModel).where(GrievanceModel.grievance_id == grievance_id)
+            if expected_version is not None:
+                stmt = stmt.where(GrievanceModel.version == expected_version)
+
+            updated_row = session.scalars(
+                stmt.values(**values).returning(GrievanceModel)
+            ).first()
+            if updated_row is None:
+                existing = session.scalar(
+                    select(GrievanceModel.version).where(
+                        GrievanceModel.grievance_id == grievance_id
+                    )
+                )
+                if existing is None:
+                    raise KeyError(grievance_id)
+                raise VersionConflictError(
+                    f"Expected version {expected_version}, found {existing}."
+                )
 
             session.add(
                 CaseTimelineEventModel(
@@ -338,7 +359,7 @@ class PostgresGrievanceRepository:
                 )
             session.commit()
             timeline, lifecycle = self._load_children(session, grievance_id)
-            return _model_to_stored(row, timeline=timeline, lifecycle_events=lifecycle)
+            return _model_to_stored(updated_row, timeline=timeline, lifecycle_events=lifecycle)
 
     def update_dynamic_fields(
         self,
@@ -347,14 +368,30 @@ class PostgresGrievanceRepository:
         dynamic_fields: dict[str, Any],
         updated_at: datetime,
         event: CaseTimelineEvent,
+        expected_version: int | None = None,
     ) -> StoredGrievance:
         with self._db_manager.session_factory() as session:
-            row = session.get(GrievanceModel, grievance_id)
-            if row is None:
-                raise KeyError(grievance_id)
-            row.dynamic_fields_json = dict(dynamic_fields)
-            row.updated_at = updated_at
-            row.version += 1
+            stmt = update(GrievanceModel).where(GrievanceModel.grievance_id == grievance_id)
+            if expected_version is not None:
+                stmt = stmt.where(GrievanceModel.version == expected_version)
+            updated_row = session.scalars(
+                stmt.values(
+                    dynamic_fields_json=dict(dynamic_fields),
+                    updated_at=updated_at,
+                    version=GrievanceModel.version + 1,
+                ).returning(GrievanceModel)
+            ).first()
+            if updated_row is None:
+                existing = session.scalar(
+                    select(GrievanceModel.version).where(
+                        GrievanceModel.grievance_id == grievance_id
+                    )
+                )
+                if existing is None:
+                    raise KeyError(grievance_id)
+                raise VersionConflictError(
+                    f"Expected version {expected_version}, found {existing}."
+                )
             session.add(
                 CaseTimelineEventModel(
                     event_id=event.event_id,
@@ -371,4 +408,4 @@ class PostgresGrievanceRepository:
             )
             session.commit()
             timeline, lifecycle = self._load_children(session, grievance_id)
-            return _model_to_stored(row, timeline=timeline, lifecycle_events=lifecycle)
+            return _model_to_stored(updated_row, timeline=timeline, lifecycle_events=lifecycle)

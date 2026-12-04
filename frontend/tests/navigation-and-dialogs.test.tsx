@@ -97,7 +97,7 @@ describe('Shared navigation, dialogs, and keyboard accessibility', () => {
     );
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         name: /Administrator Queue Overview/i,
       }),
     ).toBeInTheDocument();
@@ -114,7 +114,7 @@ describe('Shared navigation, dialogs, and keyboard accessibility', () => {
     }
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         name: /Case Investigation Preview — CIP-DEMO-2026-0042/i,
       }),
     ).toBeInTheDocument();

@@ -10,7 +10,7 @@ function resolveSafePath(
   fieldPath: string,
 ): unknown {
   if (fieldPath.includes('__') || !SAFE_PATH_REGEX.test(fieldPath)) {
-    return undefined;
+    return null;
   }
   let current: unknown = context;
   for (const segment of fieldPath.split('.')) {
@@ -21,16 +21,17 @@ function resolveSafePath(
     ) {
       current = (current as Record<string, unknown>)[segment];
     } else {
-      return undefined;
+      return null;
     }
   }
-  return current;
+  return current === undefined ? null : current;
 }
 
 function isValuePresent(value: unknown): boolean {
   if (value === null || value === undefined) return false;
   if (typeof value === 'string') return value.trim().length > 0;
   if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === 'object') return Object.keys(value).length > 0;
   return true;
 }
 

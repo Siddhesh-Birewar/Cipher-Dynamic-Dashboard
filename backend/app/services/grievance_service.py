@@ -32,6 +32,7 @@ from app.schemas.grievance import (
 from app.services.grievance_repo import (
     GrievanceRepository,
     StoredGrievance,
+    VersionConflictError,
     build_lifecycle_event_id,
     build_timeline_event_id,
 )
@@ -437,12 +438,23 @@ class GrievanceService:
             created_at=now,
             metadata={"updated_fields": ",".join(changed_keys)},
         )
-        updated_item = self._repo.update_dynamic_fields(
-            grievance_id=item.grievance_id,
-            dynamic_fields=merged_values,
-            updated_at=now,
-            event=timeline_event,
-        )
+        try:
+            updated_item = self._repo.update_dynamic_fields(
+                grievance_id=item.grievance_id,
+                dynamic_fields=merged_values,
+                updated_at=now,
+                event=timeline_event,
+                expected_version=payload.expected_version,
+            )
+        except VersionConflictError as exc:
+            raise AppError(
+                status_code=409,
+                code="VERSION_CONFLICT",
+                title="Case Modified Concurrently",
+                message=(
+                    "The grievance was updated by another request. Refresh before retrying."
+                ),
+            ) from exc
         self._audit_log.record(
             event_type="DYNAMIC_FIELDS_UPDATED",
             actor_id=actor.actor_id,
@@ -548,13 +560,24 @@ class GrievanceService:
             is_training_eligible=not item.is_demo,
             notes=reason_clean,
         )
-        updated_item = self._repo.update_status(
-            grievance_id=item.grievance_id,
-            new_status=payload.new_status,
-            updated_at=now,
-            event=timeline_event,
-            lifecycle_event=lifecycle_event,
-        )
+        try:
+            updated_item = self._repo.update_status(
+                grievance_id=item.grievance_id,
+                new_status=payload.new_status,
+                updated_at=now,
+                event=timeline_event,
+                lifecycle_event=lifecycle_event,
+                expected_version=payload.expected_version,
+            )
+        except VersionConflictError as exc:
+            raise AppError(
+                status_code=409,
+                code="VERSION_CONFLICT",
+                title="Case Modified Concurrently",
+                message=(
+                    "The grievance was updated by another request. Refresh before retrying."
+                ),
+            ) from exc
         audit_entry = self._audit_log.record(
             event_type="STATUS_CHANGED",
             actor_id=actor.actor_id,

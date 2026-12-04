@@ -131,8 +131,9 @@ export function AdminDashboardPage() {
     {
       key: 'case',
       header: 'Case Ref',
+      className: 'whitespace-nowrap',
       render: (row) => (
-        <div className="space-y-1">
+        <div className="space-y-1 whitespace-nowrap">
           <CaseReference trackingCode={row.case_reference} />
           <div className="flex flex-wrap gap-1">
             {row.is_emergency ? <EmergencyIndicator active label="Emergency" /> : null}
@@ -149,8 +150,8 @@ export function AdminDashboardPage() {
       key: 'subject',
       header: 'Subject & Domain',
       render: (row) => (
-        <div className="max-w-[230px] space-y-1">
-          <p className="text-sm font-medium leading-snug text-[var(--cipher-text-primary)]">
+        <div className="min-w-[180px] max-w-[260px] space-y-1">
+          <p className="break-words text-sm font-medium leading-snug text-[var(--cipher-text-primary)]">
             {row.title}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -197,7 +198,7 @@ export function AdminDashboardPage() {
       header: 'Inspect',
       align: 'right',
       render: (row) => (
-        <Button variant="secondary" size="sm" asChild>
+        <Button variant="secondary" size="sm" className="whitespace-nowrap" asChild>
           <Link to={`/dashboard/cases/${row.grievance_id}`} state={{ returnTo }}>
             Open Case
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -58,7 +58,7 @@ export function LoginPage() {
         <UnavailableState
           title="Development Persona Login Disabled in Production Build"
           badgeText="Production Security Boundary"
-          reason="Fictional development personas are compiled out and rejected outside development and test environments. Configure institutional SSO (D05+) for production sign-in."
+          reason="Fictional development personas are compiled out and rejected outside development and test environments. Configure institutional SSO (D07/D08) for production sign-in."
         />
       </PageContainer>
     );

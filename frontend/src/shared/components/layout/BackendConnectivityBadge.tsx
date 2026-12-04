@@ -115,7 +115,7 @@ export function BackendConnectivityBadge() {
               className="h-3.5 w-3.5 text-[var(--cipher-accent)]"
               aria-hidden="true"
             />
-            Backend Connectivity (D03)
+            Backend Connectivity
           </span>
           <span className="text-[10px] font-semibold">{meta.label}</span>
         </DropdownMenuLabel>

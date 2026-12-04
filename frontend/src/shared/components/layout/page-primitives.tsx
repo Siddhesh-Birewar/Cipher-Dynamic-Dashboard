@@ -95,17 +95,19 @@ export function PageHeader({
           <Breadcrumbs items={breadcrumbs} />
         ) : null}
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--cipher-text-primary)]">
+          <h1 className="break-words text-xl font-semibold tracking-tight text-[var(--cipher-text-primary)]">
             {title}
           </h1>
           {badge}
         </div>
         {subtitle ? (
-          <p className="text-sm text-[var(--cipher-text-secondary)]">{subtitle}</p>
+          <p className="break-words text-sm text-[var(--cipher-text-secondary)]">
+            {subtitle}
+          </p>
         ) : null}
       </div>
       {actions ? (
-        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
       ) : null}
     </header>
   );

@@ -5,21 +5,21 @@
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** Authorized multi-domain grievance triage, investigation, and resolution via one schema-driven app with strict server-side access control and honest, human-verified AI assistance.
-**Current focus:** D05 Complete — Ready for D06 (Foundation Acceptance Testing & Merge to `main`)
+**Current focus:** D06 Foundation Verification & Release Preparation Complete on `feature/dashboard-foundation` — Awaiting Release Approval to Merge `main`
 
 ## Current Position
 
-Phase: 05 of 08 (D05 — Shared Schemas and Dynamic Configuration Engine)
+Phase: 06 of 08 (D06 — Foundation Verification, Hardening and Release Preparation)
 Plan: 1 of 1 in current phase
-Status: Complete (D05 verified)
-Last activity: 2026-12-04 — Completed D05 V1.1 configuration schemas, eval-free condition evaluator, PostgreSQL core+JSONB persistence (Alembic 0002 + idempotent seed), versioned dynamic APIs, OpenAPI/TS codegen, shared frontend `engine/`, and live cross-domain/restart browser verification
+Status: Complete on `feature/dashboard-foundation` (Awaiting PR merge & `v0.1.0-foundation` tag approval)
+Last activity: 2026-12-05 — Completed D06 parity vectors, atomic SQL optimistic locking, responsive/a11y/bundle hardening, isolated fresh-install verification, live browser Scenarios 1–14, handover docs, and release notes
 
-Progress: [██████░░░░] 62%
+Progress: [███████░░░] 75%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6 (D00, D01, D02, D03, D04, D05)
+- Total plans completed: 7 (D00, D01, D02, D03, D04, D05, D06)
 - Average duration: N/A
 - Total execution time: N/A
 
@@ -33,6 +33,7 @@ Progress: [██████░░░░] 62%
 | D03 | 1 | - | - |
 | D04 | 1 | - | - |
 | D05 | 1 | - | - |
+| D06 | 1 | - | - |
 
 ## Accumulated Context
 
@@ -45,7 +46,8 @@ Progress: [██████░░░░] 62%
 - `D05`: Frozen V1 configs remain unmodified; V1.1 case schemas (`shared/configs/dashboards/cases/`) + `BackendConfigRegistry` resolve case UIs deterministically (`EXPLICIT_CASE_CONFIG -> DOMAIN_AND_CATEGORY -> DOMAIN_DEFAULT -> DEFAULT_GENERIC_CASE`).
 - `D05`: Evaluators in Python & TypeScript are strictly AST/eval-free (`eq`, `neq`, `in`, `exists`, `all`, `any`, `not`, max depth `5`, max nodes `25`).
 - `D05`: `PostgresGrievanceRepository` (Alembic `0002`, 6 core tables including `grievance_lifecycle_events` with `is_training_eligible=false`) enforces SQL-level RBAC/ABAC and optimistic `version` locking while defaulting `ResolutionPredictionContract` to `UNAVAILABLE`.
-- **Branching Policy Override**: Foundation D05 stays on `feature/dashboard-foundation` until D06 acceptance release to `main` (per D05 Section 1).
+- `D06`: Shared Python/TS condition parity (`24` vectors including strict `bool` vs `int` and `null`/missing semantics), atomic SQL `UPDATE ... WHERE version = expected_version` eliminating concurrency TOCTOU races, `NotificationPanelShell` ARIA trigger fix (`axe-core` verified), responsive `390px`/`768px`/`1280px`/`1440px` cleanup, and `React.lazy` route splitting (`491.82 kB` main chunk).
+- **Branching Policy Override**: Foundation `D06` stays on `feature/dashboard-foundation` with a prepared PR to `main`; merge, `v0.1.0-foundation` tag, and `feature/*` child branches await explicit user release sign-off.
 
 ### Pending Todos
 
@@ -65,6 +67,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-04 23:36
-Stopped at: Completed D05 verification (Backend Pytest with live PG16, Vitest under Node 24 LTS, Vite production build, OpenAPI/TS sync, and live browser Scenarios A–F across backend restart)
-Resume file: .planning/phases/05-d05-shared-schemas-and-dynamic-configuration-engine/05-01-SUMMARY.md
+Last session: 2026-12-05 00:11
+Stopped at: Completed D06 foundation verification, hardening, isolated fresh install, Scenarios 1–14 browser verification, handover docs, and release preparation
+Resume file: .planning/phases/06-d06-foundation-acceptance-testing-and-release-to-main/06-01-SUMMARY.md

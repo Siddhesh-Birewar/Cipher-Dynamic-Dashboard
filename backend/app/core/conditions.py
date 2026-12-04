@@ -162,17 +162,24 @@ def _is_present(value: Any) -> bool:
     return True
 
 
+def _strict_equal(left: Any, right: Any) -> bool:
+    if isinstance(left, bool) != isinstance(right, bool):
+        return False
+    return bool(left == right)
+
+
 def evaluate_condition(rule: ConditionRule | None, context: Mapping[str, Any]) -> bool:
     """Safely evaluate a validated declarative AST without eval or dynamic execution."""
     if rule is None:
         return True
 
     if isinstance(rule, EqCondition):
-        return bool(_resolve_path(context, rule.field) == rule.value)
+        return _strict_equal(_resolve_path(context, rule.field), rule.value)
     if isinstance(rule, NeqCondition):
-        return bool(_resolve_path(context, rule.field) != rule.value)
+        return not _strict_equal(_resolve_path(context, rule.field), rule.value)
     if isinstance(rule, InCondition):
-        return _resolve_path(context, rule.field) in rule.values
+        actual = _resolve_path(context, rule.field)
+        return any(_strict_equal(actual, candidate) for candidate in rule.values)
     if isinstance(rule, ExistsCondition):
         return _is_present(_resolve_path(context, rule.field))
     if isinstance(rule, AllCondition):

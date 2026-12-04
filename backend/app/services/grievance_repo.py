@@ -66,6 +66,10 @@ class StoredGrievance:
     lifecycle_events: list[GrievanceLifecycleEventRecord] = field(default_factory=list)
 
 
+class VersionConflictError(Exception):
+    """Raised when an optimistic concurrency update detects a stale grievance version."""
+
+
 class GrievanceRepository(Protocol):
     """Repository interface shared across mock storage and PostgreSQL storage."""
 
@@ -100,6 +104,7 @@ class GrievanceRepository(Protocol):
         updated_at: datetime,
         event: CaseTimelineEvent,
         lifecycle_event: GrievanceLifecycleEventRecord | None = None,
+        expected_version: int | None = None,
     ) -> StoredGrievance: ...
 
     def update_dynamic_fields(
@@ -109,6 +114,7 @@ class GrievanceRepository(Protocol):
         dynamic_fields: dict[str, Any],
         updated_at: datetime,
         event: CaseTimelineEvent,
+        expected_version: int | None = None,
     ) -> StoredGrievance: ...
 
 
@@ -947,8 +953,13 @@ class InMemoryMockGrievanceRepository:
         updated_at: datetime,
         event: CaseTimelineEvent,
         lifecycle_event: GrievanceLifecycleEventRecord | None = None,
+        expected_version: int | None = None,
     ) -> StoredGrievance:
         item = self._items[grievance_id]
+        if expected_version is not None and item.version != expected_version:
+            raise VersionConflictError(
+                f"Expected version {expected_version}, found {item.version}."
+            )
         item.status = new_status
         item.updated_at = updated_at
         if new_status == "RESOLVED" and item.first_resolved_at is None:
@@ -970,8 +981,13 @@ class InMemoryMockGrievanceRepository:
         dynamic_fields: dict[str, Any],
         updated_at: datetime,
         event: CaseTimelineEvent,
+        expected_version: int | None = None,
     ) -> StoredGrievance:
         item = self._items[grievance_id]
+        if expected_version is not None and item.version != expected_version:
+            raise VersionConflictError(
+                f"Expected version {expected_version}, found {item.version}."
+            )
         item.dynamic_fields = dict(dynamic_fields)
         item.updated_at = updated_at
         item.version += 1

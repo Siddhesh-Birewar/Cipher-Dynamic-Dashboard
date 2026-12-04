@@ -1,8 +1,8 @@
 # CIPHER — Shared Foundation & Prototype (Dynamic Multi-Domain Grievance Intelligence Platform)
 
 > [!NOTE]
-> **Current Repository Stage: Shared Foundation, PostgreSQL Core Persistence & Dynamic Engine (`D01`–`D05`)**
-> `feature/dashboard-foundation` now provides the **shared Base UI design system, FastAPI + PostgreSQL 16 + Alembic `0002` core persistence, idempotent 12-case dev seed (`app.db.seed`), V1.1 metadata-driven schema/widget/workflow engine (`shared/configs/dashboards/cases/` & `frontend/src/engine/`), OpenAPI -> TypeScript contracts (`17` endpoints), isolated cookie+CSRF dev persona auth, and honest `T00`–`T14` prediction unavailability contracts**. Full `M01`–`M22` feature expansion (`D07`–`D08`), production OIDC/JWT auth, and trained ML prediction models (`T01`–`T14`) remain upcoming.
+> **Current Repository Stage: Shared Development Foundation Release Candidate `v0.1.0-foundation` (`D01`–`D06`)**
+> `feature/dashboard-foundation` delivers the verified shared foundation (UI design system, FastAPI + PostgreSQL 16 + Alembic `0002` core persistence, idempotent 12-case dev seed, V1.1 dynamic schema/widget/workflow engine, `24`-vector Python/TS evaluator parity, OpenAPI -> TS `17`-path freeze, isolated dev cookie+CSRF auth, and `T00`–`T14` prediction boundary) ready for coordinated release to `main` and parallel `D07-A` / `D07-B` onboarding ([docs/DEVELOPER_HANDOVER.md](docs/DEVELOPER_HANDOVER.md)). This is a **development foundation release**, not a production-ready grievance management system.
 
 CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**) is an agentic AI-powered, multi-domain grievance intelligence platform built as **one unified application** with **two interconnected dynamic dashboards**:
 
@@ -23,9 +23,9 @@ CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**)
 - **D02 — Shared UI Design System**: Complete (`3ee3887`).
 - **D03 — Frontend and Backend Foundation**: Complete (`e2924aa`).
 - **D04 — Authentication, Navigation and Mock Services**: Complete (`4301fde`, isolated HttpOnly cookie + CSRF development persona auth, server-side RBAC+ABAC policy with `404` restricted masking, 12-case shared fictional repository, regenerated OpenAPI/TS types, protected `/dashboard/admin` & `/dashboard/cases/:grievanceId` flows preserving URL queue filters, and security matrix verification).
-- **D05 — Shared Schemas, Persistence and Dynamic Configuration Engine**: Complete on `feature/dashboard-foundation` (`0002_core_grievance_persistence` PostgreSQL+JSONB ORM + idempotent `app.db.seed`, additive V1.1 case schemas & `DEFAULT_GENERIC_CASE` fallback, eval-free condition evaluator, `17` OpenAPI-synced endpoints, shared `frontend/src/engine/` dynamic renderer, and `T00`–`T14` lifecycle storage with honest `UNAVAILABLE` prediction default).
-- **D06**: Foundation acceptance release & merge to `main` before parallel `D07-A` / `D07-B` feature development.
-- **D07-A / D07-B**: Parallel feature development for Administrator and Individual Case Intelligence dashboards.
+- **D05 — Shared Schemas, Persistence and Dynamic Configuration Engine**: Complete (`7356154`, `0002_core_grievance_persistence`, additive V1.1 case schemas & `DEFAULT_GENERIC_CASE` fallback, eval-free condition evaluator, `17` OpenAPI-synced endpoints, shared `frontend/src/engine/` dynamic renderer, and `T00`–`T14` lifecycle storage).
+- **D06 — Foundation Verification, Hardening and Release Preparation**: Complete on `feature/dashboard-foundation` (Python/TS condition parity, atomic SQL optimistic locking `409 VERSION_CONFLICT`, responsive & `axe-core` hardening, `React.lazy` bundle splitting, isolated fresh-install proof, `docs/DEVELOPER_HANDOVER.md`, and [docs/releases/FOUNDATION_V0.1.0.md](docs/releases/FOUNDATION_V0.1.0.md) awaiting PR merge approval to `main`).
+- **D07-A / D07-B**: Parallel feature development for Administrator and Individual Case Intelligence dashboards (begins after `v0.1.0-foundation` merge).
 
 ## Quick Start (Local Development — D04 Foundation)
 
@@ -95,6 +95,8 @@ See [docs/design-system.md](docs/design-system.md) for UI tokens/components and 
 ## Repository Documentation (Authoritative Sources)
 
 - [AGENTS.md](AGENTS.md) — Permanent rules for agents and contributors.
+- [docs/DEVELOPER_HANDOVER.md](docs/DEVELOPER_HANDOVER.md) — Complete onboarding, portable startup (`Makefile`), ownership boundaries, and post-release branch guide.
+- [docs/releases/FOUNDATION_V0.1.0.md](docs/releases/FOUNDATION_V0.1.0.md) — Foundation `v0.1.0-foundation` release notes, contracts, verification results, and limitations.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Branching strategy, CODEOWNERS proposal, and GitHub protection setup.
 - [.planning/PROJECT.md](.planning/PROJECT.md) — Project context, core value, constraints, and key decisions.
 - [.planning/REQUIREMENTS.md](.planning/REQUIREMENTS.md) — Authoritative requirement ID registry (170 approved + 15 proposed pending) and traceability matrix.

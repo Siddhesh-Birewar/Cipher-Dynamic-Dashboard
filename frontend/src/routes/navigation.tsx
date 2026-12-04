@@ -92,7 +92,7 @@ export const DEMO_NOTIFICATIONS: NotificationItemShell[] = [
   {
     id: 'n2',
     title: 'Design System Active',
-    detail: 'D02/D03 shared shell and API foundation loaded.',
+    detail: 'CIPHER Foundation v0.1.0 shared shell and dynamic engine loaded.',
     timestamp: '1h ago',
     unread: false,
   },

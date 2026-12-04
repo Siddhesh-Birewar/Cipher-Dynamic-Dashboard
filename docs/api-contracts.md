@@ -86,3 +86,14 @@ All endpoints below are **Proposed**:
 1. FastAPI generates `openapi.json` deterministically from Pydantic v2 schemas (`D03`/`D05`).
 2. `scripts/generate_api_types.sh` runs OpenAPI-to-TS codegen into `frontend/src/shared/api/types.generated.ts`.
 3. CI verifies `git diff` is empty after re-running codegen so frontend types can never drift silently from backend contracts.
+
+## 5. Foundation v0.1.0 API Compatibility & Freeze Policy (`D06`)
+
+- **Frozen Implemented Endpoints (`17` Active Paths in `shared/openapi/openapi.json`)**:
+  - Health & System (`3`): `/health/live`, `/health/ready`, `/api/v1/system/info`
+  - Dev Auth (`4`, dev/test only): `/api/v1/auth/personas`, `/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/me`
+  - Shared Workspace & Queue (`2`): `/api/v1/dashboard/overview`, `/api/v1/dashboard/workspace-definition`
+  - Grievances, Dynamic Engine & Prediction (`8`): `/api/v1/grievances`, `/api/v1/grievances/{grievance_id}`, `/api/v1/grievances/{grievance_id}/timeline`, `/api/v1/grievances/{grievance_id}/status`, `/api/v1/grievances/{grievance_id}/dashboard-definition`, `/api/v1/grievances/{grievance_id}/dynamic-fields`, `/api/v1/grievances/{grievance_id}/resolution-prediction`, `/api/v1/grievances/{grievance_id}/lifecycle`
+- **All Other Catalog Entries in Section 3 Remain Proposed (`D07`–`D08`)**: Frontend callers must only depend on generated schemas in `types.generated.ts` and must handle optional/nullable fields (`estimated_remaining_duration_hours: null`, `assigned_officer_name: null`, etc.) cleanly.
+- **Auth & Mutation Headers**: Mutating requests (`POST /api/v1/auth/logout`, `PATCH /api/v1/grievances/{id}/status`, `PATCH /api/v1/grievances/{id}/dynamic-fields`) require both the `HttpOnly` session cookie (`credentials: 'include'`) and matching `X-CSRF-Token` header, returning standardized `ApiProblemResponse` payloads (`400`, `401`, `403`, `404`, `409 VERSION_CONFLICT`, `422`, `500`, `503`).
+- **Post-Release Contract Change Rule**: Neither `feature/admin-dashboard` nor `feature/case-dashboard` may modify any existing `/api/v1/` shared endpoint path, status enum, or `ApiProblemResponse` contract without a coordinated PR reviewed by both owners and updated OpenAPI/TS types.

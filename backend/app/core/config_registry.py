@@ -376,8 +376,15 @@ class BackendConfigRegistry:
         }
 
         can_mutate = (
-            actor.permissions.can_update_status and "ROLE_READONLY_AUDITOR" not in actor.roles
+            actor.permissions.can_update_status
+            and "ROLE_READONLY_AUDITOR" not in actor.roles
+            and (not is_restricted or actor.sensitive_clearance)
         )
+        effective_restrictions = list(config.sensitivity_restrictions)
+        if is_restricted:
+            for safeguard in ("RESTRICTED_ACCESS", "NO_PUBLIC_EXPORT"):
+                if safeguard not in effective_restrictions:
+                    effective_restrictions.append(safeguard)
 
         authorized_sections: list[AuthorizedDashboardSection] = []
         for section in config.sections:
@@ -493,7 +500,7 @@ class BackendConfigRegistry:
             is_fallback=config.is_fallback or fallback_reason is not None,
             fallback_reason=fallback_reason,
             provenance=provenance,
-            sensitivity_restrictions=list(config.sensitivity_restrictions),
+            sensitivity_restrictions=effective_restrictions,
             sections=authorized_sections,
             widgets=authorized_widgets,
             workflow=AuthorizedWorkflowRepresentation(
