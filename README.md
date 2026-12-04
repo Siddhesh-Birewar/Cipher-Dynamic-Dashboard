@@ -1,9 +1,13 @@
-# CIPHER — Dynamic Multi-Domain Grievance Intelligence Platform
+# CIPHER — Base UI & Prototype (Dynamic Multi-Domain Grievance Intelligence Platform)
+
+> [!NOTE]
+> **Current Repository Stage: Base UI & Interactive Prototype (`D01`–`D02`)**
+> This `main` branch snapshot provides the **shared Base UI design system, application shell, reusable component library, dev component showcase, and interactive layout prototypes** for both dashboards using **fictional demonstration data only**. Backend APIs, PostgreSQL persistence, production authentication, and ML prediction models are intentionally not wired yet (`D03`–`D08` / `T00`–`T14`).
 
 CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**) is an agentic AI-powered, multi-domain grievance intelligence platform built as **one unified application** with **two interconnected dynamic dashboards**:
 
-1. **Dashboard A — Administrator Dashboard**: Department-level grievance queues, multi-criteria filtering, emergency highlighting, officer assignments, analytics, SLA monitoring, and case navigation.
-2. **Dashboard B — Individual Case Intelligence Dashboard**: Deep case inspection across 22 approved modules (`M01`–`M22`), dynamic domain-specific fields, evidence management, historical case memory, duplicate detection, AI recommendations, resolution-time prediction, workflow checkpoints, authorized case actions, citizen communication, audit trails, and redacted exports.
+1. **Dashboard A — Administrator Dashboard (Layout Prototype at `/preview/admin`)**: Department-level grievance queues, multi-criteria filtering, emergency highlighting, officer assignments, analytics, SLA monitoring, and case navigation.
+2. **Dashboard B — Individual Case Intelligence Dashboard (Layout Prototype at `/preview/case/CIP-DEMO-2026-0042`)**: Deep case inspection across 22 approved modules (`M01`–`M22`), dynamic domain-specific fields, evidence management, historical case memory, duplicate detection, AI recommendations, resolution-time prediction, workflow checkpoints, authorized case actions, citizen communication, audit trails, and redacted exports.
 
 ## Architecture Highlights
 
