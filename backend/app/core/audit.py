@@ -1,13 +1,20 @@
 import logging
 import uuid
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
 logger = logging.getLogger("cipher.audit")
 
-AuditEventType = Literal["LOGIN", "LOGOUT", "STATUS_CHANGED", "ACCESS_DENIED"]
+AuditEventType = Literal[
+    "LOGIN",
+    "LOGOUT",
+    "STATUS_CHANGED",
+    "DYNAMIC_FIELDS_UPDATED",
+    "CONFIG_RESOLVED",
+    "ACCESS_DENIED",
+]
 AuditOutcome = Literal["SUCCESS", "DENIED"]
 
 
@@ -26,10 +33,11 @@ class AuditEventRecord(BaseModel):
 
 
 class InMemoryAuditLog:
-    """In-memory D04 audit store excluding tokens, secrets, and sensitive descriptions."""
+    """Audit store logging security & mutation events cleanly."""
 
-    def __init__(self) -> None:
+    def __init__(self, db_manager: Any | None = None) -> None:
         self._events: list[AuditEventRecord] = []
+        self._db_manager = db_manager
 
     def record(
         self,
@@ -54,6 +62,28 @@ class InMemoryAuditLog:
             created_at=datetime.now(UTC),
         )
         self._events.append(entry)
+        if self._db_manager is not None:
+            from app.models.grievance import AuditLogModel
+
+            try:
+                with self._db_manager.session_factory() as session:
+                    session.add(
+                        AuditLogModel(
+                            audit_id=entry.audit_id,
+                            event_type=entry.event_type,
+                            actor_id=entry.actor_id,
+                            persona_id=entry.persona_id,
+                            target_resource=entry.target_resource,
+                            outcome=entry.outcome,
+                            reason_code=entry.reason_code,
+                            request_id=entry.request_id,
+                            details_json={},
+                            created_at=entry.created_at,
+                        )
+                    )
+                    session.commit()
+            except Exception:
+                logger.warning("Unable to persist audit log entry to PostgreSQL.")
         logger.info(
             "audit_event event_type=%s outcome=%s reason_code=%s actor_id=%s target=%s",
             entry.event_type,

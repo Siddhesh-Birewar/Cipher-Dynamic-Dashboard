@@ -1,0 +1,89 @@
+{
+  "config_id": "CASE_CHILD_PROTECTION",
+  "schema_version": "1.1.0",
+  "dashboard_type": "CASE_DETAIL",
+  "display_name": "Child Protection Safeguarding Intelligence (Restricted)",
+  "domain_id": "CHILD_PROTECTION",
+  "category_ids": ["RESTRICTED_CSAM"],
+  "workspace_id": "CHILD_PROTECTION",
+  "is_restricted": true,
+  "is_domain_default": true,
+  "is_fallback": false,
+  "required_permissions": ["can_view_cases", "can_view_sensitive_fields"],
+  "sensitivity_restrictions": [
+    "CSAM_CRITICAL",
+    "ZERO_EVIDENCE_PREVIEW_WITHOUT_CLEARANCE",
+    "MANDATORY_HUMAN_REVIEW"
+  ],
+  "allowed_actions": ["UPDATE_STATUS"],
+  "widgets": [
+    "CASE_WIDGET_RESTRICTED_NOTICE",
+    "CASE_WIDGET_HEADER",
+    "CASE_WIDGET_PRIORITY_STATUS",
+    "CASE_WIDGET_ASSIGNMENT",
+    "CASE_WIDGET_SLA_STATUS",
+    "CASE_WIDGET_WORKFLOW_PROGRESS",
+    "CASE_WIDGET_TIMELINE",
+    "CASE_WIDGET_EVIDENCE_VAULT",
+    "CASE_WIDGET_PREDICTION"
+  ],
+  "sections": [
+    {
+      "section_id": "sec_child_safeguarding",
+      "title": "POCSO / Child Safeguarding Clearance Metadata",
+      "description": "Inline media previews permanently disabled; strict safeguarding oversight only.",
+      "fields": [
+        {
+          "field_id": "tipline_source_ref",
+          "label": "Masked Tipline Provenance Ref",
+          "field_type": "readonly",
+          "required": true,
+          "editable": false,
+          "is_verified_only": false,
+          "pii_sensitive": true,
+          "sensitivity_level": "RESTRICTED",
+          "required_permissions": ["can_view_sensitive_fields"]
+        },
+        {
+          "field_id": "safeguarding_liaison_status",
+          "label": "Safeguarding Unit Review Status",
+          "field_type": "enum",
+          "required": false,
+          "editable": false,
+          "is_verified_only": true,
+          "pii_sensitive": false,
+          "sensitivity_level": "RESTRICTED",
+          "allowed_values": ["Pending Specialist Review", "Nodal Escalated", "Protected"]
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "workflow_id": "WF_CHILD_PROTECTION_DEMO",
+    "display_name": "Child Safeguarding Escalation Workflow (Demonstration)",
+    "is_demo_workflow": true,
+    "stages": [
+      {
+        "stage_id": "STAGE_SAFEGUARD_HOLD",
+        "label": "Zero-Preview Safeguarding Isolation",
+        "sequence": 1,
+        "required_tasks": ["Verify strict clearance lock"],
+        "required_permissions": ["can_view_sensitive_fields"]
+      },
+      {
+        "stage_id": "STAGE_SPECIAL_CELL_ACTION",
+        "label": "Designated Child Safeguarding Officer Review",
+        "sequence": 2,
+        "required_tasks": ["Complete mandatory human verification"],
+        "required_permissions": ["can_update_status"]
+      }
+    ]
+  },
+  "feature_availability": {
+    "dynamic_form_editing": false,
+    "ai_classification": false,
+    "resolution_prediction": false,
+    "evidence_preview": false,
+    "evidence_upload": false
+  }
+}

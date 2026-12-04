@@ -59,3 +59,8 @@ To train and evaluate honest resolution-time predictors, the platform collects r
 ## 5. Independent Milestone Sequence (`T00`–`T14`)
 
 `T00` Research question & target -> `T01` Dataset discovery -> `T02` Licensing & schema audit -> `T03` Preprocessing -> `T04` EDA -> `T05` Feature & target engineering -> `T06` Baseline models -> `T07` Advanced regression -> `T08` Survival analysis -> `T09` Model comparison -> `T10` Uncertainty & calibration -> `T11` Domain applicability validation -> `T12` Hybrid prediction engine -> `T13` API integration -> `T14` Evaluation documentation.
+
+## 6. D05 Persistence & Contract Alignment (`grievance_lifecycle_events`)
+
+- `D05` implements the PostgreSQL `grievance_lifecycle_events` table via `0002_core_grievance_persistence` with timestamped stage transitions, censoring indicators (`is_censored`, `censored_reason`), `data_source`, and `is_training_eligible` defaulted `false` for all synthetic fixtures.
+- `GET /api/v1/grievances/{grievance_id}/resolution-prediction` returns the typed `ResolutionPredictionContract` defaulting to `availability_status: "UNAVAILABLE"` and `is_demo: true` until empirical datasets and calibrated `T00`–`T14` models are integrated.

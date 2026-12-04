@@ -1,0 +1,206 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Language-neutral test vectors verifying exact parity between Python backend/app/core/conditions.py and TypeScript frontend/src/engine/conditions/evaluateCondition.ts.",
+  "context": {
+    "status": "IN_REVIEW",
+    "priority": "P1",
+    "is_emergency": true,
+    "count_zero": 0,
+    "count_one": 1,
+    "bool_false": false,
+    "empty_string": "",
+    "blank_string": "   ",
+    "null_field": null,
+    "empty_array": [],
+    "empty_object": {},
+    "dynamic_fields": {
+      "fraud_channel": "UPI",
+      "reported_loss_inr": 42500,
+      "freeze_requested": true,
+      "verified_recovered_inr": 15000,
+      "flag_zero": 0,
+      "notes": "Confirmed bank lien",
+      "affected_identity_docs": ["Social Profile", "Business Branding"]
+    },
+    "actor": {
+      "sensitive_clearance": false
+    }
+  },
+  "vectors": [
+    {
+      "id": "eq_string_match",
+      "rule": { "op": "eq", "field": "dynamic_fields.fraud_channel", "value": "UPI" },
+      "expected_valid": true,
+      "expected_result": true
+    },
+    {
+      "id": "eq_string_mismatch",
+      "rule": { "op": "eq", "field": "dynamic_fields.fraud_channel", "value": "CARD" },
+      "expected_valid": true,
+      "expected_result": false
+    },
+    {
+      "id": "eq_boolean_true_match",
+      "rule": { "op": "eq", "field": "dynamic_fields.freeze_requested", "value": true },
+      "expected_valid": true,
+      "expected_result": true
+    },
+    {
+      "id": "eq_boolean_vs_int_one_no_coercion",
+      "rule": { "op": "eq", "field": "count_one", "value": true },
+      "expected_valid": true,
+      "expected_result": false
+    },
+    {
+      "id": "eq_boolean_false_vs_zero_no_coercion",
+      "rule": { "op": "eq", "field": "count_zero", "value": false },
+      "expected_valid": true,
+      "expected_result": false
+    },
+    {
+      "id": "eq_null_explicit_match",
+      "rule": { "op": "eq", "field": "null_field", "value": null },
+      "expected_valid": true,
+      "expected_result": true
+    },
+    {
+      "id": "eq_missing_path_matches_null",
+      "rule": { "op": "eq", "field": "dynamic_fields.non_existent", "value": null },
+      "expected_valid": true,
+      "expected_result": true
+    },
+    {
+      "id": "neq_missing_path_against_null",
+      "rule": { "op": "neq", "field": "dynamic_fields.non_existent", "value": null },
+      "expected_valid": true,
+      "expected_result": false
+    },
+    {
+      "id": "neq_mismatch_returns_true",
+      "rule": { "op": "neq", "field": "status", "value": "CLOSED" },
+      "expected_valid": true,
+      "expected_result": true
+    },
+    {
+      "id": "in_list_match",
+      "rule": { "op": "in", "field": "status", "values": ["TRIAGE", "IN_REVIEW", "ESCALATED"] },
+      "expected_valid": true,
+      "expected_result": true
+    },
+    {
+      "id": "in_list_bool_vs_int_strict",
+      "rule": { "op": "in", "field": "count_one", "values": [true, false] },
+      "expected_valid": true,
+      "expected_result": false
+    },
+    {
+      "id": "exists_non_empty_string",
+      "rule": { "op": "exists", "field": "dynamic_fields.notes" },
+      "expected_valid": true,
+      "expected_result": true
+    },
+    {
+      "id": "exists_zero_is_present",
+      "rule": { "op": "exists", "field": "count_zero" },
+      "expected_valid": true,
+      "expected_result": true
+    },
+    {
+      "id": "exists_false_is_present",
+      "rule": { "op": "exists", "field": "bool_false" },
+      "expected_valid": true,
+      "expected_result": true
+    },
+    {
+      "id": "exists_empty_string_false",
+      "rule": { "op": "exists", "field": "empty_string" },
+      "expected_valid": true,
+      "expected_result": false
+    },
+    {
+      "id": "exists_blank_whitespace_false",
+      "rule": { "op": "exists", "field": "blank_string" },
+      "expected_valid": true,
+      "expected_result": false
+    },
+    {
+      "id": "exists_null_false",
+      "rule": { "op": "exists", "field": "null_field" },
+      "expected_valid": true,
+      "expected_result": false
+    },
+    {
+      "id": "exists_empty_array_false",
+      "rule": { "op": "exists", "field": "empty_array" },
+      "expected_valid": true,
+      "expected_result": false
+    },
+    {
+      "id": "exists_empty_object_false",
+      "rule": { "op": "exists", "field": "empty_object" },
+      "expected_valid": true,
+      "expected_result": false
+    },
+    {
+      "id": "exists_non_empty_array_true",
+      "rule": { "op": "exists", "field": "dynamic_fields.affected_identity_docs" },
+      "expected_valid": true,
+      "expected_result": true
+    },
+    {
+      "id": "nested_all_any_not_valid",
+      "rule": {
+        "op": "all",
+        "rules": [
+          { "op": "eq", "field": "dynamic_fields.freeze_requested", "value": true },
+          {
+            "op": "any",
+            "rules": [
+              { "op": "eq", "field": "status", "value": "IN_REVIEW" },
+              { "op": "eq", "field": "status", "value": "ESCALATED" }
+            ]
+          },
+          {
+            "op": "not",
+            "rule": { "op": "eq", "field": "actor.sensitive_clearance", "value": true }
+          }
+        ]
+      },
+      "expected_valid": true,
+      "expected_result": true
+    },
+    {
+      "id": "invalid_dunder_path_rejected",
+      "rule": { "op": "eq", "field": "actor.__proto__", "value": "admin" },
+      "expected_valid": false,
+      "expected_result": false
+    },
+    {
+      "id": "invalid_unsupported_operator_rejected",
+      "rule": { "op": "eval", "field": "status", "value": "IN_REVIEW" },
+      "expected_valid": false,
+      "expected_result": false
+    },
+    {
+      "id": "excessive_nesting_depth_6_rejected",
+      "rule": {
+        "op": "not",
+        "rule": {
+          "op": "not",
+          "rule": {
+            "op": "not",
+            "rule": {
+              "op": "not",
+              "rule": {
+                "op": "not",
+                "rule": { "op": "eq", "field": "status", "value": "IN_REVIEW" }
+              }
+            }
+          }
+        }
+      },
+      "expected_valid": false,
+      "expected_result": false
+    }
+  ]
+}

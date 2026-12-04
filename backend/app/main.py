@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.router import api_v1_router
@@ -14,6 +15,7 @@ from app.api.v1.shared.health import health_router
 from app.core.audit import InMemoryAuditLog
 from app.core.config import Settings, get_settings
 from app.core.config_loader import load_and_validate_frozen_configs
+from app.core.config_registry import BackendConfigRegistry
 from app.core.database import create_database_manager
 from app.core.errors import (
     ApiProblemResponse,
@@ -24,9 +26,11 @@ from app.core.errors import (
     validation_exception_handler,
 )
 from app.core.logging import configure_logging, request_id_ctx
+from app.db.seed import seed_development_data
 from app.services.auth import create_auth_service
 from app.services.grievance_repo import InMemoryMockGrievanceRepository
 from app.services.grievance_service import GrievanceService
+from app.services.postgres_grievance_repo import PostgresGrievanceRepository
 
 logger = logging.getLogger("cipher.http")
 
@@ -39,21 +43,49 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.settings = resolved_settings
-        app.state.db_manager = create_database_manager(resolved_settings)
+        db_manager = create_database_manager(resolved_settings)
+        app.state.db_manager = db_manager
         app.state.config_summary = load_and_validate_frozen_configs(
             resolved_settings.shared_configs_dir
         )
-        app.state.audit_log = InMemoryAuditLog()
+        registry = BackendConfigRegistry(resolved_settings.shared_configs_dir)
+        app.state.config_registry = registry
+
+        use_pg = False
+        if resolved_settings.persistence_mode == "postgres":
+            use_pg = True
+        elif resolved_settings.persistence_mode == "auto":
+            ok, _ = db_manager.check_connectivity()
+            if ok:
+                try:
+                    use_pg = inspect(db_manager.engine).has_table("grievances")
+                except Exception:
+                    use_pg = False
+
+        app.state.audit_log = InMemoryAuditLog(db_manager=db_manager if use_pg else None)
         app.state.auth_service = create_auth_service(resolved_settings)
-        app.state.grievance_repo = InMemoryMockGrievanceRepository()
+
+        if use_pg:
+            if resolved_settings.dev_auth_enabled and resolved_settings.seed_demo_on_startup:
+                seed_development_data(
+                    settings=resolved_settings,
+                    db_manager=db_manager,
+                    registry=registry,
+                )
+            app.state.grievance_repo = PostgresGrievanceRepository(db_manager)
+        else:
+            app.state.grievance_repo = InMemoryMockGrievanceRepository()
+
         app.state.grievance_service = GrievanceService(
             repo=app.state.grievance_repo,
             audit_log=app.state.audit_log,
+            registry=registry,
         )
         logger.info(
-            "CIPHER backend foundation initialized (env=%s, auth_mode=%s)",
+            "CIPHER backend foundation initialized (env=%s, auth_mode=%s, persistence=%s)",
             resolved_settings.env,
             resolved_settings.auth_mode,
+            "postgres" if use_pg else "memory",
         )
         try:
             yield

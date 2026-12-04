@@ -5,21 +5,21 @@
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** Authorized multi-domain grievance triage, investigation, and resolution via one schema-driven app with strict server-side access control and honest, human-verified AI assistance.
-**Current focus:** D04 Complete — Ready for D05 (Shared Schemas & Dynamic Configuration Engine)
+**Current focus:** D06 Foundation Verification & Release Preparation Complete on `feature/dashboard-foundation` — Awaiting Release Approval to Merge `main`
 
 ## Current Position
 
-Phase: 04 of 08 (D04 — Authentication, Navigation and Mock Services)
+Phase: 06 of 08 (D06 — Foundation Verification, Hardening and Release Preparation)
 Plan: 1 of 1 in current phase
-Status: Complete (D04 verified)
-Last activity: 2026-12-04 — Completed D04 authentication, RBAC/ABAC policy, mock grievance repository, TypeScript contract regeneration, UI route protection, and live browser verification
+Status: Complete on `feature/dashboard-foundation` (Awaiting PR merge & `v0.1.0-foundation` tag approval)
+Last activity: 2026-12-05 — Completed D06 parity vectors, atomic SQL optimistic locking, responsive/a11y/bundle hardening, isolated fresh-install verification, live browser Scenarios 1–14, handover docs, and release notes
 
-Progress: [█████░░░░░] 50%
+Progress: [███████░░░] 75%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5 (D00, D01, D02, D03, D04)
+- Total plans completed: 7 (D00, D01, D02, D03, D04, D05, D06)
 - Average duration: N/A
 - Total execution time: N/A
 
@@ -32,6 +32,8 @@ Progress: [█████░░░░░] 50%
 | D02 | 1 | - | - |
 | D03 | 1 | - | - |
 | D04 | 1 | - | - |
+| D05 | 1 | - | - |
+| D06 | 1 | - | - |
 
 ## Accumulated Context
 
@@ -41,7 +43,11 @@ Progress: [█████░░░░░] 50%
 - `D04`: Cookie-based `HttpOnly` dev session + double-submit `X-CSRF-Token` auth provider (`DevCookieAuthService`), failing closed outside `development`/`test` environments (`ValidationError` on startup and `403`/`404 DEV_AUTH_DISABLED` endpoints).
 - `D04`: Server-side RBAC+ABAC policy masks restricted special-cell records (`WOMEN_SAFETY`, `CHILD_PROTECTION`, `SENSITIVE_CONTENT_REVIEW`) with `404 CASE_NOT_FOUND` for unauthorized callers while rejecting cross-domain/subdomain/jurisdiction non-restricted access with `403 FORBIDDEN_CASE_ACCESS`.
 - `D04`: Frontend stores CSRF tokens strictly in JS memory, syncs admin queue filters in URL query params (`?search=...&domain=...&status=...`), clears `QueryClient` on logout/persona switch, and invalidates shared queries after status transitions.
-- **Branching Policy Override**: Per user directive (2026-12-04), completed foundation phases are pushed to `main` after each phase until main feature dashboard architecture (`D07-A` / `D07-B`) begins.
+- `D05`: Frozen V1 configs remain unmodified; V1.1 case schemas (`shared/configs/dashboards/cases/`) + `BackendConfigRegistry` resolve case UIs deterministically (`EXPLICIT_CASE_CONFIG -> DOMAIN_AND_CATEGORY -> DOMAIN_DEFAULT -> DEFAULT_GENERIC_CASE`).
+- `D05`: Evaluators in Python & TypeScript are strictly AST/eval-free (`eq`, `neq`, `in`, `exists`, `all`, `any`, `not`, max depth `5`, max nodes `25`).
+- `D05`: `PostgresGrievanceRepository` (Alembic `0002`, 6 core tables including `grievance_lifecycle_events` with `is_training_eligible=false`) enforces SQL-level RBAC/ABAC and optimistic `version` locking while defaulting `ResolutionPredictionContract` to `UNAVAILABLE`.
+- `D06`: Shared Python/TS condition parity (`24` vectors including strict `bool` vs `int` and `null`/missing semantics), atomic SQL `UPDATE ... WHERE version = expected_version` eliminating concurrency TOCTOU races, `NotificationPanelShell` ARIA trigger fix (`axe-core` verified), responsive `390px`/`768px`/`1280px`/`1440px` cleanup, and `React.lazy` route splitting (`491.82 kB` main chunk).
+- **Branching Policy Override**: Foundation `D06` stays on `feature/dashboard-foundation` with a prepared PR to `main`; merge, `v0.1.0-foundation` tag, and `feature/*` child branches await explicit user release sign-off.
 
 ### Pending Todos
 
@@ -61,6 +67,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-04 22:18
-Stopped at: Completed D04 verification (Pytest 24/24 with live PG16, Vitest 16/16 under Node 24 LTS, Vite production build, and live browser Scenarios A–E)
-Resume file: .planning/phases/04-d04-authentication-navigation-and-mock-services/04-01-SUMMARY.md
+Last session: 2026-12-05 00:11
+Stopped at: Completed D06 foundation verification, hardening, isolated fresh install, Scenarios 1–14 browser verification, handover docs, and release preparation
+Resume file: .planning/phases/06-d06-foundation-acceptance-testing-and-release-to-main/06-01-SUMMARY.md

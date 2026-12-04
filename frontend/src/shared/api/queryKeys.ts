@@ -12,12 +12,20 @@ export const cipherQueryKeys = {
   authMe: ['auth', 'me'] as const,
   devPersonas: ['auth', 'personas'] as const,
   overview: ['dashboard', 'overview'] as const,
+  workspaceDefinition: (workspaceId?: string) =>
+    ['dashboard', 'workspace-definition', workspaceId ?? 'default'] as const,
   grievanceLists: ['grievances', 'list'] as const,
   grievanceList: (filters: GrievanceQueryFilters) =>
     ['grievances', 'list', filters] as const,
   grievanceDetails: ['grievances', 'detail'] as const,
   grievanceDetail: (grievanceId: string) =>
     ['grievances', 'detail', grievanceId] as const,
+  caseDashboardDefinition: (grievanceId: string) =>
+    ['grievances', 'dashboard-definition', grievanceId] as const,
   grievanceTimeline: (grievanceId: string) =>
     ['grievances', 'timeline', grievanceId] as const,
+  resolutionPrediction: (grievanceId: string) =>
+    ['grievances', 'resolution-prediction', grievanceId] as const,
+  grievanceLifecycle: (grievanceId: string) =>
+    ['grievances', 'lifecycle', grievanceId] as const,
 };

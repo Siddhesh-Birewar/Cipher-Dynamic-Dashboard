@@ -54,6 +54,21 @@ erDiagram
 - **PostgreSQL-Only Similarity Note**: Until `pgvector` is introduced in `D08+`, `grievances.embedding` is deferred; duplicate/similarity candidates use relational/JSONB metadata, temporal/jurisdiction matching, or precomputed offline fixtures.
 - **`audit_logs` Extensions (`M19`)**: Stores `previous_values_json`, `updated_values_json`, `override_reason`, `ai_model_version` / `ai_provenance_json` alongside `actor_user_id`, `action`, `decision (ALLOW|DENY)`, and UTC `created_at`.
 
+### D05–D06 Verified PostgreSQL Persistence Core (`0002_core_grievance_persistence`, `6` Tables)
+
+`D05`–`D06` promote the `6` core tables in [backend/app/models/grievance.py](../backend/app/models/grievance.py) via [0002_core_grievance_persistence.py](../backend/alembic/versions/0002_core_grievance_persistence.py), backed by [PostgresGrievanceRepository](../backend/app/services/postgres_grievance_repo.py) and idempotent CLI seed [backend/app/db/seed.py](../backend/app/db/seed.py) (`12` demo cases, `16` timeline entries, `24` lifecycle baseline observations):
+
+| Table | Primary Responsibilities & Key Constraints |
+|---|---|
+| `departments` | Authorized operational unit directory (`department_id` PK, `workspace_id`, `domain_id`, `is_restricted`) |
+| `configuration_references` | Versioned registry audit rows (`config_id` PK, `schema_version`, `config_hash`, domain/category tags) |
+| `grievances` | Canonical grievance state (`grievance_id` PK, unique `case_reference`, FK to `departments`, `dynamic_fields_json` JSONB, UTC timestamps, non-null `version` enforced by atomic `UPDATE ... WHERE version = expected_version` throwing `409 VERSION_CONFLICT`) |
+| `case_timeline_events` | Immutable case mutation & triage feed (`event_id` PK, FK `grievance_id -> grievances` cascade, UTC `created_at`) committed atomically inside the same DB transaction as parent updates |
+| `grievance_lifecycle_events` | `18`-column `T00`–`T14` empirical lifecycle log (`lifecycle_event_id` PK, FK `grievance_id -> grievances`, `event_kind`, `occurred_at`/`observed_at` UTC, `provenance`, `is_training_eligible` defaulted `false` for non-empirical demo fixtures, distinguishing administrative disposal from criminal investigation closure) |
+| `audit_logs` | Security & compliance ledger (`audit_id` PK, `event_type`, `actor_id`, `persona_id`, `outcome`, `reason_code`, `request_id`, UTC `created_at`) |
+
+The remaining `20` logical entity groups from the target `26`-table architecture (`evidence_items`, `ocr_extractions`, `case_notes`, `citizen_communications`, `ai_intelligence_snapshots`, `ai_action_recommendations`, `resolution_predictions`, `duplicate_candidates`, `incidents`, `incident_links`, `sla_policies`, `sla_extensions`, `export_jobs`, `notifications`, `user_sessions`, `access_policies`, `jurisdictions`, `subdomains`, `workflows`, `redaction_rules`) remain intentionally uncreated until `D07`/`D08` so no unused stub tables accumulate.
+
 ## 3. Migration & Indexing Discipline (`FOUND-13`)
 
 - All schema changes flow exclusively through versioned **Alembic** migrations (paired `upgrade()` / `downgrade()` tested in CI).

@@ -1,10 +1,10 @@
 # CIPHER — Proposed Shared API Contracts (`/api/v1/`)
 
 > [!IMPORTANT]
-> Status: **D03 Foundation Endpoints Implemented (`3` endpoints); Domain Endpoints Proposed (`D04`–`D08`)**.
-> - **Implemented & OpenAPI-Exported (`D03`)**: `GET /health/live`, `GET /health/ready`, `GET /api/v1/system/info`.
+> Status: **D03 Foundation + D04 Auth/Queue + D05 Dynamic Engine & Persistence Endpoints Active (`17` OpenAPI Paths); Domain Feature Endpoints Proposed (`D07`–`D08`)**.
+> - **Implemented & OpenAPI-Exported (`D03`–`D05`)**: Health (`2`), system info (`1`), dev auth (`4`), dashboard overview & workspace config (`2`), and grievance/dynamic schema/prediction/lifecycle endpoints (`8`).
 > - **OpenAPI & TypeScript Sync (`FOUND-14`)**: Exported to [shared/openapi/openapi.json](../shared/openapi/openapi.json) and generated into [frontend/src/shared/api/types.generated.ts](../frontend/src/shared/api/types.generated.ts) via `./scripts/generate_api_types.sh`.
-> - **All domain endpoints in Section 3 below remain PROPOSED** until their target phases (`D04`–`D08`).
+> - **Remaining domain endpoints in Section 3 below remain PROPOSED** until their target phases (`D07`–`D08`).
 
 ## 1. Conventions: Versioning, Auth, Errors, Pagination & Timestamps
 
@@ -45,7 +45,17 @@ Every grievance endpoint shares a canonical core payload plus a schema-validated
 | `GET` | `/api/v1/grievances/{grievance_id}/timeline` | Cookie session + RBAC/ABAC | Chronological case timeline & status transition history |
 | `PATCH` | `/api/v1/grievances/{grievance_id}/status` | Cookie session + `X-CSRF-Token` + Mutation permission | Validated workflow status transition + optimistic `version` check + timeline & audit event |
 
-## 3. Proposed Endpoint Catalog (`D05`–`D08`, Not Yet Active)
+### D05 Implemented Dynamic Configuration, Persistence & Prediction Endpoints
+
+| Method | Path | Protection | Purpose |
+|---|---|---|---|
+| `GET` | `/api/v1/dashboard/workspace-definition` | Cookie session + Workspace scope | Resolve workspace dashboard configuration, filters, and feature flags from `shared/configs/` |
+| `GET` | `/api/v1/grievances/{grievance_id}/dashboard-definition` | Cookie session + RBAC/ABAC | Resolve V1.1 case config (`DEFAULT_GENERIC_CASE` fallback on unknown), server-evaluate field visibility, mask restricted attributes |
+| `PATCH` | `/api/v1/grievances/{grievance_id}/dynamic-fields` | Cookie session + `X-CSRF-Token` + Mutation permission | Type-validate & persist `dynamic_fields_json` updates with optimistic `version` check (`409` on conflict) and audit log |
+| `GET` | `/api/v1/grievances/{grievance_id}/resolution-prediction` | Cookie session + RBAC/ABAC | Return `ResolutionPredictionContract` (honest `UNAVAILABLE` default until `T00`–`T14` trained model) |
+| `GET` | `/api/v1/grievances/{grievance_id}/lifecycle` | Cookie session + RBAC/ABAC | Return `T00`–`T14` lifecycle timestamp sequence (`grievance_lifecycle_events`) |
+
+## 3. Proposed Endpoint Catalog (`D07`–`D08`, Not Yet Active)
 
 All endpoints below are **Proposed**:
 
@@ -76,3 +86,14 @@ All endpoints below are **Proposed**:
 1. FastAPI generates `openapi.json` deterministically from Pydantic v2 schemas (`D03`/`D05`).
 2. `scripts/generate_api_types.sh` runs OpenAPI-to-TS codegen into `frontend/src/shared/api/types.generated.ts`.
 3. CI verifies `git diff` is empty after re-running codegen so frontend types can never drift silently from backend contracts.
+
+## 5. Foundation v0.1.0 API Compatibility & Freeze Policy (`D06`)
+
+- **Frozen Implemented Endpoints (`17` Active Paths in `shared/openapi/openapi.json`)**:
+  - Health & System (`3`): `/health/live`, `/health/ready`, `/api/v1/system/info`
+  - Dev Auth (`4`, dev/test only): `/api/v1/auth/personas`, `/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/me`
+  - Shared Workspace & Queue (`2`): `/api/v1/dashboard/overview`, `/api/v1/dashboard/workspace-definition`
+  - Grievances, Dynamic Engine & Prediction (`8`): `/api/v1/grievances`, `/api/v1/grievances/{grievance_id}`, `/api/v1/grievances/{grievance_id}/timeline`, `/api/v1/grievances/{grievance_id}/status`, `/api/v1/grievances/{grievance_id}/dashboard-definition`, `/api/v1/grievances/{grievance_id}/dynamic-fields`, `/api/v1/grievances/{grievance_id}/resolution-prediction`, `/api/v1/grievances/{grievance_id}/lifecycle`
+- **All Other Catalog Entries in Section 3 Remain Proposed (`D07`–`D08`)**: Frontend callers must only depend on generated schemas in `types.generated.ts` and must handle optional/nullable fields (`estimated_remaining_duration_hours: null`, `assigned_officer_name: null`, etc.) cleanly.
+- **Auth & Mutation Headers**: Mutating requests (`POST /api/v1/auth/logout`, `PATCH /api/v1/grievances/{id}/status`, `PATCH /api/v1/grievances/{id}/dynamic-fields`) require both the `HttpOnly` session cookie (`credentials: 'include'`) and matching `X-CSRF-Token` header, returning standardized `ApiProblemResponse` payloads (`400`, `401`, `403`, `404`, `409 VERSION_CONFLICT`, `422`, `500`, `503`).
+- **Post-Release Contract Change Rule**: Neither `feature/admin-dashboard` nor `feature/case-dashboard` may modify any existing `/api/v1/` shared endpoint path, status enum, or `ApiProblemResponse` contract without a coordinated PR reviewed by both owners and updated OpenAPI/TS types.

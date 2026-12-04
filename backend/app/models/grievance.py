@@ -1,0 +1,201 @@
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.models.base import Base
+
+
+class DepartmentModel(Base):
+    """Normalized department reference table."""
+
+    __tablename__ = "departments"
+
+    department_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    domain_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    is_restricted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class ConfigurationReferenceModel(Base):
+    """Persisted metadata references for active D05 v1.1.0 case configurations."""
+
+    __tablename__ = "configuration_references"
+
+    config_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    schema_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    domain_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    category_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_filename: Mapped[str] = mapped_column(String(160), nullable=False)
+    registered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class GrievanceModel(Base):
+    """Core persistent grievance table combining typed relational columns with JSONB fields."""
+
+    __tablename__ = "grievances"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('SUBMITTED','TRIAGE','IN_REVIEW','CLARIFICATION_REQUESTED',"
+            "'ASSIGNED','ESCALATED','RESOLVED','REOPENED','CLOSED')",
+            name="valid_status",
+        ),
+        CheckConstraint("priority IN ('P1','P2','P3','P4')", name="valid_priority"),
+        CheckConstraint(
+            "severity IN ('CRITICAL','HIGH','MEDIUM','LOW','UNKNOWN')",
+            name="valid_severity",
+        ),
+        CheckConstraint(
+            "sla_state IN ('ON_TRACK','AT_RISK','BREACHED')",
+            name="valid_sla_state",
+        ),
+        Index("ix_grievances_domain_restricted", "domain_id", "is_restricted"),
+        Index("ix_grievances_status_updated", "status", "updated_at"),
+        Index("ix_grievances_jurisdiction_workspace", "jurisdiction_id", "workspace_id"),
+    )
+
+    grievance_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    case_reference: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    title: Mapped[str] = mapped_column(String(240), nullable=False)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    domain_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    domain_label: Mapped[str] = mapped_column(String(120), nullable=False)
+    category_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    category_label: Mapped[str] = mapped_column(String(160), nullable=False)
+    workspace_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    priority: Mapped[str] = mapped_column(String(8), nullable=False)
+    severity: Mapped[str] = mapped_column(String(16), nullable=False)
+    is_emergency: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_restricted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    jurisdiction_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    jurisdiction_label: Mapped[str] = mapped_column(String(160), nullable=False)
+    department_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("departments.department_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    assigned_officer_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    assigned_officer_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    citizen_contact_masked: Mapped[str] = mapped_column(String(160), nullable=False)
+    incident_location_label: Mapped[str] = mapped_column(String(200), nullable=False)
+    intake_channel: Mapped[str] = mapped_column(String(80), nullable=False)
+    evidence_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    optional_fields_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    classification_confidence_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    classification_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="CLASSIFIED"
+    )
+    config_id: Mapped[str | None] = mapped_column(
+        String(80),
+        ForeignKey("configuration_references.config_id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    config_version: Mapped[str] = mapped_column(String(32), nullable=False, default="1.1.0")
+    workflow_stage_id: Mapped[str] = mapped_column(
+        String(80), nullable=False, default="STAGE_INTAKE"
+    )
+    dynamic_fields_json: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, default=dict
+    )
+    sla_state: Mapped[str] = mapped_column(String(16), nullable=False, default="ON_TRACK")
+    sla_remaining_hours: Mapped[int] = mapped_column(Integer, nullable=False, default=24)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    classified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    first_assigned_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    first_resolved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    verified_closed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    reopened_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    demo_provenance: Mapped[str | None] = mapped_column(String(120), nullable=True)
+
+
+class CaseTimelineEventModel(Base):
+    """Append-only durable case workflow & mutation timeline events."""
+
+    __tablename__ = "case_timeline_events"
+    __table_args__ = (
+        Index("ix_case_timeline_grievance_created", "grievance_id", "created_at"),
+    )
+
+    event_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    event_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    actor_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    actor_role: Mapped[str] = mapped_column(String(80), nullable=False)
+    metadata_json: Mapped[dict[str, str]] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class GrievanceLifecycleEventModel(Base):
+    """Point-in-time lifecycle observation records prepared for T00-T14 without leakage."""
+
+    __tablename__ = "grievance_lifecycle_events"
+    __table_args__ = (Index("ix_lifecycle_grievance_occurred", "grievance_id", "occurred_at"),)
+
+    lifecycle_event_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    event_kind: Mapped[str] = mapped_column(String(64), nullable=False)
+    case_status_at_observation: Mapped[str] = mapped_column(String(32), nullable=False)
+    workflow_stage_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    actor_role: Mapped[str] = mapped_column(String(80), nullable=False)
+    provenance: Mapped[str] = mapped_column(String(32), nullable=False)
+    is_training_eligible: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class AuditLogModel(Base):
+    """Durable security and action audit trail (excludes tokens, passwords, and raw PII)."""
+
+    __tablename__ = "audit_logs"
+    __table_args__ = (Index("ix_audit_logs_actor_created", "actor_id", "created_at"),)
+
+    audit_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    event_type: Mapped[str] = mapped_column(String(48), nullable=False)
+    actor_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    persona_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    target_resource: Mapped[str] = mapped_column(String(160), nullable=False)
+    outcome: Mapped[str] = mapped_column(String(24), nullable=False)
+    reason_code: Mapped[str] = mapped_column(String(80), nullable=False)
+    request_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    details_json: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

@@ -5,10 +5,18 @@ from app.core.audit import InMemoryAuditLog
 from app.core.authz import (
     authorize_case_mutation,
     authorize_case_read,
-    can_actor_access_grievance,
 )
+from app.core.config_registry import BackendConfigRegistry
 from app.core.errors import AppError
 from app.schemas.auth import AdministratorIdentity
+from app.schemas.config_engine import (
+    CaseDashboardDefinitionResponse,
+    DynamicFieldValuesUpdateRequest,
+    GrievanceLifecycleEventRecord,
+    GrievanceLifecycleResponse,
+    ResolutionPredictionContract,
+    WorkspaceDashboardDefinitionResponse,
+)
 from app.schemas.grievance import (
     CaseTimelineEvent,
     CaseTimelineResponse,
@@ -24,6 +32,8 @@ from app.schemas.grievance import (
 from app.services.grievance_repo import (
     GrievanceRepository,
     StoredGrievance,
+    VersionConflictError,
+    build_lifecycle_event_id,
     build_timeline_event_id,
 )
 
@@ -58,15 +68,24 @@ STATUS_LABELS: dict[str, str] = {
     "CLOSED": "Closed",
 }
 
-PRIORITY_ORDER: dict[str, int] = {"P1": 0, "P2": 1, "P3": 2, "P4": 3}
-
 
 class GrievanceService:
-    """Shared grievance query, overview, detail, and status transition service."""
+    """Shared grievance query, overview, dynamic definition, and lifecycle service."""
 
-    def __init__(self, repo: GrievanceRepository, audit_log: InMemoryAuditLog) -> None:
+    def __init__(
+        self,
+        repo: GrievanceRepository,
+        audit_log: InMemoryAuditLog,
+        registry: BackendConfigRegistry | None = None,
+    ) -> None:
         self._repo = repo
         self._audit_log = audit_log
+        if registry is None:
+            from app.core.config import get_settings
+
+            self._registry = BackendConfigRegistry(get_settings().shared_configs_dir)
+        else:
+            self._registry = registry
 
     @staticmethod
     def _to_list_item(item: StoredGrievance) -> GrievanceListItem:
@@ -96,6 +115,23 @@ class GrievanceService:
             version=item.version,
         )
 
+    @staticmethod
+    def build_prediction_contract(item: StoredGrievance) -> ResolutionPredictionContract:
+        return ResolutionPredictionContract(
+            grievance_id=item.grievance_id,
+            availability_status="UNAVAILABLE",
+            prediction_source="NONE",
+            supported_domain=False,
+            estimated_remaining_duration_hours=None,
+            prediction_range_hours=None,
+            model_version=None,
+            prediction_timestamp=datetime.now(UTC),
+            uncertainty_info=None,
+            sla_breach_probability=None,
+            unavailable_reason=item.prediction_status.reason,
+            is_demo=item.is_demo,
+        )
+
     def _to_detail(
         self, actor: AdministratorIdentity, item: StoredGrievance
     ) -> GrievanceDetail:
@@ -104,6 +140,18 @@ class GrievanceService:
         )
         allowed_next = ALLOWED_STATUS_TRANSITIONS.get(item.status, []) if can_mutate else []
         recent_timeline = sorted(item.timeline, key=lambda evt: evt.created_at, reverse=True)
+        resolved_cfg, _, _ = self._registry.resolve_case_config(
+            explicit_config_id=item.config_id,
+            domain_id=item.domain_id,
+            category_id=item.category_id,
+            workspace_id=item.workspace_id,
+            is_restricted=item.is_restricted,
+        )
+        filtered_fields = self._registry.filter_case_field_values(
+            config=resolved_cfg,
+            actor=actor,
+            raw_values=item.dynamic_fields,
+        )
         return GrievanceDetail(
             **self._to_list_item(item).model_dump(),
             summary=item.summary,
@@ -113,18 +161,17 @@ class GrievanceService:
             evidence_count=item.evidence_count,
             optional_fields_notes=item.optional_fields_notes,
             classification_confidence_note=item.classification_confidence_note,
+            classification_status=item.classification_status,
+            config_id=resolved_cfg.config_id,
+            workflow_stage_id=item.workflow_stage_id,
+            dynamic_fields=filtered_fields,
+            is_demo=item.is_demo,
             prediction_status=item.prediction_status,
+            prediction_contract=self.build_prediction_contract(item),
             allowed_next_statuses=allowed_next,
             can_current_user_mutate=can_mutate,
             recent_timeline=recent_timeline,
         )
-
-    def _authorized_records(self, actor: AdministratorIdentity) -> list[StoredGrievance]:
-        return [
-            item
-            for item in self._repo.list_all()
-            if can_actor_access_grievance(actor, item)[0]
-        ]
 
     def _require_existing(self, grievance_id: str) -> StoredGrievance:
         item = self._repo.get_by_id(grievance_id)
@@ -138,7 +185,7 @@ class GrievanceService:
         return item
 
     def get_overview(self, actor: AdministratorIdentity) -> DepartmentOverviewResponse:
-        authorized = self._authorized_records(actor)
+        authorized, _ = self._repo.list_authorized(actor=actor, page=1, page_size=500)
         domain_counts = Counter(item.domain_id for item in authorized)
         status_counts = Counter(item.status for item in authorized)
 
@@ -188,44 +235,19 @@ class GrievanceService:
         page: int = 1,
         page_size: int = 20,
     ) -> PaginatedGrievanceResponse:
-        # Filter strictly after RBAC+ABAC authorization so counts never leak hidden records.
-        authorized = self._authorized_records(actor)
-        filtered: list[StoredGrievance] = []
-        search_lower = search.strip().lower() if search else ""
-
-        for item in authorized:
-            if domain and item.domain_id != domain:
-                continue
-            if status_filter and item.status != status_filter:
-                continue
-            if priority and item.priority != priority:
-                continue
-            if emergency_only and not item.is_emergency:
-                continue
-            if search_lower:
-                haystack = (
-                    f"{item.grievance_id} {item.title} {item.category_label} "
-                    f"{item.domain_label} {item.jurisdiction_label}"
-                ).lower()
-                if search_lower not in haystack:
-                    continue
-            filtered.append(item)
-
-        filtered.sort(
-            key=lambda item: (
-                not item.is_emergency,
-                PRIORITY_ORDER.get(item.priority, 99),
-                -item.updated_at.timestamp(),
-            )
+        rows, total = self._repo.list_authorized(
+            actor=actor,
+            search=search,
+            domain=domain,
+            status_filter=status_filter,
+            priority=priority,
+            emergency_only=emergency_only,
+            page=page,
+            page_size=page_size,
         )
-
-        total = len(filtered)
-        start = (page - 1) * page_size
-        end = start + page_size
-        page_items = [self._to_list_item(item) for item in filtered[start:end]]
-
+        end = page * page_size
         return PaginatedGrievanceResponse(
-            items=page_items,
+            items=[self._to_list_item(item) for item in rows],
             total=total,
             page=page,
             page_size=page_size,
@@ -266,6 +288,183 @@ class GrievanceService:
             grievance_id=item.grievance_id,
             events=self._repo.get_timeline(item.grievance_id),
         )
+
+    def get_case_dashboard_definition(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        grievance_id: str,
+        request_id: str,
+    ) -> CaseDashboardDefinitionResponse:
+        item = self._require_existing(grievance_id)
+        authorize_case_read(
+            actor=actor,
+            grievance=item,
+            audit_log=self._audit_log,
+            request_id=request_id,
+        )
+        resolved_cfg, _, _ = self._registry.resolve_case_config(
+            explicit_config_id=item.config_id,
+            domain_id=item.domain_id,
+            category_id=item.category_id,
+            workspace_id=item.workspace_id,
+            is_restricted=item.is_restricted,
+        )
+        filtered_fields = self._registry.filter_case_field_values(
+            config=resolved_cfg,
+            actor=actor,
+            raw_values=item.dynamic_fields,
+        )
+        return self._registry.build_authorized_case_definition(
+            grievance_id=item.grievance_id,
+            explicit_config_id=item.config_id,
+            domain_id=item.domain_id,
+            category_id=item.category_id,
+            workspace_id=item.workspace_id,
+            is_restricted=item.is_restricted,
+            workflow_stage_id=item.workflow_stage_id,
+            case_context={
+                "grievance_id": item.grievance_id,
+                "status": item.status,
+                "priority": item.priority,
+                "is_emergency": item.is_emergency,
+                "dynamic_fields": filtered_fields,
+            },
+            actor=actor,
+        )
+
+    def get_workspace_definition(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        workspace_id: str | None = None,
+    ) -> WorkspaceDashboardDefinitionResponse:
+        return self._registry.resolve_authorized_workspace_definition(
+            actor=actor,
+            requested_workspace_id=workspace_id,
+        )
+
+    def get_resolution_prediction(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        grievance_id: str,
+        request_id: str,
+    ) -> ResolutionPredictionContract:
+        item = self._require_existing(grievance_id)
+        authorize_case_read(
+            actor=actor,
+            grievance=item,
+            audit_log=self._audit_log,
+            request_id=request_id,
+        )
+        return self.build_prediction_contract(item)
+
+    def get_lifecycle_history(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        grievance_id: str,
+        request_id: str,
+    ) -> GrievanceLifecycleResponse:
+        item = self._require_existing(grievance_id)
+        authorize_case_read(
+            actor=actor,
+            grievance=item,
+            audit_log=self._audit_log,
+            request_id=request_id,
+        )
+        return GrievanceLifecycleResponse(
+            grievance_id=item.grievance_id,
+            is_demo_record=item.is_demo,
+            sla_vs_prediction_note=(
+                "Lifecycle timestamps track UTC state transitions for future T00-T14 "
+                "research; demo records have is_training_eligible=false and SLA policy "
+                "deadlines stay strictly separate."
+            ),
+            events=self._repo.get_lifecycle_events(item.grievance_id),
+        )
+
+    def update_dynamic_fields(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        grievance_id: str,
+        payload: DynamicFieldValuesUpdateRequest,
+        request_id: str,
+    ) -> GrievanceDetail:
+        item = self._require_existing(grievance_id)
+        authorize_case_mutation(
+            actor=actor,
+            grievance=item,
+            audit_log=self._audit_log,
+            request_id=request_id,
+        )
+
+        if payload.expected_version is not None and payload.expected_version != item.version:
+            raise AppError(
+                status_code=409,
+                code="VERSION_CONFLICT",
+                title="Case Modified Concurrently",
+                message=(
+                    "The grievance was updated by another request. Refresh before retrying."
+                ),
+            )
+
+        resolved_cfg, _, _ = self._registry.resolve_case_config(
+            explicit_config_id=item.config_id,
+            domain_id=item.domain_id,
+            category_id=item.category_id,
+            workspace_id=item.workspace_id,
+            is_restricted=item.is_restricted,
+        )
+        merged_values = self._registry.validate_and_extract_editable_fields(
+            config=resolved_cfg,
+            actor=actor,
+            submitted_values=payload.values,
+            current_values=item.dynamic_fields,
+        )
+        now = datetime.now(UTC)
+        changed_keys = sorted(payload.values.keys())
+        timeline_event = CaseTimelineEvent(
+            event_id=build_timeline_event_id(),
+            grievance_id=item.grievance_id,
+            event_type="DYNAMIC_FIELDS_UPDATED",
+            title="Case telemetry fields updated",
+            description=f"Updated schema fields: {', '.join(changed_keys) or 'none'}.",
+            actor_id=actor.actor_id,
+            actor_name=actor.display_name,
+            actor_role=actor.roles[0] if actor.roles else actor.role_label,
+            created_at=now,
+            metadata={"updated_fields": ",".join(changed_keys)},
+        )
+        try:
+            updated_item = self._repo.update_dynamic_fields(
+                grievance_id=item.grievance_id,
+                dynamic_fields=merged_values,
+                updated_at=now,
+                event=timeline_event,
+                expected_version=payload.expected_version,
+            )
+        except VersionConflictError as exc:
+            raise AppError(
+                status_code=409,
+                code="VERSION_CONFLICT",
+                title="Case Modified Concurrently",
+                message=(
+                    "The grievance was updated by another request. Refresh before retrying."
+                ),
+            ) from exc
+        self._audit_log.record(
+            event_type="DYNAMIC_FIELDS_UPDATED",
+            actor_id=actor.actor_id,
+            persona_id=actor.persona_id,
+            target_resource=f"grievance:{item.grievance_id}",
+            outcome="SUCCESS",
+            reason_code="VALIDATED_DYNAMIC_FIELDS_SAVED",
+            request_id=request_id,
+        )
+        return self._to_detail(actor, updated_item)
 
     def update_grievance_status(
         self,
@@ -338,12 +537,47 @@ class GrievanceService:
                 "persona_id": actor.persona_id,
             },
         )
-        updated_item = self._repo.update_status(
-            grievance_id=item.grievance_id,
-            new_status=payload.new_status,
-            updated_at=now,
-            event=timeline_event,
+        event_kind = (
+            "RESOLUTION_PROPOSED"
+            if payload.new_status == "RESOLVED"
+            else "VERIFIED_CLOSURE"
+            if payload.new_status == "CLOSED"
+            else "REOPENED"
+            if payload.new_status == "REOPENED"
+            else "STATUS_TRANSITION"
         )
+        lifecycle_event = GrievanceLifecycleEventRecord(
+            lifecycle_event_id=build_lifecycle_event_id(),
+            grievance_id=item.grievance_id,
+            event_kind=event_kind,
+            case_status_at_observation=payload.new_status,
+            workflow_stage_id=item.workflow_stage_id,
+            occurred_at=now,
+            observed_at=now,
+            actor_id=actor.actor_id,
+            actor_role=actor.roles[0] if actor.roles else actor.role_label,
+            provenance="DEMO_SIMULATION" if item.is_demo else "OPERATIONAL",
+            is_training_eligible=not item.is_demo,
+            notes=reason_clean,
+        )
+        try:
+            updated_item = self._repo.update_status(
+                grievance_id=item.grievance_id,
+                new_status=payload.new_status,
+                updated_at=now,
+                event=timeline_event,
+                lifecycle_event=lifecycle_event,
+                expected_version=payload.expected_version,
+            )
+        except VersionConflictError as exc:
+            raise AppError(
+                status_code=409,
+                code="VERSION_CONFLICT",
+                title="Case Modified Concurrently",
+                message=(
+                    "The grievance was updated by another request. Refresh before retrying."
+                ),
+            ) from exc
         audit_entry = self._audit_log.record(
             event_type="STATUS_CHANGED",
             actor_id=actor.actor_id,

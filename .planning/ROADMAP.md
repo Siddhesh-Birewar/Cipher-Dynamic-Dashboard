@@ -11,8 +11,8 @@ CIPHER delivers one unified multi-domain grievance intelligence application with
 - [x] **Phase 02: D02 — Shared UI Design System** - Establish Tailwind + shadcn/ui design tokens, accessible typography, status/priority/emergency badges, layout primitives, and component gallery.
 - [x] **Phase 03: D03 — Frontend and Backend Foundation** - Scaffold React/Vite/TS strict frontend, FastAPI/SQLAlchemy/Alembic backend, standard PostgreSQL + JSONB Docker Compose, structured logging, centralized error handling, and CI checks.
 - [x] **Phase 04: D04 — Authentication, Navigation and Mock Services** - Implement auth boundaries, RBAC/ABAC route & API guards, shared navigation with filter-preserving return routing, and explicitly fictional mock fixtures.
-- [ ] **Phase 05: D05 — Shared Schemas and Dynamic Configuration Engine** - Implement core + JSONB extension models, OpenAPI -> TypeScript type generation, schema/widget/workflow/action config resolvers, and dynamic rendering engine.
-- [ ] **Phase 06: D06 — Foundation Acceptance Testing and Release to main** - End-to-end foundation verification, merge `feature/dashboard-foundation` into `main`, tag milestone, and unblock `feature/admin-dashboard` and `feature/case-dashboard`.
+- [x] **Phase 05: D05 — Shared Schemas and Dynamic Configuration Engine** - Implement core + JSONB extension models, OpenAPI -> TypeScript type generation, schema/widget/workflow/action config resolvers, and dynamic rendering engine.
+- [x] **Phase 06: D06 — Foundation Verification, Hardening and Release Preparation** - End-to-end acceptance verification on `feature/dashboard-foundation`, parity/concurrency/a11y/bundle hardening, developer handover (`v0.1.0-foundation`), and PR preparation targeting `main` (merge pending user approval).
 - [ ] **Phase 07A: D07-A — Administrator Dashboard Development** - Build department-level queues, multi-criteria filtering, emergency highlighting, officer assignments, analytics, SLA queue monitoring, and case navigation (teammate-owned on `feature/admin-dashboard`).
 - [ ] **Phase 07B: D07-B — Individual Case Intelligence Dashboard Development** - Build core Individual Case Intelligence modules (`M01`–`M06`, `M12`, `M13`, `M15`, `M16`, `M18`, `M19`, `M22`) on `feature/case-dashboard` with full schema-driven case header, complainant masking, dynamic fields, priority intelligence, workflow, actions, timeline, and audit trail.
 - [ ] **Phase 08: D08 — Advanced Dynamic Rendering, Workflows, Persistence, Intelligence, Prediction, Synchronization and Security** - Deliver evidence OCR/media (`M07`), geospatial intelligence (`M08`), historical memory & duplicate detection (`M09`–`M10`), AI recommendations (`M14`), analytics & redacted PDF exports (`M20`–`M21`), live prediction API integration (`M11` + `T13`), SSE cross-dashboard synchronization, and security hardening.
@@ -72,16 +72,16 @@ CIPHER delivers one unified multi-domain grievance intelligence application with
 **Success Criteria** (what must be TRUE):
   1. TypeScript API types regenerate deterministically from FastAPI OpenAPI without manual edits.
   2. Dynamic form/card/widget engine renders domain-specific fields and ambiguous/unknown fallback configs safely.
-**Plans**: TBD
+**Plans**: 1 plan (`05-01-PLAN.md`) complete in this session (`05-01-SUMMARY.md`).
 
-### Phase 06: D06 — Foundation Acceptance Testing and Release to main
-**Goal**: Verify all shared foundation acceptance gates via Playwright/Pytest/Vitest, merge `feature/dashboard-foundation` into `main`, tag the release, and enable parallel D07-A / D07-B development.
+### Phase 06: D06 — Foundation Verification, Hardening and Release Preparation
+**Goal**: Verify all shared foundation acceptance gates via Pytest/Vitest/axe-core/fresh-install/browser tests, harden concurrency/parity/responsiveness/bundle-splitting, publish `docs/DEVELOPER_HANDOVER.md` & `docs/releases/FOUNDATION_V0.1.0.md`, and prepare PR from `feature/dashboard-foundation` to `main` (awaiting explicit release approval).
 **Depends on**: Phase 05 (D05)
-**Requirements**: `FOUND-21` (sync foundation contract), integration verification of `FOUND-01`–`FOUND-20`
+**Requirements**: `FOUND-21` (cache sync foundation), integration verification of `FOUND-01`–`FOUND-20`, `CASE-M05-01`–`06`, `CASE-M22-01`–`04`, `CASE-M22-06`
 **Success Criteria** (what must be TRUE):
-  1. All foundation unit, integration, contract-sync, and E2E smoke tests pass in CI.
-  2. `main` is tagged and both `feature/admin-dashboard` and `feature/case-dashboard` branch cleanly from `main`.
-**Plans**: TBD
+  1. All `34` backend tests (live PostgreSQL), `24` frontend tests (`axe-core` + evaluator parity), fresh install check, and live browser Scenarios 1–14 pass cleanly.
+  2. Handover docs, release notes, and PR preparation are complete on `feature/dashboard-foundation` ready for final merge approval to `main`.
+**Plans**: 1 plan (`06-01-PLAN.md`) complete in this session (`06-01-SUMMARY.md`).
 
 ### Phase 07A: D07-A — Administrator Dashboard Development
 **Goal**: Implement Dashboard A on `feature/admin-dashboard` using shared components, engine, and APIs.

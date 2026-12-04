@@ -5,6 +5,13 @@ from fastapi import APIRouter, Depends, Query, Request
 from app.core.authz import get_current_admin, get_request_id, require_csrf
 from app.core.errors import AppError
 from app.schemas.auth import AdministratorIdentity
+from app.schemas.config_engine import (
+    CaseDashboardDefinitionResponse,
+    DynamicFieldValuesUpdateRequest,
+    GrievanceLifecycleResponse,
+    ResolutionPredictionContract,
+    WorkspaceDashboardDefinitionResponse,
+)
 from app.schemas.grievance import (
     CaseTimelineResponse,
     DepartmentOverviewResponse,
@@ -37,6 +44,20 @@ def get_dashboard_overview(
 ) -> DepartmentOverviewResponse:
     service = _get_grievance_service(request)
     return service.get_overview(actor)
+
+
+@dashboard_router.get(
+    "/workspace-definition",
+    response_model=WorkspaceDashboardDefinitionResponse,
+    summary="Resolve authorized workspace metadata for Dashboard A",
+)
+def get_workspace_definition(
+    request: Request,
+    actor: Annotated[AdministratorIdentity, Depends(get_current_admin)],
+    workspace_id: str | None = Query(default=None, max_length=80),
+) -> WorkspaceDashboardDefinitionResponse:
+    service = _get_grievance_service(request)
+    return service.get_workspace_definition(actor=actor, workspace_id=workspace_id)
 
 
 @grievances_router.get(
@@ -102,6 +123,44 @@ def get_grievance_detail(
 
 
 @grievances_router.get(
+    "/{grievance_id}/dashboard-definition",
+    response_model=CaseDashboardDefinitionResponse,
+    summary="Resolve authorized dynamic dashboard definition for a grievance",
+)
+def get_case_dashboard_definition(
+    grievance_id: str,
+    request: Request,
+    actor: Annotated[AdministratorIdentity, Depends(get_current_admin)],
+) -> CaseDashboardDefinitionResponse:
+    service = _get_grievance_service(request)
+    return service.get_case_dashboard_definition(
+        actor=actor,
+        grievance_id=grievance_id,
+        request_id=get_request_id(request),
+    )
+
+
+@grievances_router.patch(
+    "/{grievance_id}/dynamic-fields",
+    response_model=GrievanceDetail,
+    summary="Update validated domain-specific dynamic fields (excludes protected attributes)",
+)
+def update_grievance_dynamic_fields(
+    grievance_id: str,
+    payload: DynamicFieldValuesUpdateRequest,
+    request: Request,
+    session: Annotated[SessionRecord, Depends(require_csrf)],
+) -> GrievanceDetail:
+    service = _get_grievance_service(request)
+    return service.update_dynamic_fields(
+        actor=session.identity,
+        grievance_id=grievance_id,
+        payload=payload,
+        request_id=get_request_id(request),
+    )
+
+
+@grievances_router.get(
     "/{grievance_id}/timeline",
     response_model=CaseTimelineResponse,
     summary="Retrieve workflow and security timeline events for an authorized grievance",
@@ -113,6 +172,42 @@ def get_grievance_timeline(
 ) -> CaseTimelineResponse:
     service = _get_grievance_service(request)
     return service.get_grievance_timeline(
+        actor=actor,
+        grievance_id=grievance_id,
+        request_id=get_request_id(request),
+    )
+
+
+@grievances_router.get(
+    "/{grievance_id}/resolution-prediction",
+    response_model=ResolutionPredictionContract,
+    summary="Retrieve resolution-time prediction availability contract (T00-T14)",
+)
+def get_resolution_prediction(
+    grievance_id: str,
+    request: Request,
+    actor: Annotated[AdministratorIdentity, Depends(get_current_admin)],
+) -> ResolutionPredictionContract:
+    service = _get_grievance_service(request)
+    return service.get_resolution_prediction(
+        actor=actor,
+        grievance_id=grievance_id,
+        request_id=get_request_id(request),
+    )
+
+
+@grievances_router.get(
+    "/{grievance_id}/lifecycle",
+    response_model=GrievanceLifecycleResponse,
+    summary="Retrieve point-in-time lifecycle observation history for a grievance",
+)
+def get_grievance_lifecycle(
+    grievance_id: str,
+    request: Request,
+    actor: Annotated[AdministratorIdentity, Depends(get_current_admin)],
+) -> GrievanceLifecycleResponse:
+    service = _get_grievance_service(request)
+    return service.get_lifecycle_history(
         actor=actor,
         grievance_id=grievance_id,
         request_id=get_request_id(request),

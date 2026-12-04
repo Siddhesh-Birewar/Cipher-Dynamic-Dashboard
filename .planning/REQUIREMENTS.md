@@ -51,12 +51,12 @@
 - [ ] **CASE-M04-06**: Support officer correction of AI-generated information
 
 ### M05 — Dynamic Domain-Specific Information (6 features)
-- [ ] **CASE-M05-01**: Automatic selection of case fields based on domain
-- [ ] **CASE-M05-02**: Render category-specific information cards
-- [ ] **CASE-M05-03**: Render conditional fields based on case details
-- [ ] **CASE-M05-04**: Distinguish required and optional information
-- [ ] **CASE-M05-05**: Enforce domain-specific input validation
-- [ ] **CASE-M05-06**: Support unknown or ambiguous classifications (generic fallback)
+- [x] **CASE-M05-01**: Automatic selection of case fields based on domain
+- [x] **CASE-M05-02**: Render category-specific information cards
+- [x] **CASE-M05-03**: Render conditional fields based on case details
+- [x] **CASE-M05-04**: Distinguish required and optional information
+- [x] **CASE-M05-05**: Enforce domain-specific input validation
+- [x] **CASE-M05-06**: Support unknown or ambiguous classifications (generic fallback)
 
 ### M06 — Priority and Severity Intelligence (7 features)
 - [ ] **CASE-M06-01**: Display priority level
@@ -209,24 +209,24 @@
 - [x] **FOUND-01**: Shared frontend and backend project structure
 - [x] **FOUND-02**: Common design tokens and reusable UI components
 - [x] **FOUND-03**: Shared navigation and layouts
-- [ ] **FOUND-04**: Administrator authentication *(In Progress: isolated dev cookie+CSRF auth & fail-closed prod boundary complete in D04; production OIDC/JWT in D05+)*
-- [ ] **FOUND-05**: Domain and department-based authorization *(In Progress: RBAC+ABAC policy & restricted `404` masking verified over D04 mock store; DB persistence enforcement in D05+)*
+- [ ] **FOUND-04**: Administrator authentication *(In Progress: isolated dev cookie+CSRF auth & fail-closed prod boundary complete in D04; production OIDC/JWT pending)*
+- [ ] **FOUND-05**: Domain and department-based authorization *(In Progress: RBAC+ABAC policy & restricted `404` masking pushed down to PostgreSQL SQL queries in D05; production identity claims pending)*
 - [x] **FOUND-06**: Protected routes
-- [ ] **FOUND-07**: Shared grievance schemas
-- [ ] **FOUND-08**: Common priority and status definitions
-- [ ] **FOUND-09**: Common grievance lifecycle
-- [ ] **FOUND-10**: Shared API contracts
+- [x] **FOUND-07**: Shared grievance schemas
+- [x] **FOUND-08**: Common priority and status definitions
+- [x] **FOUND-09**: Common grievance lifecycle
+- [x] **FOUND-10**: Shared API contracts
 - [x] **FOUND-11**: Mock services using explicitly fictional fixtures
-- [ ] **FOUND-12**: Shared database schema
+- [ ] **FOUND-12**: Shared database schema *(In Progress: `D05` promotes 6 core PostgreSQL+JSONB tables & Alembic `0002`; remaining D07/D08 domain tables deferred)*
 - [x] **FOUND-13**: Database migration discipline
-- [ ] **FOUND-14**: Shared TypeScript API types
+- [x] **FOUND-14**: Shared TypeScript API types
 - [x] **FOUND-15**: Centralized API client
 - [x] **FOUND-16**: Centralized error handling
 - [x] **FOUND-17**: Structured logging
 - [x] **FOUND-18**: Automated testing
 - [x] **FOUND-19**: Installation and contribution documentation
 - [x] **FOUND-20**: Return navigation preserving queue filters
-- [ ] **FOUND-21**: Synchronization of grievance changes across both dashboards
+- [ ] **FOUND-21**: Synchronization of grievance changes across both dashboards *(Foundation Available / In Progress: shared TanStack Query cache invalidation + persisted PG writes complete; SSE push stream deferred to `D08`)*
 
 ---
 
@@ -272,24 +272,26 @@
 | Requirement Range | Count | Target Phase(s) | Target Test / Verification Suite | Current Status |
 |---|---|---|---|---|
 | `FOUND-01`, `FOUND-13`, `FOUND-16`, `FOUND-17`, `FOUND-18`, `FOUND-19` | 6 | `D03` | `backend/tests/test_foundation.py`, `test_database_and_migrations.py`, `frontend/tests/api-client-and-health.test.tsx`, `.github/workflows/ci.yml` | Complete (`D03`) |
-| `FOUND-12` | 1 | `D03` (baseline), `D05` (full schema) | `backend/alembic/versions/0001_baseline_foundation.py`, `backend/tests/test_database_and_migrations.py` | In Progress (`D03` baseline) |
+| `FOUND-12` | 1 | `D03` (baseline), `D05` (core PG), `D07`/`D08` (extensions) | `backend/alembic/versions/0002_core_grievance_persistence.py`, `backend/tests/test_postgres_persistence.py` | In Progress (`D05` 6 core tables active; D07/D08 extensions deferred) |
 | `FOUND-02` | 1 | `D02` | `frontend/tests/grievance-badges.test.tsx`, `states-and-cards.test.tsx`, `navigation-and-dialogs.test.tsx` | Complete (`D02`) |
 | `FOUND-03`, `FOUND-06`, `FOUND-11`, `FOUND-15`, `FOUND-20` | 5 | `D04` | `backend/tests/test_auth_and_authz.py`, `backend/tests/test_grievance_api.py`, `frontend/tests/auth-and-dashboards.test.tsx` | Complete (`D04`) |
-| `FOUND-04`, `FOUND-05` | 2 | `D04` (dev auth + mock policy), `D05+` (prod auth + DB policy) | `backend/tests/test_auth_and_authz.py`, `frontend/tests/auth-and-dashboards.test.tsx` | In Progress (`D04` dev/mock complete; prod/DB deferred) |
-| `FOUND-07`, `FOUND-08`, `FOUND-09`, `FOUND-10`, `FOUND-14` | 5 | `D05` (contracts in `D01`; D04 OpenAPI->TS sync active) | `tests/backend/test_schemas.py`, `scripts/generate_api_types.sh` | Pending (`D05`) |
-| `FOUND-21` | 1 | `D06` (contract), `D08` (SSE) | `tests/backend/test_sse_sync.py`, `tests/e2e/cross-dashboard-sync.spec.ts` | Pending (`D06`/`D08`) |
-| `ADMIN-01`..`ADMIN-07` | 7 | `D07-A` | `tests/frontend/admin-dashboard.test.tsx`, `tests/e2e/admin-queue.spec.ts` | Pending (`D07-A`) |
-| `CASE-M05-01`..`CASE-M05-06` | 6 | `D05` | `tests/frontend/dynamic-fields.test.tsx`, `tests/backend/test_config_resolver.py` | Pending (`D05`) |
-| `CASE-M22-03`, `CASE-M22-04`, `CASE-M22-06` | 3 | `D02` | `frontend/tests/states-and-cards.test.tsx`, `navigation-and-dialogs.test.tsx` + live browser checks | Complete (`D02`) |
+| `FOUND-04`, `FOUND-05` | 2 | `D04` (dev auth + mock policy), `D05` (DB SQL pushdown), `D08` (prod OIDC) | `backend/tests/test_auth_and_authz.py`, `backend/tests/test_postgres_persistence.py`, `frontend/tests/auth-and-dashboards.test.tsx` | In Progress (`D04`+`D05` dev/PG policy complete; prod OIDC deferred) |
+| `FOUND-07`, `FOUND-08`, `FOUND-09`, `FOUND-10`, `FOUND-14` | 5 | `D05` | `backend/tests/test_config_engine.py`, `backend/tests/test_postgres_persistence.py`, `scripts/generate_api_types.sh` | Complete (`D05`) |
+| `FOUND-01`..`21`, `CASE-M05-01`..`06`, `CASE-M22-01`..`04`, `CASE-M22-06` (`D01`–`D06` Acceptance) | 28 | `D06` | `backend/tests/test_d06_acceptance.py`, `frontend/tests/d06-acceptance.test.tsx`, `shared/test-vectors/condition-evaluator-parity.json`, isolated fresh install, live browser Scenarios 1–14 | Audited: `24` Fully Implemented, `3` Foundation Available (`FOUND-04`, `FOUND-05`, `FOUND-12`), `1` Deferred/Partial (`FOUND-21` SSE) |
+| `ADMIN-01`..`ADMIN-07` | 7 | `D07-A` | `tests/frontend/admin-dashboard.test.tsx`, `tests/e2e/admin-queue.spec.ts` | Deferred (`D07-A`; basic shell queue active at `/dashboard/admin`, full filtering/assignments/analytics/SLA monitors pending `D07-A`) |
+| `CASE-M05-01`..`CASE-M05-06` | 6 | `D05`–`D06` | `frontend/tests/dynamic-engine.test.tsx`, `frontend/tests/d06-acceptance.test.tsx`, `backend/tests/test_config_engine.py`, `backend/tests/test_d06_acceptance.py` | Complete (`D05` + `D06` Scenario G & parity verified) |
+| `CASE-M22-03`, `CASE-M22-04`, `CASE-M22-06` | 3 | `D02` + `D06` | `frontend/tests/states-and-cards.test.tsx`, `navigation-and-dialogs.test.tsx`, `d06-acceptance.test.tsx` (`axe-core`) | Complete (`D02` + `D06` responsive & structural audit) |
 | `CASE-M22-01`, `CASE-M22-02` | 2 | `D04` | `backend/tests/test_auth_and_authz.py`, `backend/tests/test_grievance_api.py`, `frontend/tests/auth-and-dashboards.test.tsx` | Complete (`D04`) |
-| `CASE-M01-01`..`08`, `M02-01`..`06`, `M03-01`..`06`, `M04-01`..`06`, `M06-01`..`07`, `M12-01`..`07`, `M13-01`..`06`, `M15-01`..`06`, `M16-01`..`07`, `M17-01`..`06`, `M18-01`..`08`, `M19-01`..`06`, `M22-05`, `M22-07`, `M22-08` | 83 | `D07-B` | `tests/frontend/case-dashboard/*.test.tsx`, `tests/backend/test_case_workflows.py`, `tests/e2e/case-intel.spec.ts` | Pending (`D07-B`) |
-| `CASE-M07-01`..`07`, `M08-01`..`06`, `M09-01`..`07`, `M10-01`..`06`, `M11-01`..`06`, `M14-01`..`07`, `M20-01`..`05`, `M21-01`..`05` | 48 | `D08` (prediction also `T13`) | `tests/backend/test_evidence.py`, `test_intelligence.py`, `test_exports.py`, `test_prediction_api.py`, `tests/e2e/case-advanced.spec.ts` | Pending (`D08`) |
+| `CASE-M01-01`..`08`, `M02-01`..`06`, `M03-01`..`06`, `M04-01`..`06`, `M06-01`..`07`, `M12-01`..`07`, `M13-01`..`06`, `M15-01`..`06`, `M16-01`..`07`, `M17-01`..`06`, `M18-01`..`08`, `M19-01`..`06`, `M22-05`, `M22-07`, `M22-08` | 83 | `D07-B` | `tests/frontend/case-dashboard/*.test.tsx`, `tests/backend/test_case_workflows.py`, `tests/e2e/case-intel.spec.ts` | Pending (`D07-B`; basic header/timeline/workflow/SLA shell placeholders only) |
+| `CASE-M07-01`..`07`, `M08-01`..`06`, `M09-01`..`07`, `M10-01`..`06`, `M11-01`..`06`, `M14-01`..`07`, `M20-01`..`05`, `M21-01`..`05` | 48 | `D08` (prediction also `T13`) | `tests/backend/test_evidence.py`, `test_intelligence.py`, `test_exports.py`, `test_prediction_api.py`, `tests/e2e/case-advanced.spec.ts` | Pending (`D08`; `CASE_WIDGET_*` placeholder cards & honest `UNAVAILABLE` prediction contract active) |
 
-**Coverage Summary:**
-- Approved requirements total: **170** (`142` Case Dashboard + `21` Shared Foundation + `7` Admin Dashboard)
-- Mapped to phases & target test suites: **170**
-- Unmapped approved requirements: **0**
+**D06 Maturity Breakdown Across All 170 Approved + 15 Proposed Requirements:**
+- **Fully Implemented (`28`)**: `17` `FOUND-*` (`01`–`03`, `06`–`11`, `13`–`20`) + `6` `CASE-M05-01`..`06` + `5` `CASE-M22-01`..`04`, `06`.
+- **Partially Implemented / Foundation Available (`4`)**: `FOUND-04` (dev auth complete, prod OIDC deferred), `FOUND-05` (PG/dev RBAC+ABAC complete, prod OIDC claims deferred), `FOUND-12` (`6` core tables complete, `20` deferred), `FOUND-21` (query cache sync complete, SSE stream deferred).
+- **Placeholder Only / Deferred (`138`)**: `ADMIN-01`–`07` (`7`) + `131` remaining `CASE-*` (`M01`–`M04`, `M06`–`M21`, `M22-05/07/08`).
+- **Pending Approval (`15`)**: `PROP-01`–`PROP-15` (unchanged).
+- **Unmapped approved requirements:** **0**
 
 ---
 *Requirements defined: 2026-12-04*
-*Last updated: 2026-12-04 after D04 execution*
+*Last updated: 2026-12-05 after D06 foundation acceptance audit*

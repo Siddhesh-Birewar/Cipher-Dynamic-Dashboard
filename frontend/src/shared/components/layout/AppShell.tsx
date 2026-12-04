@@ -119,7 +119,7 @@ export function Sidebar({
                           <>
                             <span className="min-w-0 flex-1 truncate">{item.label}</span>
                             {item.badge ? (
-                              <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--cipher-text-secondary)]">
+                              <span className="shrink-0 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--cipher-text-secondary)]">
                                 {item.badge}
                               </span>
                             ) : null}
@@ -162,6 +162,11 @@ export function Sidebar({
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
+          onKeyDown={(evt) => {
+            if (evt.key === 'Escape') {
+              onCloseMobile();
+            }
+          }}
           className="fixed inset-0 z-[var(--cipher-z-modal)] flex lg:hidden"
         >
           <div
@@ -209,15 +214,18 @@ export function TopNavigation({
           onClick={onOpenMobileNav}
           className="lg:hidden"
         />
-        <span className="truncate text-sm font-semibold text-[var(--cipher-text-primary)]">
+        <span
+          title={workspaceLabel}
+          className="truncate text-sm font-semibold text-[var(--cipher-text-primary)]"
+        >
           {workspaceLabel}
         </span>
-        <span className="hidden rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-warning)]/45 bg-[var(--cipher-warning-subtle)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--cipher-warning)] sm:inline-flex">
+        <span className="hidden shrink-0 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-warning)]/45 bg-[var(--cipher-warning-subtle)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--cipher-warning)] sm:inline-flex">
           {environmentTag}
         </span>
       </div>
 
-      <div className="flex items-center gap-2.5">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
         {rightSlot}
         <NotificationPanelShell items={notifications} />
         <ProfileMenuShell

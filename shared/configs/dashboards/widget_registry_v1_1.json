@@ -1,0 +1,127 @@
+{
+  "version": "1.1.0",
+  "extends": "1.0.0",
+  "security_policy": "Allowlisted widget identifiers and backend_query_id values only. No executable code or raw SQL.",
+  "case_widgets": [
+    {
+      "widget_id": "CASE_WIDGET_HEADER",
+      "title": "Case Header & Jurisdiction Routing",
+      "widget_type": "CASE_HEADER",
+      "implementation_status": "IMPLEMENTED",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "required_permissions": ["can_view_cases"],
+      "empty_state_message": "Case header unavailable."
+    },
+    {
+      "widget_id": "CASE_WIDGET_PRIORITY_STATUS",
+      "title": "Priority, Severity & Status Strip",
+      "widget_type": "PRIORITY_STATUS_STRIP",
+      "implementation_status": "IMPLEMENTED",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "required_permissions": ["can_view_cases"],
+      "empty_state_message": "Classification badges unavailable."
+    },
+    {
+      "widget_id": "CASE_WIDGET_ASSIGNMENT",
+      "title": "Department & Officer Assignment",
+      "widget_type": "ASSIGNMENT_PANEL",
+      "implementation_status": "IMPLEMENTED",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "required_permissions": ["can_view_cases"],
+      "empty_state_message": "Unassigned intake record."
+    },
+    {
+      "widget_id": "CASE_WIDGET_ORIGINAL_SUMMARY",
+      "title": "Case Summary & Intake Context",
+      "widget_type": "ORIGINAL_GRIEVANCE_SUMMARY",
+      "implementation_status": "IMPLEMENTED",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "required_permissions": ["can_view_cases"],
+      "empty_state_message": "No summary recorded."
+    },
+    {
+      "widget_id": "CASE_WIDGET_KEY_VALUE",
+      "title": "Domain Telemetry Details",
+      "widget_type": "KEY_VALUE_DETAILS",
+      "implementation_status": "IMPLEMENTED",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "required_permissions": ["can_view_cases"],
+      "empty_state_message": "No domain fields recorded."
+    },
+    {
+      "widget_id": "CASE_WIDGET_WORKFLOW_PROGRESS",
+      "title": "Domain Workflow Progress",
+      "widget_type": "WORKFLOW_PROGRESS",
+      "implementation_status": "IMPLEMENTED",
+      "data_source_tier": "POLICY_CONFIG",
+      "enabled": true,
+      "required_permissions": ["can_view_cases"],
+      "empty_state_message": "No workflow stages configured."
+    },
+    {
+      "widget_id": "CASE_WIDGET_TIMELINE",
+      "title": "Case & Audit Timeline",
+      "widget_type": "TIMELINE_FEED",
+      "implementation_status": "IMPLEMENTED",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "required_permissions": ["can_view_cases"],
+      "empty_state_message": "No timeline events recorded yet."
+    },
+    {
+      "widget_id": "CASE_WIDGET_SLA_STATUS",
+      "title": "SLA Deadline & Policy Status",
+      "widget_type": "SLA_AVAILABILITY",
+      "implementation_status": "IMPLEMENTED",
+      "data_source_tier": "POLICY_CONFIG",
+      "enabled": true,
+      "required_permissions": ["can_view_cases"],
+      "empty_state_message": "No SLA timer attached."
+    },
+    {
+      "widget_id": "CASE_WIDGET_EVIDENCE_VAULT",
+      "title": "Evidence Vault Status (D08 Placeholder)",
+      "widget_type": "EVIDENCE_PLACEHOLDER",
+      "implementation_status": "PLACEHOLDER",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "required_permissions": ["can_view_cases"],
+      "empty_state_message": "Evidence file upload, OCR, and signed preview arrive in D08."
+    },
+    {
+      "widget_id": "CASE_WIDGET_HISTORICAL_SIMILAR",
+      "title": "Historical Case Memory (Disabled Pending Privacy Eval)",
+      "widget_type": "HISTORICAL_CASE_AVAILABILITY",
+      "implementation_status": "UNAVAILABLE",
+      "data_source_tier": "TRAINING_CORPUS_BASELINE",
+      "enabled": false,
+      "required_permissions": ["can_view_cases"],
+      "empty_state_message": "Similar historical retrieval is disabled pending privacy & pgvector integration (D08)."
+    },
+    {
+      "widget_id": "CASE_WIDGET_PREDICTION",
+      "title": "Resolution Time Prediction (M11)",
+      "widget_type": "PREDICTION_AVAILABILITY",
+      "implementation_status": "UNAVAILABLE",
+      "data_source_tier": "POLICY_CONFIG",
+      "enabled": false,
+      "required_permissions": ["can_view_cases"],
+      "empty_state_message": "Empirical resolution-time prediction is unavailable until validated lifecycle datasets exist (T00-T14)."
+    },
+    {
+      "widget_id": "CASE_WIDGET_RESTRICTED_NOTICE",
+      "title": "Restricted Cell Clearance & Zero-Export Policy",
+      "widget_type": "RESTRICTED_NOTICE",
+      "implementation_status": "IMPLEMENTED",
+      "data_source_tier": "POLICY_CONFIG",
+      "enabled": true,
+      "required_permissions": ["can_view_sensitive_fields"],
+      "empty_state_message": "Restricted clearance active."
+    }
+  ]
+}

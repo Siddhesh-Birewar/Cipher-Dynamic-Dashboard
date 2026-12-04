@@ -1,0 +1,308 @@
+import type { ComponentType } from 'react';
+import { Lock, ShieldAlert } from 'lucide-react';
+import type { GrievanceDetail } from '@/shared/api';
+import { InformationCard, KeyValueList } from '@/shared/components/data-display';
+import { UnavailableState } from '@/shared/components/feedback';
+import {
+  AssignmentIndicator,
+  CaseReference,
+  DomainBadge,
+  EmergencyIndicator,
+  PredictionAvailabilityIndicator,
+  PriorityBadge,
+  SeverityBadge,
+  SLAIndicator,
+  StatusBadge,
+  TimelineItem,
+} from '@/shared/components/grievance';
+import { WorkflowRenderer } from '../workflows';
+import type {
+  AuthorizedWidgetDescriptor,
+  AuthorizedWorkflowRepresentation,
+  ResolutionPredictionContract,
+} from '../types';
+
+export interface WidgetRenderContext {
+  widget: AuthorizedWidgetDescriptor;
+  grievance: GrievanceDetail;
+  workflow?: AuthorizedWorkflowRepresentation;
+  prediction?: ResolutionPredictionContract | null;
+}
+
+export type RegisteredWidgetComponent = ComponentType<WidgetRenderContext>;
+
+function formatSlaLabel(grievance: GrievanceDetail): string {
+  if (grievance.sla_state === 'BREACHED' || grievance.sla_remaining_hours < 0) {
+    return `Breached (${String(Math.abs(grievance.sla_remaining_hours))}h overdue)`;
+  }
+  return `${String(grievance.sla_remaining_hours)}h remaining`;
+}
+
+function formatUnknownValue(val: unknown): string {
+  if (val === null || val === undefined) return 'Not provided';
+  if (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') {
+    return String(val);
+  }
+  return JSON.stringify(val);
+}
+
+export function CaseHeaderWidget({ widget, grievance }: WidgetRenderContext) {
+  return (
+    <InformationCard
+      title={widget.title}
+      description={`Schema config: ${grievance.config_id ?? 'Fallback'}`}
+      headerAction={
+        <AssignmentIndicator
+          department={grievance.department_id}
+          officerName={grievance.assigned_officer_name}
+        />
+      }
+    >
+      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--cipher-border)] pb-3">
+        <CaseReference
+          trackingCode={grievance.case_reference}
+          internalId={grievance.workspace_id}
+        />
+        <DomainBadge domain={grievance.domain_id} subdomain={grievance.category_label} />
+        <PriorityBadge priority={grievance.priority} />
+        <SeverityBadge severity={grievance.severity} />
+        {grievance.is_emergency ? <EmergencyIndicator active label="Emergency" /> : null}
+        <StatusBadge status={grievance.status} compact />
+      </div>
+      <KeyValueList
+        className="mt-3"
+        items={[
+          {
+            label: 'Jurisdiction',
+            value: `${grievance.jurisdiction_label} (${grievance.jurisdiction_id})`,
+          },
+          { label: 'Intake Channel', value: grievance.intake_channel },
+          { label: 'Submitted At (UTC)', value: grievance.submitted_at, mono: true },
+          { label: 'Last Updated (UTC)', value: grievance.updated_at, mono: true },
+          { label: 'Masked Citizen Contact', value: grievance.citizen_contact_masked },
+          { label: 'Incident Location', value: grievance.incident_location_label },
+        ]}
+      />
+    </InformationCard>
+  );
+}
+
+export function PriorityStatusStripWidget({ widget, grievance }: WidgetRenderContext) {
+  return (
+    <InformationCard
+      title={widget.title}
+      description={`Classification Status: ${grievance.classification_status}`}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <PriorityBadge priority={grievance.priority} />
+        <SeverityBadge severity={grievance.severity} />
+        <StatusBadge status={grievance.status} />
+        <SLAIndicator
+          state={grievance.sla_state}
+          remainingLabel={formatSlaLabel(grievance)}
+        />
+      </div>
+    </InformationCard>
+  );
+}
+
+export function AssignmentWidget({ widget, grievance }: WidgetRenderContext) {
+  return (
+    <InformationCard title={widget.title}>
+      <AssignmentIndicator
+        department={grievance.department_id}
+        officerName={grievance.assigned_officer_name}
+      />
+    </InformationCard>
+  );
+}
+
+export function OriginalSummaryWidget({ widget, grievance }: WidgetRenderContext) {
+  return (
+    <InformationCard
+      title={widget.title}
+      description={
+        grievance.classification_confidence_note ?? 'Sanitized intake narrative.'
+      }
+    >
+      <p className="text-sm text-[var(--cipher-text-primary)]">{grievance.summary}</p>
+      {grievance.optional_fields_notes ? (
+        <p className="mt-2 text-xs text-[var(--cipher-text-secondary)]">
+          Note: {grievance.optional_fields_notes}
+        </p>
+      ) : null}
+    </InformationCard>
+  );
+}
+
+export function FinancialKpiWidget({ widget, grievance }: WidgetRenderContext) {
+  const fields = (grievance.dynamic_fields ?? {}) as Record<string, unknown>;
+  const reported =
+    typeof fields.reported_loss_inr === 'number'
+      ? `INR ${fields.reported_loss_inr.toLocaleString('en-IN')}`
+      : 'Not provided';
+  const recovered =
+    typeof fields.verified_recovered_inr === 'number'
+      ? `INR ${fields.verified_recovered_inr.toLocaleString('en-IN')}`
+      : 'Not provided (Officer Verified Only)';
+
+  return (
+    <InformationCard
+      title={widget.title}
+      description="Reported citizen figures remain separated from officer-verified hold amounts."
+    >
+      <KeyValueList
+        items={[
+          { label: 'Citizen-Reported Loss', value: reported, mono: true },
+          { label: 'Officer-Verified Recovery', value: recovered, mono: true },
+        ]}
+      />
+    </InformationCard>
+  );
+}
+
+export function SlaAvailabilityWidget({ widget, grievance }: WidgetRenderContext) {
+  return (
+    <InformationCard
+      title={widget.title}
+      description="Deterministic policy SLA deadline (kept strictly separate from statistical estimates)."
+    >
+      <SLAIndicator
+        state={grievance.sla_state}
+        remainingLabel={formatSlaLabel(grievance)}
+      />
+    </InformationCard>
+  );
+}
+
+export function WorkflowProgressWidget({ widget, workflow }: WidgetRenderContext) {
+  if (!workflow) {
+    return (
+      <UnavailableState
+        title={widget.title}
+        badgeText="No Workflow"
+        reason={widget.empty_state_message}
+      />
+    );
+  }
+  return (
+    <InformationCard title={widget.title} description={workflow.display_name}>
+      <WorkflowRenderer workflow={workflow} />
+    </InformationCard>
+  );
+}
+
+export function TimelineFeedWidget({ widget, grievance }: WidgetRenderContext) {
+  const events = grievance.recent_timeline ?? [];
+  return (
+    <InformationCard
+      title={widget.title}
+      description="Durable case timeline & mutation history"
+    >
+      {events.length === 0 ? (
+        <p className="text-xs text-[var(--cipher-text-secondary)]">
+          {widget.empty_state_message}
+        </p>
+      ) : (
+        <ol className="space-y-1">
+          {events.map((evt, index) => (
+            <TimelineItem
+              key={evt.event_id}
+              title={evt.title}
+              timestamp={evt.created_at}
+              actor={`${evt.actor_name} (${evt.actor_role})`}
+              detail={evt.description}
+              isLast={index === events.length - 1}
+            />
+          ))}
+        </ol>
+      )}
+    </InformationCard>
+  );
+}
+
+export function EvidencePlaceholderWidget({ widget, grievance }: WidgetRenderContext) {
+  return (
+    <InformationCard title={widget.title}>
+      <UnavailableState
+        title={`${String(grievance.evidence_count)} Evidence Attachment Reference(s)`}
+        badgeText="D08 Placeholder"
+        reason={widget.empty_state_message}
+      />
+    </InformationCard>
+  );
+}
+
+export function PredictionAvailabilityWidget({
+  widget,
+  grievance,
+  prediction,
+}: WidgetRenderContext) {
+  const contract = prediction ?? grievance.prediction_contract;
+  const reason = contract?.unavailable_reason ?? grievance.prediction_status.reason;
+  const badge = contract?.availability_status ?? grievance.prediction_status.status;
+
+  return (
+    <InformationCard
+      title={widget.title}
+      headerAction={<PredictionAvailabilityIndicator availability="UNAVAILABLE" />}
+    >
+      <UnavailableState
+        title="Empirical Resolution Prediction Unavailable"
+        badgeText={badge}
+        reason={reason}
+      />
+    </InformationCard>
+  );
+}
+
+export function RestrictedNoticeWidget({ widget }: WidgetRenderContext) {
+  return (
+    <InformationCard
+      title={widget.title}
+      headerAction={
+        <span className="inline-flex items-center gap-1 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-critical)]/45 bg-[var(--cipher-critical-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cipher-critical)]">
+          <Lock className="h-3 w-3" aria-hidden="true" />
+          Restricted Clearance
+        </span>
+      }
+    >
+      <div className="flex items-start gap-2 text-xs text-[var(--cipher-text-secondary)]">
+        <ShieldAlert
+          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cipher-critical)]"
+          aria-hidden="true"
+        />
+        <span>
+          This record belongs to a restricted special-cell workspace. Public exports,
+          automated inference without human verification, and unauthorized media previews
+          remain blocked by backend policy.
+        </span>
+      </div>
+    </InformationCard>
+  );
+}
+
+export function HistoricalUnavailableWidget({ widget }: WidgetRenderContext) {
+  return (
+    <InformationCard title={widget.title}>
+      <UnavailableState
+        title="Historical Case Memory Disabled"
+        badgeText="D08 / Feature Flag Off"
+        reason={widget.empty_state_message}
+      />
+    </InformationCard>
+  );
+}
+
+export function KeyValuePlaceholderWidget({ widget, grievance }: WidgetRenderContext) {
+  return (
+    <InformationCard title={widget.title}>
+      <KeyValueList
+        items={Object.entries(grievance.dynamic_fields ?? {}).map(([key, val]) => ({
+          label: key,
+          value: formatUnknownValue(val),
+        }))}
+      />
+    </InformationCard>
+  );
+}

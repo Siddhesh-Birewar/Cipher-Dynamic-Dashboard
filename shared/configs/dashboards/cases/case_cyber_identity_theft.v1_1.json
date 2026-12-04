@@ -1,0 +1,136 @@
+{
+  "config_id": "CASE_CYBER_IDENTITY_THEFT",
+  "schema_version": "1.1.0",
+  "dashboard_type": "CASE_DETAIL",
+  "display_name": "Identity Theft & Impersonation Intelligence",
+  "domain_id": "CYBERCRIME",
+  "category_ids": ["CYBER_IDENTITY_THEFT"],
+  "workspace_id": "CYBERCRIME_WORKSPACE",
+  "is_restricted": false,
+  "is_domain_default": false,
+  "is_fallback": false,
+  "required_permissions": ["can_view_cases"],
+  "sensitivity_restrictions": ["STANDARD_PII_MASKING"],
+  "allowed_actions": ["UPDATE_STATUS", "EDIT_DYNAMIC_FIELDS"],
+  "widgets": [
+    "CASE_WIDGET_HEADER",
+    "CASE_WIDGET_PRIORITY_STATUS",
+    "CASE_WIDGET_ASSIGNMENT",
+    "CASE_WIDGET_ORIGINAL_SUMMARY",
+    "CASE_WIDGET_SLA_STATUS",
+    "CASE_WIDGET_WORKFLOW_PROGRESS",
+    "CASE_WIDGET_TIMELINE",
+    "CASE_WIDGET_PREDICTION"
+  ],
+  "sections": [
+    {
+      "section_id": "sec_id_impersonation",
+      "title": "Impersonation & Credential Compromise Details",
+      "description": "Platform attribution and affected identity credentials.",
+      "fields": [
+        {
+          "field_id": "impersonated_platform",
+          "label": "Impersonated Platform / Service",
+          "field_type": "text",
+          "required": true,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD",
+          "validation": { "min_length": 2, "max_length": 120 }
+        },
+        {
+          "field_id": "suspect_handle_or_url",
+          "label": "Suspected Handle / Lookalike Domain",
+          "field_type": "text",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD"
+        },
+        {
+          "field_id": "affected_identity_docs",
+          "label": "Affected Identity Instruments",
+          "field_type": "multi_select",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD",
+          "allowed_values": ["Social Profile", "Email Account", "SIM/Phone Number", "Government ID Copy", "Business Branding"]
+        },
+        {
+          "field_id": "account_takeover_confirmed",
+          "label": "Account Takeover Verified",
+          "field_type": "boolean",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD"
+        },
+        {
+          "field_id": "takedown_notice_ref",
+          "label": "Platform Takedown Ticket Reference",
+          "field_type": "reference_id",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD",
+          "visibility_condition": {
+            "op": "eq",
+            "field": "dynamic_fields.account_takeover_confirmed",
+            "value": true
+          }
+        },
+        {
+          "field_id": "incident_detected_date",
+          "label": "First Impersonation Date",
+          "field_type": "date",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD"
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "workflow_id": "WF_CYBER_IDENTITY_THEFT_DEMO",
+    "display_name": "Identity Impersonation Review Workflow (Demonstration)",
+    "is_demo_workflow": true,
+    "stages": [
+      {
+        "stage_id": "STAGE_IDENTITY_TRIAGE",
+        "label": "Profile Verification & Preservation",
+        "sequence": 1,
+        "required_tasks": ["Confirm genuine identity ownership", "Archive handle URL"],
+        "required_permissions": ["can_view_cases"]
+      },
+      {
+        "stage_id": "STAGE_PLATFORM_NOTICE",
+        "label": "Intermediary Takedown Coordination",
+        "sequence": 2,
+        "required_tasks": ["Issue Section 79 intermediary takedown notice"],
+        "required_permissions": ["can_update_status"]
+      },
+      {
+        "stage_id": "STAGE_RECOVERY_VERIFIED",
+        "label": "Citizen Account Recovery Verified",
+        "sequence": 3,
+        "required_tasks": ["Verify impersonated handle deactivated"],
+        "required_permissions": ["can_update_status"]
+      }
+    ]
+  },
+  "feature_availability": {
+    "dynamic_form_editing": true,
+    "ai_classification": false,
+    "resolution_prediction": false,
+    "evidence_upload": false,
+    "sla_monitoring": true
+  }
+}

@@ -2,9 +2,18 @@ name: CIPHER CI
 
 on:
   pull_request:
-    branches: [main, feature/dashboard-foundation]
+    branches:
+      - main
+      - feature/dashboard-foundation
+      - feature/admin-dashboard
+      - feature/case-dashboard
+      - feature/resolution-prediction
   push:
-    branches: [feature/dashboard-foundation]
+    branches:
+      - feature/dashboard-foundation
+      - feature/admin-dashboard
+      - feature/case-dashboard
+      - feature/resolution-prediction
 
 permissions:
   contents: read
@@ -75,7 +84,9 @@ jobs:
 
       - name: Install backend dependencies
         working-directory: backend
-        run: uv sync --frozen --dev
+        run: |
+          uv lock --check
+          uv sync --frozen --dev
 
       - name: Ruff lint & format check
         working-directory: backend
@@ -83,7 +94,7 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
 
-      - name: Verify Alembic migrations against PostgreSQL
+      - name: Verify Alembic migrations and idempotent seed against PostgreSQL
         working-directory: backend
         env:
           CIPHER_DATABASE_URL: postgresql+psycopg://cipher_ci:cipher_ci_password@127.0.0.1:5432/cipher_ci
@@ -91,6 +102,8 @@ jobs:
           uv run alembic upgrade head
           uv run alembic downgrade base
           uv run alembic upgrade head
+          uv run python -m app.db.seed
+          uv run python -m app.db.seed
 
       - name: Run Pytest suite (with PostgreSQL integration)
         working-directory: backend
