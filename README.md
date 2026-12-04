@@ -20,23 +20,64 @@ CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**)
 
 - **D00 — Environment and Plugin Audit**: Complete.
 - **D01 — Project Initialization, Requirements & Architecture Freeze**: Complete (`e1d6567`).
-- **D02 — Shared UI Design System**: Complete on branch `feature/dashboard-foundation` (`frontend/` design tokens, shell, component library, showcase, and layout previews).
-- **D03–D06**: Backend & frontend integration foundation, auth/mocks, dynamic config engine, and acceptance release to `main`.
+- **D02 — Shared UI Design System**: Complete (`3ee3887`).
+- **D03 — Frontend and Backend Foundation**: Complete on branch `feature/dashboard-foundation` (Python 3.12 + FastAPI + SQLAlchemy + Alembic + PostgreSQL 16 Docker Compose + OpenAPI TypeScript codegen + shared API client + GitHub Actions CI).
+- **D04–D06**: Authentication/mocks, dynamic config engine, and acceptance release to `main`.
 - **D07-A / D07-B**: Parallel feature development for Administrator and Individual Case Intelligence dashboards.
 
-## Quick Start (Frontend Design System — D02)
+## Quick Start (Local Development — D03 Foundation)
 
+### Prerequisites
+- Node.js `24` LTS + `npm`
+- Python `3.12` + `uv`
+- Docker Desktop / Docker Compose
+
+### 1. Environment & PostgreSQL
+```bash
+cp .env.example .env
+docker compose up -d postgres --wait
+```
+
+### 2. Backend (FastAPI + Alembic)
+```bash
+cd backend
+uv sync --dev
+uv run alembic upgrade head
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+- Liveness: `GET http://127.0.0.1:8000/health/live`
+- Readiness (PostgreSQL + frozen configs): `GET http://127.0.0.1:8000/health/ready`
+- System Info: `GET http://127.0.0.1:8000/api/v1/system/info`
+
+### 3. Frontend (Vite + TanStack Query)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-
-- Component Showcase (dev-only): `/dev/design-system`
+- Component Showcase (dev-only; excluded from production builds): `/dev/design-system`
 - Administrator Layout Preview: `/preview/admin`
 - Individual Case Layout Preview: `/preview/case/CIP-DEMO-2026-0042`
 
-See [docs/design-system.md](docs/design-system.md) for tokens, component inventory, and verification commands.
+### 4. Tests, Linters & OpenAPI Type Sync
+```bash
+# Backend checks
+cd backend && uv run ruff check . && uv run ruff format --check . && uv run pytest
+
+# Frontend checks (Node 24 LTS)
+cd frontend && npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build
+
+# Regenerate OpenAPI spec & TypeScript API types
+./scripts/generate_api_types.sh
+```
+
+### 5. Stop Services Safely
+```bash
+# Stop FastAPI and Vite dev servers with Ctrl+C, then stop PostgreSQL (preserves volume cipher_postgres_data):
+docker compose stop postgres
+```
+
+See [docs/design-system.md](docs/design-system.md) for UI tokens/components and [docs/api-contracts.md](docs/api-contracts.md) for API contract status.
 
 ## Repository Documentation (Authoritative Sources)
 

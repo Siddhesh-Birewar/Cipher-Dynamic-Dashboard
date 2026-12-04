@@ -1,7 +1,7 @@
 # CIPHER — System Architecture
 
 > [!NOTE]
-> Status: **Frozen for D01**. Application scaffolding begins in `D02`–`D03`. No application dependencies are installed in `D01`.
+> Status: **D03 Backend & Frontend Foundation Implemented**. `backend/` (FastAPI + SQLAlchemy + Alembic + frozen config loader), `docker-compose.yml` (PostgreSQL 16), `frontend/src/shared/api/` (TanStack Query + OpenAPI-generated types), and `.github/workflows/ci.yml` are active. Domain features arrive in `D04`–`D08`.
 
 ## 1. Architectural Style: Unified Dual-Dashboard Modular Monolith
 

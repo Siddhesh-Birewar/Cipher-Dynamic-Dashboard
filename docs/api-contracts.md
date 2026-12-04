@@ -1,7 +1,10 @@
 # CIPHER — Proposed Shared API Contracts (`/api/v1/`)
 
 > [!IMPORTANT]
-> Status: **PROPOSED IN D01 — NOT IMPLEMENTED**. Endpoints are NOT implemented during `D01`. Once implemented in `D03`–`D08`, FastAPI's generated OpenAPI 3.1 schema is the **single authoritative contract**, and TypeScript API types (`frontend/src/shared/api/types.generated.ts`) will be generated directly from it (`FOUND-14`).
+> Status: **D03 Foundation Endpoints Implemented (`3` endpoints); Domain Endpoints Proposed (`D04`–`D08`)**.
+> - **Implemented & OpenAPI-Exported (`D03`)**: `GET /health/live`, `GET /health/ready`, `GET /api/v1/system/info`.
+> - **OpenAPI & TypeScript Sync (`FOUND-14`)**: Exported to [shared/openapi/openapi.json](../shared/openapi/openapi.json) and generated into [frontend/src/shared/api/types.generated.ts](../frontend/src/shared/api/types.generated.ts) via `./scripts/generate_api_types.sh`.
+> - **All domain endpoints in Section 3 below remain PROPOSED** until their target phases (`D04`–`D08`).
 
 ## 1. Conventions: Versioning, Auth, Errors, Pagination & Timestamps
 

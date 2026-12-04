@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cipher_postgres_dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cipher_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cipher_dev_local_only}
+      POSTGRES_DB: ${POSTGRES_DB:-cipher_dev}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - cipher_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-cipher_dev} -d ${POSTGRES_DB:-cipher_dev}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  cipher_postgres_data:
+    name: cipher_postgres_data

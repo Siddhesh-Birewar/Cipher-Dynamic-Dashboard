@@ -1,0 +1,127 @@
+name: CIPHER CI
+
+on:
+  pull_request:
+    branches: [main, feature/dashboard-foundation]
+  push:
+    branches: [feature/dashboard-foundation]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend (Node 24 LTS)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript strict type check
+        run: npm run typecheck
+
+      - name: ESLint check
+        run: npm run lint
+
+      - name: Prettier format check
+        run: npm run format:check
+
+      - name: Vitest suite
+        run: npm run test
+
+      - name: Production build
+        run: npm run build
+
+  backend-and-contracts:
+    name: Backend & OpenAPI Sync (Python 3.12 + PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cipher_ci
+          POSTGRES_PASSWORD: cipher_ci_password
+          POSTGRES_DB: cipher_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U cipher_ci -d cipher_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv & Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync --frozen --dev
+
+      - name: Ruff lint & format check
+        working-directory: backend
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Verify Alembic migrations against PostgreSQL
+        working-directory: backend
+        env:
+          CIPHER_DATABASE_URL: postgresql+psycopg://cipher_ci:cipher_ci_password@127.0.0.1:5432/cipher_ci
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+
+      - name: Run Pytest suite (with PostgreSQL integration)
+        working-directory: backend
+        env:
+          CIPHER_INTEGRATION_DATABASE_URL: postgresql+psycopg://cipher_ci:cipher_ci_password@127.0.0.1:5432/cipher_ci
+        run: uv run pytest
+
+      - name: Verify OpenAPI & TypeScript type sync
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend deps for OpenAPI codegen check
+        working-directory: frontend
+        run: npm ci
+      - name: Check OpenAPI & generated TS drift
+        run: |
+          ./scripts/generate_api_types.sh
+          git diff --exit-code shared/openapi/openapi.json frontend/src/shared/api/types.generated.ts
+
+  secret-hygiene:
+    name: Secret & Sensitive Data Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

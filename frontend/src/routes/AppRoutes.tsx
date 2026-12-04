@@ -3,26 +3,33 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminPreviewPage } from '@/features/admin-dashboard/AdminPreviewPage';
 import { CasePreviewPage } from '@/features/case-dashboard/CasePreviewPage';
 import { LoadingSkeleton, UnavailableState } from '@/shared/components/feedback';
-import { AppShell, PageContainer } from '@/shared/components/layout';
+import {
+  AppShell,
+  BackendConnectivityBadge,
+  PageContainer,
+} from '@/shared/components/layout';
 import {
   buildSharedNavGroups,
   DEMO_NOTIFICATIONS,
   isDesignShowcaseEnabled,
 } from './navigation';
 
-const DesignSystemShowcasePage = lazy(() =>
-  import('@/features/design-system/DesignSystemShowcasePage').then((mod) => ({
-    default: mod.DesignSystemShowcasePage,
-  })),
-);
+// Statically gated behind import.meta.env.DEV so production builds omit the dev showcase chunk.
+const DevDesignSystemShowcasePage = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/features/design-system/DesignSystemShowcasePage').then((mod) => ({
+        default: mod.DesignSystemShowcasePage,
+      })),
+    )
+  : null;
 
 function RestrictedDevRouteNotice() {
   return (
     <PageContainer>
       <UnavailableState
-        title="Design System Showcase Restricted"
-        badgeText="Dev Only"
-        reason="The /dev/design-system showcase is disabled in unrestricted production builds unless VITE_ENABLE_DESIGN_SHOWCASE=true is explicitly set."
+        title="Development Route Disabled"
+        badgeText="Production Build"
+        reason="The /dev/design-system showcase is excluded from production builds."
       />
     </PageContainer>
   );
@@ -35,10 +42,11 @@ export function AppRoutes() {
   return (
     <AppShell
       navGroups={navGroups}
-      workspaceLabel="CIPHER Command Shell (D02 Preview)"
+      workspaceLabel="CIPHER Command Shell (D03 Foundation)"
       environmentTag="Fictional Demo"
       notifications={DEMO_NOTIFICATIONS}
-      footerNote="CIPHER D02 · Shared UI Foundation"
+      headerRightSlot={<BackendConnectivityBadge />}
+      footerNote="CIPHER D03 · Shared Foundation"
     >
       <Routes>
         <Route
@@ -53,7 +61,7 @@ export function AppRoutes() {
         <Route
           path="/dev/design-system"
           element={
-            showcaseEnabled ? (
+            DevDesignSystemShowcasePage ? (
               <Suspense
                 fallback={
                   <PageContainer>
@@ -61,7 +69,7 @@ export function AppRoutes() {
                   </PageContainer>
                 }
               >
-                <DesignSystemShowcasePage />
+                <DevDesignSystemShowcasePage />
               </Suspense>
             ) : (
               <RestrictedDevRouteNotice />
@@ -75,9 +83,9 @@ export function AppRoutes() {
           element={
             <PageContainer>
               <UnavailableState
-                title="Route Not Implemented in D02"
-                badgeText="D02 Scope"
-                reason="Only the shared design showcase and layout previews exist in D02. Operational dashboard routes arrive in D04–D08."
+                title="Route Not Implemented in D03"
+                badgeText="D03 Scope"
+                reason="Only the shared foundation, connectivity diagnostics, and layout previews exist in D03. Auth and operational routes arrive in D04–D08."
               />
             </PageContainer>
           }

@@ -1,7 +1,9 @@
 # CIPHER — Proposed Database Architecture (PostgreSQL 16 + JSONB)
 
 > [!IMPORTANT]
-> Status: **PROPOSED IN D01 — NOT IMPLEMENTED**. Database models and Alembic migrations begin in `D03`/`D05` using **standard PostgreSQL 16 + JSONB**. `pgvector` and `Redis` are explicitly deferred past the `D01`–`D06` foundation ([ADR-003](decisions/ADR-003-standard-postgres-and-deferred-infra.md)).
+> Status: **D03 Alembic & SQLAlchemy Baseline Implemented; Full Domain Schema Proposed (`D05`)**.
+> - **Implemented (`D03`)**: Docker Compose `postgres:16-alpine` service ([docker-compose.yml](../docker-compose.yml)), SQLAlchemy `DatabaseManager` & `Base` metadata naming conventions (`backend/app/core/database.py`, `backend/app/models/base.py`), and Alembic baseline revision `0001_baseline_foundation` (`backend/alembic/`).
+> - **Deferred to `D05`–`D08`**: All 26 domain tables (`grievances`, RBAC/ABAC, audit, etc.) remain proposed below; `pgvector`, `PostGIS`, and `Redis` remain deferred ([ADR-003](decisions/ADR-003-standard-postgres-and-deferred-infra.md)).
 
 ## 1. Core Design Principles (Reconciled with CIPHER V1)
 

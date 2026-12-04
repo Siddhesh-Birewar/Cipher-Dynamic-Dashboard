@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -10,6 +11,20 @@ import {
   Switch,
   TooltipProvider,
 } from '@/shared/components/ui';
+
+function TestWrapper({ children }: { children: ReactNode }) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      }),
+  );
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>{children}</TooltipProvider>
+    </QueryClientProvider>
+  );
+}
 
 function ConfirmationHarness({ onConfirm }: { onConfirm: () => void }) {
   const [open, setOpen] = useState(false);
@@ -74,11 +89,11 @@ describe('Shared navigation, dialogs, and keyboard accessibility', () => {
   it('navigates between Administrator Preview and Case Preview in AppShell', async () => {
     const user = userEvent.setup();
     render(
-      <TooltipProvider>
+      <TestWrapper>
         <MemoryRouter initialEntries={['/preview/admin']}>
           <AppRoutes />
         </MemoryRouter>
-      </TooltipProvider>,
+      </TestWrapper>,
     );
 
     expect(
@@ -87,12 +102,10 @@ describe('Shared navigation, dialogs, and keyboard accessibility', () => {
       }),
     ).toBeInTheDocument();
 
-    // Collapse desktop sidebar button exists and toggles aria-label
     const collapseBtn = screen.getByRole('button', { name: 'Collapse sidebar' });
     await user.click(collapseBtn);
     expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
 
-    // Navigate from preview row into Individual Case Preview
     const openLinks = screen.getAllByRole('link', { name: /Open Case/i });
     const firstLink = openLinks[0];
     expect(firstLink).toBeDefined();
@@ -109,11 +122,11 @@ describe('Shared navigation, dialogs, and keyboard accessibility', () => {
 
   it('renders the isolated /dev/design-system showcase in dev/test mode', async () => {
     render(
-      <TooltipProvider>
+      <TestWrapper>
         <MemoryRouter initialEntries={['/dev/design-system']}>
           <AppRoutes />
         </MemoryRouter>
-      </TooltipProvider>,
+      </TestWrapper>,
     );
 
     expect(

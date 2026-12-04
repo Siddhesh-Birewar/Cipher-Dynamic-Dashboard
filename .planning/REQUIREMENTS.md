@@ -206,7 +206,7 @@
 
 ## 2. Approved Shared Foundation Requirements (21 Requirements)
 
-- [ ] **FOUND-01**: Shared frontend and backend project structure
+- [x] **FOUND-01**: Shared frontend and backend project structure
 - [x] **FOUND-02**: Common design tokens and reusable UI components
 - [ ] **FOUND-03**: Shared navigation and layouts
 - [ ] **FOUND-04**: Administrator authentication
@@ -218,13 +218,13 @@
 - [ ] **FOUND-10**: Shared API contracts
 - [ ] **FOUND-11**: Mock services using explicitly fictional fixtures
 - [ ] **FOUND-12**: Shared database schema
-- [ ] **FOUND-13**: Database migration discipline
+- [x] **FOUND-13**: Database migration discipline
 - [ ] **FOUND-14**: Shared TypeScript API types
 - [ ] **FOUND-15**: Centralized API client
-- [ ] **FOUND-16**: Centralized error handling
-- [ ] **FOUND-17**: Structured logging
-- [ ] **FOUND-18**: Automated testing
-- [ ] **FOUND-19**: Installation and contribution documentation
+- [x] **FOUND-16**: Centralized error handling
+- [x] **FOUND-17**: Structured logging
+- [x] **FOUND-18**: Automated testing
+- [x] **FOUND-19**: Installation and contribution documentation
 - [ ] **FOUND-20**: Return navigation preserving queue filters
 - [ ] **FOUND-21**: Synchronization of grievance changes across both dashboards
 
@@ -271,7 +271,8 @@
 
 | Requirement Range | Count | Target Phase(s) | Target Test / Verification Suite | Current Status |
 |---|---|---|---|---|
-| `FOUND-01`, `FOUND-12`, `FOUND-13`, `FOUND-16`, `FOUND-17`, `FOUND-18`, `FOUND-19` | 7 | `D03` (contracts/docs in `D01`) | `tests/backend/test_foundation.py`, `tests/frontend/app.test.tsx`, CI checks | Pending (`D03`) |
+| `FOUND-01`, `FOUND-13`, `FOUND-16`, `FOUND-17`, `FOUND-18`, `FOUND-19` | 6 | `D03` | `backend/tests/test_foundation.py`, `test_database_and_migrations.py`, `frontend/tests/api-client-and-health.test.tsx`, `.github/workflows/ci.yml` | Complete (`D03`) |
+| `FOUND-12` | 1 | `D03` (baseline), `D05` (full schema) | `backend/alembic/versions/0001_baseline_foundation.py`, `backend/tests/test_database_and_migrations.py` | In Progress (`D03` baseline) |
 | `FOUND-02` | 1 | `D02` | `frontend/tests/grievance-badges.test.tsx`, `states-and-cards.test.tsx`, `navigation-and-dialogs.test.tsx` | Complete (`D02`) |
 | `FOUND-03`, `FOUND-04`, `FOUND-05`, `FOUND-06`, `FOUND-11`, `FOUND-15`, `FOUND-20` | 7 | `D04` | `tests/backend/test_auth_rbac.py`, `tests/e2e/navigation-filters.spec.ts` | Pending (`D04`) |
 | `FOUND-07`, `FOUND-08`, `FOUND-09`, `FOUND-10`, `FOUND-14` | 5 | `D05` (contracts in `D01`) | `tests/backend/test_schemas.py`, `scripts/check_openapi_sync.sh` | Pending (`D05`) |

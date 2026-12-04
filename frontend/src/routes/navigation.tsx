@@ -2,7 +2,7 @@ import { FileSearch, FolderKanban, Palette } from 'lucide-react';
 import type { NavGroup, NotificationItemShell } from '@/shared/components/layout';
 
 export function isDesignShowcaseEnabled(): boolean {
-  return import.meta.env.DEV || import.meta.env.VITE_ENABLE_DESIGN_SHOWCASE === 'true';
+  return import.meta.env.DEV;
 }
 
 export function buildSharedNavGroups(includeShowcase: boolean): NavGroup[] {
@@ -61,7 +61,7 @@ export const DEMO_NOTIFICATIONS: NotificationItemShell[] = [
   {
     id: 'n2',
     title: 'Design System Active',
-    detail: 'D02 shared shell and component tokens loaded.',
+    detail: 'D02/D03 shared shell and API foundation loaded.',
     timestamp: '1h ago',
     unread: false,
   },
