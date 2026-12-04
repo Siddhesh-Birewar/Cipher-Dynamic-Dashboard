@@ -11,6 +11,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.router import api_v1_router
 from app.api.v1.shared.health import health_router
+from app.core.audit import InMemoryAuditLog
 from app.core.config import Settings, get_settings
 from app.core.config_loader import load_and_validate_frozen_configs
 from app.core.database import create_database_manager
@@ -23,6 +24,9 @@ from app.core.errors import (
     validation_exception_handler,
 )
 from app.core.logging import configure_logging, request_id_ctx
+from app.services.auth import create_auth_service
+from app.services.grievance_repo import InMemoryMockGrievanceRepository
+from app.services.grievance_service import GrievanceService
 
 logger = logging.getLogger("cipher.http")
 
@@ -39,7 +43,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.config_summary = load_and_validate_frozen_configs(
             resolved_settings.shared_configs_dir
         )
-        logger.info("CIPHER backend foundation initialized (env=%s)", resolved_settings.env)
+        app.state.audit_log = InMemoryAuditLog()
+        app.state.auth_service = create_auth_service(resolved_settings)
+        app.state.grievance_repo = InMemoryMockGrievanceRepository()
+        app.state.grievance_service = GrievanceService(
+            repo=app.state.grievance_repo,
+            audit_log=app.state.audit_log,
+        )
+        logger.info(
+            "CIPHER backend foundation initialized (env=%s, auth_mode=%s)",
+            resolved_settings.env,
+            resolved_settings.auth_mode,
+        )
         try:
             yield
         finally:
@@ -59,9 +74,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=resolved_settings.allowed_origins,
-        allow_credentials=False,
+        allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-CSRF-Token"],
         expose_headers=["X-Request-ID"],
     )
 

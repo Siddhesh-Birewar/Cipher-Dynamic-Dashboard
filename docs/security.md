@@ -32,3 +32,33 @@
 
 - Upload validation (`PROP-08`): MIME allowlist, size limit (10 MB V1 baseline), SHA-256 checksum (`PROP-06`), and malware scan gating (`scan_status == CLEAN`) before preview.
 - Time-limited signed download URLs; restricted CSAM/sexual-content evidence blocks inline preview without safeguarding clearance (`ZERO_EVIDENCE_PREVIEW_WITHOUT_CLEARANCE`).
+
+---
+
+## 5. D04 Development Authentication & Persona-Permission Matrix
+
+- **Environment Fail-Closed Policy**:
+  - `CIPHER_AUTH_MODE=development` is permitted **only** when `CIPHER_ENV` is `development` or `test`.
+  - Backend configuration validation rejects `CIPHER_AUTH_MODE=development` whenever `CIPHER_ENV` is `staging` or `production`.
+  - When `CIPHER_ENV=production` with `CIPHER_AUTH_MODE=production`, `/api/v1/auth/personas` (`404 DEV_AUTH_DISABLED`) and `/api/v1/auth/login` (`403 DEV_AUTH_DISABLED`) fail closed, and frontend production builds (`!import.meta.env.DEV`) disable persona selection UI.
+- **Session & CSRF Boundary**:
+  - Sign-in (`POST /api/v1/auth/login`) issues a server-authoritative session in `DevSessionStore` with `HttpOnly`, `SameSite=Lax` cookie `cipher_dev_session` and CSRF cookie `cipher_csrf_token` + response token stored only in React memory.
+  - All mutating endpoints (`POST /api/v1/auth/logout`, `PATCH /api/v1/grievances/{id}/status`) enforce `X-CSRF-Token` constant-time validation against the server session.
+  - Client headers (`X-Persona-Id`, `X-Roles`, `X-Actor-Id`) are ignored.
+- **Restricted `404` Masking vs `403` Policy**:
+  - Restricted cases (`WOMEN_SAFETY`, `CHILD_PROTECTION`, `SENSITIVE_CONTENT_REVIEW`) return `404 CASE_NOT_FOUND` to unauthorized callers (including `DEV_DISTRICT_ADMIN` and `DEV_READONLY_AUDITOR`) so record existence is never leaked.
+  - Non-restricted out-of-scope cases (cross-domain, cross-subdomain, cross-jurisdiction) return `403 FORBIDDEN_CASE_ACCESS` without revealing record metadata.
+
+### Canonical Fictional Personas (8 Active + 1 Inactive Verification Account)
+
+| Persona ID | Frozen Role(s) | Workspaces | Domain / Category Scope | Jurisdictions | Sensitive Clearance | Mutations Permitted |
+|---|---|---|---|---|---|---|
+| `DEV_DISTRICT_ADMIN` | `ROLE_DISTRICT_ADMIN`, `ROLE_SUPERVISOR` | `DISTRICT_OVERVIEW`, `CYBERCRIME_WORKSPACE`, `GENERAL_GRIEVANCES` | `CYBERCRIME`, `PROPERTY_THEFT` (non-restricted) | `DIST-01` | No (`404` on restricted) | Yes |
+| `DEV_CYBER_ADMIN` | `ROLE_CYBER_SUPERVISOR`, `ROLE_CYBER_OFFICER` | `CYBERCRIME_WORKSPACE` | All 5 cybercrime categories | `DIST-01` | No | Yes |
+| `DEV_FIN_FRAUD_OFFICER` | `ROLE_FINANCIAL_CELL`, `ROLE_CYBER_OFFICER` | `CYBERCRIME_WORKSPACE` | `CYBER_FINANCIAL_FRAUD` only | `DIST-01`, `DIST-02` | No | Yes |
+| `DEV_WOMEN_SAFETY_OFFICER` | `ROLE_WOMEN_SAFETY_OFFICER`, `ROLE_WOMEN_SAFETY_LIAISON` | `WOMEN_SAFETY` | `RESTRICTED_WOMEN_HARASSMENT_ONLINE` | `DIST-01`, `DIST-02` | Yes (scoped) | Yes |
+| `DEV_CHILD_PROTECTION_OFFICER` | `ROLE_CHILD_SAFEGUARDING_OFFICER` | `CHILD_PROTECTION` | `RESTRICTED_CSAM` | `DIST-01`, `DIST-02` | Yes (scoped) | Yes |
+| `DEV_GENERAL_ADMIN` | `ROLE_INTAKE_TRIAGE_OFFICER`, `ROLE_TRIAGE_SPECIALIST` | `GENERAL_GRIEVANCES` | `PROPERTY_THEFT_OTHER`, `CYBER_OTHER`, `UNCLASSIFIED` | `DIST-01`, `DIST-02` | No | Yes |
+| `DEV_SENSITIVE_REVIEWER` | `ROLE_SENSITIVE_CONTENT_SPECIALIST`, `ROLE_SPECIAL_CELL_SUPERVISOR` | `SENSITIVE_CONTENT_REVIEW` | `RESTRICTED_ONLINE_SEXUAL_ABUSE`, `_SEXUALLY_OBSCENE`, `_SEXUALLY_EXPLICIT` | `DIST-01`, `DIST-02` | Yes (scoped) | Yes |
+| `DEV_READONLY_AUDITOR` | `ROLE_READONLY_AUDITOR` | `DISTRICT_OVERVIEW`, `CYBERCRIME_WORKSPACE`, `GENERAL_GRIEVANCES` | Non-restricted `CYBERCRIME`, `PROPERTY_THEFT` | `DIST-01`, `DIST-02` | No | **No (`403`)** |
+| `DEV_INACTIVE_OFFICER` *(test-only)* | `ROLE_CYBER_OFFICER` | `CYBERCRIME_WORKSPACE` | Inactive test account | `DIST-01` | No | Denied login (`403 ACCOUNT_INACTIVE`) |

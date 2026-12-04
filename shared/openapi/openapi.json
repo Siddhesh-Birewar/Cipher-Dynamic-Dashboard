@@ -1,6 +1,99 @@
 {
   "components": {
     "schemas": {
+      "AdministratorIdentity": {
+        "description": "Authenticated administrator identity and attribute claims.",
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "allowed_categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Categories",
+            "type": "array"
+          },
+          "allowed_domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Domains",
+            "type": "array"
+          },
+          "department_id": {
+            "title": "Department Id",
+            "type": "string"
+          },
+          "department_name": {
+            "title": "Department Name",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "jurisdiction_scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Jurisdiction Scopes",
+            "type": "array"
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/PermissionSummary"
+          },
+          "persona_id": {
+            "title": "Persona Id",
+            "type": "string"
+          },
+          "role_label": {
+            "title": "Role Label",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "sensitive_clearance": {
+            "title": "Sensitive Clearance",
+            "type": "boolean"
+          },
+          "workspace_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Workspace Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "actor_id",
+          "persona_id",
+          "display_name",
+          "role_label",
+          "roles",
+          "department_id",
+          "department_name",
+          "workspace_ids",
+          "allowed_domains",
+          "allowed_categories",
+          "jurisdiction_scopes",
+          "sensitive_clearance",
+          "is_active",
+          "permissions"
+        ],
+        "title": "AdministratorIdentity",
+        "type": "object"
+      },
       "ApiProblemResponse": {
         "description": "RFC 7807-aligned problem response wrapping CIPHER's canonical error object.",
         "properties": {
@@ -39,6 +132,196 @@
         "title": "ApiProblemResponse",
         "type": "object"
       },
+      "AuthSessionResponse": {
+        "description": "Active session payload returned from /auth/login and /auth/me.",
+        "properties": {
+          "auth_mode": {
+            "enum": [
+              "development",
+              "production",
+              "disabled"
+            ],
+            "title": "Auth Mode",
+            "type": "string"
+          },
+          "authenticated": {
+            "default": true,
+            "title": "Authenticated",
+            "type": "boolean"
+          },
+          "csrf_token": {
+            "title": "Csrf Token",
+            "type": "string"
+          },
+          "dev_warning": {
+            "title": "Dev Warning",
+            "type": "string"
+          },
+          "session_expires_at": {
+            "format": "date-time",
+            "title": "Session Expires At",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/AdministratorIdentity"
+          }
+        },
+        "required": [
+          "auth_mode",
+          "session_expires_at",
+          "csrf_token",
+          "user",
+          "dev_warning"
+        ],
+        "title": "AuthSessionResponse",
+        "type": "object"
+      },
+      "CaseTimelineEvent": {
+        "description": "Chronological grievance workflow or authorization audit event.",
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "actor_role": {
+            "title": "Actor Role",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Metadata",
+            "type": "object"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "grievance_id",
+          "event_type",
+          "title",
+          "description",
+          "actor_id",
+          "actor_name",
+          "actor_role",
+          "created_at"
+        ],
+        "title": "CaseTimelineEvent",
+        "type": "object"
+      },
+      "CaseTimelineResponse": {
+        "description": "Timeline history response for a single authorized grievance.",
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/CaseTimelineEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "events"
+        ],
+        "title": "CaseTimelineResponse",
+        "type": "object"
+      },
+      "DepartmentOverviewResponse": {
+        "description": "Authorized overview summary computed strictly over cases visible to current actor.",
+        "properties": {
+          "by_domain": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewCountItem"
+            },
+            "title": "By Domain",
+            "type": "array"
+          },
+          "by_status": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewCountItem"
+            },
+            "title": "By Status",
+            "type": "array"
+          },
+          "emergency_cases": {
+            "title": "Emergency Cases",
+            "type": "integer"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "restricted_aggregate_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restricted Aggregate Note"
+          },
+          "sla_at_risk_or_breached": {
+            "title": "Sla At Risk Or Breached",
+            "type": "integer"
+          },
+          "total_accessible_cases": {
+            "title": "Total Accessible Cases",
+            "type": "integer"
+          },
+          "unassigned_cases": {
+            "title": "Unassigned Cases",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_accessible_cases",
+          "emergency_cases",
+          "unassigned_cases",
+          "sla_at_risk_or_breached",
+          "by_domain",
+          "by_status",
+          "generated_at"
+        ],
+        "title": "DepartmentOverviewResponse",
+        "type": "object"
+      },
       "DependencyHealth": {
         "description": "Sanitized status of an internal runtime dependency.",
         "properties": {
@@ -60,6 +343,122 @@
           "detail"
         ],
         "title": "DependencyHealth",
+        "type": "object"
+      },
+      "DevelopmentPersonaOption": {
+        "description": "Non-secret canonical development persona option for isolated dev/test login.",
+        "properties": {
+          "allowed_domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Domains",
+            "type": "array"
+          },
+          "department_id": {
+            "title": "Department Id",
+            "type": "string"
+          },
+          "department_name": {
+            "title": "Department Name",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "jurisdiction_scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Jurisdiction Scopes",
+            "type": "array"
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/PermissionSummary"
+          },
+          "persona_id": {
+            "title": "Persona Id",
+            "type": "string"
+          },
+          "role_label": {
+            "title": "Role Label",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "sensitive_clearance": {
+            "title": "Sensitive Clearance",
+            "type": "boolean"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "workspace_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Workspace Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "persona_id",
+          "display_name",
+          "role_label",
+          "roles",
+          "department_id",
+          "department_name",
+          "workspace_ids",
+          "allowed_domains",
+          "jurisdiction_scopes",
+          "sensitive_clearance",
+          "summary",
+          "permissions",
+          "is_active"
+        ],
+        "title": "DevelopmentPersonaOption",
+        "type": "object"
+      },
+      "DevelopmentPersonasResponse": {
+        "description": "Available fictional development personas (disabled outside development/test).",
+        "properties": {
+          "auth_mode": {
+            "enum": [
+              "development",
+              "production",
+              "disabled"
+            ],
+            "title": "Auth Mode",
+            "type": "string"
+          },
+          "dev_warning": {
+            "title": "Dev Warning",
+            "type": "string"
+          },
+          "personas": {
+            "items": {
+              "$ref": "#/components/schemas/DevelopmentPersonaOption"
+            },
+            "title": "Personas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "auth_mode",
+          "dev_warning"
+        ],
+        "title": "DevelopmentPersonasResponse",
         "type": "object"
       },
       "ErrorDetail": {
@@ -97,6 +496,486 @@
         "title": "ErrorDetail",
         "type": "object"
       },
+      "GrievanceDetail": {
+        "description": "Shared individual case detail projection with masked citizen fields and workflow.",
+        "properties": {
+          "allowed_next_statuses": {
+            "items": {
+              "enum": [
+                "SUBMITTED",
+                "TRIAGE",
+                "IN_REVIEW",
+                "CLARIFICATION_REQUESTED",
+                "ASSIGNED",
+                "ESCALATED",
+                "RESOLVED",
+                "REOPENED",
+                "CLOSED"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed Next Statuses",
+            "type": "array"
+          },
+          "assigned_officer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Id"
+          },
+          "assigned_officer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Name"
+          },
+          "can_current_user_mutate": {
+            "default": false,
+            "title": "Can Current User Mutate",
+            "type": "boolean"
+          },
+          "case_reference": {
+            "title": "Case Reference",
+            "type": "string"
+          },
+          "category_id": {
+            "title": "Category Id",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "citizen_contact_masked": {
+            "title": "Citizen Contact Masked",
+            "type": "string"
+          },
+          "classification_confidence_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification Confidence Note"
+          },
+          "department_id": {
+            "title": "Department Id",
+            "type": "string"
+          },
+          "domain_id": {
+            "title": "Domain Id",
+            "type": "string"
+          },
+          "domain_label": {
+            "title": "Domain Label",
+            "type": "string"
+          },
+          "evidence_count": {
+            "title": "Evidence Count",
+            "type": "integer"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "incident_location_label": {
+            "title": "Incident Location Label",
+            "type": "string"
+          },
+          "intake_channel": {
+            "title": "Intake Channel",
+            "type": "string"
+          },
+          "is_emergency": {
+            "title": "Is Emergency",
+            "type": "boolean"
+          },
+          "is_restricted": {
+            "title": "Is Restricted",
+            "type": "boolean"
+          },
+          "jurisdiction_id": {
+            "title": "Jurisdiction Id",
+            "type": "string"
+          },
+          "jurisdiction_label": {
+            "title": "Jurisdiction Label",
+            "type": "string"
+          },
+          "optional_fields_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optional Fields Notes"
+          },
+          "prediction_status": {
+            "$ref": "#/components/schemas/PredictionStatusModel"
+          },
+          "priority": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "recent_timeline": {
+            "items": {
+              "$ref": "#/components/schemas/CaseTimelineEvent"
+            },
+            "title": "Recent Timeline",
+            "type": "array"
+          },
+          "severity": {
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "UNKNOWN"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "sla_remaining_hours": {
+            "title": "Sla Remaining Hours",
+            "type": "integer"
+          },
+          "sla_state": {
+            "enum": [
+              "ON_TRACK",
+              "AT_RISK",
+              "BREACHED"
+            ],
+            "title": "Sla State",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "SUBMITTED",
+              "TRIAGE",
+              "IN_REVIEW",
+              "CLARIFICATION_REQUESTED",
+              "ASSIGNED",
+              "ESCALATED",
+              "RESOLVED",
+              "REOPENED",
+              "CLOSED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "case_reference",
+          "title",
+          "domain_id",
+          "domain_label",
+          "category_id",
+          "category_label",
+          "workspace_id",
+          "status",
+          "priority",
+          "severity",
+          "is_emergency",
+          "is_restricted",
+          "jurisdiction_id",
+          "jurisdiction_label",
+          "department_id",
+          "sla_state",
+          "sla_remaining_hours",
+          "submitted_at",
+          "updated_at",
+          "version",
+          "summary",
+          "citizen_contact_masked",
+          "incident_location_label",
+          "intake_channel",
+          "evidence_count",
+          "prediction_status"
+        ],
+        "title": "GrievanceDetail",
+        "type": "object"
+      },
+      "GrievanceListItem": {
+        "description": "Shared grievance queue projection consumed by Dashboard A and navigation views.",
+        "properties": {
+          "assigned_officer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Id"
+          },
+          "assigned_officer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Name"
+          },
+          "case_reference": {
+            "title": "Case Reference",
+            "type": "string"
+          },
+          "category_id": {
+            "title": "Category Id",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "department_id": {
+            "title": "Department Id",
+            "type": "string"
+          },
+          "domain_id": {
+            "title": "Domain Id",
+            "type": "string"
+          },
+          "domain_label": {
+            "title": "Domain Label",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_emergency": {
+            "title": "Is Emergency",
+            "type": "boolean"
+          },
+          "is_restricted": {
+            "title": "Is Restricted",
+            "type": "boolean"
+          },
+          "jurisdiction_id": {
+            "title": "Jurisdiction Id",
+            "type": "string"
+          },
+          "jurisdiction_label": {
+            "title": "Jurisdiction Label",
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "UNKNOWN"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "sla_remaining_hours": {
+            "title": "Sla Remaining Hours",
+            "type": "integer"
+          },
+          "sla_state": {
+            "enum": [
+              "ON_TRACK",
+              "AT_RISK",
+              "BREACHED"
+            ],
+            "title": "Sla State",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "SUBMITTED",
+              "TRIAGE",
+              "IN_REVIEW",
+              "CLARIFICATION_REQUESTED",
+              "ASSIGNED",
+              "ESCALATED",
+              "RESOLVED",
+              "REOPENED",
+              "CLOSED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "case_reference",
+          "title",
+          "domain_id",
+          "domain_label",
+          "category_id",
+          "category_label",
+          "workspace_id",
+          "status",
+          "priority",
+          "severity",
+          "is_emergency",
+          "is_restricted",
+          "jurisdiction_id",
+          "jurisdiction_label",
+          "department_id",
+          "sla_state",
+          "sla_remaining_hours",
+          "submitted_at",
+          "updated_at",
+          "version"
+        ],
+        "title": "GrievanceListItem",
+        "type": "object"
+      },
+      "GrievanceStatusUpdate": {
+        "description": "Authorized workflow status transition request.",
+        "properties": {
+          "expected_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "new_status": {
+            "enum": [
+              "SUBMITTED",
+              "TRIAGE",
+              "IN_REVIEW",
+              "CLARIFICATION_REQUESTED",
+              "ASSIGNED",
+              "ESCALATED",
+              "RESOLVED",
+              "REOPENED",
+              "CLOSED"
+            ],
+            "title": "New Status",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "new_status",
+          "reason"
+        ],
+        "title": "GrievanceStatusUpdate",
+        "type": "object"
+      },
+      "GrievanceStatusUpdateResponse": {
+        "description": "Result of an authorized status transition.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "grievance": {
+            "$ref": "#/components/schemas/GrievanceDetail"
+          },
+          "timeline_event": {
+            "$ref": "#/components/schemas/CaseTimelineEvent"
+          }
+        },
+        "required": [
+          "grievance",
+          "timeline_event",
+          "audit_event_id"
+        ],
+        "title": "GrievanceStatusUpdateResponse",
+        "type": "object"
+      },
       "LivenessResponse": {
         "description": "Liveness probe indicating the FastAPI process is running.",
         "properties": {
@@ -121,6 +1000,169 @@
           "timestamp"
         ],
         "title": "LivenessResponse",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "description": "Explicit development persona sign-in payload (zero client-supplied roles).",
+        "properties": {
+          "persona_id": {
+            "maxLength": 64,
+            "minLength": 3,
+            "title": "Persona Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "persona_id"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
+      "LogoutResponse": {
+        "description": "Session termination confirmation payload.",
+        "properties": {
+          "logged_out": {
+            "default": true,
+            "title": "Logged Out",
+            "type": "boolean"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "LogoutResponse",
+        "type": "object"
+      },
+      "OverviewCountItem": {
+        "description": "Count bucket used in department overview aggregates.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "count"
+        ],
+        "title": "OverviewCountItem",
+        "type": "object"
+      },
+      "PaginatedGrievanceResponse": {
+        "description": "Canonical paginated response wrapper matching docs/api-contracts.md.",
+        "properties": {
+          "has_next": {
+            "title": "Has Next",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GrievanceListItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size",
+          "has_next"
+        ],
+        "title": "PaginatedGrievanceResponse",
+        "type": "object"
+      },
+      "PermissionSummary": {
+        "description": "Explicit capability flags derived strictly on the backend from RBAC+ABAC policy.",
+        "properties": {
+          "can_assign_cases": {
+            "title": "Can Assign Cases",
+            "type": "boolean"
+          },
+          "can_escalate_cases": {
+            "title": "Can Escalate Cases",
+            "type": "boolean"
+          },
+          "can_export_masked": {
+            "title": "Can Export Masked",
+            "type": "boolean"
+          },
+          "can_update_status": {
+            "title": "Can Update Status",
+            "type": "boolean"
+          },
+          "can_view_cases": {
+            "title": "Can View Cases",
+            "type": "boolean"
+          },
+          "can_view_sensitive_fields": {
+            "title": "Can View Sensitive Fields",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "can_view_cases",
+          "can_update_status",
+          "can_assign_cases",
+          "can_escalate_cases",
+          "can_view_sensitive_fields",
+          "can_export_masked"
+        ],
+        "title": "PermissionSummary",
+        "type": "object"
+      },
+      "PredictionStatusModel": {
+        "description": "Explicit feature-flag/unavailability state for ML resolution prediction.",
+        "properties": {
+          "available": {
+            "default": false,
+            "title": "Available",
+            "type": "boolean"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "UNAVAILABLE",
+              "DISABLED_BY_FEATURE_FLAG"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "PredictionStatusModel",
         "type": "object"
       },
       "ReadinessResponse": {
@@ -232,6 +1274,532 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "login_dev_persona_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Authenticate as a fictional development persona (development/test only)",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout_api_v1_auth_logout_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Terminate current administrator session",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "get_me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Resolve current authenticated administrator session",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/personas": {
+      "get": {
+        "operationId": "get_dev_personas_api_v1_auth_personas_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevelopmentPersonasResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "List canonical development personas (development/test only)",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/dashboard/overview": {
+      "get": {
+        "operationId": "get_dashboard_overview_api_v1_dashboard_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentOverviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Authorized department and workspace queue overview",
+        "tags": [
+          "Shared Dashboard Overview"
+        ]
+      }
+    },
+    "/api/v1/grievances": {
+      "get": {
+        "operationId": "list_grievances_api_v1_grievances_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "domain",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Domain"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "emergency_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Emergency Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedGrievanceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "List authorized grievances matching optional queue filters",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}": {
+      "get": {
+        "operationId": "get_grievance_detail_api_v1_grievances__grievance_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrievanceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve authorized individual grievance intelligence record",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/status": {
+      "patch": {
+        "operationId": "update_grievance_status_api_v1_grievances__grievance_id__status_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrievanceStatusUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrievanceStatusUpdateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Perform an authorized workflow status transition",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/timeline": {
+      "get": {
+        "operationId": "get_grievance_timeline_api_v1_grievances__grievance_id__timeline_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseTimelineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve workflow and security timeline events for an authorized grievance",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
     "/api/v1/system/info": {
       "get": {
         "operationId": "get_system_info_api_v1_system_info_get",

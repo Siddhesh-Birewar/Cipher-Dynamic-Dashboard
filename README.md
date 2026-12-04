@@ -21,11 +21,12 @@ CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**)
 - **D00 — Environment and Plugin Audit**: Complete.
 - **D01 — Project Initialization, Requirements & Architecture Freeze**: Complete (`e1d6567`).
 - **D02 — Shared UI Design System**: Complete (`3ee3887`).
-- **D03 — Frontend and Backend Foundation**: Complete on branch `feature/dashboard-foundation` (Python 3.12 + FastAPI + SQLAlchemy + Alembic + PostgreSQL 16 Docker Compose + OpenAPI TypeScript codegen + shared API client + GitHub Actions CI).
-- **D04–D06**: Authentication/mocks, dynamic config engine, and acceptance release to `main`.
+- **D03 — Frontend and Backend Foundation**: Complete (`e2924aa`).
+- **D04 — Authentication, Navigation and Mock Services**: Complete on `feature/dashboard-foundation` (isolated HttpOnly cookie + CSRF development persona auth, server-side RBAC+ABAC policy with `404` restricted masking, 12-case shared fictional repository, regenerated OpenAPI/TS types, protected `/dashboard/admin` & `/dashboard/cases/:grievanceId` flows preserving URL queue filters, and security matrix verification).
+- **D05–D06**: Dynamic configuration engine, PostgreSQL persistence schemas, and foundation acceptance release to `main`.
 - **D07-A / D07-B**: Parallel feature development for Administrator and Individual Case Intelligence dashboards.
 
-## Quick Start (Local Development — D03 Foundation)
+## Quick Start (Local Development — D04 Foundation)
 
 ### Prerequisites
 - Node.js `24` LTS + `npm`
@@ -36,6 +37,8 @@ CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**)
 ```bash
 cp .env.example .env
 docker compose up -d postgres --wait
+# Optional port override if host 5432 is already in use:
+# POSTGRES_PORT=5433 docker compose up -d postgres --wait
 ```
 
 ### 2. Backend (FastAPI + Alembic)
@@ -44,17 +47,25 @@ cd backend
 uv sync --dev
 uv run alembic upgrade head
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+# If port 8000 is occupied locally (and POSTGRES_PORT=5433 was used):
+# CIPHER_DATABASE_URL="postgresql+psycopg://cipher_dev:cipher_dev_local_only@127.0.0.1:5433/cipher_dev" \
+#   uv run uvicorn app.main:app --host 127.0.0.1 --port 8010 --reload
 ```
 - Liveness: `GET http://127.0.0.1:8000/health/live`
 - Readiness (PostgreSQL + frozen configs): `GET http://127.0.0.1:8000/health/ready`
 - System Info: `GET http://127.0.0.1:8000/api/v1/system/info`
+- Development Auth & Mock Grievance API (`dev`/`test` only): `/api/v1/auth/*`, `/api/v1/dashboard/overview`, `/api/v1/grievances/*`
 
 ### 3. Frontend (Vite + TanStack Query)
 ```bash
 cd frontend
 npm install
 npm run dev
+# If backend runs on a non-default port such as 8010:
+# VITE_API_BASE_URL=http://127.0.0.1:8010 npm run dev
 ```
+- Development Sign-In (`/login`, `development` mode only — 8 canonical fictional personas)
+- Authorized Department Queue (`/dashboard/admin`) & Case Detail (`/dashboard/cases/:grievanceId`)
 - Component Showcase (dev-only; excluded from production builds): `/dev/design-system`
 - Administrator Layout Preview: `/preview/admin`
 - Individual Case Layout Preview: `/preview/case/CIP-DEMO-2026-0042`

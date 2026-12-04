@@ -4,6 +4,159 @@
  */
 
 export interface paths {
+  '/api/v1/auth/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Authenticate as a fictional development persona (development/test only) */
+    post: operations['login_dev_persona_api_v1_auth_login_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Terminate current administrator session */
+    post: operations['logout_api_v1_auth_logout_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Resolve current authenticated administrator session */
+    get: operations['get_me_api_v1_auth_me_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/personas': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List canonical development personas (development/test only) */
+    get: operations['get_dev_personas_api_v1_auth_personas_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/dashboard/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Authorized department and workspace queue overview */
+    get: operations['get_dashboard_overview_api_v1_dashboard_overview_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List authorized grievances matching optional queue filters */
+    get: operations['list_grievances_api_v1_grievances_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve authorized individual grievance intelligence record */
+    get: operations['get_grievance_detail_api_v1_grievances__grievance_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Perform an authorized workflow status transition */
+    patch: operations['update_grievance_status_api_v1_grievances__grievance_id__status_patch'];
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/timeline': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve workflow and security timeline events for an authorized grievance */
+    get: operations['get_grievance_timeline_api_v1_grievances__grievance_id__timeline_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/system/info': {
     parameters: {
       query?: never;
@@ -60,6 +213,39 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     /**
+     * AdministratorIdentity
+     * @description Authenticated administrator identity and attribute claims.
+     */
+    AdministratorIdentity: {
+      /** Actor Id */
+      actor_id: string;
+      /** Allowed Categories */
+      allowed_categories: string[];
+      /** Allowed Domains */
+      allowed_domains: string[];
+      /** Department Id */
+      department_id: string;
+      /** Department Name */
+      department_name: string;
+      /** Display Name */
+      display_name: string;
+      /** Is Active */
+      is_active: boolean;
+      /** Jurisdiction Scopes */
+      jurisdiction_scopes: string[];
+      permissions: components['schemas']['PermissionSummary'];
+      /** Persona Id */
+      persona_id: string;
+      /** Role Label */
+      role_label: string;
+      /** Roles */
+      roles: string[];
+      /** Sensitive Clearance */
+      sensitive_clearance: boolean;
+      /** Workspace Ids */
+      workspace_ids: string[];
+    };
+    /**
      * ApiProblemResponse
      * @description RFC 7807-aligned problem response wrapping CIPHER's canonical error object.
      */
@@ -77,6 +263,98 @@ export interface components {
       type: string;
     };
     /**
+     * AuthSessionResponse
+     * @description Active session payload returned from /auth/login and /auth/me.
+     */
+    AuthSessionResponse: {
+      /**
+       * Auth Mode
+       * @enum {string}
+       */
+      auth_mode: 'development' | 'production' | 'disabled';
+      /**
+       * Authenticated
+       * @default true
+       */
+      authenticated: boolean;
+      /** Csrf Token */
+      csrf_token: string;
+      /** Dev Warning */
+      dev_warning: string;
+      /**
+       * Session Expires At
+       * Format: date-time
+       */
+      session_expires_at: string;
+      user: components['schemas']['AdministratorIdentity'];
+    };
+    /**
+     * CaseTimelineEvent
+     * @description Chronological grievance workflow or authorization audit event.
+     */
+    CaseTimelineEvent: {
+      /** Actor Id */
+      actor_id: string;
+      /** Actor Name */
+      actor_name: string;
+      /** Actor Role */
+      actor_role: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Description */
+      description: string;
+      /** Event Id */
+      event_id: string;
+      /** Event Type */
+      event_type: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Metadata */
+      metadata?: {
+        [key: string]: string;
+      };
+      /** Title */
+      title: string;
+    };
+    /**
+     * CaseTimelineResponse
+     * @description Timeline history response for a single authorized grievance.
+     */
+    CaseTimelineResponse: {
+      /** Events */
+      events: components['schemas']['CaseTimelineEvent'][];
+      /** Grievance Id */
+      grievance_id: string;
+    };
+    /**
+     * DepartmentOverviewResponse
+     * @description Authorized overview summary computed strictly over cases visible to current actor.
+     */
+    DepartmentOverviewResponse: {
+      /** By Domain */
+      by_domain: components['schemas']['OverviewCountItem'][];
+      /** By Status */
+      by_status: components['schemas']['OverviewCountItem'][];
+      /** Emergency Cases */
+      emergency_cases: number;
+      /**
+       * Generated At
+       * Format: date-time
+       */
+      generated_at: string;
+      /** Restricted Aggregate Note */
+      restricted_aggregate_note?: string | null;
+      /** Sla At Risk Or Breached */
+      sla_at_risk_or_breached: number;
+      /** Total Accessible Cases */
+      total_accessible_cases: number;
+      /** Unassigned Cases */
+      unassigned_cases: number;
+    };
+    /**
      * DependencyHealth
      * @description Sanitized status of an internal runtime dependency.
      */
@@ -88,6 +366,52 @@ export interface components {
        * @enum {string}
        */
       status: 'ok' | 'unavailable';
+    };
+    /**
+     * DevelopmentPersonaOption
+     * @description Non-secret canonical development persona option for isolated dev/test login.
+     */
+    DevelopmentPersonaOption: {
+      /** Allowed Domains */
+      allowed_domains: string[];
+      /** Department Id */
+      department_id: string;
+      /** Department Name */
+      department_name: string;
+      /** Display Name */
+      display_name: string;
+      /** Is Active */
+      is_active: boolean;
+      /** Jurisdiction Scopes */
+      jurisdiction_scopes: string[];
+      permissions: components['schemas']['PermissionSummary'];
+      /** Persona Id */
+      persona_id: string;
+      /** Role Label */
+      role_label: string;
+      /** Roles */
+      roles: string[];
+      /** Sensitive Clearance */
+      sensitive_clearance: boolean;
+      /** Summary */
+      summary: string;
+      /** Workspace Ids */
+      workspace_ids: string[];
+    };
+    /**
+     * DevelopmentPersonasResponse
+     * @description Available fictional development personas (disabled outside development/test).
+     */
+    DevelopmentPersonasResponse: {
+      /**
+       * Auth Mode
+       * @enum {string}
+       */
+      auth_mode: 'development' | 'production' | 'disabled';
+      /** Dev Warning */
+      dev_warning: string;
+      /** Personas */
+      personas?: components['schemas']['DevelopmentPersonaOption'][];
     };
     /**
      * ErrorDetail
@@ -111,6 +435,232 @@ export interface components {
       timestamp: string;
     };
     /**
+     * GrievanceDetail
+     * @description Shared individual case detail projection with masked citizen fields and workflow.
+     */
+    GrievanceDetail: {
+      /** Allowed Next Statuses */
+      allowed_next_statuses?: (
+        | 'SUBMITTED'
+        | 'TRIAGE'
+        | 'IN_REVIEW'
+        | 'CLARIFICATION_REQUESTED'
+        | 'ASSIGNED'
+        | 'ESCALATED'
+        | 'RESOLVED'
+        | 'REOPENED'
+        | 'CLOSED'
+      )[];
+      /** Assigned Officer Id */
+      assigned_officer_id?: string | null;
+      /** Assigned Officer Name */
+      assigned_officer_name?: string | null;
+      /**
+       * Can Current User Mutate
+       * @default false
+       */
+      can_current_user_mutate: boolean;
+      /** Case Reference */
+      case_reference: string;
+      /** Category Id */
+      category_id: string;
+      /** Category Label */
+      category_label: string;
+      /** Citizen Contact Masked */
+      citizen_contact_masked: string;
+      /** Classification Confidence Note */
+      classification_confidence_note?: string | null;
+      /** Department Id */
+      department_id: string;
+      /** Domain Id */
+      domain_id: string;
+      /** Domain Label */
+      domain_label: string;
+      /** Evidence Count */
+      evidence_count: number;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Incident Location Label */
+      incident_location_label: string;
+      /** Intake Channel */
+      intake_channel: string;
+      /** Is Emergency */
+      is_emergency: boolean;
+      /** Is Restricted */
+      is_restricted: boolean;
+      /** Jurisdiction Id */
+      jurisdiction_id: string;
+      /** Jurisdiction Label */
+      jurisdiction_label: string;
+      /** Optional Fields Notes */
+      optional_fields_notes?: string | null;
+      prediction_status: components['schemas']['PredictionStatusModel'];
+      /**
+       * Priority
+       * @enum {string}
+       */
+      priority: 'P1' | 'P2' | 'P3' | 'P4';
+      /** Recent Timeline */
+      recent_timeline?: components['schemas']['CaseTimelineEvent'][];
+      /**
+       * Severity
+       * @enum {string}
+       */
+      severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN';
+      /** Sla Remaining Hours */
+      sla_remaining_hours: number;
+      /**
+       * Sla State
+       * @enum {string}
+       */
+      sla_state: 'ON_TRACK' | 'AT_RISK' | 'BREACHED';
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | 'SUBMITTED'
+        | 'TRIAGE'
+        | 'IN_REVIEW'
+        | 'CLARIFICATION_REQUESTED'
+        | 'ASSIGNED'
+        | 'ESCALATED'
+        | 'RESOLVED'
+        | 'REOPENED'
+        | 'CLOSED';
+      /**
+       * Submitted At
+       * Format: date-time
+       */
+      submitted_at: string;
+      /** Summary */
+      summary: string;
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Version */
+      version: number;
+      /** Workspace Id */
+      workspace_id: string;
+    };
+    /**
+     * GrievanceListItem
+     * @description Shared grievance queue projection consumed by Dashboard A and navigation views.
+     */
+    GrievanceListItem: {
+      /** Assigned Officer Id */
+      assigned_officer_id?: string | null;
+      /** Assigned Officer Name */
+      assigned_officer_name?: string | null;
+      /** Case Reference */
+      case_reference: string;
+      /** Category Id */
+      category_id: string;
+      /** Category Label */
+      category_label: string;
+      /** Department Id */
+      department_id: string;
+      /** Domain Id */
+      domain_id: string;
+      /** Domain Label */
+      domain_label: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Is Emergency */
+      is_emergency: boolean;
+      /** Is Restricted */
+      is_restricted: boolean;
+      /** Jurisdiction Id */
+      jurisdiction_id: string;
+      /** Jurisdiction Label */
+      jurisdiction_label: string;
+      /**
+       * Priority
+       * @enum {string}
+       */
+      priority: 'P1' | 'P2' | 'P3' | 'P4';
+      /**
+       * Severity
+       * @enum {string}
+       */
+      severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN';
+      /** Sla Remaining Hours */
+      sla_remaining_hours: number;
+      /**
+       * Sla State
+       * @enum {string}
+       */
+      sla_state: 'ON_TRACK' | 'AT_RISK' | 'BREACHED';
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | 'SUBMITTED'
+        | 'TRIAGE'
+        | 'IN_REVIEW'
+        | 'CLARIFICATION_REQUESTED'
+        | 'ASSIGNED'
+        | 'ESCALATED'
+        | 'RESOLVED'
+        | 'REOPENED'
+        | 'CLOSED';
+      /**
+       * Submitted At
+       * Format: date-time
+       */
+      submitted_at: string;
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Version */
+      version: number;
+      /** Workspace Id */
+      workspace_id: string;
+    };
+    /**
+     * GrievanceStatusUpdate
+     * @description Authorized workflow status transition request.
+     */
+    GrievanceStatusUpdate: {
+      /** Expected Version */
+      expected_version?: number | null;
+      /**
+       * New Status
+       * @enum {string}
+       */
+      new_status:
+        | 'SUBMITTED'
+        | 'TRIAGE'
+        | 'IN_REVIEW'
+        | 'CLARIFICATION_REQUESTED'
+        | 'ASSIGNED'
+        | 'ESCALATED'
+        | 'RESOLVED'
+        | 'REOPENED'
+        | 'CLOSED';
+      /** Reason */
+      reason: string;
+    };
+    /**
+     * GrievanceStatusUpdateResponse
+     * @description Result of an authorized status transition.
+     */
+    GrievanceStatusUpdateResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      grievance: components['schemas']['GrievanceDetail'];
+      timeline_event: components['schemas']['CaseTimelineEvent'];
+    };
+    /**
      * LivenessResponse
      * @description Liveness probe indicating the FastAPI process is running.
      */
@@ -127,6 +677,92 @@ export interface components {
        * Format: date-time
        */
       timestamp: string;
+    };
+    /**
+     * LoginRequest
+     * @description Explicit development persona sign-in payload (zero client-supplied roles).
+     */
+    LoginRequest: {
+      /** Persona Id */
+      persona_id: string;
+    };
+    /**
+     * LogoutResponse
+     * @description Session termination confirmation payload.
+     */
+    LogoutResponse: {
+      /**
+       * Logged Out
+       * @default true
+       */
+      logged_out: boolean;
+      /** Message */
+      message: string;
+    };
+    /**
+     * OverviewCountItem
+     * @description Count bucket used in department overview aggregates.
+     */
+    OverviewCountItem: {
+      /** Count */
+      count: number;
+      /** Key */
+      key: string;
+      /** Label */
+      label: string;
+    };
+    /**
+     * PaginatedGrievanceResponse
+     * @description Canonical paginated response wrapper matching docs/api-contracts.md.
+     */
+    PaginatedGrievanceResponse: {
+      /** Has Next */
+      has_next: boolean;
+      /** Items */
+      items: components['schemas']['GrievanceListItem'][];
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+      /** Total */
+      total: number;
+    };
+    /**
+     * PermissionSummary
+     * @description Explicit capability flags derived strictly on the backend from RBAC+ABAC policy.
+     */
+    PermissionSummary: {
+      /** Can Assign Cases */
+      can_assign_cases: boolean;
+      /** Can Escalate Cases */
+      can_escalate_cases: boolean;
+      /** Can Export Masked */
+      can_export_masked: boolean;
+      /** Can Update Status */
+      can_update_status: boolean;
+      /** Can View Cases */
+      can_view_cases: boolean;
+      /** Can View Sensitive Fields */
+      can_view_sensitive_fields: boolean;
+    };
+    /**
+     * PredictionStatusModel
+     * @description Explicit feature-flag/unavailability state for ML resolution prediction.
+     */
+    PredictionStatusModel: {
+      /**
+       * Available
+       * @default false
+       */
+      available: boolean;
+      /** Reason */
+      reason: string;
+      /**
+       * Status
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      status: 'UNAVAILABLE' | 'DISABLED_BY_FEATURE_FLAG';
     };
     /**
      * ReadinessResponse
@@ -188,6 +824,370 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  login_dev_persona_api_v1_auth_login_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LoginRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AuthSessionResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  logout_api_v1_auth_logout_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LogoutResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_me_api_v1_auth_me_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AuthSessionResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_dev_personas_api_v1_auth_personas_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DevelopmentPersonasResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_dashboard_overview_api_v1_dashboard_overview_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DepartmentOverviewResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  list_grievances_api_v1_grievances_get: {
+    parameters: {
+      query?: {
+        search?: string | null;
+        domain?: string | null;
+        status?: string | null;
+        priority?: string | null;
+        emergency_only?: boolean;
+        page?: number;
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaginatedGrievanceResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_detail_api_v1_grievances__grievance_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GrievanceDetail'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  update_grievance_status_api_v1_grievances__grievance_id__status_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GrievanceStatusUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GrievanceStatusUpdateResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_timeline_api_v1_grievances__grievance_id__timeline_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseTimelineResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
   get_system_info_api_v1_system_info_get: {
     parameters: {
       query?: never;

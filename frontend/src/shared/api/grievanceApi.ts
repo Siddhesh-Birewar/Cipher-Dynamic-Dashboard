@@ -1,0 +1,91 @@
+import type { components } from './types.generated';
+import type { GrievanceQueryFilters } from './queryKeys';
+import { apiRequest } from './client';
+
+export type GrievanceListItem = components['schemas']['GrievanceListItem'];
+export type GrievanceDetail = components['schemas']['GrievanceDetail'];
+export type PaginatedGrievanceResponse =
+  components['schemas']['PaginatedGrievanceResponse'];
+export type CaseTimelineEvent = components['schemas']['CaseTimelineEvent'];
+export type CaseTimelineResponse = components['schemas']['CaseTimelineResponse'];
+export type GrievanceStatusUpdate = components['schemas']['GrievanceStatusUpdate'];
+export type GrievanceStatusUpdateResponse =
+  components['schemas']['GrievanceStatusUpdateResponse'];
+export type DepartmentOverviewResponse =
+  components['schemas']['DepartmentOverviewResponse'];
+export type KnownGrievanceStatusApi = GrievanceStatusUpdate['new_status'];
+
+export function fetchDashboardOverview(
+  signal?: AbortSignal,
+): Promise<DepartmentOverviewResponse> {
+  return apiRequest<DepartmentOverviewResponse>('/api/v1/dashboard/overview', {
+    signal,
+  });
+}
+
+export function fetchGrievances(
+  filters: GrievanceQueryFilters = {},
+  signal?: AbortSignal,
+): Promise<PaginatedGrievanceResponse> {
+  const params = new URLSearchParams();
+  if (filters.search?.trim()) {
+    params.set('search', filters.search.trim());
+  }
+  if (filters.domain && filters.domain !== 'ALL') {
+    params.set('domain', filters.domain);
+  }
+  if (filters.status && filters.status !== 'ALL') {
+    params.set('status', filters.status);
+  }
+  if (filters.priority && filters.priority !== 'ALL') {
+    params.set('priority', filters.priority);
+  }
+  if (filters.emergency_only) {
+    params.set('emergency_only', 'true');
+  }
+  if (filters.page && filters.page > 1) {
+    params.set('page', String(filters.page));
+  }
+  if (filters.page_size) {
+    params.set('page_size', String(filters.page_size));
+  }
+
+  const query = params.toString();
+  const suffix = query ? `?${query}` : '';
+  return apiRequest<PaginatedGrievanceResponse>(`/api/v1/grievances${suffix}`, {
+    signal,
+  });
+}
+
+export function fetchGrievanceDetail(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<GrievanceDetail> {
+  return apiRequest<GrievanceDetail>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}`,
+    { signal },
+  );
+}
+
+export function fetchGrievanceTimeline(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CaseTimelineResponse> {
+  return apiRequest<CaseTimelineResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/timeline`,
+    { signal },
+  );
+}
+
+export function updateGrievanceStatus(
+  grievanceId: string,
+  payload: GrievanceStatusUpdate,
+): Promise<GrievanceStatusUpdateResponse> {
+  return apiRequest<GrievanceStatusUpdateResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/status`,
+    {
+      method: 'PATCH',
+      body: payload,
+    },
+  );
+}

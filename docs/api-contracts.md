@@ -31,7 +31,21 @@ Every grievance endpoint shares a canonical core payload plus a schema-validated
 - **Core fields**: `grievance_id` (UUIDv7), `tracking_code`, `title`, `summary_short`, `domain_id`, `category_id`, `subdomain_id`, `status`, `priority`, `severity`, `emergency_flag`, `jurisdiction_id`, `department_id`, `assigned_officer_id`, `sla_due_at`, `created_at`, `updated_at`, `version` (for optimistic concurrency if `PROP-02` approved).
 - **Dynamic extension**: `dynamic_fields: Record<string, unknown>` validated against the active `FormFieldDefinition[]` resolved for `(domain_id, category_id, user_clearance)`. `is_verified_only` and PII-sensitive fields are stripped or masked server-side based on caller clearance.
 
-## 3. Proposed Endpoint Catalog (Distinguished from Implemented)
+### D04 Implemented Auth, Overview & Mock Grievance Endpoints
+
+| Method | Path | Protection | Purpose |
+|---|---|---|---|
+| `GET` | `/api/v1/auth/personas` | Dev/test only (`DEV_AUTH_DISABLED` outside `development`/`test`) | List 8 canonical non-secret fictional development personas |
+| `POST` | `/api/v1/auth/login` | Dev/test only | Issue `HttpOnly` session cookie (`cipher_dev_session`), CSRF cookie, and `AuthSessionResponse` |
+| `POST` | `/api/v1/auth/logout` | Cookie session + `X-CSRF-Token` | Revoke server-side session, clear cookies, and log `LOGOUT` audit event |
+| `GET` | `/api/v1/auth/me` | Cookie session | Return authenticated `AdministratorIdentity` + capability summary + session expiry |
+| `GET` | `/api/v1/dashboard/overview` | Cookie session + RBAC/ABAC | Compute aggregate counts strictly over authorized non-restricted/cleared subset |
+| `GET` | `/api/v1/grievances` | Cookie session + RBAC/ABAC | Filtered paginated queue (`search`, `domain`, `status`, `priority`, `emergency_only`, `page`, `page_size`) |
+| `GET` | `/api/v1/grievances/{grievance_id}` | Cookie session + RBAC/ABAC | Case detail with masked contact, prediction status, and `404`/`403` isolation |
+| `GET` | `/api/v1/grievances/{grievance_id}/timeline` | Cookie session + RBAC/ABAC | Chronological case timeline & status transition history |
+| `PATCH` | `/api/v1/grievances/{grievance_id}/status` | Cookie session + `X-CSRF-Token` + Mutation permission | Validated workflow status transition + optimistic `version` check + timeline & audit event |
+
+## 3. Proposed Endpoint Catalog (`D05`–`D08`, Not Yet Active)
 
 All endpoints below are **Proposed**:
 

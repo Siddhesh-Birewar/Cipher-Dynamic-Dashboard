@@ -10,7 +10,7 @@ CIPHER delivers one unified multi-domain grievance intelligence application with
 - [x] **Phase 01: D01 — Project Initialization, Requirements and Architecture Freeze** - Verify repo/branch, audit & import non-sensitive CIPHER configs, freeze 170 approved requirements + 15 pending proposals, initialize GSD state, and author architecture/API/DB/security/prediction specs.
 - [x] **Phase 02: D02 — Shared UI Design System** - Establish Tailwind + shadcn/ui design tokens, accessible typography, status/priority/emergency badges, layout primitives, and component gallery.
 - [x] **Phase 03: D03 — Frontend and Backend Foundation** - Scaffold React/Vite/TS strict frontend, FastAPI/SQLAlchemy/Alembic backend, standard PostgreSQL + JSONB Docker Compose, structured logging, centralized error handling, and CI checks.
-- [ ] **Phase 04: D04 — Authentication, Navigation and Mock Services** - Implement auth boundaries, RBAC/ABAC route & API guards, shared navigation with filter-preserving return routing, and explicitly fictional mock fixtures.
+- [x] **Phase 04: D04 — Authentication, Navigation and Mock Services** - Implement auth boundaries, RBAC/ABAC route & API guards, shared navigation with filter-preserving return routing, and explicitly fictional mock fixtures.
 - [ ] **Phase 05: D05 — Shared Schemas and Dynamic Configuration Engine** - Implement core + JSONB extension models, OpenAPI -> TypeScript type generation, schema/widget/workflow/action config resolvers, and dynamic rendering engine.
 - [ ] **Phase 06: D06 — Foundation Acceptance Testing and Release to main** - End-to-end foundation verification, merge `feature/dashboard-foundation` into `main`, tag milestone, and unblock `feature/admin-dashboard` and `feature/case-dashboard`.
 - [ ] **Phase 07A: D07-A — Administrator Dashboard Development** - Build department-level queues, multi-criteria filtering, emergency highlighting, officer assignments, analytics, SLA queue monitoring, and case navigation (teammate-owned on `feature/admin-dashboard`).
@@ -63,7 +63,7 @@ CIPHER delivers one unified multi-domain grievance intelligence application with
 **Success Criteria** (what must be TRUE):
   1. Unauthenticated or unauthorized requests to restricted workspaces/routes are denied server-side and logged.
   2. Navigating from a filtered queue to a case and back preserves active queue filters.
-**Plans**: TBD
+**Plans**: 1 plan (D04 execution complete in this session).
 
 ### Phase 05: D05 — Shared Schemas and Dynamic Configuration Engine
 **Goal**: Implement shared grievance schemas, priority/status/lifecycle definitions, OpenAPI-to-TypeScript generation, and the hybrid schema-driven rendering engine supporting multiple domains.

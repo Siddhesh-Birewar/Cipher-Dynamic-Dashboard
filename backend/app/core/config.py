@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -30,9 +30,32 @@ class Settings(BaseSettings):
         "postgresql+psycopg://cipher_dev:cipher_dev_local_only@127.0.0.1:5432/cipher_dev"
     )
     allowed_origins: Annotated[list[str], NoDecode] = Field(
-        default_factory=lambda: ["http://127.0.0.1:5173", "http://localhost:5173"]
+        default_factory=lambda: [
+            "http://127.0.0.1:5173",
+            "http://localhost:5173",
+            "http://127.0.0.1:4173",
+            "http://localhost:4173",
+        ]
     )
     shared_configs_dir: Path = REPO_ROOT / "shared" / "configs"
+
+    auth_mode: Literal["development", "production", "disabled"] = "development"
+    session_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
+    session_cookie_name: str = "cipher_dev_session"
+    csrf_cookie_name: str = "cipher_csrf_token"
+
+    @model_validator(mode="after")
+    def validate_auth_mode_security(self) -> "Settings":
+        if self.env in {"staging", "production"} and self.auth_mode == "development":
+            raise ValueError(
+                "CIPHER_AUTH_MODE=development is strictly prohibited in staging/production."
+            )
+        return self
+
+    @property
+    def dev_auth_enabled(self) -> bool:
+        """True only when explicitly running development auth in development/test."""
+        return self.env in {"development", "test"} and self.auth_mode == "development"
 
     @field_validator("database_url")
     @classmethod

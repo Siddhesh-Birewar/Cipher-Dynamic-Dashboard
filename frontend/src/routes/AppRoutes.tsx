@@ -1,13 +1,24 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { LogOut } from 'lucide-react';
+import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { AdminDashboardPage } from '@/features/admin-dashboard/AdminDashboardPage';
 import { AdminPreviewPage } from '@/features/admin-dashboard/AdminPreviewPage';
+import {
+  LoginPage,
+  NotFoundPage,
+  ProtectedRoute,
+  UnauthorizedPage,
+} from '@/features/auth';
+import { CaseDetailPage } from '@/features/case-dashboard/CaseDetailPage';
 import { CasePreviewPage } from '@/features/case-dashboard/CasePreviewPage';
+import { useAuthSession } from '@/shared/auth';
 import { LoadingSkeleton, UnavailableState } from '@/shared/components/feedback';
 import {
   AppShell,
   BackendConnectivityBadge,
   PageContainer,
 } from '@/shared/components/layout';
+import { Button } from '@/shared/components/ui';
 import {
   buildSharedNavGroups,
   DEMO_NOTIFICATIONS,
@@ -36,26 +47,81 @@ function RestrictedDevRouteNotice() {
 }
 
 export function AppRoutes() {
+  const navigate = useNavigate();
+  const { status, user, isProviderMounted, logout } = useAuthSession();
   const showcaseEnabled = isDesignShowcaseEnabled();
-  const navGroups = buildSharedNavGroups(showcaseEnabled);
+  const isAuthenticated = status === 'authenticated' && user !== null;
+  const navGroups = buildSharedNavGroups(showcaseEnabled, isAuthenticated);
+
+  const headerRightSlot = (
+    <div className="flex items-center gap-2">
+      <BackendConnectivityBadge />
+      {isAuthenticated ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            void navigate('/login', { replace: true, state: null });
+            void logout();
+          }}
+        >
+          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+          Sign Out
+        </Button>
+      ) : isProviderMounted && showcaseEnabled ? (
+        <Button variant="secondary" size="sm" asChild>
+          <Link to="/login">Sign In</Link>
+        </Button>
+      ) : null}
+    </div>
+  );
 
   return (
     <AppShell
       navGroups={navGroups}
-      workspaceLabel="CIPHER Command Shell (D03 Foundation)"
-      environmentTag="Fictional Demo"
+      workspaceLabel={
+        isAuthenticated
+          ? user.department_name
+          : 'CIPHER Command Shell (D04 Auth & Navigation)'
+      }
+      environmentTag={showcaseEnabled ? 'Dev Auth · Fictional' : 'Production Build'}
       notifications={DEMO_NOTIFICATIONS}
-      headerRightSlot={<BackendConnectivityBadge />}
-      footerNote="CIPHER D03 · Shared Foundation"
+      officerName={user ? user.display_name : 'Not Signed In'}
+      roleLabel={user ? user.role_label : 'Guest Session'}
+      departmentLabel={user ? user.department_id : 'Sign In Required'}
+      headerRightSlot={headerRightSlot}
+      footerNote="CIPHER D04 · Shared Auth, Navigation & Mock Services"
     >
       <Routes>
         <Route
           path="/"
           element={
-            <Navigate
-              to={showcaseEnabled ? '/dev/design-system' : '/preview/admin'}
-              replace
-            />
+            isProviderMounted ? (
+              <Navigate to="/dashboard/admin" replace />
+            ) : (
+              <Navigate
+                to={showcaseEnabled ? '/dev/design-system' : '/preview/admin'}
+                replace
+              />
+            )
+          }
+        />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        <Route
+          path="/dashboard/admin"
+          element={
+            <ProtectedRoute>
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/cases/:grievanceId"
+          element={
+            <ProtectedRoute>
+              <CaseDetailPage />
+            </ProtectedRoute>
           }
         />
         <Route
@@ -78,18 +144,7 @@ export function AppRoutes() {
         />
         <Route path="/preview/admin" element={<AdminPreviewPage />} />
         <Route path="/preview/case/:caseId" element={<CasePreviewPage />} />
-        <Route
-          path="*"
-          element={
-            <PageContainer>
-              <UnavailableState
-                title="Route Not Implemented in D03"
-                badgeText="D03 Scope"
-                reason="Only the shared foundation, connectivity diagnostics, and layout previews exist in D03. Auth and operational routes arrive in D04–D08."
-              />
-            </PageContainer>
-          }
-        />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </AppShell>
   );

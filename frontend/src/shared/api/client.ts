@@ -6,6 +6,32 @@ export type LivenessResponse = components['schemas']['LivenessResponse'];
 export type ReadinessResponse = components['schemas']['ReadinessResponse'];
 export type SystemInfoResponse = components['schemas']['SystemInfoResponse'];
 
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const CSRF_COOKIE_NAME = 'cipher_csrf_token';
+
+// CSRF token kept strictly in JS memory; never persisted in browser storage.
+let inMemoryCsrfToken: string | null = null;
+
+export function setCsrfToken(token: string | null): void {
+  inMemoryCsrfToken = token;
+}
+
+export function getCsrfToken(): string | null {
+  if (inMemoryCsrfToken) {
+    return inMemoryCsrfToken;
+  }
+  if (typeof document !== 'undefined' && document.cookie) {
+    const prefix = `${CSRF_COOKIE_NAME}=`;
+    for (const part of document.cookie.split(';')) {
+      const trimmed = part.trim();
+      if (trimmed.startsWith(prefix)) {
+        return decodeURIComponent(trimmed.slice(prefix.length));
+      }
+    }
+  }
+  return null;
+}
+
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -35,6 +61,7 @@ export async function apiRequest<T>(
   const baseUrl = getApiBaseUrl();
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const url = `${baseUrl}${normalizedPath}`;
+  const method = options.method ?? 'GET';
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -43,12 +70,19 @@ export async function apiRequest<T>(
   if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json';
   }
+  if (MUTATING_METHODS.has(method) && !headers['X-CSRF-Token']) {
+    const csrf = getCsrfToken();
+    if (csrf) {
+      headers['X-CSRF-Token'] = csrf;
+    }
+  }
 
   let response: Response;
   try {
     response = await fetch(url, {
-      method: options.method ?? 'GET',
+      method,
       headers,
+      credentials: 'include',
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
       signal: options.signal,
     });
@@ -100,6 +134,7 @@ export async function fetchReadiness(
     response = await fetch(`${baseUrl}/health/ready`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
+      credentials: 'include',
       signal,
     });
   } catch (err) {
