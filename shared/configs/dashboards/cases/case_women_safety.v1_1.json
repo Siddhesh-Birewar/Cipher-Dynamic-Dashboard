@@ -1,0 +1,95 @@
+{
+  "config_id": "CASE_WOMEN_SAFETY",
+  "schema_version": "1.1.0",
+  "dashboard_type": "CASE_DETAIL",
+  "display_name": "Women Safety Special Cell Intelligence (Restricted)",
+  "domain_id": "WOMEN_SAFETY",
+  "category_ids": ["RESTRICTED_WOMEN_HARASSMENT_ONLINE"],
+  "workspace_id": "WOMEN_SAFETY",
+  "is_restricted": true,
+  "is_domain_default": true,
+  "is_fallback": false,
+  "required_permissions": ["can_view_cases", "can_view_sensitive_fields"],
+  "sensitivity_restrictions": ["RESTRICTED_ACCESS", "NO_PUBLIC_EXPORT", "NO_AUTO_GENDER_INFERENCE"],
+  "allowed_actions": ["UPDATE_STATUS", "EDIT_DYNAMIC_FIELDS"],
+  "widgets": [
+    "CASE_WIDGET_RESTRICTED_NOTICE",
+    "CASE_WIDGET_HEADER",
+    "CASE_WIDGET_PRIORITY_STATUS",
+    "CASE_WIDGET_ASSIGNMENT",
+    "CASE_WIDGET_ORIGINAL_SUMMARY",
+    "CASE_WIDGET_SLA_STATUS",
+    "CASE_WIDGET_WORKFLOW_PROGRESS",
+    "CASE_WIDGET_TIMELINE",
+    "CASE_WIDGET_PREDICTION"
+  ],
+  "sections": [
+    {
+      "section_id": "sec_women_safety_safeguarding",
+      "title": "Special Cell Safeguarding & Confidentiality Controls",
+      "description": "Protected attributes filtered server-side by sensitive_clearance.",
+      "fields": [
+        {
+          "field_id": "confidentiality_requested",
+          "label": "Enhanced Confidentiality Safeguard",
+          "field_type": "boolean",
+          "required": true,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD"
+        },
+        {
+          "field_id": "support_referral_status",
+          "label": "Victim Support Cell Referral",
+          "field_type": "enum",
+          "required": false,
+          "editable": true,
+          "is_verified_only": true,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD",
+          "allowed_values": ["Pending", "Referred", "Not Required"]
+        },
+        {
+          "field_id": "safeguarding_notes",
+          "label": "Restricted Liaison Assessment",
+          "field_type": "multiline_text",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": true,
+          "sensitivity_level": "RESTRICTED",
+          "required_permissions": ["can_view_sensitive_fields"]
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "workflow_id": "WF_WOMEN_SAFETY_DEMO",
+    "display_name": "Women Safety Protected Workflow (Demonstration)",
+    "is_demo_workflow": true,
+    "stages": [
+      {
+        "stage_id": "STAGE_RESTRICTED_INTAKE",
+        "label": "Restricted Cell Shielding & Confidentiality",
+        "sequence": 1,
+        "required_tasks": ["Verify non-export lock", "Confirm confidentiality_requested"],
+        "required_permissions": ["can_view_sensitive_fields"]
+      },
+      {
+        "stage_id": "STAGE_PROTECTION_ACTION",
+        "label": "Protection Action & Support Referral",
+        "sequence": 2,
+        "required_tasks": ["Coordinate specialist liaison follow-up"],
+        "required_permissions": ["can_update_status"]
+      }
+    ]
+  },
+  "feature_availability": {
+    "dynamic_form_editing": true,
+    "ai_classification": false,
+    "resolution_prediction": false,
+    "evidence_upload": false,
+    "public_export": false
+  }
+}

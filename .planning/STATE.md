@@ -5,21 +5,21 @@
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** Authorized multi-domain grievance triage, investigation, and resolution via one schema-driven app with strict server-side access control and honest, human-verified AI assistance.
-**Current focus:** D04 Complete — Ready for D05 (Shared Schemas & Dynamic Configuration Engine)
+**Current focus:** D05 Complete — Ready for D06 (Foundation Acceptance Testing & Merge to `main`)
 
 ## Current Position
 
-Phase: 04 of 08 (D04 — Authentication, Navigation and Mock Services)
+Phase: 05 of 08 (D05 — Shared Schemas and Dynamic Configuration Engine)
 Plan: 1 of 1 in current phase
-Status: Complete (D04 verified)
-Last activity: 2026-12-04 — Completed D04 authentication, RBAC/ABAC policy, mock grievance repository, TypeScript contract regeneration, UI route protection, and live browser verification
+Status: Complete (D05 verified)
+Last activity: 2026-12-04 — Completed D05 V1.1 configuration schemas, eval-free condition evaluator, PostgreSQL core+JSONB persistence (Alembic 0002 + idempotent seed), versioned dynamic APIs, OpenAPI/TS codegen, shared frontend `engine/`, and live cross-domain/restart browser verification
 
-Progress: [█████░░░░░] 50%
+Progress: [██████░░░░] 62%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5 (D00, D01, D02, D03, D04)
+- Total plans completed: 6 (D00, D01, D02, D03, D04, D05)
 - Average duration: N/A
 - Total execution time: N/A
 
@@ -32,6 +32,7 @@ Progress: [█████░░░░░] 50%
 | D02 | 1 | - | - |
 | D03 | 1 | - | - |
 | D04 | 1 | - | - |
+| D05 | 1 | - | - |
 
 ## Accumulated Context
 
@@ -41,7 +42,10 @@ Progress: [█████░░░░░] 50%
 - `D04`: Cookie-based `HttpOnly` dev session + double-submit `X-CSRF-Token` auth provider (`DevCookieAuthService`), failing closed outside `development`/`test` environments (`ValidationError` on startup and `403`/`404 DEV_AUTH_DISABLED` endpoints).
 - `D04`: Server-side RBAC+ABAC policy masks restricted special-cell records (`WOMEN_SAFETY`, `CHILD_PROTECTION`, `SENSITIVE_CONTENT_REVIEW`) with `404 CASE_NOT_FOUND` for unauthorized callers while rejecting cross-domain/subdomain/jurisdiction non-restricted access with `403 FORBIDDEN_CASE_ACCESS`.
 - `D04`: Frontend stores CSRF tokens strictly in JS memory, syncs admin queue filters in URL query params (`?search=...&domain=...&status=...`), clears `QueryClient` on logout/persona switch, and invalidates shared queries after status transitions.
-- **Branching Policy Override**: Per user directive (2026-12-04), completed foundation phases are pushed to `main` after each phase until main feature dashboard architecture (`D07-A` / `D07-B`) begins.
+- `D05`: Frozen V1 configs remain unmodified; V1.1 case schemas (`shared/configs/dashboards/cases/`) + `BackendConfigRegistry` resolve case UIs deterministically (`EXPLICIT_CASE_CONFIG -> DOMAIN_AND_CATEGORY -> DOMAIN_DEFAULT -> DEFAULT_GENERIC_CASE`).
+- `D05`: Evaluators in Python & TypeScript are strictly AST/eval-free (`eq`, `neq`, `in`, `exists`, `all`, `any`, `not`, max depth `5`, max nodes `25`).
+- `D05`: `PostgresGrievanceRepository` (Alembic `0002`, 6 core tables including `grievance_lifecycle_events` with `is_training_eligible=false`) enforces SQL-level RBAC/ABAC and optimistic `version` locking while defaulting `ResolutionPredictionContract` to `UNAVAILABLE`.
+- **Branching Policy Override**: Foundation D05 stays on `feature/dashboard-foundation` until D06 acceptance release to `main` (per D05 Section 1).
 
 ### Pending Todos
 
@@ -61,6 +65,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-04 22:18
-Stopped at: Completed D04 verification (Pytest 24/24 with live PG16, Vitest 16/16 under Node 24 LTS, Vite production build, and live browser Scenarios A–E)
-Resume file: .planning/phases/04-d04-authentication-navigation-and-mock-services/04-01-SUMMARY.md
+Last session: 2026-12-04 23:36
+Stopped at: Completed D05 verification (Backend Pytest with live PG16, Vitest under Node 24 LTS, Vite production build, OpenAPI/TS sync, and live browser Scenarios A–F across backend restart)
+Resume file: .planning/phases/05-d05-shared-schemas-and-dynamic-configuration-engine/05-01-SUMMARY.md

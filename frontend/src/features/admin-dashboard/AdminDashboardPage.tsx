@@ -13,6 +13,7 @@ import {
   cipherQueryKeys,
   fetchDashboardOverview,
   fetchGrievances,
+  fetchWorkspaceDefinition,
   type GrievanceListItem,
   type GrievanceQueryFilters,
 } from '@/shared/api';
@@ -70,6 +71,12 @@ export function AdminDashboardPage() {
   const overviewQuery = useQuery({
     queryKey: cipherQueryKeys.overview,
     queryFn: ({ signal }) => fetchDashboardOverview(signal),
+  });
+
+  const workspaceDefQuery = useQuery({
+    queryKey: cipherQueryKeys.workspaceDefinition(user?.workspace_ids[0]),
+    queryFn: ({ signal }) => fetchWorkspaceDefinition(user?.workspace_ids[0], signal),
+    enabled: Boolean(user),
   });
 
   const grievancesQuery = useQuery({
@@ -201,7 +208,27 @@ export function AdminDashboardPage() {
   ];
 
   const overview = overviewQuery.data;
+  const workspaceDef = workspaceDefQuery.data;
   const listData = grievancesQuery.data;
+
+  const availableFilters = Array.isArray(workspaceDef?.available_filters)
+    ? workspaceDef.available_filters
+    : [];
+  const domainFilterMeta = availableFilters.find((f) => f.filter_id === 'domain');
+  const dynamicDomainOptions =
+    domainFilterMeta?.options && domainFilterMeta.options.length > 0
+      ? domainFilterMeta.options.map((opt) => ({
+          value: opt,
+          label: opt === 'ALL' ? 'All Authorized Domains' : opt,
+        }))
+      : [
+          { value: 'ALL', label: 'All Authorized Domains' },
+          { value: 'CYBERCRIME', label: 'Cybercrime' },
+          { value: 'WOMEN_SAFETY', label: 'Women Safety' },
+          { value: 'CHILD_PROTECTION', label: 'Child Protection' },
+          { value: 'PROPERTY_THEFT', label: 'Property & Theft' },
+        ];
+
   const loadError =
     grievancesQuery.error instanceof ApiClientError
       ? grievancesQuery.error
@@ -212,21 +239,49 @@ export function AdminDashboardPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Authorized Department Queue"
+        title={
+          workspaceDef?.display_name
+            ? `Authorized Department Queue — ${workspaceDef.display_name}`
+            : 'Authorized Department Queue'
+        }
         subtitle={
           user
-            ? `Server-authorized grievances for ${user.display_name} (${user.department_name}). Only cases matching RBAC+ABAC policy are returned.`
+            ? `Server-authorized grievances for ${user.display_name} (${user.department_name}). Metadata resolved from workspace ${workspaceDef?.workspace_id ?? user.workspace_ids[0] ?? 'default'}.`
             : 'Server-authorized grievance queue.'
         }
         breadcrumbs={[{ label: 'Dashboards' }, { label: 'Authorized Queue' }]}
         badge={
-          user ? (
-            <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-info)]/45 bg-[var(--cipher-info-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--cipher-info)]">
-              {user.role_label}
-            </span>
-          ) : null
+          <div className="flex flex-wrap items-center gap-1.5">
+            {user ? (
+              <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-info)]/45 bg-[var(--cipher-info-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--cipher-info)]">
+                {user.role_label}
+              </span>
+            ) : null}
+            {workspaceDef?.dashboard_id ? (
+              <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--cipher-text-secondary)]">
+                {workspaceDef.dashboard_id}
+              </span>
+            ) : null}
+          </div>
         }
       />
+
+      {workspaceDef?.sensitivity_restrictions &&
+      workspaceDef.sensitivity_restrictions.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span className="text-[var(--cipher-text-secondary)]">
+            Workspace Safeguards:
+          </span>
+          {workspaceDef.sensitivity_restrictions.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--cipher-text-secondary)]"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      ) : null}
 
       {overview?.restricted_aggregate_note ? (
         <div
@@ -289,13 +344,7 @@ export function AdminDashboardPage() {
                 onChange={(val) => {
                   updateUrlFilter({ domain: val });
                 }}
-                options={[
-                  { value: 'ALL', label: 'All Authorized Domains' },
-                  { value: 'CYBERCRIME', label: 'Cybercrime' },
-                  { value: 'WOMEN_SAFETY', label: 'Women Safety' },
-                  { value: 'CHILD_PROTECTION', label: 'Child Protection' },
-                  { value: 'PROPERTY_THEFT', label: 'Property & Theft' },
-                ]}
+                options={dynamicDomainOptions}
               />
               <FilterControl
                 label="Status"

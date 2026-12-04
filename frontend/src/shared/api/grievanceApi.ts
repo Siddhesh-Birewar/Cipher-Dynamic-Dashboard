@@ -14,6 +14,16 @@ export type GrievanceStatusUpdateResponse =
 export type DepartmentOverviewResponse =
   components['schemas']['DepartmentOverviewResponse'];
 export type KnownGrievanceStatusApi = GrievanceStatusUpdate['new_status'];
+export type CaseDashboardDefinitionResponse =
+  components['schemas']['CaseDashboardDefinitionResponse'];
+export type WorkspaceDashboardDefinitionResponse =
+  components['schemas']['WorkspaceDashboardDefinitionResponse'];
+export type DynamicFieldValuesUpdateRequest =
+  components['schemas']['DynamicFieldValuesUpdateRequest'];
+export type ResolutionPredictionContract =
+  components['schemas']['ResolutionPredictionContract'];
+export type GrievanceLifecycleResponse =
+  components['schemas']['GrievanceLifecycleResponse'];
 
 export function fetchDashboardOverview(
   signal?: AbortSignal,
@@ -21,6 +31,17 @@ export function fetchDashboardOverview(
   return apiRequest<DepartmentOverviewResponse>('/api/v1/dashboard/overview', {
     signal,
   });
+}
+
+export function fetchWorkspaceDefinition(
+  workspaceId?: string,
+  signal?: AbortSignal,
+): Promise<WorkspaceDashboardDefinitionResponse> {
+  const query = workspaceId ? `?workspace_id=${encodeURIComponent(workspaceId)}` : '';
+  return apiRequest<WorkspaceDashboardDefinitionResponse>(
+    `/api/v1/dashboard/workspace-definition${query}`,
+    { signal },
+  );
 }
 
 export function fetchGrievances(
@@ -67,12 +88,55 @@ export function fetchGrievanceDetail(
   );
 }
 
+export function fetchCaseDashboardDefinition(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CaseDashboardDefinitionResponse> {
+  return apiRequest<CaseDashboardDefinitionResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/dashboard-definition`,
+    { signal },
+  );
+}
+
+export function updateGrievanceDynamicFields(
+  grievanceId: string,
+  payload: DynamicFieldValuesUpdateRequest,
+): Promise<GrievanceDetail> {
+  return apiRequest<GrievanceDetail>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/dynamic-fields`,
+    {
+      method: 'PATCH',
+      body: payload,
+    },
+  );
+}
+
 export function fetchGrievanceTimeline(
   grievanceId: string,
   signal?: AbortSignal,
 ): Promise<CaseTimelineResponse> {
   return apiRequest<CaseTimelineResponse>(
     `/api/v1/grievances/${encodeURIComponent(grievanceId)}/timeline`,
+    { signal },
+  );
+}
+
+export function fetchResolutionPrediction(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<ResolutionPredictionContract> {
+  return apiRequest<ResolutionPredictionContract>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/resolution-prediction`,
+    { signal },
+  );
+}
+
+export function fetchGrievanceLifecycle(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<GrievanceLifecycleResponse> {
+  return apiRequest<GrievanceLifecycleResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/lifecycle`,
     { signal },
   );
 }

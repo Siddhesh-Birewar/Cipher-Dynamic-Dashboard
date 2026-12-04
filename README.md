@@ -1,8 +1,8 @@
 # CIPHER — Shared Foundation & Prototype (Dynamic Multi-Domain Grievance Intelligence Platform)
 
 > [!NOTE]
-> **Current Repository Stage: Shared Foundation & Dev Prototype (`D01`–`D04`)**
-> This `main` branch snapshot provides the **shared Base UI design system, FastAPI + PostgreSQL/Alembic backend foundation, OpenAPI -> TypeScript contracts, isolated cookie+CSRF development persona authentication, RBAC/ABAC policy enforcement, and 12-case fictional mock workflows** for both dashboards. Full dynamic schema engine (`D05`), database persistence (`D05`–`D08`), production OIDC/JWT auth, and ML prediction models (`D08` / `T00`–`T14`) remain upcoming.
+> **Current Repository Stage: Shared Foundation, PostgreSQL Core Persistence & Dynamic Engine (`D01`–`D05`)**
+> `feature/dashboard-foundation` now provides the **shared Base UI design system, FastAPI + PostgreSQL 16 + Alembic `0002` core persistence, idempotent 12-case dev seed (`app.db.seed`), V1.1 metadata-driven schema/widget/workflow engine (`shared/configs/dashboards/cases/` & `frontend/src/engine/`), OpenAPI -> TypeScript contracts (`17` endpoints), isolated cookie+CSRF dev persona auth, and honest `T00`–`T14` prediction unavailability contracts**. Full `M01`–`M22` feature expansion (`D07`–`D08`), production OIDC/JWT auth, and trained ML prediction models (`T01`–`T14`) remain upcoming.
 
 CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**) is an agentic AI-powered, multi-domain grievance intelligence platform built as **one unified application** with **two interconnected dynamic dashboards**:
 
@@ -23,7 +23,8 @@ CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**)
 - **D02 — Shared UI Design System**: Complete (`3ee3887`).
 - **D03 — Frontend and Backend Foundation**: Complete (`e2924aa`).
 - **D04 — Authentication, Navigation and Mock Services**: Complete (`4301fde`, isolated HttpOnly cookie + CSRF development persona auth, server-side RBAC+ABAC policy with `404` restricted masking, 12-case shared fictional repository, regenerated OpenAPI/TS types, protected `/dashboard/admin` & `/dashboard/cases/:grievanceId` flows preserving URL queue filters, and security matrix verification).
-- **D05–D06**: Dynamic configuration engine, PostgreSQL persistence schemas, and foundation acceptance release before parallel feature work.
+- **D05 — Shared Schemas, Persistence and Dynamic Configuration Engine**: Complete on `feature/dashboard-foundation` (`0002_core_grievance_persistence` PostgreSQL+JSONB ORM + idempotent `app.db.seed`, additive V1.1 case schemas & `DEFAULT_GENERIC_CASE` fallback, eval-free condition evaluator, `17` OpenAPI-synced endpoints, shared `frontend/src/engine/` dynamic renderer, and `T00`–`T14` lifecycle storage with honest `UNAVAILABLE` prediction default).
+- **D06**: Foundation acceptance release & merge to `main` before parallel `D07-A` / `D07-B` feature development.
 - **D07-A / D07-B**: Parallel feature development for Administrator and Individual Case Intelligence dashboards.
 
 ## Quick Start (Local Development — D04 Foundation)
@@ -54,7 +55,8 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 - Liveness: `GET http://127.0.0.1:8000/health/live`
 - Readiness (PostgreSQL + frozen configs): `GET http://127.0.0.1:8000/health/ready`
 - System Info: `GET http://127.0.0.1:8000/api/v1/system/info`
-- Development Auth & Mock Grievance API (`dev`/`test` only): `/api/v1/auth/*`, `/api/v1/dashboard/overview`, `/api/v1/grievances/*`
+- Development Auth, Dynamic Engine & Persistent Grievance API (`dev`/`test` auth + PG16 persistence): `/api/v1/auth/*`, `/api/v1/dashboard/{overview,workspace-definition}`, `/api/v1/grievances/{id,timeline,status,dashboard-definition,dynamic-fields,resolution-prediction,lifecycle}`
+- CLI Seed Command (when running PostgreSQL locally): `cd backend && uv run python -m app.db.seed`
 
 ### 3. Frontend (Vite + TanStack Query)
 ```bash

@@ -94,6 +94,124 @@
         "title": "AdministratorIdentity",
         "type": "object"
       },
+      "AllCondition": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "all",
+            "title": "Op",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "all": "#/components/schemas/AllCondition",
+                  "any": "#/components/schemas/AnyCondition",
+                  "eq": "#/components/schemas/EqCondition",
+                  "exists": "#/components/schemas/ExistsCondition",
+                  "in": "#/components/schemas/InCondition",
+                  "neq": "#/components/schemas/NeqCondition",
+                  "not": "#/components/schemas/NotCondition"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/EqCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/NeqCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/InCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/ExistsCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/AllCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/AnyCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/NotCondition"
+                }
+              ]
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "op",
+          "rules"
+        ],
+        "title": "AllCondition",
+        "type": "object"
+      },
+      "AnyCondition": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "any",
+            "title": "Op",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "all": "#/components/schemas/AllCondition",
+                  "any": "#/components/schemas/AnyCondition",
+                  "eq": "#/components/schemas/EqCondition",
+                  "exists": "#/components/schemas/ExistsCondition",
+                  "in": "#/components/schemas/InCondition",
+                  "neq": "#/components/schemas/NeqCondition",
+                  "not": "#/components/schemas/NotCondition"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/EqCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/NeqCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/InCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/ExistsCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/AllCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/AnyCondition"
+                },
+                {
+                  "$ref": "#/components/schemas/NotCondition"
+                }
+              ]
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "op",
+          "rules"
+        ],
+        "title": "AnyCondition",
+        "type": "object"
+      },
       "ApiProblemResponse": {
         "description": "RFC 7807-aligned problem response wrapping CIPHER's canonical error object.",
         "properties": {
@@ -174,6 +292,459 @@
           "dev_warning"
         ],
         "title": "AuthSessionResponse",
+        "type": "object"
+      },
+      "AuthorizedDashboardSection": {
+        "properties": {
+          "currently_visible": {
+            "default": true,
+            "title": "Currently Visible",
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorizedDynamicFieldDescriptor"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "section_id": {
+            "title": "Section Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "section_id",
+          "title"
+        ],
+        "title": "AuthorizedDashboardSection",
+        "type": "object"
+      },
+      "AuthorizedDynamicFieldDescriptor": {
+        "description": "Field descriptor serialized to authorized callers with computed presentation flags.",
+        "properties": {
+          "allowed_values": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Values",
+            "type": "array"
+          },
+          "currently_visible": {
+            "default": true,
+            "title": "Currently Visible",
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "display_format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Format"
+          },
+          "editable_for_current_user": {
+            "title": "Editable For Current User",
+            "type": "boolean"
+          },
+          "field_id": {
+            "title": "Field Id",
+            "type": "string"
+          },
+          "field_type": {
+            "enum": [
+              "text",
+              "multiline_text",
+              "integer",
+              "decimal",
+              "currency",
+              "boolean",
+              "date",
+              "datetime",
+              "enum",
+              "multi_select",
+              "reference_id",
+              "readonly"
+            ],
+            "title": "Field Type",
+            "type": "string"
+          },
+          "is_masked_for_current_user": {
+            "default": false,
+            "title": "Is Masked For Current User",
+            "type": "boolean"
+          },
+          "is_verified_only": {
+            "title": "Is Verified Only",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pii_sensitive": {
+            "title": "Pii Sensitive",
+            "type": "boolean"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "sensitivity_level": {
+            "enum": [
+              "STANDARD",
+              "PII",
+              "RESTRICTED"
+            ],
+            "title": "Sensitivity Level",
+            "type": "string"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldValidationRule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visibility_condition": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "all": "#/components/schemas/AllCondition",
+                    "any": "#/components/schemas/AnyCondition",
+                    "eq": "#/components/schemas/EqCondition",
+                    "exists": "#/components/schemas/ExistsCondition",
+                    "in": "#/components/schemas/InCondition",
+                    "neq": "#/components/schemas/NeqCondition",
+                    "not": "#/components/schemas/NotCondition"
+                  },
+                  "propertyName": "op"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/EqCondition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NeqCondition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/InCondition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExistsCondition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AllCondition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AnyCondition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NotCondition"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visibility Condition"
+          }
+        },
+        "required": [
+          "field_id",
+          "label",
+          "field_type",
+          "required",
+          "editable_for_current_user",
+          "is_verified_only",
+          "pii_sensitive",
+          "sensitivity_level"
+        ],
+        "title": "AuthorizedDynamicFieldDescriptor",
+        "type": "object"
+      },
+      "AuthorizedWidgetDescriptor": {
+        "properties": {
+          "data_source_tier": {
+            "title": "Data Source Tier",
+            "type": "string"
+          },
+          "empty_state_message": {
+            "title": "Empty State Message",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "IMPLEMENTED",
+              "PLACEHOLDER",
+              "UNAVAILABLE",
+              "UNAUTHORIZED",
+              "UNSUPPORTED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "widget_id": {
+            "title": "Widget Id",
+            "type": "string"
+          },
+          "widget_type": {
+            "title": "Widget Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "widget_id",
+          "title",
+          "widget_type",
+          "status",
+          "data_source_tier",
+          "enabled",
+          "empty_state_message"
+        ],
+        "title": "AuthorizedWidgetDescriptor",
+        "type": "object"
+      },
+      "AuthorizedWorkflowRepresentation": {
+        "properties": {
+          "current_stage_id": {
+            "title": "Current Stage Id",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "is_demo_workflow": {
+            "title": "Is Demo Workflow",
+            "type": "boolean"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorizedWorkflowStage"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "workflow_id": {
+            "title": "Workflow Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow_id",
+          "display_name",
+          "is_demo_workflow",
+          "current_stage_id",
+          "stages"
+        ],
+        "title": "AuthorizedWorkflowRepresentation",
+        "type": "object"
+      },
+      "AuthorizedWorkflowStage": {
+        "properties": {
+          "applicable": {
+            "default": true,
+            "title": "Applicable",
+            "type": "boolean"
+          },
+          "completion_state": {
+            "enum": [
+              "COMPLETED",
+              "ACTIVE",
+              "PENDING"
+            ],
+            "title": "Completion State",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "permitted_for_current_user": {
+            "title": "Permitted For Current User",
+            "type": "boolean"
+          },
+          "required_tasks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Tasks",
+            "type": "array"
+          },
+          "sequence": {
+            "title": "Sequence",
+            "type": "integer"
+          },
+          "stage_id": {
+            "title": "Stage Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage_id",
+          "label",
+          "sequence",
+          "required_tasks",
+          "completion_state",
+          "permitted_for_current_user"
+        ],
+        "title": "AuthorizedWorkflowStage",
+        "type": "object"
+      },
+      "CaseDashboardDefinitionResponse": {
+        "description": "Authorized metadata definition resolved for a specific grievance & caller.",
+        "properties": {
+          "allowed_actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Actions",
+            "type": "array"
+          },
+          "category_id": {
+            "title": "Category Id",
+            "type": "string"
+          },
+          "config_id": {
+            "title": "Config Id",
+            "type": "string"
+          },
+          "dashboard_type": {
+            "const": "CASE_DETAIL",
+            "default": "CASE_DETAIL",
+            "title": "Dashboard Type",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "domain_id": {
+            "title": "Domain Id",
+            "type": "string"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
+          "feature_availability": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Feature Availability",
+            "type": "object"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_fallback": {
+            "title": "Is Fallback",
+            "type": "boolean"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ConfigurationProvenance"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorizedDashboardSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "sensitivity_restrictions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sensitivity Restrictions",
+            "type": "array"
+          },
+          "widgets": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorizedWidgetDescriptor"
+            },
+            "title": "Widgets",
+            "type": "array"
+          },
+          "workflow": {
+            "$ref": "#/components/schemas/AuthorizedWorkflowRepresentation"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "config_id",
+          "schema_version",
+          "display_name",
+          "domain_id",
+          "category_id",
+          "workspace_id",
+          "is_fallback",
+          "provenance",
+          "sections",
+          "widgets",
+          "workflow",
+          "allowed_actions",
+          "feature_availability"
+        ],
+        "title": "CaseDashboardDefinitionResponse",
         "type": "object"
       },
       "CaseTimelineEvent": {
@@ -258,6 +829,40 @@
           "events"
         ],
         "title": "CaseTimelineResponse",
+        "type": "object"
+      },
+      "ConfigurationProvenance": {
+        "properties": {
+          "registry_version": {
+            "title": "Registry Version",
+            "type": "string"
+          },
+          "resolution_strategy": {
+            "enum": [
+              "EXPLICIT_CASE_CONFIG",
+              "DOMAIN_AND_CATEGORY",
+              "DOMAIN_DEFAULT",
+              "GENERIC_FALLBACK"
+            ],
+            "title": "Resolution Strategy",
+            "type": "string"
+          },
+          "source_filename": {
+            "title": "Source Filename",
+            "type": "string"
+          },
+          "taxonomy_version": {
+            "title": "Taxonomy Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resolution_strategy",
+          "source_filename",
+          "registry_version",
+          "taxonomy_version"
+        ],
+        "title": "ConfigurationProvenance",
         "type": "object"
       },
       "DepartmentOverviewResponse": {
@@ -461,6 +1066,70 @@
         "title": "DevelopmentPersonasResponse",
         "type": "object"
       },
+      "DynamicFieldValuesUpdateRequest": {
+        "description": "Authorized mutation request scoped to editable dynamic fields only.",
+        "properties": {
+          "expected_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "values": {
+            "additionalProperties": true,
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "title": "DynamicFieldValuesUpdateRequest",
+        "type": "object"
+      },
+      "EqCondition": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "op": {
+            "const": "eq",
+            "title": "Op",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "op",
+          "field",
+          "value"
+        ],
+        "title": "EqCondition",
+        "type": "object"
+      },
       "ErrorDetail": {
         "description": "Canonical CIPHER error payload aligned with docs/api-contracts.md.",
         "properties": {
@@ -494,6 +1163,99 @@
           "timestamp"
         ],
         "title": "ErrorDetail",
+        "type": "object"
+      },
+      "ExistsCondition": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "op": {
+            "const": "exists",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "field"
+        ],
+        "title": "ExistsCondition",
+        "type": "object"
+      },
+      "FieldValidationRule": {
+        "additionalProperties": false,
+        "properties": {
+          "currency_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency Code"
+          },
+          "max_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Length"
+          },
+          "max_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Value"
+          },
+          "min_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Length"
+          },
+          "min_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Value"
+          },
+          "pattern": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pattern"
+          }
+        },
+        "title": "FieldValidationRule",
         "type": "object"
       },
       "GrievanceDetail": {
@@ -571,6 +1333,22 @@
             ],
             "title": "Classification Confidence Note"
           },
+          "classification_status": {
+            "default": "CLASSIFIED",
+            "title": "Classification Status",
+            "type": "string"
+          },
+          "config_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config Id"
+          },
           "department_id": {
             "title": "Department Id",
             "type": "string"
@@ -582,6 +1360,11 @@
           "domain_label": {
             "title": "Domain Label",
             "type": "string"
+          },
+          "dynamic_fields": {
+            "additionalProperties": true,
+            "title": "Dynamic Fields",
+            "type": "object"
           },
           "evidence_count": {
             "title": "Evidence Count",
@@ -598,6 +1381,11 @@
           "intake_channel": {
             "title": "Intake Channel",
             "type": "string"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
           },
           "is_emergency": {
             "title": "Is Emergency",
@@ -625,6 +1413,16 @@
               }
             ],
             "title": "Optional Fields Notes"
+          },
+          "prediction_contract": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResolutionPredictionContract"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "prediction_status": {
             "$ref": "#/components/schemas/PredictionStatusModel"
@@ -707,6 +1505,11 @@
             "title": "Version",
             "type": "integer"
           },
+          "workflow_stage_id": {
+            "default": "STAGE_INTAKE",
+            "title": "Workflow Stage Id",
+            "type": "string"
+          },
           "workspace_id": {
             "title": "Workspace Id",
             "type": "string"
@@ -742,6 +1545,124 @@
           "prediction_status"
         ],
         "title": "GrievanceDetail",
+        "type": "object"
+      },
+      "GrievanceLifecycleEventRecord": {
+        "description": "Lifecycle observation timestamp record prepared for T00-T14 without leakage.",
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_role": {
+            "title": "Actor Role",
+            "type": "string"
+          },
+          "case_status_at_observation": {
+            "title": "Case Status At Observation",
+            "type": "string"
+          },
+          "event_kind": {
+            "title": "Event Kind",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_training_eligible": {
+            "default": false,
+            "title": "Is Training Eligible",
+            "type": "boolean"
+          },
+          "lifecycle_event_id": {
+            "title": "Lifecycle Event Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "provenance": {
+            "enum": [
+              "DEMO_SIMULATION",
+              "OPERATIONAL"
+            ],
+            "title": "Provenance",
+            "type": "string"
+          },
+          "workflow_stage_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Stage Id"
+          }
+        },
+        "required": [
+          "lifecycle_event_id",
+          "grievance_id",
+          "event_kind",
+          "case_status_at_observation",
+          "occurred_at",
+          "observed_at",
+          "actor_id",
+          "actor_role",
+          "provenance"
+        ],
+        "title": "GrievanceLifecycleEventRecord",
+        "type": "object"
+      },
+      "GrievanceLifecycleResponse": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/GrievanceLifecycleEventRecord"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_demo_record": {
+            "title": "Is Demo Record",
+            "type": "boolean"
+          },
+          "sla_vs_prediction_note": {
+            "title": "Sla Vs Prediction Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "is_demo_record",
+          "sla_vs_prediction_note",
+          "events"
+        ],
+        "title": "GrievanceLifecycleResponse",
         "type": "object"
       },
       "GrievanceListItem": {
@@ -976,6 +1897,49 @@
         "title": "GrievanceStatusUpdateResponse",
         "type": "object"
       },
+      "InCondition": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "op": {
+            "const": "in",
+            "title": "Op",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "op",
+          "field",
+          "values"
+        ],
+        "title": "InCondition",
+        "type": "object"
+      },
       "LivenessResponse": {
         "description": "Liveness probe indicating the FastAPI process is running.",
         "properties": {
@@ -1035,6 +1999,101 @@
           "message"
         ],
         "title": "LogoutResponse",
+        "type": "object"
+      },
+      "NeqCondition": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "op": {
+            "const": "neq",
+            "title": "Op",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "op",
+          "field",
+          "value"
+        ],
+        "title": "NeqCondition",
+        "type": "object"
+      },
+      "NotCondition": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "not",
+            "title": "Op",
+            "type": "string"
+          },
+          "rule": {
+            "discriminator": {
+              "mapping": {
+                "all": "#/components/schemas/AllCondition",
+                "any": "#/components/schemas/AnyCondition",
+                "eq": "#/components/schemas/EqCondition",
+                "exists": "#/components/schemas/ExistsCondition",
+                "in": "#/components/schemas/InCondition",
+                "neq": "#/components/schemas/NeqCondition",
+                "not": "#/components/schemas/NotCondition"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EqCondition"
+              },
+              {
+                "$ref": "#/components/schemas/NeqCondition"
+              },
+              {
+                "$ref": "#/components/schemas/InCondition"
+              },
+              {
+                "$ref": "#/components/schemas/ExistsCondition"
+              },
+              {
+                "$ref": "#/components/schemas/AllCondition"
+              },
+              {
+                "$ref": "#/components/schemas/AnyCondition"
+              },
+              {
+                "$ref": "#/components/schemas/NotCondition"
+              }
+            ],
+            "title": "Rule"
+          }
+        },
+        "required": [
+          "op",
+          "rule"
+        ],
+        "title": "NotCondition",
         "type": "object"
       },
       "OverviewCountItem": {
@@ -1197,6 +2256,122 @@
         "title": "ReadinessResponse",
         "type": "object"
       },
+      "ResolutionPredictionContract": {
+        "description": "T00-T14 compatible prediction availability contract (honest unavailable default).",
+        "properties": {
+          "availability_status": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "AVAILABLE",
+              "LIMITED",
+              "UNAVAILABLE"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "estimated_remaining_duration_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Remaining Duration Hours"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "prediction_range_hours": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prediction Range Hours"
+          },
+          "prediction_source": {
+            "default": "NONE",
+            "enum": [
+              "SURVIVAL_MODEL",
+              "GRADIENT_BOOSTED",
+              "HISTORICAL_MEDIAN",
+              "SIMILAR_CASES",
+              "DEMO_FIXTURE",
+              "NONE"
+            ],
+            "title": "Prediction Source",
+            "type": "string"
+          },
+          "prediction_timestamp": {
+            "format": "date-time",
+            "title": "Prediction Timestamp",
+            "type": "string"
+          },
+          "sla_breach_probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sla Breach Probability"
+          },
+          "supported_domain": {
+            "default": false,
+            "title": "Supported Domain",
+            "type": "boolean"
+          },
+          "unavailable_reason": {
+            "title": "Unavailable Reason",
+            "type": "string"
+          },
+          "uncertainty_info": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uncertainty Info"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "prediction_timestamp",
+          "unavailable_reason"
+        ],
+        "title": "ResolutionPredictionContract",
+        "type": "object"
+      },
       "SystemInfoResponse": {
         "description": "Public-safe system foundation metadata (zero secrets, paths, or DSNs).",
         "properties": {
@@ -1264,6 +2439,145 @@
           "timestamp"
         ],
         "title": "SystemInfoResponse",
+        "type": "object"
+      },
+      "WorkspaceDashboardDefinitionResponse": {
+        "description": "Authorized Dashboard A workspace metadata resolved from frozen workspace configs.",
+        "properties": {
+          "allowed_actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Actions",
+            "type": "array"
+          },
+          "available_filters": {
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceFilterDescriptor"
+            },
+            "title": "Available Filters",
+            "type": "array"
+          },
+          "dashboard_id": {
+            "title": "Dashboard Id",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "feature_availability": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Feature Availability",
+            "type": "object"
+          },
+          "is_restricted": {
+            "title": "Is Restricted",
+            "type": "boolean"
+          },
+          "overview_widgets": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorizedWidgetDescriptor"
+            },
+            "title": "Overview Widgets",
+            "type": "array"
+          },
+          "queue_columns": {
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceQueueColumnDescriptor"
+            },
+            "title": "Queue Columns",
+            "type": "array"
+          },
+          "schema_version": {
+            "default": "1.1.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "sensitivity_restrictions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sensitivity Restrictions",
+            "type": "array"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dashboard_id",
+          "workspace_id",
+          "display_name",
+          "is_restricted",
+          "queue_columns",
+          "available_filters",
+          "overview_widgets",
+          "allowed_actions",
+          "feature_availability"
+        ],
+        "title": "WorkspaceDashboardDefinitionResponse",
+        "type": "object"
+      },
+      "WorkspaceFilterDescriptor": {
+        "properties": {
+          "filter_id": {
+            "title": "Filter Id",
+            "type": "string"
+          },
+          "filter_type": {
+            "enum": [
+              "search",
+              "select",
+              "date_range"
+            ],
+            "title": "Filter Type",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "filter_id",
+          "label",
+          "filter_type"
+        ],
+        "title": "WorkspaceFilterDescriptor",
+        "type": "object"
+      },
+      "WorkspaceQueueColumnDescriptor": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "visible": {
+            "default": true,
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "WorkspaceQueueColumnDescriptor",
         "type": "object"
       }
     }
@@ -1489,6 +2803,66 @@
         ]
       }
     },
+    "/api/v1/dashboard/workspace-definition": {
+      "get": {
+        "operationId": "get_workspace_definition_api_v1_dashboard_workspace_definition_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceDashboardDefinitionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Resolve authorized workspace metadata for Dashboard A",
+        "tags": [
+          "Shared Dashboard Overview"
+        ]
+      }
+    },
     "/api/v1/grievances": {
       "get": {
         "operationId": "list_grievances_api_v1_grievances_get",
@@ -1681,6 +3055,224 @@
           }
         },
         "summary": "Retrieve authorized individual grievance intelligence record",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/dashboard-definition": {
+      "get": {
+        "operationId": "get_case_dashboard_definition_api_v1_grievances__grievance_id__dashboard_definition_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDashboardDefinitionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Resolve authorized dynamic dashboard definition for a grievance",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/dynamic-fields": {
+      "patch": {
+        "operationId": "update_grievance_dynamic_fields_api_v1_grievances__grievance_id__dynamic_fields_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DynamicFieldValuesUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrievanceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Update validated domain-specific dynamic fields (excludes protected attributes)",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/lifecycle": {
+      "get": {
+        "operationId": "get_grievance_lifecycle_api_v1_grievances__grievance_id__lifecycle_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrievanceLifecycleResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve point-in-time lifecycle observation history for a grievance",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/resolution-prediction": {
+      "get": {
+        "operationId": "get_resolution_prediction_api_v1_grievances__grievance_id__resolution_prediction_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolutionPredictionContract"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve resolution-time prediction availability contract (T00-T14)",
         "tags": [
           "Shared Grievances"
         ]

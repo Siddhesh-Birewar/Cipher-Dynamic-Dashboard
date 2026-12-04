@@ -1,0 +1,89 @@
+{
+  "config_id": "CASE_SENSITIVE_CONTENT_REVIEW",
+  "schema_version": "1.1.0",
+  "dashboard_type": "CASE_DETAIL",
+  "display_name": "Sensitive Content Review Intelligence (Restricted)",
+  "domain_id": "WOMEN_SAFETY",
+  "category_ids": [
+    "RESTRICTED_ONLINE_SEXUAL_ABUSE",
+    "RESTRICTED_SEXUALLY_OBSCENE",
+    "RESTRICTED_SEXUALLY_EXPLICIT"
+  ],
+  "workspace_id": "SENSITIVE_CONTENT_REVIEW",
+  "is_restricted": true,
+  "is_domain_default": false,
+  "is_fallback": false,
+  "required_permissions": ["can_view_cases", "can_view_sensitive_fields"],
+  "sensitivity_restrictions": [
+    "SEXUAL_CONTENT_SENSITIVE",
+    "NO_AUTO_GENDER_INFERENCE",
+    "MANDATORY_HUMAN_REVIEW"
+  ],
+  "allowed_actions": ["UPDATE_STATUS", "EDIT_DYNAMIC_FIELDS"],
+  "widgets": [
+    "CASE_WIDGET_RESTRICTED_NOTICE",
+    "CASE_WIDGET_HEADER",
+    "CASE_WIDGET_PRIORITY_STATUS",
+    "CASE_WIDGET_ASSIGNMENT",
+    "CASE_WIDGET_SLA_STATUS",
+    "CASE_WIDGET_WORKFLOW_PROGRESS",
+    "CASE_WIDGET_TIMELINE",
+    "CASE_WIDGET_PREDICTION"
+  ],
+  "sections": [
+    {
+      "section_id": "sec_sensitive_content",
+      "title": "Restricted Takedown & Specialist Queue Metadata",
+      "fields": [
+        {
+          "field_id": "preservation_notice_sent",
+          "label": "Emergency Platform Preservation Sent",
+          "field_type": "boolean",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD"
+        },
+        {
+          "field_id": "specialist_review_note",
+          "label": "Restricted Content Review Disposition",
+          "field_type": "multiline_text",
+          "required": false,
+          "editable": true,
+          "is_verified_only": true,
+          "pii_sensitive": true,
+          "sensitivity_level": "RESTRICTED",
+          "required_permissions": ["can_view_sensitive_fields"]
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "workflow_id": "WF_SENSITIVE_CONTENT_DEMO",
+    "display_name": "Sensitive Content Takedown Workflow (Demonstration)",
+    "is_demo_workflow": true,
+    "stages": [
+      {
+        "stage_id": "STAGE_SPECIALIST_REVIEW",
+        "label": "Mandatory Specialist Queue Review",
+        "sequence": 1,
+        "required_tasks": ["Verify authorized specialist access"],
+        "required_permissions": ["can_view_sensitive_fields"]
+      },
+      {
+        "stage_id": "STAGE_TAKEDOWN_VERIFY",
+        "label": "Platform Preservation & Compliance",
+        "sequence": 2,
+        "required_tasks": ["Confirm preservation notice logged"],
+        "required_permissions": ["can_update_status"]
+      }
+    ]
+  },
+  "feature_availability": {
+    "dynamic_form_editing": true,
+    "ai_classification": false,
+    "resolution_prediction": false,
+    "evidence_preview": false
+  }
+}

@@ -1,7 +1,9 @@
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
+
+from app.schemas.config_engine import ResolutionPredictionContract
 
 KnownStatusLiteral = Literal[
     "SUBMITTED",
@@ -81,7 +83,13 @@ class GrievanceDetail(GrievanceListItem):
     evidence_count: int
     optional_fields_notes: str | None = None
     classification_confidence_note: str | None = None
+    classification_status: str = "CLASSIFIED"
+    config_id: str | None = None
+    workflow_stage_id: str = "STAGE_INTAKE"
+    dynamic_fields: dict[str, Any] = Field(default_factory=dict)
+    is_demo: bool = True
     prediction_status: PredictionStatusModel
+    prediction_contract: ResolutionPredictionContract | None = None
     allowed_next_statuses: list[KnownStatusLiteral] = Field(default_factory=list)
     can_current_user_mutate: bool = False
     recent_timeline: list[CaseTimelineEvent] = Field(default_factory=list)

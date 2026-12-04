@@ -89,6 +89,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/dashboard/workspace-definition': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Resolve authorized workspace metadata for Dashboard A */
+    get: operations['get_workspace_definition_api_v1_dashboard_workspace_definition_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances': {
     parameters: {
       query?: never;
@@ -115,6 +132,74 @@ export interface paths {
     };
     /** Retrieve authorized individual grievance intelligence record */
     get: operations['get_grievance_detail_api_v1_grievances__grievance_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/dashboard-definition': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Resolve authorized dynamic dashboard definition for a grievance */
+    get: operations['get_case_dashboard_definition_api_v1_grievances__grievance_id__dashboard_definition_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/dynamic-fields': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update validated domain-specific dynamic fields (excludes protected attributes) */
+    patch: operations['update_grievance_dynamic_fields_api_v1_grievances__grievance_id__dynamic_fields_patch'];
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/lifecycle': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve point-in-time lifecycle observation history for a grievance */
+    get: operations['get_grievance_lifecycle_api_v1_grievances__grievance_id__lifecycle_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/resolution-prediction': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve resolution-time prediction availability contract (T00-T14) */
+    get: operations['get_resolution_prediction_api_v1_grievances__grievance_id__resolution_prediction_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -245,6 +330,42 @@ export interface components {
       /** Workspace Ids */
       workspace_ids: string[];
     };
+    /** AllCondition */
+    AllCondition: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: 'all';
+      /** Rules */
+      rules: (
+        | components['schemas']['EqCondition']
+        | components['schemas']['NeqCondition']
+        | components['schemas']['InCondition']
+        | components['schemas']['ExistsCondition']
+        | components['schemas']['AllCondition']
+        | components['schemas']['AnyCondition']
+        | components['schemas']['NotCondition']
+      )[];
+    };
+    /** AnyCondition */
+    AnyCondition: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: 'any';
+      /** Rules */
+      rules: (
+        | components['schemas']['EqCondition']
+        | components['schemas']['NeqCondition']
+        | components['schemas']['InCondition']
+        | components['schemas']['ExistsCondition']
+        | components['schemas']['AllCondition']
+        | components['schemas']['AnyCondition']
+        | components['schemas']['NotCondition']
+      )[];
+    };
     /**
      * ApiProblemResponse
      * @description RFC 7807-aligned problem response wrapping CIPHER's canonical error object.
@@ -288,6 +409,192 @@ export interface components {
       session_expires_at: string;
       user: components['schemas']['AdministratorIdentity'];
     };
+    /** AuthorizedDashboardSection */
+    AuthorizedDashboardSection: {
+      /**
+       * Currently Visible
+       * @default true
+       */
+      currently_visible: boolean;
+      /** Description */
+      description?: string | null;
+      /** Fields */
+      fields?: components['schemas']['AuthorizedDynamicFieldDescriptor'][];
+      /** Section Id */
+      section_id: string;
+      /** Title */
+      title: string;
+    };
+    /**
+     * AuthorizedDynamicFieldDescriptor
+     * @description Field descriptor serialized to authorized callers with computed presentation flags.
+     */
+    AuthorizedDynamicFieldDescriptor: {
+      /** Allowed Values */
+      allowed_values?: string[];
+      /**
+       * Currently Visible
+       * @default true
+       */
+      currently_visible: boolean;
+      /** Description */
+      description?: string | null;
+      /** Display Format */
+      display_format?: string | null;
+      /** Editable For Current User */
+      editable_for_current_user: boolean;
+      /** Field Id */
+      field_id: string;
+      /**
+       * Field Type
+       * @enum {string}
+       */
+      field_type:
+        | 'text'
+        | 'multiline_text'
+        | 'integer'
+        | 'decimal'
+        | 'currency'
+        | 'boolean'
+        | 'date'
+        | 'datetime'
+        | 'enum'
+        | 'multi_select'
+        | 'reference_id'
+        | 'readonly';
+      /**
+       * Is Masked For Current User
+       * @default false
+       */
+      is_masked_for_current_user: boolean;
+      /** Is Verified Only */
+      is_verified_only: boolean;
+      /** Label */
+      label: string;
+      /** Pii Sensitive */
+      pii_sensitive: boolean;
+      /** Required */
+      required: boolean;
+      /**
+       * Sensitivity Level
+       * @enum {string}
+       */
+      sensitivity_level: 'STANDARD' | 'PII' | 'RESTRICTED';
+      validation?: components['schemas']['FieldValidationRule'] | null;
+      /** Visibility Condition */
+      visibility_condition?:
+        | (
+            | components['schemas']['EqCondition']
+            | components['schemas']['NeqCondition']
+            | components['schemas']['InCondition']
+            | components['schemas']['ExistsCondition']
+            | components['schemas']['AllCondition']
+            | components['schemas']['AnyCondition']
+            | components['schemas']['NotCondition']
+          )
+        | null;
+    };
+    /** AuthorizedWidgetDescriptor */
+    AuthorizedWidgetDescriptor: {
+      /** Data Source Tier */
+      data_source_tier: string;
+      /** Empty State Message */
+      empty_state_message: string;
+      /** Enabled */
+      enabled: boolean;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        'IMPLEMENTED' | 'PLACEHOLDER' | 'UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED';
+      /** Title */
+      title: string;
+      /** Widget Id */
+      widget_id: string;
+      /** Widget Type */
+      widget_type: string;
+    };
+    /** AuthorizedWorkflowRepresentation */
+    AuthorizedWorkflowRepresentation: {
+      /** Current Stage Id */
+      current_stage_id: string;
+      /** Display Name */
+      display_name: string;
+      /** Is Demo Workflow */
+      is_demo_workflow: boolean;
+      /** Stages */
+      stages: components['schemas']['AuthorizedWorkflowStage'][];
+      /** Workflow Id */
+      workflow_id: string;
+    };
+    /** AuthorizedWorkflowStage */
+    AuthorizedWorkflowStage: {
+      /**
+       * Applicable
+       * @default true
+       */
+      applicable: boolean;
+      /**
+       * Completion State
+       * @enum {string}
+       */
+      completion_state: 'COMPLETED' | 'ACTIVE' | 'PENDING';
+      /** Label */
+      label: string;
+      /** Permitted For Current User */
+      permitted_for_current_user: boolean;
+      /** Required Tasks */
+      required_tasks: string[];
+      /** Sequence */
+      sequence: number;
+      /** Stage Id */
+      stage_id: string;
+    };
+    /**
+     * CaseDashboardDefinitionResponse
+     * @description Authorized metadata definition resolved for a specific grievance & caller.
+     */
+    CaseDashboardDefinitionResponse: {
+      /** Allowed Actions */
+      allowed_actions: string[];
+      /** Category Id */
+      category_id: string;
+      /** Config Id */
+      config_id: string;
+      /**
+       * Dashboard Type
+       * @default CASE_DETAIL
+       * @constant
+       */
+      dashboard_type: 'CASE_DETAIL';
+      /** Display Name */
+      display_name: string;
+      /** Domain Id */
+      domain_id: string;
+      /** Fallback Reason */
+      fallback_reason?: string | null;
+      /** Feature Availability */
+      feature_availability: {
+        [key: string]: boolean;
+      };
+      /** Grievance Id */
+      grievance_id: string;
+      /** Is Fallback */
+      is_fallback: boolean;
+      provenance: components['schemas']['ConfigurationProvenance'];
+      /** Schema Version */
+      schema_version: string;
+      /** Sections */
+      sections: components['schemas']['AuthorizedDashboardSection'][];
+      /** Sensitivity Restrictions */
+      sensitivity_restrictions?: string[];
+      /** Widgets */
+      widgets: components['schemas']['AuthorizedWidgetDescriptor'][];
+      workflow: components['schemas']['AuthorizedWorkflowRepresentation'];
+      /** Workspace Id */
+      workspace_id: string;
+    };
     /**
      * CaseTimelineEvent
      * @description Chronological grievance workflow or authorization audit event.
@@ -328,6 +635,24 @@ export interface components {
       events: components['schemas']['CaseTimelineEvent'][];
       /** Grievance Id */
       grievance_id: string;
+    };
+    /** ConfigurationProvenance */
+    ConfigurationProvenance: {
+      /** Registry Version */
+      registry_version: string;
+      /**
+       * Resolution Strategy
+       * @enum {string}
+       */
+      resolution_strategy:
+        | 'EXPLICIT_CASE_CONFIG'
+        | 'DOMAIN_AND_CATEGORY'
+        | 'DOMAIN_DEFAULT'
+        | 'GENERIC_FALLBACK';
+      /** Source Filename */
+      source_filename: string;
+      /** Taxonomy Version */
+      taxonomy_version: string;
     };
     /**
      * DepartmentOverviewResponse
@@ -414,6 +739,30 @@ export interface components {
       personas?: components['schemas']['DevelopmentPersonaOption'][];
     };
     /**
+     * DynamicFieldValuesUpdateRequest
+     * @description Authorized mutation request scoped to editable dynamic fields only.
+     */
+    DynamicFieldValuesUpdateRequest: {
+      /** Expected Version */
+      expected_version?: number | null;
+      /** Values */
+      values?: {
+        [key: string]: unknown;
+      };
+    };
+    /** EqCondition */
+    EqCondition: {
+      /** Field */
+      field: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: 'eq';
+      /** Value */
+      value: string | number | boolean | null;
+    };
+    /**
      * ErrorDetail
      * @description Canonical CIPHER error payload aligned with docs/api-contracts.md.
      */
@@ -433,6 +782,31 @@ export interface components {
        * Format: date-time
        */
       timestamp: string;
+    };
+    /** ExistsCondition */
+    ExistsCondition: {
+      /** Field */
+      field: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: 'exists';
+    };
+    /** FieldValidationRule */
+    FieldValidationRule: {
+      /** Currency Code */
+      currency_code?: string | null;
+      /** Max Length */
+      max_length?: number | null;
+      /** Max Value */
+      max_value?: number | null;
+      /** Min Length */
+      min_length?: number | null;
+      /** Min Value */
+      min_value?: number | null;
+      /** Pattern */
+      pattern?: string | null;
     };
     /**
      * GrievanceDetail
@@ -470,12 +844,23 @@ export interface components {
       citizen_contact_masked: string;
       /** Classification Confidence Note */
       classification_confidence_note?: string | null;
+      /**
+       * Classification Status
+       * @default CLASSIFIED
+       */
+      classification_status: string;
+      /** Config Id */
+      config_id?: string | null;
       /** Department Id */
       department_id: string;
       /** Domain Id */
       domain_id: string;
       /** Domain Label */
       domain_label: string;
+      /** Dynamic Fields */
+      dynamic_fields?: {
+        [key: string]: unknown;
+      };
       /** Evidence Count */
       evidence_count: number;
       /** Grievance Id */
@@ -484,6 +869,11 @@ export interface components {
       incident_location_label: string;
       /** Intake Channel */
       intake_channel: string;
+      /**
+       * Is Demo
+       * @default true
+       */
+      is_demo: boolean;
       /** Is Emergency */
       is_emergency: boolean;
       /** Is Restricted */
@@ -494,6 +884,7 @@ export interface components {
       jurisdiction_label: string;
       /** Optional Fields Notes */
       optional_fields_notes?: string | null;
+      prediction_contract?: components['schemas']['ResolutionPredictionContract'] | null;
       prediction_status: components['schemas']['PredictionStatusModel'];
       /**
        * Priority
@@ -544,8 +935,66 @@ export interface components {
       updated_at: string;
       /** Version */
       version: number;
+      /**
+       * Workflow Stage Id
+       * @default STAGE_INTAKE
+       */
+      workflow_stage_id: string;
       /** Workspace Id */
       workspace_id: string;
+    };
+    /**
+     * GrievanceLifecycleEventRecord
+     * @description Lifecycle observation timestamp record prepared for T00-T14 without leakage.
+     */
+    GrievanceLifecycleEventRecord: {
+      /** Actor Id */
+      actor_id: string;
+      /** Actor Role */
+      actor_role: string;
+      /** Case Status At Observation */
+      case_status_at_observation: string;
+      /** Event Kind */
+      event_kind: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Training Eligible
+       * @default false
+       */
+      is_training_eligible: boolean;
+      /** Lifecycle Event Id */
+      lifecycle_event_id: string;
+      /** Notes */
+      notes?: string | null;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Occurred At
+       * Format: date-time
+       */
+      occurred_at: string;
+      /**
+       * Provenance
+       * @enum {string}
+       */
+      provenance: 'DEMO_SIMULATION' | 'OPERATIONAL';
+      /** Workflow Stage Id */
+      workflow_stage_id?: string | null;
+    };
+    /** GrievanceLifecycleResponse */
+    GrievanceLifecycleResponse: {
+      /** Events */
+      events: components['schemas']['GrievanceLifecycleEventRecord'][];
+      /** Grievance Id */
+      grievance_id: string;
+      /** Is Demo Record */
+      is_demo_record: boolean;
+      /** Sla Vs Prediction Note */
+      sla_vs_prediction_note: string;
     };
     /**
      * GrievanceListItem
@@ -660,6 +1109,18 @@ export interface components {
       grievance: components['schemas']['GrievanceDetail'];
       timeline_event: components['schemas']['CaseTimelineEvent'];
     };
+    /** InCondition */
+    InCondition: {
+      /** Field */
+      field: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: 'in';
+      /** Values */
+      values: (string | number | boolean)[];
+    };
     /**
      * LivenessResponse
      * @description Liveness probe indicating the FastAPI process is running.
@@ -698,6 +1159,35 @@ export interface components {
       logged_out: boolean;
       /** Message */
       message: string;
+    };
+    /** NeqCondition */
+    NeqCondition: {
+      /** Field */
+      field: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: 'neq';
+      /** Value */
+      value: string | number | boolean | null;
+    };
+    /** NotCondition */
+    NotCondition: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      op: 'not';
+      /** Rule */
+      rule:
+        | components['schemas']['EqCondition']
+        | components['schemas']['NeqCondition']
+        | components['schemas']['InCondition']
+        | components['schemas']['ExistsCondition']
+        | components['schemas']['AllCondition']
+        | components['schemas']['AnyCondition']
+        | components['schemas']['NotCondition'];
     };
     /**
      * OverviewCountItem
@@ -785,6 +1275,59 @@ export interface components {
       timestamp: string;
     };
     /**
+     * ResolutionPredictionContract
+     * @description T00-T14 compatible prediction availability contract (honest unavailable default).
+     */
+    ResolutionPredictionContract: {
+      /**
+       * Availability Status
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      availability_status: 'AVAILABLE' | 'LIMITED' | 'UNAVAILABLE';
+      /** Estimated Remaining Duration Hours */
+      estimated_remaining_duration_hours?: number | null;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Demo
+       * @default true
+       */
+      is_demo: boolean;
+      /** Model Version */
+      model_version?: string | null;
+      /** Prediction Range Hours */
+      prediction_range_hours?: number[] | null;
+      /**
+       * Prediction Source
+       * @default NONE
+       * @enum {string}
+       */
+      prediction_source:
+        | 'SURVIVAL_MODEL'
+        | 'GRADIENT_BOOSTED'
+        | 'HISTORICAL_MEDIAN'
+        | 'SIMILAR_CASES'
+        | 'DEMO_FIXTURE'
+        | 'NONE';
+      /**
+       * Prediction Timestamp
+       * Format: date-time
+       */
+      prediction_timestamp: string;
+      /** Sla Breach Probability */
+      sla_breach_probability?: number | null;
+      /**
+       * Supported Domain
+       * @default false
+       */
+      supported_domain: boolean;
+      /** Unavailable Reason */
+      unavailable_reason: string;
+      /** Uncertainty Info */
+      uncertainty_info?: string | null;
+    };
+    /**
      * SystemInfoResponse
      * @description Public-safe system foundation metadata (zero secrets, paths, or DSNs).
      */
@@ -814,6 +1357,65 @@ export interface components {
       widget_count: number;
       /** Workspace Config Count */
       workspace_config_count: number;
+    };
+    /**
+     * WorkspaceDashboardDefinitionResponse
+     * @description Authorized Dashboard A workspace metadata resolved from frozen workspace configs.
+     */
+    WorkspaceDashboardDefinitionResponse: {
+      /** Allowed Actions */
+      allowed_actions: string[];
+      /** Available Filters */
+      available_filters: components['schemas']['WorkspaceFilterDescriptor'][];
+      /** Dashboard Id */
+      dashboard_id: string;
+      /** Display Name */
+      display_name: string;
+      /** Feature Availability */
+      feature_availability: {
+        [key: string]: boolean;
+      };
+      /** Is Restricted */
+      is_restricted: boolean;
+      /** Overview Widgets */
+      overview_widgets: components['schemas']['AuthorizedWidgetDescriptor'][];
+      /** Queue Columns */
+      queue_columns: components['schemas']['WorkspaceQueueColumnDescriptor'][];
+      /**
+       * Schema Version
+       * @default 1.1.0
+       */
+      schema_version: string;
+      /** Sensitivity Restrictions */
+      sensitivity_restrictions?: string[];
+      /** Workspace Id */
+      workspace_id: string;
+    };
+    /** WorkspaceFilterDescriptor */
+    WorkspaceFilterDescriptor: {
+      /** Filter Id */
+      filter_id: string;
+      /**
+       * Filter Type
+       * @enum {string}
+       */
+      filter_type: 'search' | 'select' | 'date_range';
+      /** Label */
+      label: string;
+      /** Options */
+      options?: string[];
+    };
+    /** WorkspaceQueueColumnDescriptor */
+    WorkspaceQueueColumnDescriptor: {
+      /** Key */
+      key: string;
+      /** Label */
+      label: string;
+      /**
+       * Visible
+       * @default true
+       */
+      visible: boolean;
     };
   };
   responses: never;
@@ -1018,6 +1620,46 @@ export interface operations {
       };
     };
   };
+  get_workspace_definition_api_v1_dashboard_workspace_definition_get: {
+    parameters: {
+      query?: {
+        workspace_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WorkspaceDashboardDefinitionResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
   list_grievances_api_v1_grievances_get: {
     parameters: {
       query?: {
@@ -1082,6 +1724,170 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['GrievanceDetail'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_case_dashboard_definition_api_v1_grievances__grievance_id__dashboard_definition_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseDashboardDefinitionResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  update_grievance_dynamic_fields_api_v1_grievances__grievance_id__dynamic_fields_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DynamicFieldValuesUpdateRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GrievanceDetail'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_lifecycle_api_v1_grievances__grievance_id__lifecycle_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GrievanceLifecycleResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_resolution_prediction_api_v1_grievances__grievance_id__resolution_prediction_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ResolutionPredictionContract'];
         };
       };
       /** @description Validation Error */

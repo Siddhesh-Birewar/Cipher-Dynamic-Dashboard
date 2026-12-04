@@ -62,3 +62,10 @@
 | `DEV_SENSITIVE_REVIEWER` | `ROLE_SENSITIVE_CONTENT_SPECIALIST`, `ROLE_SPECIAL_CELL_SUPERVISOR` | `SENSITIVE_CONTENT_REVIEW` | `RESTRICTED_ONLINE_SEXUAL_ABUSE`, `_SEXUALLY_OBSCENE`, `_SEXUALLY_EXPLICIT` | `DIST-01`, `DIST-02` | Yes (scoped) | Yes |
 | `DEV_READONLY_AUDITOR` | `ROLE_READONLY_AUDITOR` | `DISTRICT_OVERVIEW`, `CYBERCRIME_WORKSPACE`, `GENERAL_GRIEVANCES` | Non-restricted `CYBERCRIME`, `PROPERTY_THEFT` | `DIST-01`, `DIST-02` | No | **No (`403`)** |
 | `DEV_INACTIVE_OFFICER` *(test-only)* | `ROLE_CYBER_OFFICER` | `CYBERCRIME_WORKSPACE` | Inactive test account | `DIST-01` | No | Denied login (`403 ACCOUNT_INACTIVE`) |
+
+### D05 Persistence & Dynamic Configuration Security Boundaries
+
+- **SQL-Level RBAC/ABAC Pushdown**: [PostgresGrievanceRepository](../backend/app/services/postgres_grievance_repo.py) compiles actor workspace, domain/category, jurisdiction, and `sensitive_clearance` predicates directly into SQL `WHERE` clauses (`is_restricted = False` enforced at DB query level when caller lacks clearance, preserving `404` masking).
+- **Eval-Free Condition Guardrails**: Declarative condition trees in `shared/configs/dashboards/cases/` disallow arbitrary expressions, restrict operators to `eq`, `neq`, `in`, `exists`, `all`, `any`, `not`, cap depth at `5` and nodes at `25`, and block dunder/prototype property segments.
+- **Server-Authoritative Field Masking & Write Validation**: `PATCH /api/v1/grievances/{id}/dynamic-fields` rejects unknown keys, protected core column injection, readonly/hidden/clearance-restricted fields for unauthorized callers, type mismatches, and stale `version` writes (`409 VERSION_CONFLICT` mapped cleanly as an optimistic concurrency safeguard related to pending `PROP-02`).
+- **PostgreSQL Audit Trail**: Security-relevant mutations (`STATUS_UPDATED`, `DYNAMIC_FIELDS_UPDATED`, `ACCESS_DENIED`) persist structured JSON audit rows in `audit_logs` alongside `CONFIG_RESOLVED` telemetry.

@@ -1,8 +1,10 @@
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Protocol
+from typing import Any, Protocol
 
+from app.schemas.auth import AdministratorIdentity
+from app.schemas.config_engine import GrievanceLifecycleEventRecord
 from app.schemas.grievance import (
     CaseTimelineEvent,
     KnownStatusLiteral,
@@ -47,28 +49,64 @@ class StoredGrievance:
     prediction_status: PredictionStatusModel
     optional_fields_notes: str | None = None
     classification_confidence_note: str | None = None
+    classification_status: str = "CLASSIFIED"
+    config_id: str | None = None
+    config_version: str = "1.1.0"
+    workflow_stage_id: str = "STAGE_INTAKE"
+    dynamic_fields: dict[str, Any] = field(default_factory=dict)
+    is_demo: bool = True
+    demo_provenance: str = "CIPHER_D05_DEV_FIXTURE"
+    classified_at: datetime | None = None
+    first_assigned_at: datetime | None = None
+    first_resolved_at: datetime | None = None
+    verified_closed_at: datetime | None = None
+    reopened_at: datetime | None = None
     version: int = 1
     timeline: list[CaseTimelineEvent] = field(default_factory=list)
+    lifecycle_events: list[GrievanceLifecycleEventRecord] = field(default_factory=list)
 
 
 class GrievanceRepository(Protocol):
-    """Repository interface shared across mock D04 storage and future PostgreSQL storage."""
+    """Repository interface shared across mock storage and PostgreSQL storage."""
 
     def list_all(self) -> list[StoredGrievance]: ...
+
+    def list_authorized(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        search: str | None = None,
+        domain: str | None = None,
+        status_filter: str | None = None,
+        priority: str | None = None,
+        emergency_only: bool = False,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> tuple[list[StoredGrievance], int]: ...
 
     def get_by_id(self, grievance_id: str) -> StoredGrievance | None: ...
 
     def get_timeline(self, grievance_id: str) -> list[CaseTimelineEvent]: ...
 
-    def append_timeline_event(
-        self, grievance_id: str, event: CaseTimelineEvent
-    ) -> CaseTimelineEvent: ...
+    def get_lifecycle_events(
+        self, grievance_id: str
+    ) -> list[GrievanceLifecycleEventRecord]: ...
 
     def update_status(
         self,
         *,
         grievance_id: str,
         new_status: KnownStatusLiteral,
+        updated_at: datetime,
+        event: CaseTimelineEvent,
+        lifecycle_event: GrievanceLifecycleEventRecord | None = None,
+    ) -> StoredGrievance: ...
+
+    def update_dynamic_fields(
+        self,
+        *,
+        grievance_id: str,
+        dynamic_fields: dict[str, Any],
         updated_at: datetime,
         event: CaseTimelineEvent,
     ) -> StoredGrievance: ...
@@ -146,6 +184,17 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=4,
             submitted_at=base,
             updated_at=base + timedelta(hours=6),
+            config_id="CASE_CYBER_FINANCIAL_FRAUD",
+            workflow_stage_id="STAGE_NODAL_FREEZE",
+            dynamic_fields={
+                "fraud_channel": "UPI",
+                "reported_loss_inr": 42500.0,
+                "disputed_txn_count": 3,
+                "transaction_ref": "UTR-DEMO-9081",
+                "freeze_requested": True,
+                "verified_recovered_inr": 15000.0,
+                "nodal_coordination_note": "Demo PSP lien request logged.",
+            },
             prediction_status=flag_disabled_pred,
             optional_fields_notes="Fictional PSP freeze reference DEMO-NPCI-42 attached.",
             classification_confidence_note=(
@@ -204,6 +253,13 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=18,
             submitted_at=base + timedelta(hours=4),
             updated_at=base + timedelta(hours=4),
+            config_id="CASE_CYBER_FINANCIAL_FRAUD",
+            workflow_stage_id="STAGE_INTAKE",
+            dynamic_fields={
+                "fraud_channel": "Debit/Credit Card",
+                "reported_loss_inr": 12000.0,
+                "freeze_requested": False,
+            },
             prediction_status=flag_disabled_pred,
             optional_fields_notes="UTR/Transaction ID intentionally absent in demo fixture.",
             timeline=[
@@ -248,6 +304,16 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=26,
             submitted_at=base + timedelta(hours=8),
             updated_at=base + timedelta(hours=10),
+            config_id="CASE_CYBER_IDENTITY_THEFT",
+            workflow_stage_id="STAGE_PLATFORM_NOTICE",
+            dynamic_fields={
+                "impersonated_platform": "SocialMesh Demo",
+                "suspect_handle_or_url": "@civic_demo_fake",
+                "affected_identity_docs": ["Social Profile", "Business Branding"],
+                "account_takeover_confirmed": True,
+                "takedown_notice_ref": "TD-DEMO-051",
+                "incident_detected_date": "2026-12-01",
+            },
             prediction_status=flag_disabled_pred,
             timeline=[
                 evt(
@@ -291,6 +357,16 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=-3,
             submitted_at=base - timedelta(hours=20),
             updated_at=base + timedelta(hours=12),
+            config_id="CASE_CYBER_SECURITY_ATTACKS",
+            workflow_stage_id="STAGE_LOG_PRESERVATION",
+            dynamic_fields={
+                "target_asset_type": "Public Portal",
+                "attack_vector": "Credential Stuffing",
+                "affected_endpoints_count": 140,
+                "cvss_severity_score": 7.8,
+                "containment_active": True,
+                "cert_incident_ref": "CERT-DEMO-060",
+            },
             prediction_status=flag_disabled_pred,
             timeline=[
                 evt(
@@ -345,6 +421,13 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=6,
             submitted_at=base + timedelta(hours=1),
             updated_at=base + timedelta(hours=14),
+            config_id="CASE_CYBER_HARASSMENT_SOCIAL",
+            workflow_stage_id="STAGE_THREAT_SCREEN",
+            dynamic_fields={
+                "platform_name": "CommunityGram Demo",
+                "immediate_threat_flag": False,
+                "abusive_handles_count": 4,
+            },
             prediction_status=flag_disabled_pred,
             timeline=[
                 evt(
@@ -388,6 +471,13 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=40,
             submitted_at=base - timedelta(days=2),
             updated_at=base + timedelta(hours=16),
+            config_id="CASE_CYBER_OTHER_DEFAULT",
+            workflow_stage_id="STAGE_RESOLUTION",
+            dynamic_fields={
+                "digital_channel": "Classifieds Demo",
+                "takedown_confirmed": True,
+                "review_timestamp_utc": "2026-12-02T01:00:00Z",
+            },
             prediction_status=flag_disabled_pred,
             timeline=[
                 evt(
@@ -442,6 +532,13 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=20,
             submitted_at=base + timedelta(hours=9),
             updated_at=base + timedelta(hours=9),
+            config_id="CASE_CYBER_FINANCIAL_FRAUD",
+            workflow_stage_id="STAGE_INTAKE",
+            dynamic_fields={
+                "fraud_channel": "E-Wallet",
+                "reported_loss_inr": 19800.0,
+                "freeze_requested": False,
+            },
             prediction_status=flag_disabled_pred,
             timeline=[
                 evt(
@@ -485,6 +582,13 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=2,
             submitted_at=base + timedelta(hours=5),
             updated_at=base + timedelta(hours=7),
+            config_id="CASE_WOMEN_SAFETY",
+            workflow_stage_id="STAGE_PROTECTION_ACTION",
+            dynamic_fields={
+                "confidentiality_requested": True,
+                "support_referral_status": "Referred",
+                "safeguarding_notes": "Restricted cell protection review underway.",
+            },
             prediction_status=unavailable_pred,
             timeline=[
                 evt(
@@ -528,6 +632,12 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=1,
             submitted_at=base + timedelta(hours=11),
             updated_at=base + timedelta(hours=11),
+            config_id="CASE_CHILD_PROTECTION",
+            workflow_stage_id="STAGE_SAFEGUARD_HOLD",
+            dynamic_fields={
+                "tipline_source_ref": "TIPLINE-DEMO-092",
+                "safeguarding_liaison_status": "Pending Specialist Review",
+            },
             prediction_status=unavailable_pred,
             optional_fields_notes="Evidence previews disabled per 09_child_protection policy.",
             timeline=[
@@ -572,6 +682,12 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=10,
             submitted_at=base + timedelta(hours=13),
             updated_at=base + timedelta(hours=13),
+            config_id="CASE_SENSITIVE_CONTENT_REVIEW",
+            workflow_stage_id="STAGE_SPECIALIST_REVIEW",
+            dynamic_fields={
+                "preservation_notice_sent": True,
+                "specialist_review_note": "Priority specialist takedown review.",
+            },
             prediction_status=unavailable_pred,
             timeline=[
                 evt(
@@ -615,6 +731,15 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=32,
             submitted_at=base - timedelta(days=5),
             updated_at=base + timedelta(hours=15),
+            config_id="CASE_GENERAL_PROPERTY",
+            workflow_stage_id="STAGE_TRANSIT_RECOVERY",
+            dynamic_fields={
+                "asset_category": "Transit Locker Item",
+                "serial_or_imei_ref": "ASSET-DEMO-110",
+                "estimated_item_value_inr": 28000.0,
+                "cctv_available": True,
+                "location_notes": "Terminal 2 CCTV timestamp matched.",
+            },
             prediction_status=unavailable_pred,
             timeline=[
                 evt(
@@ -669,6 +794,14 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             sla_remaining_hours=44,
             submitted_at=base + timedelta(hours=17),
             updated_at=base + timedelta(hours=17),
+            classification_status="AMBIGUOUS",
+            config_id=None,
+            workflow_stage_id="STAGE_FALLBACK_TRIAGE",
+            dynamic_fields={
+                "proposed_domain_hint": "CYBERCRIME",
+                "requires_manual_reclassification": True,
+                "triage_notes": "Awaiting manual domain routing confirmation.",
+            },
             prediction_status=unavailable_pred,
             optional_fields_notes="No supporting attachments or device telemetry supplied.",
             classification_confidence_note=(
@@ -686,11 +819,54 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             ],
         ),
     ]
+    for fixture in fixtures:
+        fixture.classified_at = fixture.submitted_at
+        if fixture.assigned_officer_id:
+            fixture.first_assigned_at = fixture.submitted_at + timedelta(hours=1)
+        if fixture.status == "RESOLVED":
+            fixture.first_resolved_at = fixture.updated_at
+        if fixture.status == "CLOSED":
+            fixture.verified_closed_at = fixture.updated_at
+        if fixture.status == "REOPENED":
+            fixture.reopened_at = fixture.updated_at
+
+        fixture.lifecycle_events.append(
+            GrievanceLifecycleEventRecord(
+                lifecycle_event_id=f"lce_{fixture.grievance_id.lower()}_reg",
+                grievance_id=fixture.grievance_id,
+                event_kind="REGISTERED",
+                case_status_at_observation="SUBMITTED",
+                workflow_stage_id=fixture.workflow_stage_id,
+                occurred_at=fixture.submitted_at,
+                observed_at=fixture.submitted_at,
+                actor_id="system_intake",
+                actor_role="SYSTEM",
+                provenance="DEMO_SIMULATION",
+                is_training_eligible=False,
+                notes="Fictional demonstration intake registration timestamp.",
+            )
+        )
+        fixture.lifecycle_events.append(
+            GrievanceLifecycleEventRecord(
+                lifecycle_event_id=f"lce_{fixture.grievance_id.lower()}_cls",
+                grievance_id=fixture.grievance_id,
+                event_kind="CLASSIFIED",
+                case_status_at_observation=fixture.status,
+                workflow_stage_id=fixture.workflow_stage_id,
+                occurred_at=fixture.classified_at,
+                observed_at=fixture.classified_at,
+                actor_id="system_intake",
+                actor_role="SYSTEM",
+                provenance="DEMO_SIMULATION",
+                is_training_eligible=False,
+                notes=f"Demo classification status: {fixture.classification_status}.",
+            )
+        )
     return fixtures
 
 
 class InMemoryMockGrievanceRepository:
-    """Deterministic mock repository backing D04 endpoints until PostgreSQL CRUD lands."""
+    """Deterministic mock repository backing isolated tests and offline development."""
 
     def __init__(self) -> None:
         self._items: dict[str, StoredGrievance] = {
@@ -699,6 +875,54 @@ class InMemoryMockGrievanceRepository:
 
     def list_all(self) -> list[StoredGrievance]:
         return list(self._items.values())
+
+    def list_authorized(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        search: str | None = None,
+        domain: str | None = None,
+        status_filter: str | None = None,
+        priority: str | None = None,
+        emergency_only: bool = False,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> tuple[list[StoredGrievance], int]:
+        from app.core.authz import can_actor_access_grievance
+
+        priority_order = {"P1": 0, "P2": 1, "P3": 2, "P4": 3}
+        search_lower = search.strip().lower() if search else ""
+        filtered: list[StoredGrievance] = []
+        for item in self._items.values():
+            if not can_actor_access_grievance(actor, item)[0]:
+                continue
+            if domain and item.domain_id != domain:
+                continue
+            if status_filter and item.status != status_filter:
+                continue
+            if priority and item.priority != priority:
+                continue
+            if emergency_only and not item.is_emergency:
+                continue
+            if search_lower:
+                haystack = (
+                    f"{item.grievance_id} {item.title} {item.category_label} "
+                    f"{item.domain_label} {item.jurisdiction_label}"
+                ).lower()
+                if search_lower not in haystack:
+                    continue
+            filtered.append(item)
+
+        filtered.sort(
+            key=lambda item: (
+                not item.is_emergency,
+                priority_order.get(item.priority, 99),
+                -item.updated_at.timestamp(),
+            )
+        )
+        total = len(filtered)
+        start = (page - 1) * page_size
+        return filtered[start : start + page_size], total
 
     def get_by_id(self, grievance_id: str) -> StoredGrievance | None:
         return self._items.get(grievance_id)
@@ -709,12 +933,11 @@ class InMemoryMockGrievanceRepository:
             return []
         return sorted(item.timeline, key=lambda evt: evt.created_at, reverse=True)
 
-    def append_timeline_event(
-        self, grievance_id: str, event: CaseTimelineEvent
-    ) -> CaseTimelineEvent:
-        item = self._items[grievance_id]
-        item.timeline.append(event)
-        return event
+    def get_lifecycle_events(self, grievance_id: str) -> list[GrievanceLifecycleEventRecord]:
+        item = self._items.get(grievance_id)
+        if item is None:
+            return []
+        return sorted(item.lifecycle_events, key=lambda evt: evt.occurred_at)
 
     def update_status(
         self,
@@ -723,9 +946,33 @@ class InMemoryMockGrievanceRepository:
         new_status: KnownStatusLiteral,
         updated_at: datetime,
         event: CaseTimelineEvent,
+        lifecycle_event: GrievanceLifecycleEventRecord | None = None,
     ) -> StoredGrievance:
         item = self._items[grievance_id]
         item.status = new_status
+        item.updated_at = updated_at
+        if new_status == "RESOLVED" and item.first_resolved_at is None:
+            item.first_resolved_at = updated_at
+        elif new_status == "CLOSED":
+            item.verified_closed_at = updated_at
+        elif new_status == "REOPENED":
+            item.reopened_at = updated_at
+        item.version += 1
+        item.timeline.append(event)
+        if lifecycle_event is not None:
+            item.lifecycle_events.append(lifecycle_event)
+        return item
+
+    def update_dynamic_fields(
+        self,
+        *,
+        grievance_id: str,
+        dynamic_fields: dict[str, Any],
+        updated_at: datetime,
+        event: CaseTimelineEvent,
+    ) -> StoredGrievance:
+        item = self._items[grievance_id]
+        item.dynamic_fields = dict(dynamic_fields)
         item.updated_at = updated_at
         item.version += 1
         item.timeline.append(event)
@@ -734,3 +981,7 @@ class InMemoryMockGrievanceRepository:
 
 def build_timeline_event_id() -> str:
     return f"evt_{uuid.uuid4().hex[:14]}"
+
+
+def build_lifecycle_event_id() -> str:
+    return f"lce_{uuid.uuid4().hex[:14]}"

@@ -1,0 +1,167 @@
+{
+  "config_id": "CASE_CYBER_FINANCIAL_FRAUD",
+  "schema_version": "1.1.0",
+  "dashboard_type": "CASE_DETAIL",
+  "display_name": "Online Financial Fraud Case Intelligence",
+  "domain_id": "CYBERCRIME",
+  "category_ids": ["CYBER_FINANCIAL_FRAUD"],
+  "workspace_id": "CYBERCRIME_WORKSPACE",
+  "is_restricted": false,
+  "is_domain_default": false,
+  "is_fallback": false,
+  "required_permissions": ["can_view_cases"],
+  "sensitivity_restrictions": ["MASK_ACCOUNT_AND_TXN_IDS"],
+  "allowed_actions": ["UPDATE_STATUS", "EDIT_DYNAMIC_FIELDS"],
+  "widgets": [
+    "CASE_WIDGET_HEADER",
+    "CASE_WIDGET_PRIORITY_STATUS",
+    "CASE_WIDGET_ASSIGNMENT",
+    "CASE_WIDGET_ORIGINAL_SUMMARY",
+    "KPI_REPORTED_VS_VERIFIED_LOSS",
+    "CASE_WIDGET_SLA_STATUS",
+    "CASE_WIDGET_WORKFLOW_PROGRESS",
+    "CASE_WIDGET_TIMELINE",
+    "CASE_WIDGET_EVIDENCE_VAULT",
+    "CASE_WIDGET_HISTORICAL_SIMILAR",
+    "CASE_WIDGET_PREDICTION"
+  ],
+  "sections": [
+    {
+      "section_id": "sec_fin_telemetry",
+      "title": "Financial Fraud & Payment Channel Telemetry",
+      "description": "Domain-specific transaction context separating citizen-reported amounts from officer-verified recovery.",
+      "fields": [
+        {
+          "field_id": "fraud_channel",
+          "label": "Payment / Fraud Channel",
+          "description": "Primary reported financial vector.",
+          "field_type": "enum",
+          "required": true,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD",
+          "allowed_values": ["UPI", "Internet Banking", "Debit/Credit Card", "E-Wallet", "Vishing", "Crypto", "Other"]
+        },
+        {
+          "field_id": "reported_loss_inr",
+          "label": "Reported Loss Amount",
+          "description": "Citizen-reported loss figure in INR.",
+          "field_type": "currency",
+          "required": true,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD",
+          "validation": { "min_value": 0, "max_value": 100000000, "currency_code": "INR" }
+        },
+        {
+          "field_id": "disputed_txn_count",
+          "label": "Disputed Transactions",
+          "description": "Number of contested transfers reported.",
+          "field_type": "integer",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD",
+          "validation": { "min_value": 1, "max_value": 500 }
+        },
+        {
+          "field_id": "transaction_ref",
+          "label": "Masked UTR / Reference ID",
+          "description": "PSP/Bank reference identifier (masked for standard clearance).",
+          "field_type": "reference_id",
+          "required": false,
+          "editable": false,
+          "is_verified_only": false,
+          "pii_sensitive": true,
+          "sensitivity_level": "PII"
+        },
+        {
+          "field_id": "freeze_requested",
+          "label": "Nodal Bank Lien / Freeze Requested",
+          "description": "Tracks whether lien hold request has been initiated with PSP.",
+          "field_type": "boolean",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD"
+        },
+        {
+          "field_id": "verified_recovered_inr",
+          "label": "Officer-Verified Hold / Recovery (INR)",
+          "description": "Visible only when freeze is requested and officer holds update permission.",
+          "field_type": "currency",
+          "required": false,
+          "editable": true,
+          "is_verified_only": true,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD",
+          "visibility_condition": {
+            "op": "eq",
+            "field": "dynamic_fields.freeze_requested",
+            "value": true
+          },
+          "required_permissions": ["can_update_status"],
+          "validation": { "min_value": 0, "max_value": 100000000, "currency_code": "INR" }
+        },
+        {
+          "field_id": "nodal_coordination_note",
+          "label": "Officer Nodal Coordination Note",
+          "description": "Structured follow-up note with intermediary bank.",
+          "field_type": "multiline_text",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD",
+          "validation": { "max_length": 500 }
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "workflow_id": "WF_CYBER_FINANCIAL_FRAUD_DEMO",
+    "display_name": "Financial Fraud Response Workflow (Demonstration)",
+    "is_demo_workflow": true,
+    "stages": [
+      {
+        "stage_id": "STAGE_INTAKE",
+        "label": "1930 / Portal Intake Validation",
+        "sequence": 1,
+        "required_tasks": ["Verify masked UTR format", "Confirm jurisdiction DIST code"],
+        "required_permissions": ["can_view_cases"]
+      },
+      {
+        "stage_id": "STAGE_NODAL_FREEZE",
+        "label": "Nodal PSP Lien Coordination",
+        "sequence": 2,
+        "required_tasks": ["Log lien dispatch timestamp", "Record freeze_requested outcome"],
+        "required_permissions": ["can_update_status"]
+      },
+      {
+        "stage_id": "STAGE_EVIDENCE_CORROBORATION",
+        "label": "Statement & Beneficiary Trail Review",
+        "sequence": 3,
+        "required_tasks": ["Verify officer recovery figure before closing"],
+        "required_permissions": ["can_update_status"]
+      },
+      {
+        "stage_id": "STAGE_VERIFIED_CLOSURE",
+        "label": "Officer-Verified Resolution & Closure",
+        "sequence": 4,
+        "required_tasks": ["Confirm citizen redressal notice"],
+        "required_permissions": ["can_update_status"]
+      }
+    ]
+  },
+  "feature_availability": {
+    "dynamic_form_editing": true,
+    "ai_classification": false,
+    "resolution_prediction": false,
+    "evidence_upload": false,
+    "sla_monitoring": true
+  }
+}

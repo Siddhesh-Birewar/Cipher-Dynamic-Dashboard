@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_version": "1.1.0",
+  "title": "CIPHER Dynamic Dashboard Engine Schemas (v1.1.0 Case Extension)",
+  "compatibility_note": "Extends frozen engine_schemas.json v1.0.0 additively for Individual Case Intelligence (M01-M22) without altering V1 files.",
+  "definitions": {
+    "FieldType": {
+      "type": "string",
+      "enum": [
+        "text",
+        "multiline_text",
+        "integer",
+        "decimal",
+        "currency",
+        "boolean",
+        "date",
+        "datetime",
+        "enum",
+        "multi_select",
+        "reference_id",
+        "readonly"
+      ]
+    },
+    "ConditionAST": {
+      "type": "object",
+      "required": ["op"],
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": ["eq", "neq", "in", "exists", "all", "any", "not"]
+        },
+        "field": { "type": "string" },
+        "value": {},
+        "values": { "type": "array" },
+        "rules": { "type": "array" },
+        "rule": { "type": "object" }
+      }
+    },
+    "CaseDashboardDefinition": {
+      "type": "object",
+      "required": [
+        "config_id",
+        "schema_version",
+        "dashboard_type",
+        "display_name",
+        "workspace_id",
+        "sections",
+        "widgets",
+        "workflow",
+        "feature_availability"
+      ],
+      "properties": {
+        "config_id": { "type": "string" },
+        "schema_version": { "type": "string", "const": "1.1.0" },
+        "dashboard_type": { "type": "string", "enum": ["CASE_DETAIL", "WORKSPACE_QUEUE"] },
+        "display_name": { "type": "string" },
+        "domain_id": { "type": ["string", "null"] },
+        "category_ids": { "type": "array", "items": { "type": "string" } },
+        "workspace_id": { "type": "string" },
+        "is_restricted": { "type": "boolean" },
+        "is_domain_default": { "type": "boolean" },
+        "is_fallback": { "type": "boolean" },
+        "sections": { "type": "array" },
+        "widgets": { "type": "array", "items": { "type": "string" } },
+        "workflow": { "type": "object" },
+        "allowed_actions": { "type": "array", "items": { "type": "string" } },
+        "required_permissions": { "type": "array", "items": { "type": "string" } },
+        "sensitivity_restrictions": { "type": "array", "items": { "type": "string" } },
+        "feature_availability": { "type": "object" }
+      }
+    }
+  }
+}

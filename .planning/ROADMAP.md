@@ -11,7 +11,7 @@ CIPHER delivers one unified multi-domain grievance intelligence application with
 - [x] **Phase 02: D02 — Shared UI Design System** - Establish Tailwind + shadcn/ui design tokens, accessible typography, status/priority/emergency badges, layout primitives, and component gallery.
 - [x] **Phase 03: D03 — Frontend and Backend Foundation** - Scaffold React/Vite/TS strict frontend, FastAPI/SQLAlchemy/Alembic backend, standard PostgreSQL + JSONB Docker Compose, structured logging, centralized error handling, and CI checks.
 - [x] **Phase 04: D04 — Authentication, Navigation and Mock Services** - Implement auth boundaries, RBAC/ABAC route & API guards, shared navigation with filter-preserving return routing, and explicitly fictional mock fixtures.
-- [ ] **Phase 05: D05 — Shared Schemas and Dynamic Configuration Engine** - Implement core + JSONB extension models, OpenAPI -> TypeScript type generation, schema/widget/workflow/action config resolvers, and dynamic rendering engine.
+- [x] **Phase 05: D05 — Shared Schemas and Dynamic Configuration Engine** - Implement core + JSONB extension models, OpenAPI -> TypeScript type generation, schema/widget/workflow/action config resolvers, and dynamic rendering engine.
 - [ ] **Phase 06: D06 — Foundation Acceptance Testing and Release to main** - End-to-end foundation verification, merge `feature/dashboard-foundation` into `main`, tag milestone, and unblock `feature/admin-dashboard` and `feature/case-dashboard`.
 - [ ] **Phase 07A: D07-A — Administrator Dashboard Development** - Build department-level queues, multi-criteria filtering, emergency highlighting, officer assignments, analytics, SLA queue monitoring, and case navigation (teammate-owned on `feature/admin-dashboard`).
 - [ ] **Phase 07B: D07-B — Individual Case Intelligence Dashboard Development** - Build core Individual Case Intelligence modules (`M01`–`M06`, `M12`, `M13`, `M15`, `M16`, `M18`, `M19`, `M22`) on `feature/case-dashboard` with full schema-driven case header, complainant masking, dynamic fields, priority intelligence, workflow, actions, timeline, and audit trail.
@@ -72,7 +72,7 @@ CIPHER delivers one unified multi-domain grievance intelligence application with
 **Success Criteria** (what must be TRUE):
   1. TypeScript API types regenerate deterministically from FastAPI OpenAPI without manual edits.
   2. Dynamic form/card/widget engine renders domain-specific fields and ambiguous/unknown fallback configs safely.
-**Plans**: TBD
+**Plans**: 1 plan (`05-01-PLAN.md`) complete in this session (`05-01-SUMMARY.md`).
 
 ### Phase 06: D06 — Foundation Acceptance Testing and Release to main
 **Goal**: Verify all shared foundation acceptance gates via Playwright/Pytest/Vitest, merge `feature/dashboard-foundation` into `main`, tag the release, and enable parallel D07-A / D07-B development.

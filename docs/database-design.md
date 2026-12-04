@@ -54,6 +54,19 @@ erDiagram
 - **PostgreSQL-Only Similarity Note**: Until `pgvector` is introduced in `D08+`, `grievances.embedding` is deferred; duplicate/similarity candidates use relational/JSONB metadata, temporal/jurisdiction matching, or precomputed offline fixtures.
 - **`audit_logs` Extensions (`M19`)**: Stores `previous_values_json`, `updated_values_json`, `override_reason`, `ai_model_version` / `ai_provenance_json` alongside `actor_user_id`, `action`, `decision (ALLOW|DENY)`, and UTC `created_at`.
 
+### D05 Implemented PostgreSQL Persistence Core (`0002_core_grievance_persistence`)
+
+`D05` promotes the `6` core tables in [backend/app/models/grievance.py](../backend/app/models/grievance.py) via [0002_core_grievance_persistence.py](../backend/alembic/versions/0002_core_grievance_persistence.py), backed by [PostgresGrievanceRepository](../backend/app/services/postgres_grievance_repo.py) and idempotent CLI seed [backend/app/db/seed.py](../backend/app/db/seed.py) (`12` demo cases, `16` timeline entries, `24` lifecycle baseline observations):
+
+- `departments`
+- `configuration_references` (`schema_version`, `config_hash`, active domain/category mapping metadata)
+- `grievances` (core lifecycle columns + `dynamic_fields_json` JSONB + optimistic concurrency `version`)
+- `case_timeline_events`
+- `grievance_lifecycle_events` (`18` `T00`–`T14` empirical lifecycle observation columns including `is_training_eligible` defaulted `false` for non-empirical fixtures)
+- `audit_logs`
+
+The remaining domain extension tables from the `26`-table catalog (evidence OCR, AI artifacts, duplicate clusters, citizen communications, redacted export jobs) remain deferred to `D07`/`D08`.
+
 ## 3. Migration & Indexing Discipline (`FOUND-13`)
 
 - All schema changes flow exclusively through versioned **Alembic** migrations (paired `upgrade()` / `downgrade()` tested in CI).

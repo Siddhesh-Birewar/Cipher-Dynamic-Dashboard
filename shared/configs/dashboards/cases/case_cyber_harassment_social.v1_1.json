@@ -1,0 +1,107 @@
+{
+  "config_id": "CASE_CYBER_HARASSMENT_SOCIAL",
+  "schema_version": "1.1.0",
+  "dashboard_type": "CASE_DETAIL",
+  "display_name": "Online Harassment & Social Media Intelligence",
+  "domain_id": "CYBERCRIME",
+  "category_ids": ["CYBER_HARASSMENT_SOCIAL"],
+  "workspace_id": "CYBERCRIME_WORKSPACE",
+  "is_restricted": false,
+  "is_domain_default": false,
+  "is_fallback": false,
+  "required_permissions": ["can_view_cases"],
+  "sensitivity_restrictions": ["HARASSMENT_SENSITIVE", "HUMAN_REVIEW_RECOMMENDED"],
+  "allowed_actions": ["UPDATE_STATUS", "EDIT_DYNAMIC_FIELDS"],
+  "widgets": [
+    "CASE_WIDGET_HEADER",
+    "CASE_WIDGET_PRIORITY_STATUS",
+    "CASE_WIDGET_ASSIGNMENT",
+    "CASE_WIDGET_ORIGINAL_SUMMARY",
+    "CASE_WIDGET_SLA_STATUS",
+    "CASE_WIDGET_WORKFLOW_PROGRESS",
+    "CASE_WIDGET_TIMELINE",
+    "CASE_WIDGET_PREDICTION"
+  ],
+  "sections": [
+    {
+      "section_id": "sec_harassment_triage",
+      "title": "Social Platform Harassment & Threat Assessment",
+      "fields": [
+        {
+          "field_id": "platform_name",
+          "label": "Messaging / Social Platform",
+          "field_type": "text",
+          "required": true,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD"
+        },
+        {
+          "field_id": "immediate_threat_flag",
+          "label": "Immediate Physical Safety Threat",
+          "field_type": "boolean",
+          "required": true,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD"
+        },
+        {
+          "field_id": "abusive_handles_count",
+          "label": "Reported Abusive Accounts",
+          "field_type": "integer",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD",
+          "validation": { "min_value": 1, "max_value": 200 }
+        },
+        {
+          "field_id": "preservation_order_ref",
+          "label": "Emergency Preservation Request ID",
+          "field_type": "reference_id",
+          "required": false,
+          "editable": true,
+          "is_verified_only": false,
+          "pii_sensitive": false,
+          "sensitivity_level": "STANDARD",
+          "visibility_condition": {
+            "op": "eq",
+            "field": "dynamic_fields.immediate_threat_flag",
+            "value": true
+          }
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "workflow_id": "WF_CYBER_HARASSMENT_DEMO",
+    "display_name": "Harassment Protection & Preservation Workflow (Demonstration)",
+    "is_demo_workflow": true,
+    "stages": [
+      {
+        "stage_id": "STAGE_THREAT_SCREEN",
+        "label": "Immediate Safety & Threat Screening",
+        "sequence": 1,
+        "required_tasks": ["Assess immediate_threat_flag with human officer"],
+        "required_permissions": ["can_view_cases"]
+      },
+      {
+        "stage_id": "STAGE_PRESERVATION",
+        "label": "Platform Preservation & Account Blocking",
+        "sequence": 2,
+        "required_tasks": ["Issue intermediary preservation notice"],
+        "required_permissions": ["can_update_status"]
+      }
+    ]
+  },
+  "feature_availability": {
+    "dynamic_form_editing": true,
+    "ai_classification": false,
+    "resolution_prediction": false,
+    "evidence_upload": false,
+    "sla_monitoring": true
+  }
+}

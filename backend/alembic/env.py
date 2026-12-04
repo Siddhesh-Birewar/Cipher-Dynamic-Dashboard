@@ -4,7 +4,7 @@ from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 from app.core.config import get_settings
-from app.models.base import Base
+from app.models import Base  # noqa: F401 - registers ORM models on Base.metadata
 
 config = context.config
 
