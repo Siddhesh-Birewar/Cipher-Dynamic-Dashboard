@@ -1,0 +1,21 @@
+# CIPHER Individual Case Intelligence Dashboard — B00–B11 Development Roadmap
+
+**Branch:** `feature/case-dashboard` (branched from `v0.1.0-foundation`)
+**Scope:** Delivery plan for `142` approved Case Intelligence features (`CASE-M01`–`CASE-M22`). This track file supplements shared [.planning/ROADMAP.md](../../ROADMAP.md) without modifying shared milestone definitions or conflicting with `feature/admin-dashboard`.
+
+## Authoritative Phase Mapping
+
+| Case Milestone | Title | Modules Covered | Maps To Shared Phase | Target Status |
+|---|---|---|---|---|
+| **B00** | Audit and Dashboard Layout | All 22 modules inventory + tabbed multi-domain shell (`Overview`, `Evidence & Location`, `AI & Intelligence`, `Workflow & Actions`, `Prediction & SLA`, `Comms & Timeline`, `Analytics & Reports`) | `D07-B` Entry | **Complete in this commit** |
+| **B01** | Case Header, Complainant & Original Grievance | `M01` (finish `01..08`), `M02` (`01..06` except comm history), `M03` (`01..06` text/translation/audio/transcript) | `D07-B` | Next (`B01-PLAN.md`) |
+| **B02** | AI Summary, Dynamic Fields & Priority Intelligence | `M04` (`01..06`), `M05` (maintenance), `M06` (`01..07` urgency, affected population, priority rationale/override) | `D07-B` + AI `D08` | Pending |
+| **B03** | Evidence Management | `M07` (`01..07`: attachments, upload validation `PROP-08`, previews, OCR integration, evidence audit) | `D08` | Pending |
+| **B04** | Location Intelligence | `M08` (`01..06`: coordinates, interactive map, authorized nearby/recurring incident view) | `D08` | Pending |
+| **B05** | Historical Cases & Duplicate Detection | `M09` (`01..07`), `M10` (`01..06`: candidate clustering, side-by-side compare, human link confirmation) | `D08` | Pending |
+| **B06** | Resolution Prediction & SLA | `M11` (`01..06` integration w/ `T13`), `M12` (`01..07` stage SLAs, breach risk, extensions w/ reason) | `D07-B` (`M12`) + `D08`/`T13` (`M11`) | Pending |
+| **B07** | Workflow, Recommendations, Assignment & Actions | `M13` (`01..06`), `M14` (`01..07`), `M15` (`01..06`), `M16` (`01..07` notes, assign, escalate, resolve, reopen) | `D07-B` + `D08` (`M14`) | Pending |
+| **B08** | Communication, Timeline & Audit | `M02-05`, `M17` (`01..06` clarification requests & templates), `M18` (`01..08`), `M19` (`01..06` immutable audit UI) | `D07-B` | Pending |
+| **B09** | Analytics & Reporting | `M20` (`01..05` stage dwell/risk analytics), `M21` (`01..05` summary & PII-redacted PDF exports) | `D08` | Pending |
+| **B10** | Security, Accessibility & UX Hardening | `M22` (`05`, `07` ConfirmationDialog, `08` unsaved-changes guard), WCAG/VoiceOver review, cross-dashboard sync (`FOUND-21`) | `D07-B` / `D08` | Pending |
+| **B11** | Final Integration & Verification | Full Case Intelligence end-to-end integration, regression suite, coordinated PR to `main` | `D08+` | Pending |

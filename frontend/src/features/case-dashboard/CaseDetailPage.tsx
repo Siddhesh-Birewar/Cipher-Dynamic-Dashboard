@@ -1,8 +1,7 @@
 import { type SyntheticEvent, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, ShieldAlert } from 'lucide-react';
-import { Link, useLocation, useParams } from 'react-router-dom';
-import { DashboardRenderer } from '@/engine';
+import { ArrowLeft } from 'lucide-react';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
   ApiClientError,
   cipherQueryKeys,
@@ -20,18 +19,11 @@ import {
   LoadingSkeleton,
   UnavailableState,
 } from '@/shared/components/feedback';
-import { EmergencyIndicator, StatusBadge } from '@/shared/components/grievance';
 import { PageContainer, PageHeader } from '@/shared/components/layout';
-import {
-  Button,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Textarea,
-} from '@/shared/components/ui';
+import { Button } from '@/shared/components/ui';
+import { CasePersistentHeader } from './components/CasePersistentHeader';
+import { CaseTabPanels } from './components/CaseTabPanels';
+import { type CaseTabId, normalizeCaseTab } from './components/caseTabsMeta';
 
 function extractBackToQueueTarget(state: unknown): string {
   if (typeof state === 'object' && state !== null && 'returnTo' in state) {
@@ -46,10 +38,12 @@ function extractBackToQueueTarget(state: unknown): string {
 export function CaseDetailPage() {
   const { grievanceId = '' } = useParams();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { user, refreshSession } = useAuthSession();
 
   const backTarget = extractBackToQueueTarget(location.state);
+  const activeTab = normalizeCaseTab(searchParams.get('tab'));
 
   const detailQuery = useQuery({
     queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
@@ -250,6 +244,16 @@ export function CaseDetailPage() {
     return null;
   }
 
+  function handleTabChange(nextTab: CaseTabId) {
+    const next = new URLSearchParams(searchParams);
+    if (nextTab === 'overview') {
+      next.delete('tab');
+    } else {
+      next.set('tab', nextTab);
+    }
+    setSearchParams(next, { replace: true, state: { returnTo: backTarget } });
+  }
+
   function handleStatusSubmit(event: SyntheticEvent) {
     event.preventDefault();
     if (!detail || !effectiveSelectedStatus) {
@@ -268,7 +272,8 @@ export function CaseDetailPage() {
     });
   }
 
-  const hasResolvedDefinition = Boolean(definition?.sections && definition.widgets);
+  const resolvedDefinition =
+    definition && Array.isArray(definition.sections) ? definition : undefined;
   const actorContext: Record<string, unknown> = user
     ? {
         persona_id: user.persona_id,
@@ -276,149 +281,51 @@ export function CaseDetailPage() {
         permissions: user.permissions,
       }
     : {};
+  const definitionErrorMessage =
+    definitionQuery.error instanceof ApiClientError
+      ? definitionQuery.error.message
+      : definitionQuery.isError
+        ? 'Unable to resolve dynamic schema configuration for this case.'
+        : null;
 
   return (
     <PageContainer>
-      <PageHeader
-        title={`${detail.case_reference} — ${detail.title}`}
-        subtitle={
-          definition?.display_name
-            ? `${definition.display_name} (Schema v${definition.schema_version} · Version ${String(detail.version)}).`
-            : `Individual Case Intelligence view (Version ${String(detail.version)}).`
-        }
-        breadcrumbs={[
-          { label: 'Authorized Queue', to: backTarget },
-          { label: detail.case_reference },
-        ]}
-        badge={
-          <div className="flex flex-wrap items-center gap-1.5">
-            {detail.is_emergency ? <EmergencyIndicator active label="Emergency" /> : null}
-            <StatusBadge status={detail.status} compact />
-            {definition?.is_fallback ? (
-              <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-warning)]/45 bg-[var(--cipher-warning-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cipher-warning)]">
-                Generic Fallback
-              </span>
-            ) : null}
-          </div>
-        }
-        actions={
-          <Button variant="secondary" size="sm" asChild>
-            <Link to={backTarget}>
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Back to Queue
-            </Link>
-          </Button>
-        }
+      <CasePersistentHeader
+        detail={detail}
+        definition={resolvedDefinition}
+        backTarget={backTarget}
       />
 
-      {hasResolvedDefinition && definition ? (
-        <DashboardRenderer
-          definition={definition}
-          grievance={detail}
-          prediction={predictionQuery.data ?? detail.prediction_contract}
-          actorContext={actorContext}
-          isSavingFields={dynamicFieldsMutation.isPending}
-          saveError={fieldSaveError}
-          saveSuccess={fieldSaveFeedback}
-          onSaveFields={(values) => {
-            dynamicFieldsMutation.mutate({
-              values,
-              expectedVersion: detail.version,
-            });
-          }}
-        />
-      ) : null}
-
-      <InformationCard
-        title="Authorized Workflow Status Transition"
-        description="Protected by server RBAC+ABAC policy, optimistic version checks, and X-CSRF-Token verification"
-      >
-        {!detail.can_current_user_mutate ? (
-          <div className="space-y-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-3 text-xs text-[var(--cipher-text-secondary)]">
-            <div className="flex items-center gap-2 font-semibold text-[var(--cipher-text-primary)]">
-              <ShieldAlert
-                className="h-4 w-4 text-[var(--cipher-info)]"
-                aria-hidden="true"
-              />
-              Read-Only Inspection Mode
-            </div>
-            <p>
-              Your active role permits viewing this grievance record but cannot modify
-              grievance status or trigger workflow mutations.
-            </p>
-          </div>
-        ) : allowedNext.length === 0 ? (
-          <UnavailableState
-            title="No Further Status Transitions Available"
-            badgeText={detail.status}
-            reason="No valid next workflow states are configured from the current status."
-          />
-        ) : (
-          <form onSubmit={handleStatusSubmit} className="space-y-3">
-            {mutationFeedback ? (
-              <div
-                role="status"
-                className="flex items-center gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-success)]/45 bg-[var(--cipher-success-subtle)] p-2.5 text-xs font-medium text-[var(--cipher-success)]"
-              >
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{mutationFeedback}</span>
-              </div>
-            ) : null}
-
-            {mutationError ? (
-              <div
-                role="alert"
-                className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-critical)]/45 bg-[var(--cipher-critical-subtle)] p-2.5 text-xs font-medium text-[var(--cipher-critical)]"
-              >
-                {mutationError}
-              </div>
-            ) : null}
-
-            <div className="space-y-1.5">
-              <Label htmlFor="next-status-select">Next Workflow Status</Label>
-              <Select
-                value={effectiveSelectedStatus}
-                onValueChange={(value) => {
-                  setSelectedStatus(value);
-                }}
-              >
-                <SelectTrigger id="next-status-select" aria-label="Next Workflow Status">
-                  <SelectValue placeholder="Select next status" />
-                </SelectTrigger>
-                <SelectContent>
-                  {allowedNext.map((statusOption) => (
-                    <SelectItem key={statusOption} value={statusOption}>
-                      {statusOption}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="transition-reason">
-                Officer Justification (min 5 chars)
-              </Label>
-              <Textarea
-                id="transition-reason"
-                value={reason}
-                onChange={(e) => {
-                  setReason(e.target.value);
-                }}
-                placeholder="Enter verified officer rationale for audit log..."
-              />
-            </div>
-
-            <Button
-              type="submit"
-              size="sm"
-              disabled={statusMutation.isPending || !effectiveSelectedStatus}
-            >
-              {statusMutation.isPending ? 'Updating Status...' : 'Update Case Status'}
-            </Button>
-          </form>
-        )}
-      </InformationCard>
+      <CaseTabPanels
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        detail={detail}
+        definition={resolvedDefinition}
+        definitionLoading={definitionQuery.isPending}
+        definitionErrorMessage={definitionErrorMessage}
+        onRetryDefinition={() => {
+          void definitionQuery.refetch();
+        }}
+        prediction={predictionQuery.data ?? detail.prediction_contract}
+        actorContext={actorContext}
+        isSavingFields={dynamicFieldsMutation.isPending}
+        saveFieldError={fieldSaveError}
+        saveFieldSuccess={fieldSaveFeedback}
+        onSaveFields={(values) => {
+          dynamicFieldsMutation.mutate({
+            values,
+            expectedVersion: detail.version,
+          });
+        }}
+        effectiveSelectedStatus={effectiveSelectedStatus}
+        onSelectStatus={setSelectedStatus}
+        reason={reason}
+        onChangeReason={setReason}
+        isUpdatingStatus={statusMutation.isPending}
+        mutationFeedback={mutationFeedback}
+        mutationError={mutationError}
+        onSubmitStatus={handleStatusSubmit}
+      />
     </PageContainer>
   );
 }

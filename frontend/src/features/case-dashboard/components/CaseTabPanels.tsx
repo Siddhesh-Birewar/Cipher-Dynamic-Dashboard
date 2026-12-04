@@ -1,0 +1,598 @@
+import type { SyntheticEvent } from 'react';
+import {
+  FeatureAvailabilityRenderer,
+  SectionRenderer,
+  WidgetRenderer,
+  type CaseDashboardDefinition,
+  type ResolutionPredictionContract,
+} from '@/engine';
+import type { GrievanceDetail } from '@/shared/api';
+import {
+  InformationCard,
+  KeyValueList,
+  MetricCard,
+} from '@/shared/components/data-display';
+import { EmptyState, ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
+import { ContentGrid } from '@/shared/components/layout';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
+import { CaseActionsPanel } from './CaseActionsPanel';
+import { CaseUnavailablePanel } from './CaseUnavailablePanel';
+import { CASE_TABS, type CaseTabId } from './caseTabsMeta';
+
+export interface CaseTabPanelsProps {
+  activeTab: CaseTabId;
+  onTabChange: (tab: CaseTabId) => void;
+  detail: GrievanceDetail;
+  definition?: CaseDashboardDefinition;
+  definitionLoading: boolean;
+  definitionErrorMessage?: string | null;
+  onRetryDefinition: () => void;
+  prediction?: ResolutionPredictionContract | null;
+  actorContext: Record<string, unknown>;
+  isSavingFields: boolean;
+  saveFieldError: string | null;
+  saveFieldSuccess: string | null;
+  onSaveFields: (values: Record<string, unknown>) => void;
+  effectiveSelectedStatus: string;
+  onSelectStatus: (status: string) => void;
+  reason: string;
+  onChangeReason: (reason: string) => void;
+  isUpdatingStatus: boolean;
+  mutationFeedback: string | null;
+  mutationError: string | null;
+  onSubmitStatus: (event: SyntheticEvent) => void;
+}
+
+function isFieldPopulated(val: unknown): boolean {
+  if (val === null || val === undefined) return false;
+  if (typeof val === 'string') return val.trim().length > 0;
+  if (Array.isArray(val)) return val.length > 0;
+  return true;
+}
+
+export function CaseTabPanels({
+  activeTab,
+  onTabChange,
+  detail,
+  definition,
+  definitionLoading,
+  definitionErrorMessage,
+  onRetryDefinition,
+  prediction,
+  actorContext,
+  isSavingFields,
+  saveFieldError,
+  saveFieldSuccess,
+  onSaveFields,
+  effectiveSelectedStatus,
+  onSelectStatus,
+  reason,
+  onChangeReason,
+  isUpdatingStatus,
+  mutationFeedback,
+  mutationError,
+  onSubmitStatus,
+}: CaseTabPanelsProps) {
+  const fieldValues = (detail.dynamic_fields ?? {}) as Record<string, unknown>;
+  const caseContext: Record<string, unknown> = {
+    grievance_id: detail.grievance_id,
+    status: detail.status,
+    priority: detail.priority,
+    is_emergency: detail.is_emergency,
+  };
+
+  const widgets = definition?.widgets ?? [];
+  const headerWidget = widgets.find((w) => w.widget_type === 'CASE_HEADER');
+  const summaryWidget = widgets.find(
+    (w) => w.widget_type === 'ORIGINAL_GRIEVANCE_SUMMARY',
+  );
+  const evidenceWidget = widgets.find((w) => w.widget_type === 'EVIDENCE_PLACEHOLDER');
+  const historicalWidget = widgets.find(
+    (w) => w.widget_type === 'HISTORICAL_CASE_AVAILABILITY',
+  );
+  const workflowWidget = widgets.find((w) => w.widget_type === 'WORKFLOW_PROGRESS');
+  const assignmentWidget = widgets.find((w) => w.widget_type === 'ASSIGNMENT_PANEL');
+  const predictionWidget = widgets.find(
+    (w) => w.widget_type === 'PREDICTION_AVAILABILITY',
+  );
+  const slaWidget = widgets.find((w) => w.widget_type === 'SLA_AVAILABILITY');
+  const timelineWidget = widgets.find((w) => w.widget_type === 'TIMELINE_FEED');
+
+  const assignedTypes = new Set([
+    'CASE_HEADER',
+    'RESTRICTED_NOTICE',
+    'PRIORITY_STATUS_STRIP',
+    'ORIGINAL_GRIEVANCE_SUMMARY',
+    'EVIDENCE_PLACEHOLDER',
+    'HISTORICAL_CASE_AVAILABILITY',
+    'WORKFLOW_PROGRESS',
+    'ASSIGNMENT_PANEL',
+    'PREDICTION_AVAILABILITY',
+    'SLA_AVAILABILITY',
+    'TIMELINE_FEED',
+  ]);
+  const overviewExtraWidgets = widgets.filter((w) => !assignedTypes.has(w.widget_type));
+
+  const visibleSections = (definition?.sections ?? []).filter((s) => s.currently_visible);
+  const visibleFields = visibleSections.flatMap((s) =>
+    (s.fields ?? []).filter((f) => f.currently_visible),
+  );
+  const populatedCount = visibleFields.filter((f) =>
+    isFieldPopulated(fieldValues[f.field_id]),
+  ).length;
+  const totalVisibleFields = visibleFields.length;
+  const completionPct =
+    totalVisibleFields > 0 ? Math.round((populatedCount / totalVisibleFields) * 100) : 0;
+
+  const stages = definition?.workflow.stages ?? [];
+  const completedStages = stages.filter((s) => s.completion_state === 'COMPLETED').length;
+  const recentTimeline = detail.recent_timeline ?? [];
+
+  const renderDefinitionFallbackNotice = () => {
+    if (definitionLoading) {
+      return (
+        <InformationCard title="Resolving Domain Configuration">
+          <LoadingSkeleton lines={4} label="Loading schema-driven case configuration" />
+        </InformationCard>
+      );
+    }
+    if (definitionErrorMessage) {
+      return (
+        <ErrorState
+          title="Dynamic Configuration Unavailable"
+          description={definitionErrorMessage}
+          onRetry={onRetryDefinition}
+        />
+      );
+    }
+    return null;
+  };
+
+  const renderActionsCard = () => (
+    <CaseActionsPanel
+      detail={detail}
+      effectiveSelectedStatus={effectiveSelectedStatus}
+      onSelectStatus={onSelectStatus}
+      reason={reason}
+      onChangeReason={onChangeReason}
+      isSubmitting={isUpdatingStatus}
+      mutationFeedback={mutationFeedback}
+      mutationError={mutationError}
+      onSubmit={onSubmitStatus}
+    />
+  );
+
+  return (
+    <Tabs
+      value={activeTab}
+      onValueChange={(nextVal) => {
+        onTabChange(nextVal as CaseTabId);
+      }}
+      className="space-y-4"
+    >
+      <div className="overflow-x-auto pb-1">
+        <TabsList
+          aria-label="Case intelligence workspace sections"
+          className="w-max sm:w-full sm:flex-wrap"
+        >
+          {CASE_TABS.map((tab) => (
+            <TabsTrigger key={tab.id} value={tab.id} title={tab.modules}>
+              <span className="hidden md:inline">{tab.label}</span>
+              <span className="md:hidden">{tab.shortLabel}</span>
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+
+      {/* TAB 1: Overview, Complainant/Header Metadata, Original Grievance & Dynamic Sections */}
+      <TabsContent value="overview" className="space-y-4">
+        <h2 className="sr-only">Overview &amp; Intake</h2>
+        {renderDefinitionFallbackNotice()}
+
+        {definition ? (
+          <FeatureAvailabilityRenderer
+            features={definition.feature_availability}
+            sensitivityRestrictions={definition.sensitivity_restrictions}
+            isFallback={definition.is_fallback}
+            fallbackReason={definition.fallback_reason}
+          />
+        ) : null}
+
+        <ContentGrid columns={2}>
+          {headerWidget ? (
+            <WidgetRenderer
+              widget={headerWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <InformationCard
+              title="Case Metadata & Intake Context"
+              description="Core case identity and masked complainant contact"
+            >
+              <KeyValueList
+                items={[
+                  {
+                    label: 'Jurisdiction',
+                    value: `${detail.jurisdiction_label} (${detail.jurisdiction_id})`,
+                  },
+                  { label: 'Intake Channel', value: detail.intake_channel },
+                  {
+                    label: 'Masked Citizen Contact',
+                    value: detail.citizen_contact_masked,
+                  },
+                  { label: 'Submitted At (UTC)', value: detail.submitted_at, mono: true },
+                ]}
+              />
+            </InformationCard>
+          )}
+
+          {summaryWidget ? (
+            <WidgetRenderer
+              widget={summaryWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <InformationCard
+              title="Original Grievance Summary"
+              description={`Intake Channel: ${detail.intake_channel} · Submitted ${detail.submitted_at}`}
+            >
+              <p className="text-sm text-[var(--cipher-text-primary)]">
+                {detail.summary}
+              </p>
+            </InformationCard>
+          )}
+        </ContentGrid>
+
+        {definition ? (
+          visibleSections.length === 0 ? (
+            <EmptyState
+              title="No Visible Domain Telemetry Sections"
+              description="No schema-driven fields match your current role permissions or case conditions."
+            />
+          ) : (
+            <div className="space-y-4">
+              {definition.sections.map((section) => (
+                <SectionRenderer
+                  key={section.section_id}
+                  section={section}
+                  fieldValues={fieldValues}
+                  caseContext={caseContext}
+                  actorContext={actorContext}
+                  isSavingFields={isSavingFields}
+                  saveError={saveFieldError}
+                  saveSuccess={saveFieldSuccess}
+                  onSaveFields={onSaveFields}
+                />
+              ))}
+            </div>
+          )
+        ) : null}
+
+        {overviewExtraWidgets.length > 0 ? (
+          <ContentGrid columns={2}>
+            {overviewExtraWidgets.map((widget) => (
+              <WidgetRenderer
+                key={widget.widget_id}
+                widget={widget}
+                grievance={detail}
+                workflow={definition?.workflow}
+                prediction={prediction}
+              />
+            ))}
+          </ContentGrid>
+        ) : null}
+
+        {renderActionsCard()}
+      </TabsContent>
+
+      {/* TAB 2: Evidence & Location Intelligence */}
+      <TabsContent value="evidence" className="space-y-4">
+        <h2 className="sr-only">Evidence &amp; Location</h2>
+        <ContentGrid columns={2}>
+          {evidenceWidget ? (
+            <WidgetRenderer
+              widget={evidenceWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <CaseUnavailablePanel
+              title="Evidence Vault & OCR"
+              moduleCode="M07"
+              milestone="B03"
+              description={`${String(detail.evidence_count)} attachment reference(s) recorded at intake`}
+              reason="Authorized evidence file upload, signed download preview, media playback, and OCR extraction arrive in milestone B03."
+            />
+          )}
+
+          <InformationCard
+            title="Location & Jurisdiction Context"
+            description="Reported approximate incident location without unverified GIS inference"
+          >
+            <div className="space-y-4">
+              <KeyValueList
+                items={[
+                  {
+                    label: 'Reported Location Label',
+                    value: detail.incident_location_label,
+                  },
+                  {
+                    label: 'Jurisdiction Scope',
+                    value: `${detail.jurisdiction_label} (${detail.jurisdiction_id})`,
+                  },
+                  { label: 'Coordinates / GIS Map', value: 'Deferred to B04 (PostGIS)' },
+                ]}
+              />
+              <CaseUnavailablePanel
+                title="Interactive Map & Nearby Incidents"
+                moduleCode="M08"
+                milestone="B04"
+                reason="Interactive geospatial clustering and coordinate visualization require B04 PostGIS integration and authorized clearance checks."
+              />
+            </div>
+          </InformationCard>
+        </ContentGrid>
+      </TabsContent>
+
+      {/* TAB 3: AI Summary, Historical Memory & Duplicate Detection */}
+      <TabsContent value="intelligence" className="space-y-4">
+        <h2 className="sr-only">AI &amp; Intelligence</h2>
+        <ContentGrid columns={2}>
+          <CaseUnavailablePanel
+            title="AI-Generated Case Summary & Entities"
+            moduleCode="M04"
+            milestone="B02"
+            description="Untrusted-data assistive overview pending AI pipeline activation"
+            reason={
+              detail.classification_confidence_note ??
+              'AI case summarization, entity extraction, and missing-info detection arrive in milestone B02. Officers always verify and override AI outputs.'
+            }
+          />
+
+          {historicalWidget ? (
+            <WidgetRenderer
+              widget={historicalWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <CaseUnavailablePanel
+              title="Historical Case Memory"
+              moduleCode="M09"
+              milestone="B05"
+              reason="Semantic similarity search and precedent comparison arrive in milestone B05 once pgvector indexing is authorized."
+            />
+          )}
+        </ContentGrid>
+
+        <CaseUnavailablePanel
+          title="Duplicate & Related Case Detection"
+          moduleCode="M10"
+          milestone="B05"
+          description="Mandatory human confirmation required for any duplicate linkage"
+          reason="Automated candidate detection and cross-case linking arrive in milestone B05 without altering original complainant submissions."
+        />
+      </TabsContent>
+
+      {/* TAB 4: Workflow, Assignment, AI Recommendations & Actions */}
+      <TabsContent value="workflow" className="space-y-4">
+        <h2 className="sr-only">Workflow &amp; Actions</h2>
+        <ContentGrid columns={2}>
+          {workflowWidget ? (
+            <WidgetRenderer
+              widget={workflowWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <CaseUnavailablePanel
+              title="Category Workflow Stages"
+              moduleCode="M13"
+              milestone="B07"
+              reason="Dynamic workflow configuration did not supply stage definitions for this record."
+            />
+          )}
+
+          {assignmentWidget ? (
+            <WidgetRenderer
+              widget={assignmentWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <InformationCard
+              title="Department & Officer Ownership"
+              description="Current server-authorized owner (reassignment tools arrive in B07)"
+            >
+              <KeyValueList
+                items={[
+                  { label: 'Department ID', value: detail.department_id, mono: true },
+                  {
+                    label: 'Assigned Officer',
+                    value: detail.assigned_officer_name ?? 'Unassigned',
+                  },
+                ]}
+              />
+            </InformationCard>
+          )}
+        </ContentGrid>
+
+        <CaseUnavailablePanel
+          title="AI Action Recommendations"
+          moduleCode="M14"
+          milestone="B07"
+          description="Assistive next-step suggestions requiring explicit human sign-off"
+          reason="AI investigation recommendations and accept/modify/dismiss controls arrive in milestone B07. Autonomous execution remains strictly prohibited."
+        />
+
+        {renderActionsCard()}
+      </TabsContent>
+
+      {/* TAB 5: Prediction & SLA Monitoring */}
+      <TabsContent value="prediction" className="space-y-4">
+        <h2 className="sr-only">Prediction &amp; SLA</h2>
+        <ContentGrid columns={2}>
+          {predictionWidget ? (
+            <WidgetRenderer
+              widget={predictionWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <CaseUnavailablePanel
+              title="Empirical Resolution Prediction"
+              moduleCode="M11"
+              milestone="B06 / T13"
+              reason={prediction?.unavailable_reason ?? detail.prediction_status.reason}
+            />
+          )}
+
+          {slaWidget ? (
+            <WidgetRenderer
+              widget={slaWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <CaseUnavailablePanel
+              title="SLA Policy & Escalations"
+              moduleCode="M12"
+              milestone="B06"
+              reason="Detailed stage SLA breakdowns and authorized extension history arrive in milestone B06."
+            />
+          )}
+        </ContentGrid>
+
+        <InformationCard
+          title="Lifecycle Timestamps & Scientific Separation (T00–T14)"
+          description="Administrative triage events remain strictly separated from statistical resolution estimates."
+        >
+          <KeyValueList
+            items={[
+              { label: 'Submitted At (UTC)', value: detail.submitted_at, mono: true },
+              { label: 'Last Updated (UTC)', value: detail.updated_at, mono: true },
+              {
+                label: 'Training Eligibility',
+                value: detail.is_demo
+                  ? 'False (Demo fixture excluded from ML)'
+                  : 'Verified Operational',
+              },
+              {
+                label: 'Current Workflow Stage',
+                value: detail.workflow_stage_id,
+                mono: true,
+              },
+            ]}
+          />
+        </InformationCard>
+      </TabsContent>
+
+      {/* TAB 6: Citizen Communication, Timeline & Audit Trail */}
+      <TabsContent value="timeline" className="space-y-4">
+        <h2 className="sr-only">Comms &amp; Timeline</h2>
+        <ContentGrid columns={2}>
+          {timelineWidget ? (
+            <WidgetRenderer
+              widget={timelineWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <CaseUnavailablePanel
+              title="Case Timeline Feed"
+              moduleCode="M18"
+              milestone="B08"
+              reason="No timeline entries recorded yet."
+            />
+          )}
+
+          <div className="space-y-4">
+            <CaseUnavailablePanel
+              title="Citizen Communication & Clarifications"
+              moduleCode="M17"
+              milestone="B08"
+              description="Multilingual templates and citizen clarification thread"
+              reason="Two-way citizen messaging, document requests, and response tracking arrive in milestone B08."
+            />
+
+            <InformationCard
+              title="Audit & Accountability Summary (M19)"
+              description="Server-enforced optimistic version lock & durable mutation trail"
+            >
+              <KeyValueList
+                items={[
+                  {
+                    label: 'Record Version',
+                    value: `v${String(detail.version)}`,
+                    mono: true,
+                  },
+                  {
+                    label: 'Recorded Timeline Events',
+                    value: String(recentTimeline.length),
+                  },
+                  {
+                    label: 'Audit Log Explorer',
+                    value: 'PostgreSQL audit_logs active · Full diff viewer in B08',
+                  },
+                ]}
+              />
+            </InformationCard>
+          </div>
+        </ContentGrid>
+      </TabsContent>
+
+      {/* TAB 7: Case Analytics & Reports */}
+      <TabsContent value="reports" className="space-y-4">
+        <h2 className="sr-only">Analytics &amp; Reports</h2>
+        <ContentGrid columns={2}>
+          <InformationCard
+            title="Case Completeness & Workflow Progress (M20 Grounded)"
+            description="Computed strictly from live visible configuration fields and workflow state."
+          >
+            <ContentGrid columns={2}>
+              <MetricCard
+                label="Visible Fields Populated"
+                value={`${String(populatedCount)} / ${String(totalVisibleFields)}`}
+                helperText={`${String(completionPct)}% telemetry coverage`}
+                tone="info"
+              />
+              <MetricCard
+                label="Workflow Stages Completed"
+                value={`${String(completedStages)} / ${String(stages.length)}`}
+                helperText={`Current stage: ${detail.workflow_stage_id}`}
+                tone="success"
+              />
+            </ContentGrid>
+          </InformationCard>
+
+          <CaseUnavailablePanel
+            title="Reports & PII-Redacted PDF Exports"
+            moduleCode="M21"
+            milestone="B09"
+            description={
+              detail.is_restricted
+                ? 'Public exports permanently blocked for restricted special-cell cases'
+                : 'Summary, investigation history, and evidence inventory PDFs'
+            }
+            reason={
+              detail.is_restricted
+                ? 'Restricted clearance policy blocks unredacted exports; controlled summary views arrive in B09.'
+                : 'Server-side PII-redacted case summary and evidence inventory exports arrive in milestone B09.'
+            }
+          />
+        </ContentGrid>
+      </TabsContent>
+    </Tabs>
+  );
+}
