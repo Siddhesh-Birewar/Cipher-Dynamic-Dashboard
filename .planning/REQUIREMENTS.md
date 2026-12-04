@@ -195,10 +195,10 @@
 ### M22 — Security and User Experience (8 features)
 - [ ] **CASE-M22-01**: Enforce role-based feature visibility
 - [ ] **CASE-M22-02**: Enforce server-side case authorization
-- [ ] **CASE-M22-03**: Provide responsive interface
-- [ ] **CASE-M22-04**: Provide loading and empty states
+- [x] **CASE-M22-03**: Provide responsive interface
+- [x] **CASE-M22-04**: Provide loading and empty states
 - [ ] **CASE-M22-05**: Provide error handling and retry
-- [ ] **CASE-M22-06**: Ensure keyboard accessibility
+- [x] **CASE-M22-06**: Ensure keyboard accessibility
 - [ ] **CASE-M22-07**: Require confirmation for sensitive actions
 - [ ] **CASE-M22-08**: Protect against unsaved changes
 
@@ -207,7 +207,7 @@
 ## 2. Approved Shared Foundation Requirements (21 Requirements)
 
 - [ ] **FOUND-01**: Shared frontend and backend project structure
-- [ ] **FOUND-02**: Common design tokens and reusable UI components
+- [x] **FOUND-02**: Common design tokens and reusable UI components
 - [ ] **FOUND-03**: Shared navigation and layouts
 - [ ] **FOUND-04**: Administrator authentication
 - [ ] **FOUND-05**: Domain and department-based authorization
@@ -272,13 +272,13 @@
 | Requirement Range | Count | Target Phase(s) | Target Test / Verification Suite | Current Status |
 |---|---|---|---|---|
 | `FOUND-01`, `FOUND-12`, `FOUND-13`, `FOUND-16`, `FOUND-17`, `FOUND-18`, `FOUND-19` | 7 | `D03` (contracts/docs in `D01`) | `tests/backend/test_foundation.py`, `tests/frontend/app.test.tsx`, CI checks | Pending (`D03`) |
-| `FOUND-02` | 1 | `D02` | `tests/frontend/design-system.test.tsx`, Storybook/a11y checks | Pending (`D02`) |
+| `FOUND-02` | 1 | `D02` | `frontend/tests/grievance-badges.test.tsx`, `states-and-cards.test.tsx`, `navigation-and-dialogs.test.tsx` | Complete (`D02`) |
 | `FOUND-03`, `FOUND-04`, `FOUND-05`, `FOUND-06`, `FOUND-11`, `FOUND-15`, `FOUND-20` | 7 | `D04` | `tests/backend/test_auth_rbac.py`, `tests/e2e/navigation-filters.spec.ts` | Pending (`D04`) |
 | `FOUND-07`, `FOUND-08`, `FOUND-09`, `FOUND-10`, `FOUND-14` | 5 | `D05` (contracts in `D01`) | `tests/backend/test_schemas.py`, `scripts/check_openapi_sync.sh` | Pending (`D05`) |
 | `FOUND-21` | 1 | `D06` (contract), `D08` (SSE) | `tests/backend/test_sse_sync.py`, `tests/e2e/cross-dashboard-sync.spec.ts` | Pending (`D06`/`D08`) |
 | `ADMIN-01`..`ADMIN-07` | 7 | `D07-A` | `tests/frontend/admin-dashboard.test.tsx`, `tests/e2e/admin-queue.spec.ts` | Pending (`D07-A`) |
 | `CASE-M05-01`..`CASE-M05-06` | 6 | `D05` | `tests/frontend/dynamic-fields.test.tsx`, `tests/backend/test_config_resolver.py` | Pending (`D05`) |
-| `CASE-M22-03`, `CASE-M22-04`, `CASE-M22-06` | 3 | `D02` | `tests/frontend/a11y-states.test.tsx`, Playwright keyboard tests | Pending (`D02`) |
+| `CASE-M22-03`, `CASE-M22-04`, `CASE-M22-06` | 3 | `D02` | `frontend/tests/states-and-cards.test.tsx`, `navigation-and-dialogs.test.tsx` + live browser checks | Complete (`D02`) |
 | `CASE-M22-01`, `CASE-M22-02` | 2 | `D04` | `tests/backend/test_case_authz.py`, `tests/frontend/rbac-visibility.test.tsx` | Pending (`D04`) |
 | `CASE-M01-01`..`08`, `M02-01`..`06`, `M03-01`..`06`, `M04-01`..`06`, `M06-01`..`07`, `M12-01`..`07`, `M13-01`..`06`, `M15-01`..`06`, `M16-01`..`07`, `M17-01`..`06`, `M18-01`..`08`, `M19-01`..`06`, `M22-05`, `M22-07`, `M22-08` | 83 | `D07-B` | `tests/frontend/case-dashboard/*.test.tsx`, `tests/backend/test_case_workflows.py`, `tests/e2e/case-intel.spec.ts` | Pending (`D07-B`) |
 | `CASE-M07-01`..`07`, `M08-01`..`06`, `M09-01`..`07`, `M10-01`..`06`, `M11-01`..`06`, `M14-01`..`07`, `M20-01`..`05`, `M21-01`..`05` | 48 | `D08` (prediction also `T13`) | `tests/backend/test_evidence.py`, `test_intelligence.py`, `test_exports.py`, `test_prediction_api.py`, `tests/e2e/case-advanced.spec.ts` | Pending (`D08`) |

@@ -15,9 +15,24 @@ CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**)
 ## Current Milestone Status
 
 - **D00 — Environment and Plugin Audit**: Complete.
-- **D01 — Project Initialization, Requirements & Architecture Freeze**: Active on branch `feature/dashboard-foundation`.
-- **D02–D06**: Foundation build-out (design system, app skeletons, auth/mocks, dynamic config engine, acceptance release to `main`).
+- **D01 — Project Initialization, Requirements & Architecture Freeze**: Complete (`e1d6567`).
+- **D02 — Shared UI Design System**: Complete on branch `feature/dashboard-foundation` (`frontend/` design tokens, shell, component library, showcase, and layout previews).
+- **D03–D06**: Backend & frontend integration foundation, auth/mocks, dynamic config engine, and acceptance release to `main`.
 - **D07-A / D07-B**: Parallel feature development for Administrator and Individual Case Intelligence dashboards.
+
+## Quick Start (Frontend Design System — D02)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+- Component Showcase (dev-only): `/dev/design-system`
+- Administrator Layout Preview: `/preview/admin`
+- Individual Case Layout Preview: `/preview/case/CIP-DEMO-2026-0042`
+
+See [docs/design-system.md](docs/design-system.md) for tokens, component inventory, and verification commands.
 
 ## Repository Documentation (Authoritative Sources)
 
@@ -28,6 +43,7 @@ CIPHER (**Crime Intelligence, Prevention, Handling & Evidence-based Redressal**)
 - [.planning/ROADMAP.md](.planning/ROADMAP.md) — Dashboard (`D00`–`D08+`) and Prediction (`T00`–`T14`) milestone roadmap.
 - [.planning/STATE.md](.planning/STATE.md) — Live GSD project state and session continuity.
 - [docs/architecture.md](docs/architecture.md) — Modular monolith, target monorepo layout, tech stack, and deferred services.
+- [docs/design-system.md](docs/design-system.md) — Shared UI design system tokens, components, shell conventions, and preview usage.
 - [docs/dashboard-requirements.md](docs/dashboard-requirements.md) — Module architecture for M01–M22, shared foundation, and pending requirement recommendations.
 - [docs/dynamic-dashboard-engine.md](docs/dynamic-dashboard-engine.md) — Hybrid schema-driven + AI-assisted rendering engine and 7 conceptual engines.
 - [docs/api-contracts.md](docs/api-contracts.md) — Proposed `/api/v1/` REST + SSE contracts and OpenAPI-to-TypeScript workflow.

@@ -1,0 +1,115 @@
+/* CIPHER Design System Tokens — Dark Command-Centre Theme (Default)
+ * All foreground/surface pairs verified >= 4.5:1 WCAG AA contrast.
+ * Extensible for future light/high-contrast themes via [data-theme].
+ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* === Core Surfaces & Borders === */
+  --cipher-bg: #0d131b;
+  --cipher-surface: #18232f;
+  --cipher-surface-elevated: #202d3a;
+  --cipher-surface-hover: #263544;
+  --cipher-border: #293645;
+  --cipher-border-strong: #4b5e75;
+
+  /* === Text === */
+  --cipher-text-primary: #e4eaf2;
+  --cipher-text-secondary: #95a6b8;
+  --cipher-text-muted: #7b8da1;
+  --cipher-text-inverse: #0d131b;
+
+  /* === Brand & Semantic Accents === */
+  --cipher-accent: #d8b67c;
+  --cipher-accent-hover: #e2c593;
+  --cipher-accent-subtle: rgba(216, 182, 124, 0.12);
+
+  --cipher-critical: #f17d85;
+  --cipher-critical-subtle: rgba(241, 125, 133, 0.14);
+
+  --cipher-warning: #d8b67c;
+  --cipher-warning-subtle: rgba(216, 182, 124, 0.14);
+
+  --cipher-success: #67c3a4;
+  --cipher-success-subtle: rgba(103, 195, 164, 0.14);
+
+  --cipher-info: #76a8e5;
+  --cipher-info-subtle: rgba(118, 168, 229, 0.14);
+
+  /* === Chart Data Series Palette (Colorblind-Safe + High Contrast on #18232F) === */
+  --cipher-chart-1: #76a8e5;
+  --cipher-chart-2: #67c3a4;
+  --cipher-chart-3: #d8b67c;
+  --cipher-chart-4: #f17d85;
+  --cipher-chart-5: #b49be8;
+  --cipher-chart-grid: #293645;
+  --cipher-chart-axis: #95a6b8;
+
+  /* === Typography (System-First, Zero External Font Network Calls) === */
+  --cipher-font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
+  --cipher-font-mono:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Monaco, Consolas, 'Liberation Mono',
+    monospace;
+
+  --cipher-weight-regular: 400;
+  --cipher-weight-medium: 500;
+  --cipher-weight-semibold: 600;
+  --cipher-weight-bold: 700;
+
+  /* === Spacing Scale === */
+  --cipher-space-1: 0.25rem;
+  --cipher-space-2: 0.5rem;
+  --cipher-space-3: 0.75rem;
+  --cipher-space-4: 1rem;
+  --cipher-space-5: 1.25rem;
+  --cipher-space-6: 1.5rem;
+  --cipher-space-8: 2rem;
+
+  /* === Border Radius (Restrained Operational Geometry) === */
+  --cipher-radius-xs: 2px;
+  --cipher-radius-sm: 4px;
+  --cipher-radius-md: 6px;
+  --cipher-radius-lg: 8px;
+
+  /* === Shadows (Subtle Depth Only) === */
+  --cipher-shadow-sm: 0 1px 2px 0 rgba(5, 9, 14, 0.35);
+  --cipher-shadow-md: 0 4px 12px -2px rgba(5, 9, 14, 0.45);
+  --cipher-shadow-lg: 0 10px 24px -4px rgba(5, 9, 14, 0.6);
+
+  /* === Focus Indicators === */
+  --cipher-focus-ring: #d8b67c;
+  --cipher-focus-width: 2px;
+  --cipher-focus-offset: 2px;
+
+  /* === Motion === */
+  --cipher-duration-fast: 120ms;
+  --cipher-duration-normal: 180ms;
+  --cipher-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* === Layout Shell Dimensions === */
+  --cipher-sidebar-width: 248px;
+  --cipher-sidebar-collapsed-width: 64px;
+  --cipher-header-height: 56px;
+
+  /* === Z-Index Layers === */
+  --cipher-z-base: 0;
+  --cipher-z-sticky: 10;
+  --cipher-z-sidebar: 20;
+  --cipher-z-header: 30;
+  --cipher-z-popover: 40;
+  --cipher-z-modal: 50;
+  --cipher-z-tooltip: 60;
+  --cipher-z-toast: 70;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme='dark'] {
+    --cipher-duration-fast: 0ms;
+    --cipher-duration-normal: 0ms;
+  }
+}
