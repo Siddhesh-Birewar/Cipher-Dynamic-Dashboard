@@ -1,0 +1,96 @@
+{
+  "version": "1.0.0",
+  "security_policy": "Only approved backend_query_id identifiers are permitted. Arbitrary SQL or frontend JS is strictly prohibited.",
+  "widgets": [
+    {
+      "widget_id": "KPI_LIVE_OPEN_CASES",
+      "title": "Live Open Grievances",
+      "widget_type": "KPI_CARD",
+      "backend_query_id": "q_live_open_cases_count",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "empty_state_message": "No live portal grievances recorded yet."
+    },
+    {
+      "widget_id": "KPI_LIVE_SLA_BREACHES",
+      "title": "SLA Warning / Breached Cases",
+      "widget_type": "KPI_CARD",
+      "backend_query_id": "q_live_sla_breach_count",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "empty_state_message": "No active SLA timers."
+    },
+    {
+      "widget_id": "CHART_LIVE_CATEGORY_DIST",
+      "title": "Live Portal Category Distribution",
+      "widget_type": "BAR_CHART",
+      "backend_query_id": "q_live_category_distribution",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "empty_state_message": "Awaiting live portal submissions."
+    },
+    {
+      "widget_id": "CHART_CORPUS_BASELINE_DIST",
+      "title": "Historical Training Corpus Baseline (DS_A, N=99,230)",
+      "widget_type": "BAR_CHART",
+      "backend_query_id": "q_corpus_baseline_distribution",
+      "data_source_tier": "TRAINING_CORPUS_BASELINE",
+      "enabled": true,
+      "empty_state_message": "Historical baseline unavailable."
+    },
+    {
+      "widget_id": "CHART_NCRB_MACRO_TRENDS",
+      "title": "Official NCRB Macro Trends (Conditional)",
+      "widget_type": "LINE_CHART",
+      "backend_query_id": "q_ncrb_macro_trends",
+      "data_source_tier": "NCRB_CONDITIONAL",
+      "enabled": false,
+      "empty_state_message": "NCRB analytics disabled until official CSV tables are downloaded and verified."
+    },
+    {
+      "widget_id": "TABLE_LIVE_CASE_QUEUE",
+      "title": "Authorized Case Review Queue",
+      "widget_type": "CASE_QUEUE_TABLE",
+      "backend_query_id": "q_live_case_queue",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "empty_state_message": "Queue is currently empty."
+    },
+    {
+      "widget_id": "KPI_REPORTED_VS_VERIFIED_LOSS",
+      "title": "Reported vs. Verified Financial Loss & Recovery (INR)",
+      "widget_type": "KPI_CARD",
+      "backend_query_id": "q_live_financial_loss_recovery",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": true,
+      "empty_state_message": "No financial loss figures recorded yet."
+    },
+    {
+      "widget_id": "PANEL_SIMILAR_COMPLAINTS",
+      "title": "Similar Complaint Retrieval (Disabled Pending Privacy Eval)",
+      "widget_type": "RETRIEVAL_PANEL",
+      "backend_query_id": "q_similar_complaints_pgvector",
+      "data_source_tier": "TRAINING_CORPUS_BASELINE",
+      "enabled": false,
+      "empty_state_message": "Similar Complaint Retrieval is disabled pending privacy & retrieval evaluation."
+    },
+    {
+      "widget_id": "PANEL_INCIDENT_CANDIDATES",
+      "title": "Incident Candidates (Officer Verification Required)",
+      "widget_type": "CASE_QUEUE_TABLE",
+      "backend_query_id": "q_incident_candidates",
+      "data_source_tier": "LIVE_PORTAL",
+      "enabled": false,
+      "empty_state_message": "No candidate incident clusters."
+    },
+    {
+      "widget_id": "BANNER_RESTRICTED_ACCESS",
+      "title": "Restricted Workspace & Mandatory Human Review Notice",
+      "widget_type": "POLICY_STATUS_BANNER",
+      "backend_query_id": "q_workspace_policy_banner",
+      "data_source_tier": "POLICY_CONFIG",
+      "enabled": true,
+      "empty_state_message": "Policy active."
+    }
+  ]
+}

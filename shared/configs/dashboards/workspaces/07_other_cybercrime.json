@@ -1,0 +1,49 @@
+{
+  "dashboard_id": "DASH_CYBER_OTHER",
+  "display_name": "Other Cybercrime (Human-Review Queue)",
+  "workspace_id": "CYBERCRIME_WORKSPACE",
+  "categories": [
+    "CYBER_OTHER"
+  ],
+  "required_case_fields": [
+    "reported_title",
+    "reported_description",
+    "incident_datetime",
+    "jurisdiction_id"
+  ],
+  "optional_case_fields": [
+    "reported_loss_inr"
+  ],
+  "widgets": [
+    "BANNER_RESTRICTED_ACCESS",
+    "KPI_LIVE_OPEN_CASES",
+    "TABLE_LIVE_CASE_QUEUE"
+  ],
+  "data_sources": {
+    "live_portal": "Live Other Cybercrime triage queue",
+    "historical_corpus": "DS_A baseline (15,112 clean; human-review only)"
+  },
+  "filters": [
+    "date_range",
+    "status",
+    "jurisdiction_id"
+  ],
+  "permissions": [
+    "ROLE_CYBER_OFFICER",
+    "ROLE_TRIAGE_SPECIALIST"
+  ],
+  "sensitivity_restrictions": [
+    "HUMAN_REVIEW_REQUIRED"
+  ],
+  "workflow_stages": [
+    "TRIAGE",
+    "IN_REVIEW",
+    "ASSIGNED",
+    "RESOLVED",
+    "CLOSED"
+  ],
+  "feature_availability": {
+    "ai_classification": false,
+    "manual_classification_only": true
+  }
+}

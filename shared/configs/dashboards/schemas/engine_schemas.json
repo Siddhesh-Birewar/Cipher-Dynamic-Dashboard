@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CIPHER Dynamic Dashboard Engine Configuration Schemas",
+  "definitions": {
+    "WorkspaceDefinition": {
+      "type": "object",
+      "required": ["workspace_id", "display_name", "is_restricted", "default_dashboard_id", "allowed_roles"],
+      "properties": {
+        "workspace_id": {"type": "string"},
+        "display_name": {"type": "string"},
+        "is_restricted": {"type": "boolean"},
+        "default_dashboard_id": {"type": "string"},
+        "allowed_roles": {"type": "array", "items": {"type": "string"}},
+        "sidebar_order": {"type": "integer"}
+      }
+    },
+    "CategoryDefinition": {
+      "type": "object",
+      "required": ["category_id", "display_name", "primary_domain", "classification_readiness", "requires_human_review"],
+      "properties": {
+        "category_id": {"type": "string"},
+        "display_name": {"type": "string"},
+        "primary_domain": {"type": "string"},
+        "classification_readiness": {"type": "string"},
+        "requires_human_review": {"type": "boolean"}
+      }
+    },
+    "FormFieldDefinition": {
+      "type": "object",
+      "required": ["field_id", "label", "field_type", "required", "is_verified_only"],
+      "properties": {
+        "field_id": {"type": "string"},
+        "label": {"type": "string"},
+        "field_type": {"type": "string", "enum": ["text", "textarea", "number", "datetime", "select", "boolean", "file"]},
+        "required": {"type": "boolean"},
+        "is_verified_only": {"type": "boolean"},
+        "options": {"type": "array", "items": {"type": "string"}},
+        "pii_sensitive": {"type": "boolean"}
+      }
+    },
+    "WidgetDefinition": {
+      "type": "object",
+      "required": ["widget_id", "title", "widget_type", "backend_query_id", "data_source_tier", "enabled"],
+      "properties": {
+        "widget_id": {"type": "string"},
+        "title": {"type": "string"},
+        "widget_type": {"type": "string", "enum": ["KPI_CARD", "BAR_CHART", "LINE_CHART", "CASE_QUEUE_TABLE", "RETRIEVAL_PANEL", "POLICY_STATUS_BANNER", "EMPTY_STATE_CARD"]},
+        "backend_query_id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "data_source_tier": {"type": "string", "enum": ["LIVE_PORTAL", "TRAINING_CORPUS_BASELINE", "NCRB_CONDITIONAL", "POLICY_CONFIG"]},
+        "enabled": {"type": "boolean"},
+        "empty_state_message": {"type": "string"}
+      }
+    },
+    "FilterDefinition": {
+      "type": "object",
+      "required": ["filter_id", "label", "filter_type", "field"],
+      "properties": {
+        "filter_id": {"type": "string"},
+        "label": {"type": "string"},
+        "filter_type": {"type": "string", "enum": ["date_range", "select", "multi_select", "search"]},
+        "field": {"type": "string"}
+      }
+    },
+    "WorkflowDefinition": {
+      "type": "object",
+      "required": ["workflow_id", "stages", "escalation_sla_hours"],
+      "properties": {
+        "workflow_id": {"type": "string"},
+        "stages": {"type": "array", "items": {"type": "string"}},
+        "escalation_sla_hours": {"type": "integer"}
+      }
+    },
+    "PermissionDefinition": {
+      "type": "object",
+      "required": ["role_id", "can_read", "can_write", "can_assign", "can_verify", "can_export"],
+      "properties": {
+        "role_id": {"type": "string"},
+        "can_read": {"type": "boolean"},
+        "can_write": {"type": "boolean"},
+        "can_assign": {"type": "boolean"},
+        "can_verify": {"type": "boolean"},
+        "can_export": {"type": "boolean"}
+      }
+    },
+    "DashboardDefinition": {
+      "type": "object",
+      "required": ["dashboard_id", "display_name", "workspace_id", "categories", "required_case_fields", "optional_case_fields", "widgets", "data_sources", "filters", "permissions", "sensitivity_restrictions", "workflow_stages", "feature_availability"],
+      "properties": {
+        "dashboard_id": {"type": "string"},
+        "display_name": {"type": "string"},
+        "workspace_id": {"type": "string"},
+        "categories": {"type": "array", "items": {"type": "string"}},
+        "required_case_fields": {"type": "array", "items": {"type": "string"}},
+        "optional_case_fields": {"type": "array", "items": {"type": "string"}},
+        "widgets": {"type": "array", "items": {"type": "string"}},
+        "data_sources": {"type": "object"},
+        "filters": {"type": "array", "items": {"type": "string"}},
+        "permissions": {"type": "array", "items": {"type": "string"}},
+        "sensitivity_restrictions": {"type": "array", "items": {"type": "string"}},
+        "workflow_stages": {"type": "array", "items": {"type": "string"}},
+        "feature_availability": {"type": "object"}
+      }
+    }
+  }
+}

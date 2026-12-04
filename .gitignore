@@ -1,0 +1,86 @@
+# === Environment & Secrets ===
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*
+*secret*
+*token*
+!.github/workflows/
+
+# === Python & Virtual Environments ===
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# === Node.js & Frontend ===
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# === Raw, Interim, Processed, and Sensitive Datasets ===
+datasets/
+*.csv.gz
+*.parquet
+*.arrow
+*.feather
+*.sqlite
+*.db
+
+# === Citizen Information, Case Evidence, & Private Documents ===
+evidence/
+uploads/
+private_docs/
+case_records/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.mp4
+*.mkv
+*.avi
+*.pdf
+!docs/**/*.pdf
+
+# === Logs & Local Runtime Outputs ===
+logs/
+*.log
+unredacted_*
+
+# === Model Artifacts & Research Outputs ===
+ml/artifacts/
+ml/checkpoints/
+ml/outputs/
+*.pkl
+*.joblib
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.bin
+
+# === Local Knowledge Graphs & Editor/Agent Scratch ===
+graphify-out/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+tmp/
+temp/

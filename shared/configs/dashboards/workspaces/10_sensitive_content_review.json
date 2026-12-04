@@ -1,0 +1,54 @@
+{
+  "dashboard_id": "DASH_SENSITIVE_CONTENT_REVIEW",
+  "display_name": "Sensitive Content Review (Specialist Queue)",
+  "workspace_id": "SENSITIVE_CONTENT_REVIEW",
+  "categories": [
+    "RESTRICTED_ONLINE_SEXUAL_ABUSE",
+    "RESTRICTED_SEXUALLY_OBSCENE",
+    "RESTRICTED_SEXUALLY_EXPLICIT"
+  ],
+  "required_case_fields": [
+    "reported_title",
+    "reported_description",
+    "incident_datetime",
+    "jurisdiction_id",
+    "confidentiality_requested"
+  ],
+  "optional_case_fields": [
+    "support_referral_status"
+  ],
+  "widgets": [
+    "BANNER_RESTRICTED_ACCESS",
+    "KPI_LIVE_OPEN_CASES",
+    "TABLE_LIVE_CASE_QUEUE"
+  ],
+  "data_sources": {
+    "live_portal": "Restricted NCRP-aligned online sexual content queue"
+  },
+  "filters": [
+    "date_range",
+    "status",
+    "jurisdiction_id"
+  ],
+  "permissions": [
+    "ROLE_SENSITIVE_CONTENT_SPECIALIST",
+    "ROLE_SPECIAL_CELL_SUPERVISOR"
+  ],
+  "sensitivity_restrictions": [
+    "SEXUAL_CONTENT_SENSITIVE",
+    "NO_AUTO_GENDER_INFERENCE",
+    "MANDATORY_HUMAN_REVIEW"
+  ],
+  "workflow_stages": [
+    "SUBMITTED",
+    "SPECIALIST_REVIEW",
+    "ROUTED_TO_WORKSPACE",
+    "RESOLVED",
+    "CLOSED"
+  ],
+  "feature_availability": {
+    "ai_classification": false,
+    "automatic_resolution": false,
+    "restricted_rbac": true
+  }
+}

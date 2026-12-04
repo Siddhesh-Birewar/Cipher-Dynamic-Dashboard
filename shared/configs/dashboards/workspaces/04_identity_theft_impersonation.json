@@ -1,0 +1,52 @@
+{
+  "dashboard_id": "DASH_CYBER_IDENTITY_THEFT",
+  "display_name": "Identity Theft and Impersonation",
+  "workspace_id": "CYBERCRIME_WORKSPACE",
+  "categories": [
+    "CYBER_IDENTITY_THEFT"
+  ],
+  "required_case_fields": [
+    "reported_title",
+    "reported_description",
+    "incident_datetime",
+    "jurisdiction_id",
+    "impersonated_platform"
+  ],
+  "optional_case_fields": [
+    "suspect_handle_or_url"
+  ],
+  "widgets": [
+    "KPI_LIVE_OPEN_CASES",
+    "KPI_LIVE_SLA_BREACHES",
+    "TABLE_LIVE_CASE_QUEUE",
+    "PANEL_SIMILAR_COMPLAINTS"
+  ],
+  "data_sources": {
+    "live_portal": "Live Identity Theft cases",
+    "historical_corpus": "DS_A baseline (8,538 clean)"
+  },
+  "filters": [
+    "date_range",
+    "status",
+    "jurisdiction_id"
+  ],
+  "permissions": [
+    "ROLE_CYBER_OFFICER",
+    "ROLE_CYBER_SUPERVISOR"
+  ],
+  "sensitivity_restrictions": [
+    "STANDARD_PII_MASKING"
+  ],
+  "workflow_stages": [
+    "SUBMITTED",
+    "IN_REVIEW",
+    "CLARIFICATION_REQUESTED",
+    "ASSIGNED",
+    "RESOLVED",
+    "CLOSED"
+  ],
+  "feature_availability": {
+    "ai_classification": false,
+    "similar_complaint_retrieval": false
+  }
+}

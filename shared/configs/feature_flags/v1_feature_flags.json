@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "environment": "v1-architecture-freeze",
+  "enabled_features": {
+    "grievance_submission": true,
+    "grievance_tracking": true,
+    "dynamic_dashboard_rendering": true,
+    "dynamic_forms": true,
+    "manual_classification": true,
+    "officer_review": true,
+    "restricted_workspaces": true,
+    "case_lifecycle_events": true,
+    "approved_sla_monitoring": true
+  },
+  "disabled_pending_validation": {
+    "production_ai_classification": false,
+    "automated_incident_merging": false,
+    "historical_resolution_rag": false,
+    "sla_breach_prediction": false,
+    "unverified_automated_department_routing": false,
+    "automatic_sensitive_case_resolution": false,
+    "ncrb_analytics_without_verified_tables": false,
+    "similar_complaint_retrieval": false
+  },
+  "notes": {
+    "similar_complaint_retrieval": "May be enabled after privacy/PII redaction verification and retrieval evaluation.",
+    "production_ai_classification": "Disabled until 4-category Cybercrime classifier is trained and evaluated on frozen test split."
+  }
+}

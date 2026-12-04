@@ -1,0 +1,190 @@
+{
+  "taxonomy_version": "1.0.0-frozen",
+  "frozen_date": "2026-11-28",
+  "source_baseline": {
+    "dataset_id": "DS_A_CRIME_REPORTS",
+    "raw_records": 124915,
+    "clean_usable_records": 104199,
+    "clean_cybercrime_records": 99230,
+    "clean_restricted_records": 4969,
+    "quarantined_category_conflicts": 318
+  },
+  "domains": [
+    {
+      "domain_id": "CYBERCRIME",
+      "display_name": "Cybercrime",
+      "is_primary_v1_ai_domain": true,
+      "legal_framework": ["IT Act 2000", "BNS 2023 (Fraud/Cheating/Cyber provisions)"],
+      "status": "APPROVED_V1"
+    },
+    {
+      "domain_id": "WOMEN_SAFETY",
+      "display_name": "Women Safety",
+      "is_primary_v1_ai_domain": false,
+      "legal_framework": ["BNS 2023", "IT Act Sec 66E/67/67A"],
+      "status": "RESTRICTED_WORKSPACE_ONLY"
+    },
+    {
+      "domain_id": "CHILD_PROTECTION",
+      "display_name": "Child Protection",
+      "is_primary_v1_ai_domain": false,
+      "legal_framework": ["POCSO Act 2012", "IT Act Sec 67B"],
+      "status": "RESTRICTED_WORKSPACE_ONLY"
+    },
+    {
+      "domain_id": "PROPERTY_THEFT",
+      "display_name": "Property & Theft",
+      "is_primary_v1_ai_domain": false,
+      "legal_framework": ["BNS 2023"],
+      "status": "DEFERRED_NO_TRAINING_DATA"
+    }
+  ],
+  "workspaces": [
+    {"workspace_id": "DISTRICT_OVERVIEW", "display_name": "District Overview", "restricted": false, "type": "EXECUTIVE_AGGREGATE"},
+    {"workspace_id": "CYBERCRIME_WORKSPACE", "display_name": "Cybercrime Workspace", "restricted": false, "type": "PRIMARY_DOMAIN"},
+    {"workspace_id": "WOMEN_SAFETY", "display_name": "Women Safety", "restricted": true, "type": "RESTRICTED_CROSS_DOMAIN"},
+    {"workspace_id": "CHILD_PROTECTION", "display_name": "Child Protection", "restricted": true, "type": "RESTRICTED_SAFEGUARDING"},
+    {"workspace_id": "SENSITIVE_CONTENT_REVIEW", "display_name": "Sensitive Content Review", "restricted": true, "type": "RESTRICTED_SPECIALIST_QUEUE"},
+    {"workspace_id": "GENERAL_GRIEVANCES", "display_name": "General Grievances", "restricted": false, "type": "SHARED_INTAKE_TRIAGE"}
+  ],
+  "cybercrime_categories": [
+    {
+      "category_id": "CYBER_FINANCIAL_FRAUD",
+      "display_name": "Online Financial Fraud",
+      "primary_domain": "CYBERCRIME",
+      "clean_record_count": 62657,
+      "splits": {"train": 50722, "val": 5989, "test": 5946},
+      "classification_readiness": "SUPERVISED_V1_TARGET",
+      "classification_enabled_in_prod": false,
+      "requires_human_review": false,
+      "sensitivity_flags": ["STANDARD_PII"],
+      "subcategories": [
+        "UPI Fraud", "Debit/Credit Card & SIM Swap Fraud (Combined)", "Internet Banking Fraud",
+        "Fraud Call / Vishing", "E-Wallet Fraud", "Demat / Depository Fraud",
+        "Business Email Compromise / Email Takeover (Combined)", "Online Job Fraud",
+        "Online Matrimonial Fraud", "Cryptocurrency Fraud"
+      ]
+    },
+    {
+      "category_id": "CYBER_IDENTITY_THEFT",
+      "display_name": "Identity Theft and Impersonation",
+      "primary_domain": "CYBERCRIME",
+      "clean_record_count": 8538,
+      "splits": {"train": 6831, "val": 852, "test": 855},
+      "classification_readiness": "SUPERVISED_V1_TARGET",
+      "classification_enabled_in_prod": false,
+      "requires_human_review": false,
+      "sensitivity_flags": ["STANDARD_PII"],
+      "subcategories": [
+        "Fake / Impersonating Profile", "Profile Hacking / Identity Theft (Combined)",
+        "Impersonation", "Impersonating Email", "Email Phishing"
+      ]
+    },
+    {
+      "category_id": "CYBER_SECURITY_ATTACKS",
+      "display_name": "Cybersecurity and Account Attacks",
+      "primary_domain": "CYBERCRIME",
+      "clean_record_count": 7172,
+      "splits": {"train": 5487, "val": 911, "test": 774},
+      "classification_readiness": "SUPERVISED_V1_TARGET",
+      "classification_enabled_in_prod": false,
+      "requires_human_review": false,
+      "sensitivity_flags": ["STANDARD_PII"],
+      "subcategories": [
+        "Unauthorized Access / Data Breach (Combined)", "Email Hacking",
+        "Damage to Computer Systems", "Website Defacement / Hacking (Combined)",
+        "Tampering with Computer Source Documents", "Ransomware",
+        "Denial-of-Service Attacks", "Malware", "SQL Injection", "Data Breaches"
+      ]
+    },
+    {
+      "category_id": "CYBER_HARASSMENT_SOCIAL",
+      "display_name": "Online Harassment and Social Media Crime",
+      "primary_domain": "CYBERCRIME",
+      "clean_record_count": 5751,
+      "splits": {"train": 4604, "val": 573, "test": 574},
+      "classification_readiness": "SUPERVISED_V1_TARGET",
+      "classification_enabled_in_prod": false,
+      "requires_human_review": true,
+      "sensitivity_flags": ["HARASSMENT_SENSITIVE"],
+      "subcategories": [
+        "Cyberbullying / Online Stalking / Sexting (Combined)",
+        "Online Threats / Intimidating Email",
+        "Provocative Speech for Unlawful Acts",
+        "Online Blackmail & Threats"
+      ]
+    },
+    {
+      "category_id": "CYBER_OTHER",
+      "display_name": "Other Cybercrime",
+      "primary_domain": "CYBERCRIME",
+      "clean_record_count": 15112,
+      "splits": {"train": 12099, "val": 1506, "test": 1507},
+      "classification_readiness": "HUMAN_REVIEW_WORKFLOW_ONLY",
+      "classification_enabled_in_prod": false,
+      "requires_human_review": true,
+      "sensitivity_flags": ["HUMAN_REVIEW_REQUIRED"],
+      "subcategories": [
+        "Other Cybercrime", "Online Gambling-Related Complaints",
+        "Cyber Terrorism", "Online Cyber Trafficking",
+        "Unlawful Content (Single-Record Class)"
+      ]
+    }
+  ],
+  "restricted_categories": [
+    {
+      "category_id": "RESTRICTED_ONLINE_SEXUAL_ABUSE",
+      "display_name": "Online Sexual Abuse Content (NCRP)",
+      "primary_domain": "RESTRICTED_SEXUAL_CONTENT",
+      "secondary_domains": ["CYBERCRIME", "WOMEN_SAFETY"],
+      "clean_record_count": 318,
+      "restricted_review_queue": "SENSITIVE_CONTENT_REVIEW",
+      "classification_readiness": "RESTRICTED_HUMAN_REVIEW_ONLY",
+      "sensitivity_flags": ["SEXUAL_ABUSE_SENSITIVE", "NO_AUTO_GENDER_INFERENCE"]
+    },
+    {
+      "category_id": "RESTRICTED_SEXUALLY_OBSCENE",
+      "display_name": "Sexually Obscene Material (NCRP)",
+      "primary_domain": "RESTRICTED_SEXUAL_CONTENT",
+      "secondary_domains": ["CYBERCRIME"],
+      "clean_record_count": 2284,
+      "restricted_review_queue": "SENSITIVE_CONTENT_REVIEW",
+      "classification_readiness": "RESTRICTED_HUMAN_REVIEW_ONLY",
+      "sensitivity_flags": ["SEXUAL_CONTENT_SENSITIVE", "NO_AUTO_GENDER_INFERENCE"]
+    },
+    {
+      "category_id": "RESTRICTED_SEXUALLY_EXPLICIT",
+      "display_name": "Sexually Explicit Act (NCRP)",
+      "primary_domain": "RESTRICTED_SEXUAL_CONTENT",
+      "secondary_domains": ["CYBERCRIME"],
+      "clean_record_count": 1916,
+      "restricted_review_queue": "SENSITIVE_CONTENT_REVIEW",
+      "classification_readiness": "RESTRICTED_HUMAN_REVIEW_ONLY",
+      "sensitivity_flags": ["SEXUAL_CONTENT_SENSITIVE", "NO_AUTO_GENDER_INFERENCE"]
+    },
+    {
+      "category_id": "RESTRICTED_CSAM",
+      "display_name": "CSAM / Child Sexual Exploitation Online",
+      "primary_domain": "CHILD_PROTECTION",
+      "secondary_domains": ["CYBERCRIME"],
+      "clean_record_count": 450,
+      "restricted_review_queue": "CHILD_PROTECTION",
+      "classification_readiness": "RESTRICTED_MANDATORY_SAFEGUARDING",
+      "sensitivity_flags": ["CSAM_CRITICAL", "MANDATORY_HUMAN_REVIEW"]
+    },
+    {
+      "category_id": "RESTRICTED_WOMEN_HARASSMENT_ONLINE",
+      "display_name": "Sexual Harassment (Online)",
+      "primary_domain": "WOMEN_SAFETY",
+      "secondary_domains": ["CYBERCRIME"],
+      "clean_record_count": 1,
+      "restricted_review_queue": "WOMEN_SAFETY",
+      "classification_readiness": "RESTRICTED_HUMAN_REVIEW_ONLY",
+      "sensitivity_flags": ["WOMEN_SAFETY_SENSITIVE"]
+    }
+  ],
+  "training_blockers": [
+    "Subcategory-level supervised classification is BLOCKED due to 4,655 records (385 unique normalized texts) having subcategory-only label conflicts within the same normalized category (primarily UPI vs Internet Banking vs Card fraud) and combined source labels.",
+    "Production AI classification activation is BLOCKED until Phase 2/3 model evaluation meets precision/recall thresholds on the frozen 9,656-record Cybercrime test split."
+  ]
+}

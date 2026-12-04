@@ -1,0 +1,61 @@
+# CIPHER — Proposed Shared API Contracts (`/api/v1/`)
+
+> [!IMPORTANT]
+> Status: **PROPOSED IN D01 — NOT IMPLEMENTED**. Endpoints are NOT implemented during `D01`. Once implemented in `D03`–`D08`, FastAPI's generated OpenAPI 3.1 schema is the **single authoritative contract**, and TypeScript API types (`frontend/src/shared/api/types.generated.ts`) will be generated directly from it (`FOUND-14`).
+
+## 1. Conventions: Versioning, Auth, Errors, Pagination & Timestamps
+
+- **Base Path**: `/api/v1`
+- **Authentication**: `Authorization: Bearer <JWT>` (HTTP-only refresh cookie or token rotation in production; clearly isolated mock auth in `D04` dev mode).
+- **Timestamps**: ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SSZ`, e.g., `2026-12-04T14:30:00Z`).
+- **Pagination (List Endpoints)**: Standard envelope `{ "items": [...], "total": int, "page": int, "page_size": int, "has_next": bool }` (cursor support optional for append-only timelines).
+- **Standard Error Format (RFC 7807-aligned)**:
+
+```json
+{
+  "error": {
+    "code": "FORBIDDEN_WORKSPACE_ACCESS",
+    "message": "Clearance level insufficient for requested workspace or case.",
+    "details": {},
+    "request_id": "req_01J..."
+  }
+}
+```
+
+## 2. Core Grievance Model + Dynamic Extension Mechanism
+
+Every grievance endpoint shares a canonical core payload plus a schema-validated `dynamic_fields` extension object:
+- **Core fields**: `grievance_id` (UUIDv7), `tracking_code`, `title`, `summary_short`, `domain_id`, `category_id`, `subdomain_id`, `status`, `priority`, `severity`, `emergency_flag`, `jurisdiction_id`, `department_id`, `assigned_officer_id`, `sla_due_at`, `created_at`, `updated_at`, `version` (for optimistic concurrency if `PROP-02` approved).
+- **Dynamic extension**: `dynamic_fields: Record<string, unknown>` validated against the active `FormFieldDefinition[]` resolved for `(domain_id, category_id, user_clearance)`. `is_verified_only` and PII-sensitive fields are stripped or masked server-side based on caller clearance.
+
+## 3. Proposed Endpoint Catalog (Distinguished from Implemented)
+
+All endpoints below are **Proposed**:
+
+| Domain Area | Proposed Endpoints | Primary Consumers |
+|---|---|---|
+| **Authentication & Session** | `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` | Shared (`FOUND-04`, `FOUND-06`) |
+| **Authorization & Policy** | `GET /api/v1/authz/workspaces`, `GET /api/v1/authz/cases/{grievance_id}/capabilities` | Shared (`FOUND-05`, `M22-01`) |
+| **Taxonomy & Config Resolution** | `GET /api/v1/configs/taxonomy`, `GET /api/v1/configs/dashboards/{dashboard_id}`, `GET /api/v1/configs/cases/{grievance_id}/schema`, `POST /api/v1/dashboards/widgets/{widget_id}/query` | Engine (`M05`, `ADMIN-05`) |
+| **Administrator Overview & Listing** | `GET /api/v1/admin/overview`, `GET /api/v1/grievances` (filterable by domain, category, status, priority, emergency, SLA state, department, officer, date range, search) | Dashboard A (`ADMIN-01`–`07`) |
+| **Individual Grievance Details** | `GET /api/v1/grievances/{grievance_id}`, `PATCH /api/v1/grievances/{grievance_id}/dynamic-fields` | Dashboard B (`M01`–`M05`) |
+| **Status Transitions & Workflow** | `GET /api/v1/grievances/{grievance_id}/workflow`, `POST /api/v1/grievances/{grievance_id}/status`, `POST /api/v1/grievances/{grievance_id}/resolve`, `POST /api/v1/grievances/{grievance_id}/reopen` | Dashboard B (`M13`, `M16`) |
+| **Assignment & Jurisdiction** | `GET /api/v1/grievances/{grievance_id}/assignments`, `POST /api/v1/grievances/{grievance_id}/assign`, `POST /api/v1/grievances/{grievance_id}/transfer-jurisdiction` | Dashboards A & B (`M15`, `ADMIN-04`) |
+| **Priority & Emergency Escalation** | `POST /api/v1/grievances/{grievance_id}/priority` (override with mandatory reason), `POST /api/v1/grievances/{grievance_id}/escalate` | Dashboard B (`M06`, `M16-04`) |
+| **Case Notes** | `GET /api/v1/grievances/{grievance_id}/notes`, `POST /api/v1/grievances/{grievance_id}/notes` | Dashboard B (`M16-03`) |
+| **Evidence Management** | `GET /api/v1/grievances/{grievance_id}/evidence`, `POST /api/v1/grievances/{grievance_id}/evidence`, `GET /api/v1/evidence/{evidence_id}/download` (short-lived signed URL + audit), `GET /api/v1/evidence/{evidence_id}/ocr` | Dashboard B (`M07`) |
+| **Timeline & Audit** | `GET /api/v1/grievances/{grievance_id}/timeline`, `GET /api/v1/grievances/{grievance_id}/audit-logs` | Dashboard B (`M18`, `M19`) |
+| **Citizen Communication** | `GET /api/v1/grievances/{grievance_id}/communications`, `POST /api/v1/grievances/{grievance_id}/communications` (clarification request / status update / multilingual template) | Dashboard B (`M02-05`, `M17`) |
+| **Historical Case Memory** | `GET /api/v1/grievances/{grievance_id}/similar-cases` (filterable by domain, timeframe, verified-resolution availability) | Dashboard B (`M09`) |
+| **Duplicate & Related Detection** | `GET /api/v1/grievances/{grievance_id}/duplicates`, `POST /api/v1/grievances/{grievance_id}/duplicates/{candidate_id}/verify` (confirm/reject link) | Dashboard B (`M10`) |
+| **AI Summary & Recommendations** | `GET /api/v1/grievances/{grievance_id}/ai-intelligence`, `POST /api/v1/grievances/{grievance_id}/ai-summary/correct`, `POST /api/v1/grievances/{grievance_id}/recommendations/{rec_id}/decision` (accept/modify/dismiss) | Dashboard B (`M04`, `M14`) |
+| **Resolution-Time Prediction** | `GET /api/v1/grievances/{grievance_id}/resolution-prediction` (returns structured `PredictionResponse` with honest `UNAVAILABLE` state when unsupported) | Dashboard B (`M11`, `T13`) |
+| **SLA Monitoring** | `GET /api/v1/sla/overview`, `GET /api/v1/grievances/{grievance_id}/sla`, `POST /api/v1/grievances/{grievance_id}/sla/extend` (authorized extension + reason) | Dashboards A & B (`M12`, `ADMIN-06`) |
+| **Reports & Exports** | `POST /api/v1/grievances/{grievance_id}/exports` (summary, investigation history, evidence inventory PDF with server-side PII redaction) | Dashboard B (`M21`) |
+| **Live Events (SSE)** | `GET /api/v1/stream/workspaces/{workspace_id}`, `GET /api/v1/stream/cases/{grievance_id}` (lightweight invalidation payloads only; zero PII on event stream) | Shared (`FOUND-21`) |
+
+## 4. OpenAPI -> TypeScript Synchronization Pipeline
+
+1. FastAPI generates `openapi.json` deterministically from Pydantic v2 schemas (`D03`/`D05`).
+2. `scripts/generate_api_types.sh` runs OpenAPI-to-TS codegen into `frontend/src/shared/api/types.generated.ts`.
+3. CI verifies `git diff` is empty after re-running codegen so frontend types can never drift silently from backend contracts.

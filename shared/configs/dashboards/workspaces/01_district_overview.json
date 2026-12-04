@@ -1,0 +1,59 @@
+{
+  "dashboard_id": "DASH_DISTRICT_OVERVIEW",
+  "display_name": "District Overview",
+  "workspace_id": "DISTRICT_OVERVIEW",
+  "categories": [
+    "CYBER_FINANCIAL_FRAUD",
+    "CYBER_IDENTITY_THEFT",
+    "CYBER_SECURITY_ATTACKS",
+    "CYBER_HARASSMENT_SOCIAL",
+    "CYBER_OTHER"
+  ],
+  "required_case_fields": [
+    "reported_title",
+    "reported_description",
+    "incident_datetime",
+    "jurisdiction_id"
+  ],
+  "optional_case_fields": [
+    "reported_loss_inr"
+  ],
+  "widgets": [
+    "KPI_LIVE_OPEN_CASES",
+    "KPI_LIVE_SLA_BREACHES",
+    "CHART_LIVE_CATEGORY_DIST",
+    "CHART_CORPUS_BASELINE_DIST",
+    "CHART_NCRB_MACRO_TRENDS"
+  ],
+  "data_sources": {
+    "live_portal": "PostgreSQL grievances (filtered by district jurisdiction, excluding restricted PII details)",
+    "historical_corpus": "DS_A_CRIME_REPORTS baseline (N=99,230; kept strictly separate from live counts)",
+    "ncrb_analytics": "CONDITIONAL (disabled until official NCRB CSV tables are downloaded & verified)"
+  },
+  "filters": [
+    "date_range",
+    "jurisdiction_id",
+    "status",
+    "category_id"
+  ],
+  "permissions": [
+    "ROLE_DISTRICT_ADMIN",
+    "ROLE_SUPERVISOR"
+  ],
+  "sensitivity_restrictions": [
+    "AGGREGATE_ONLY_FOR_RESTRICTED_QUEUES"
+  ],
+  "workflow_stages": [
+    "SUBMITTED",
+    "TRIAGE",
+    "IN_REVIEW",
+    "ASSIGNED",
+    "RESOLVED",
+    "CLOSED"
+  ],
+  "feature_availability": {
+    "live_metrics": true,
+    "ncrb_trends": false,
+    "sla_prediction": false
+  }
+}

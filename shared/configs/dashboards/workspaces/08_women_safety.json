@@ -1,0 +1,54 @@
+{
+  "dashboard_id": "DASH_WOMEN_SAFETY",
+  "display_name": "Women Safety (Restricted Cross-Domain Workspace)",
+  "workspace_id": "WOMEN_SAFETY",
+  "categories": [
+    "RESTRICTED_WOMEN_HARASSMENT_ONLINE"
+  ],
+  "required_case_fields": [
+    "reported_title",
+    "reported_description",
+    "incident_datetime",
+    "jurisdiction_id",
+    "confidentiality_requested"
+  ],
+  "optional_case_fields": [
+    "support_referral_status"
+  ],
+  "widgets": [
+    "BANNER_RESTRICTED_ACCESS",
+    "KPI_LIVE_OPEN_CASES",
+    "KPI_LIVE_SLA_BREACHES",
+    "TABLE_LIVE_CASE_QUEUE"
+  ],
+  "data_sources": {
+    "live_portal": "Restricted Women Safety cases (RBAC-enforced)"
+  },
+  "filters": [
+    "date_range",
+    "status",
+    "jurisdiction_id"
+  ],
+  "permissions": [
+    "ROLE_WOMEN_SAFETY_OFFICER",
+    "ROLE_SPECIAL_CELL_SUPERVISOR"
+  ],
+  "sensitivity_restrictions": [
+    "RESTRICTED_ACCESS",
+    "NO_PUBLIC_EXPORT",
+    "NO_AUTO_GENDER_INFERENCE"
+  ],
+  "workflow_stages": [
+    "SUBMITTED",
+    "RESTRICTED_REVIEW",
+    "PROTECTION_ACTION",
+    "ASSIGNED",
+    "RESOLVED",
+    "CLOSED"
+  ],
+  "feature_availability": {
+    "ai_classification": false,
+    "automatic_resolution": false,
+    "restricted_rbac": true
+  }
+}

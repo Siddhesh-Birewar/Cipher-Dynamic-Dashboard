@@ -1,0 +1,43 @@
+{
+  "dashboard_id": "DASH_GENERAL_GRIEVANCES",
+  "display_name": "General Grievances (Shared Intake & Triage Queue)",
+  "workspace_id": "GENERAL_GRIEVANCES",
+  "categories": [],
+  "required_case_fields": [
+    "reported_title",
+    "reported_description",
+    "incident_datetime",
+    "jurisdiction_id"
+  ],
+  "optional_case_fields": [],
+  "widgets": [
+    "BANNER_RESTRICTED_ACCESS",
+    "KPI_LIVE_OPEN_CASES",
+    "TABLE_LIVE_CASE_QUEUE"
+  ],
+  "data_sources": {
+    "live_portal": "Unclassified / multi-domain citizen intake awaiting human triage"
+  },
+  "filters": [
+    "date_range",
+    "status",
+    "jurisdiction_id"
+  ],
+  "permissions": [
+    "ROLE_INTAKE_TRIAGE_OFFICER",
+    "ROLE_DISTRICT_ADMIN"
+  ],
+  "sensitivity_restrictions": [
+    "STANDARD_PII_MASKING"
+  ],
+  "workflow_stages": [
+    "SUBMITTED",
+    "TRIAGE",
+    "CLASSIFIED_AND_ROUTED",
+    "CLOSED"
+  ],
+  "feature_availability": {
+    "ai_classification": false,
+    "manual_classification": true
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "common_citizen_fields": [
+    {"field_id": "reported_title", "label": "Complaint Subject", "field_type": "text", "required": true, "is_verified_only": false, "pii_sensitive": false},
+    {"field_id": "reported_description", "label": "Detailed Incident Description", "field_type": "textarea", "required": true, "is_verified_only": false, "pii_sensitive": true},
+    {"field_id": "incident_datetime", "label": "Date & Time of Incident", "field_type": "datetime", "required": true, "is_verified_only": false, "pii_sensitive": false},
+    {"field_id": "jurisdiction_id", "label": "District / Police Station", "field_type": "select", "required": true, "is_verified_only": false, "pii_sensitive": false}
+  ],
+  "category_specific_fields": {
+    "CYBER_FINANCIAL_FRAUD": [
+      {"field_id": "fraud_channel", "label": "Fraud Channel", "field_type": "select", "required": true, "is_verified_only": false, "options": ["UPI", "Internet Banking", "Debit/Credit Card", "E-Wallet", "Fraud Call/Vishing", "Job/Matrimonial", "Crypto", "Other"]},
+      {"field_id": "reported_loss_inr", "label": "Reported Financial Loss (INR)", "field_type": "number", "required": true, "is_verified_only": false},
+      {"field_id": "transaction_ref", "label": "Transaction / UTR Reference", "field_type": "text", "required": false, "is_verified_only": false, "pii_sensitive": true},
+      {"field_id": "verified_recovered_inr", "label": "Verified Recovered Amount (INR)", "field_type": "number", "required": false, "is_verified_only": true}
+    ],
+    "CYBER_IDENTITY_THEFT": [
+      {"field_id": "impersonated_platform", "label": "Platform / Service", "field_type": "text", "required": true, "is_verified_only": false},
+      {"field_id": "suspect_handle_or_url", "label": "Fake Profile Handle / URL", "field_type": "text", "required": false, "is_verified_only": false}
+    ],
+    "CYBER_SECURITY_ATTACKS": [
+      {"field_id": "target_asset_type", "label": "Affected System / Account", "field_type": "select", "required": true, "is_verified_only": false, "options": ["Email", "Website", "Server/Database", "Personal Device", "Other"]},
+      {"field_id": "attack_vector", "label": "Suspected Attack Vector", "field_type": "text", "required": false, "is_verified_only": false}
+    ],
+    "CYBER_HARASSMENT_SOCIAL": [
+      {"field_id": "platform_name", "label": "Social Media / Messaging Platform", "field_type": "text", "required": true, "is_verified_only": false},
+      {"field_id": "immediate_threat_flag", "label": "Immediate Physical Threat?", "field_type": "boolean", "required": true, "is_verified_only": false}
+    ],
+    "RESTRICTED_WORKSPACES": [
+      {"field_id": "confidentiality_requested", "label": "Request Enhanced Confidentiality", "field_type": "boolean", "required": true, "is_verified_only": false},
+      {"field_id": "support_referral_status", "label": "Support Referral Status", "field_type": "select", "required": false, "is_verified_only": true, "options": ["Pending", "Referred", "Not Required"]}
+    ]
+  }
+}

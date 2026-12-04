@@ -1,0 +1,293 @@
+# Requirements: CIPHER Dynamic Dashboard
+
+**Defined:** 2026-12-04
+**Core Value:** Enable authorized officials to inspect, triage, investigate, and resolve multi-domain grievances with strict server-side access control, schema-driven UI adaptability, and honest, human-verified AI assistance.
+
+> [!NOTE]
+> This file is the **single authoritative requirement ID registry** for CIPHER. Summary architecture and prerequisite recommendations live in [docs/dashboard-requirements.md](../docs/dashboard-requirements.md).
+> **Calculated Counts:**
+> - **Individual Case Intelligence Dashboard (M01–M22):** **142** approved features across **22** modules
+> - **Shared Foundation (`FOUND-01`–`FOUND-21`):** **21** approved requirements
+> - **Administrator Dashboard (`ADMIN-01`–`ADMIN-07`):** **7** approved capabilities
+> - **Total Approved Scope:** **170** requirements (`142 + 21 + 7`)
+> - **Proposed Engineering Requirements (`PROP-01`–`PROP-15`):** **15** items (**Pending Approval** — not counted in approved scope)
+
+---
+
+## 1. Approved Individual Case Intelligence Dashboard Requirements (M01–M22: 142 Features)
+
+### M01 — Case Header (8 features)
+- [ ] **CASE-M01-01**: Display unique grievance ID (and tracking code)
+- [ ] **CASE-M01-02**: Display case title and short description
+- [ ] **CASE-M01-03**: Display domain and subdomain
+- [ ] **CASE-M01-04**: Display current grievance status
+- [ ] **CASE-M01-05**: Display priority and severity
+- [ ] **CASE-M01-06**: Display registration date and time
+- [ ] **CASE-M01-07**: Display assigned department and officer
+- [ ] **CASE-M01-08**: Display emergency indicator
+
+### M02 — Complainant Information (6 features)
+- [ ] **CASE-M02-01**: Display citizen name or anonymized identity
+- [ ] **CASE-M02-02**: Display contact information with permission controls
+- [ ] **CASE-M02-03**: Display preferred language
+- [ ] **CASE-M02-04**: Display location and jurisdiction
+- [ ] **CASE-M02-05**: Display communication history
+- [ ] **CASE-M02-06**: Enforce sensitive information masking
+
+### M03 — Original Grievance (6 features)
+- [ ] **CASE-M03-01**: Display original complaint text
+- [ ] **CASE-M03-02**: Display translated complaint
+- [ ] **CASE-M03-03**: Play/access original voice recording, if available
+- [ ] **CASE-M03-04**: Display voice transcription
+- [ ] **CASE-M03-05**: Display complaint source or submission channel
+- [ ] **CASE-M03-06**: Display original submission timestamp
+
+### M04 — AI-Generated Case Summary (6 features)
+- [ ] **CASE-M04-01**: Display short case overview
+- [ ] **CASE-M04-02**: Display important facts extracted from the complaint
+- [ ] **CASE-M04-03**: Display key entities and events
+- [ ] **CASE-M04-04**: Display missing information identification
+- [ ] **CASE-M04-05**: Display AI classification confidence
+- [ ] **CASE-M04-06**: Support officer correction of AI-generated information
+
+### M05 — Dynamic Domain-Specific Information (6 features)
+- [ ] **CASE-M05-01**: Automatic selection of case fields based on domain
+- [ ] **CASE-M05-02**: Render category-specific information cards
+- [ ] **CASE-M05-03**: Render conditional fields based on case details
+- [ ] **CASE-M05-04**: Distinguish required and optional information
+- [ ] **CASE-M05-05**: Enforce domain-specific input validation
+- [ ] **CASE-M05-06**: Support unknown or ambiguous classifications (generic fallback)
+
+### M06 — Priority and Severity Intelligence (7 features)
+- [ ] **CASE-M06-01**: Display priority level
+- [ ] **CASE-M06-02**: Display severity assessment
+- [ ] **CASE-M06-03**: Display urgency assessment
+- [ ] **CASE-M06-04**: Display affected population assessment
+- [ ] **CASE-M06-05**: Display explanation of priority assignment
+- [ ] **CASE-M06-06**: Support authorized manual priority override
+- [ ] **CASE-M06-07**: Support emergency escalation
+
+### M07 — Evidence Management (7 features)
+- [ ] **CASE-M07-01**: Manage document and image attachments
+- [ ] **CASE-M07-02**: Manage audio and video attachments
+- [ ] **CASE-M07-03**: Provide authorized evidence preview
+- [ ] **CASE-M07-04**: Support authorized evidence upload
+- [ ] **CASE-M07-05**: Integrate OCR-extracted text
+- [ ] **CASE-M07-06**: Display evidence metadata and timestamps
+- [ ] **CASE-M07-07**: Enforce access restrictions and track evidence history
+
+### M08 — Location Intelligence (6 features)
+- [ ] **CASE-M08-01**: Display incident location
+- [ ] **CASE-M08-02**: Display geographic coordinates when available
+- [ ] **CASE-M08-03**: Display jurisdiction identification
+- [ ] **CASE-M08-04**: Render interactive map when applicable
+- [ ] **CASE-M08-05**: Display nearby related incidents when authorized
+- [ ] **CASE-M08-06**: Support location-based recurring incident detection
+
+### M09 — Historical Case Memory (7 features)
+- [ ] **CASE-M09-01**: Retrieve similar historical grievances
+- [ ] **CASE-M09-02**: Display semantic similarity indicators
+- [ ] **CASE-M09-03**: Display verified historical resolutions where available
+- [ ] **CASE-M09-04**: Display relevant investigation precedents
+- [ ] **CASE-M09-05**: Support side-by-side case comparison
+- [ ] **CASE-M09-06**: Provide historical case retrieval filters
+- [ ] **CASE-M09-07**: Link references to original case records (when authorized)
+
+### M10 — Duplicate and Related Case Detection (6 features)
+- [ ] **CASE-M10-01**: Flag potential duplicate complaints
+- [ ] **CASE-M10-02**: Identify related incidents
+- [ ] **CASE-M10-03**: Support semantic, temporal and geographic matching
+- [ ] **CASE-M10-04**: Require human confirmation of duplicates
+- [ ] **CASE-M10-05**: Link related grievances
+- [ ] **CASE-M10-06**: Preserve original grievance records
+
+### M11 — Resolution Time Prediction (6 features)
+- [ ] **CASE-M11-01**: Display estimated resolution time
+- [ ] **CASE-M11-02**: Display prediction range and uncertainty
+- [ ] **CASE-M11-03**: Display factors affecting predicted duration
+- [ ] **CASE-M11-04**: Update predictions as case progresses
+- [ ] **CASE-M11-05**: Compare with similar resolved cases
+- [ ] **CASE-M11-06**: Display prediction model availability indicator (honest unavailable state)
+
+### M12 — SLA Monitoring (7 features)
+- [ ] **CASE-M12-01**: Display applicable service-level deadline
+- [ ] **CASE-M12-02**: Display time remaining before deadline
+- [ ] **CASE-M12-03**: Display overdue indicator
+- [ ] **CASE-M12-04**: Display SLA breach risk
+- [ ] **CASE-M12-05**: Display stage-specific deadlines where applicable
+- [ ] **CASE-M12-06**: Surface escalation alerts
+- [ ] **CASE-M12-07**: Track authorized deadline extension history
+
+### M13 — Dynamic Workflow (6 features)
+- [ ] **CASE-M13-01**: Render category-specific processing stages
+- [ ] **CASE-M13-02**: Display case progress indicator
+- [ ] **CASE-M13-03**: Display completed and pending tasks
+- [ ] **CASE-M13-04**: Evaluate conditional workflow steps
+- [ ] **CASE-M13-05**: Enforce officer approval checkpoints
+- [ ] **CASE-M13-06**: Suggest next recommended workflow action
+
+### M14 — AI Action Recommendations (7 features)
+- [ ] **CASE-M14-01**: Suggest investigation steps
+- [ ] **CASE-M14-02**: Suggest missing evidence to collect
+- [ ] **CASE-M14-03**: Recommend departmental coordination
+- [ ] **CASE-M14-04**: Surface relevant authorized resources
+- [ ] **CASE-M14-05**: Display explanation behind recommendations
+- [ ] **CASE-M14-06**: Allow officer to accept, modify or dismiss suggestions
+- [ ] **CASE-M14-07**: Prevent unauthorized autonomous actions
+
+### M15 — Department and Officer Assignment (6 features)
+- [ ] **CASE-M15-01**: Display and update responsible department
+- [ ] **CASE-M15-02**: Display and update assigned officer
+- [ ] **CASE-M15-03**: Display assignment history
+- [ ] **CASE-M15-04**: Support reassignment request
+- [ ] **CASE-M15-05**: Support interdepartmental coordination
+- [ ] **CASE-M15-06**: Support authorized transfer of jurisdiction
+
+### M16 — Case Actions (7 features)
+- [ ] **CASE-M16-01**: Update case status
+- [ ] **CASE-M16-02**: Request additional information
+- [ ] **CASE-M16-03**: Add investigation notes
+- [ ] **CASE-M16-04**: Assign or escalate case
+- [ ] **CASE-M16-05**: Submit resolution proposal
+- [ ] **CASE-M16-06**: Resolve or close case with authorization
+- [ ] **CASE-M16-07**: Reopen disputed grievance
+
+### M17 — Citizen Communication (6 features)
+- [ ] **CASE-M17-01**: Request additional documents from citizen
+- [ ] **CASE-M17-02**: Send authorized status updates
+- [ ] **CASE-M17-03**: Display communication history
+- [ ] **CASE-M17-04**: Provide multilingual message templates
+- [ ] **CASE-M17-05**: Track citizen responses
+- [ ] **CASE-M17-06**: Track resolution confirmation or dispute
+
+### M18 — Case Timeline and Activity (8 features)
+- [ ] **CASE-M18-01**: Record registration event
+- [ ] **CASE-M18-02**: Record classification event
+- [ ] **CASE-M18-03**: Record priority changes
+- [ ] **CASE-M18-04**: Record officer assignments
+- [ ] **CASE-M18-05**: Record evidence additions
+- [ ] **CASE-M18-06**: Record status changes
+- [ ] **CASE-M18-07**: Record communication events
+- [ ] **CASE-M18-08**: Record resolution and reopening history
+
+### M19 — Audit and Accountability (6 features)
+- [ ] **CASE-M19-01**: Maintain human action logs
+- [ ] **CASE-M19-02**: Maintain AI recommendation logs
+- [ ] **CASE-M19-03**: Record previous and updated field values
+- [ ] **CASE-M19-04**: Record action timestamps and actor identity
+- [ ] **CASE-M19-05**: Require and record reason for sensitive overrides
+- [ ] **CASE-M19-06**: Enforce tamper-resistant (append-only) audit design
+
+### M20 — Case Analytics (5 features)
+- [ ] **CASE-M20-01**: Display case completeness indicator
+- [ ] **CASE-M20-02**: Display time spent in each processing stage
+- [ ] **CASE-M20-03**: Display case risk indicators
+- [ ] **CASE-M20-04**: Display related grievance trends where applicable
+- [ ] **CASE-M20-05**: Display progress towards resolution
+
+### M21 — Reports and Export (5 features)
+- [ ] **CASE-M21-01**: Generate case summary report
+- [ ] **CASE-M21-02**: Generate authorized PDF export
+- [ ] **CASE-M21-03**: Generate investigation history report
+- [ ] **CASE-M21-04**: Generate evidence inventory
+- [ ] **CASE-M21-05**: Enforce sensitive data redaction for exports
+
+### M22 — Security and User Experience (8 features)
+- [ ] **CASE-M22-01**: Enforce role-based feature visibility
+- [ ] **CASE-M22-02**: Enforce server-side case authorization
+- [ ] **CASE-M22-03**: Provide responsive interface
+- [ ] **CASE-M22-04**: Provide loading and empty states
+- [ ] **CASE-M22-05**: Provide error handling and retry
+- [ ] **CASE-M22-06**: Ensure keyboard accessibility
+- [ ] **CASE-M22-07**: Require confirmation for sensitive actions
+- [ ] **CASE-M22-08**: Protect against unsaved changes
+
+---
+
+## 2. Approved Shared Foundation Requirements (21 Requirements)
+
+- [ ] **FOUND-01**: Shared frontend and backend project structure
+- [ ] **FOUND-02**: Common design tokens and reusable UI components
+- [ ] **FOUND-03**: Shared navigation and layouts
+- [ ] **FOUND-04**: Administrator authentication
+- [ ] **FOUND-05**: Domain and department-based authorization
+- [ ] **FOUND-06**: Protected routes
+- [ ] **FOUND-07**: Shared grievance schemas
+- [ ] **FOUND-08**: Common priority and status definitions
+- [ ] **FOUND-09**: Common grievance lifecycle
+- [ ] **FOUND-10**: Shared API contracts
+- [ ] **FOUND-11**: Mock services using explicitly fictional fixtures
+- [ ] **FOUND-12**: Shared database schema
+- [ ] **FOUND-13**: Database migration discipline
+- [ ] **FOUND-14**: Shared TypeScript API types
+- [ ] **FOUND-15**: Centralized API client
+- [ ] **FOUND-16**: Centralized error handling
+- [ ] **FOUND-17**: Structured logging
+- [ ] **FOUND-18**: Automated testing
+- [ ] **FOUND-19**: Installation and contribution documentation
+- [ ] **FOUND-20**: Return navigation preserving queue filters
+- [ ] **FOUND-21**: Synchronization of grievance changes across both dashboards
+
+---
+
+## 3. Approved Administrator Dashboard Capabilities (7 Capabilities)
+
+- [ ] **ADMIN-01**: Department-level grievance queues
+- [ ] **ADMIN-02**: Multi-criteria queue filtering (preserving filters across navigation)
+- [ ] **ADMIN-03**: Emergency highlighting
+- [ ] **ADMIN-04**: Officer and department assignments
+- [ ] **ADMIN-05**: Department and workspace analytics
+- [ ] **ADMIN-06**: SLA monitoring across queues
+- [ ] **ADMIN-07**: Case navigation to Individual Case Intelligence Dashboard
+
+---
+
+## 4. Proposed Engineering Requirements — PENDING APPROVAL (15 Items)
+
+> [!IMPORTANT]
+> None of the items below are approved yet. They are tracked separately pending user sign-off. See [docs/dashboard-requirements.md](../docs/dashboard-requirements.md) for prerequisite rationale.
+
+| ID | Proposed Requirement | Approval Status | Recommended Mandatory Prerequisite? |
+|---|---|---|---|
+| **PROP-01** | Configuration versioning | Pending Approval | Yes (Engineering — prevents config drift across live cases) |
+| **PROP-02** | Concurrent editing protection | Pending Approval | Yes (Safety/Integrity — optimistic locking avoids lost updates) |
+| **PROP-03** | Draft autosaving | Pending Approval | Recommended UX |
+| **PROP-04** | AI output provenance | Pending Approval | Yes (Safety — required for accountability & M19 audit) |
+| **PROP-05** | Graceful AI service degradation | Pending Approval | Yes (Engineering — dashboards must work when AI is offline) |
+| **PROP-06** | Evidence integrity verification | Pending Approval | Yes (Security — SHA-256 chain of custody) |
+| **PROP-07** | Data retention and deletion policies | Pending Approval | Recommended Compliance |
+| **PROP-08** | Secure file upload validation | Pending Approval | Yes (Security — MIME/size/scan gate before preview) |
+| **PROP-09** | Idempotent case actions | Pending Approval | Yes (Integrity — prevents duplicate transitions/notifications) |
+| **PROP-10** | Generic fallback dashboard | Pending Approval | Yes (Engineering — satisfies `CASE-M05-06` for unknown domains) |
+| **PROP-11** | Reclassification handling | Pending Approval | Yes (Engineering — re-evaluates fields/workflow/SLA on domain change) |
+| **PROP-12** | Timezone management | Pending Approval | Yes (Engineering — UTC storage + IST/local display for SLAs) |
+| **PROP-13** | Accessibility validation | Pending Approval | Recommended Quality Gate |
+| **PROP-14** | Database backup and recovery | Pending Approval | Recommended Operations |
+| **PROP-15** | Demo and production separation | Pending Approval | Yes (Security — isolates fictional fixtures & mock auth) |
+
+---
+
+## 5. Requirement-to-Phase & Requirement-to-Test Traceability
+
+| Requirement Range | Count | Target Phase(s) | Target Test / Verification Suite | Current Status |
+|---|---|---|---|---|
+| `FOUND-01`, `FOUND-12`, `FOUND-13`, `FOUND-16`, `FOUND-17`, `FOUND-18`, `FOUND-19` | 7 | `D03` (contracts/docs in `D01`) | `tests/backend/test_foundation.py`, `tests/frontend/app.test.tsx`, CI checks | Pending (`D03`) |
+| `FOUND-02` | 1 | `D02` | `tests/frontend/design-system.test.tsx`, Storybook/a11y checks | Pending (`D02`) |
+| `FOUND-03`, `FOUND-04`, `FOUND-05`, `FOUND-06`, `FOUND-11`, `FOUND-15`, `FOUND-20` | 7 | `D04` | `tests/backend/test_auth_rbac.py`, `tests/e2e/navigation-filters.spec.ts` | Pending (`D04`) |
+| `FOUND-07`, `FOUND-08`, `FOUND-09`, `FOUND-10`, `FOUND-14` | 5 | `D05` (contracts in `D01`) | `tests/backend/test_schemas.py`, `scripts/check_openapi_sync.sh` | Pending (`D05`) |
+| `FOUND-21` | 1 | `D06` (contract), `D08` (SSE) | `tests/backend/test_sse_sync.py`, `tests/e2e/cross-dashboard-sync.spec.ts` | Pending (`D06`/`D08`) |
+| `ADMIN-01`..`ADMIN-07` | 7 | `D07-A` | `tests/frontend/admin-dashboard.test.tsx`, `tests/e2e/admin-queue.spec.ts` | Pending (`D07-A`) |
+| `CASE-M05-01`..`CASE-M05-06` | 6 | `D05` | `tests/frontend/dynamic-fields.test.tsx`, `tests/backend/test_config_resolver.py` | Pending (`D05`) |
+| `CASE-M22-03`, `CASE-M22-04`, `CASE-M22-06` | 3 | `D02` | `tests/frontend/a11y-states.test.tsx`, Playwright keyboard tests | Pending (`D02`) |
+| `CASE-M22-01`, `CASE-M22-02` | 2 | `D04` | `tests/backend/test_case_authz.py`, `tests/frontend/rbac-visibility.test.tsx` | Pending (`D04`) |
+| `CASE-M01-01`..`08`, `M02-01`..`06`, `M03-01`..`06`, `M04-01`..`06`, `M06-01`..`07`, `M12-01`..`07`, `M13-01`..`06`, `M15-01`..`06`, `M16-01`..`07`, `M17-01`..`06`, `M18-01`..`08`, `M19-01`..`06`, `M22-05`, `M22-07`, `M22-08` | 83 | `D07-B` | `tests/frontend/case-dashboard/*.test.tsx`, `tests/backend/test_case_workflows.py`, `tests/e2e/case-intel.spec.ts` | Pending (`D07-B`) |
+| `CASE-M07-01`..`07`, `M08-01`..`06`, `M09-01`..`07`, `M10-01`..`06`, `M11-01`..`06`, `M14-01`..`07`, `M20-01`..`05`, `M21-01`..`05` | 48 | `D08` (prediction also `T13`) | `tests/backend/test_evidence.py`, `test_intelligence.py`, `test_exports.py`, `test_prediction_api.py`, `tests/e2e/case-advanced.spec.ts` | Pending (`D08`) |
+
+**Coverage Summary:**
+- Approved requirements total: **170** (`142` Case Dashboard + `21` Shared Foundation + `7` Admin Dashboard)
+- Mapped to phases & target test suites: **170**
+- Unmapped approved requirements: **0**
+
+---
+*Requirements defined: 2026-12-04*
+*Last updated: 2026-12-04 after D01 architecture freeze*
