@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -334,3 +335,89 @@ def test_priority_assessment_separation_and_authorized_manual_override() -> None
     assert updated.latest_override.previous_priority == "P2"
     assert updated.latest_override.updated_priority == "P1"
     assert updated.latest_override.actor_id == officer.actor_id
+
+
+def test_provider_cannot_forge_officer_verified_or_review_or_cross_case_refs() -> None:
+    # 1. Forged OFFICER_VERIFIED claim from provider must be rejected.
+    forged_claim_payload = _valid_ai_payload()
+    forged_claim_payload["extracted_facts"][0]["claim_type"] = "OFFICER_VERIFIED"
+    with pytest.raises(ProviderValidationError, match="OFFICER_VERIFIED"):
+        validate_provider_ai_output(forged_claim_payload)
+
+    # 2. Forged officer review status/identity from provider must be rejected.
+    with pytest.raises(ProviderValidationError, match="officer review"):
+        validate_provider_ai_output(_valid_ai_payload(review_status="ACCEPTED"))
+
+    # 3. Cross-grievance source reference and unknown taxonomy rejected.
+    cross_ref_payload = _valid_ai_payload()
+    cross_ref_payload["source_references"] = [
+        {
+            "source_kind": "INTAKE_NARRATIVE",
+            "source_id": "CIP-DEMO-2026-0084:intake",
+            "excerpt_label": "Restricted case leak attempt",
+        }
+    ]
+    with pytest.raises(ProviderValidationError, match="unrelated"):
+        validate_provider_ai_output(
+            cross_ref_payload,
+            expected_grievance_id="CIP-DEMO-2026-0042",
+        )
+
+    with pytest.raises(ProviderValidationError, match="Unknown taxonomy domain"):
+        validate_provider_ai_output(
+            _valid_ai_payload(suggested_domain_id="INVENTED_DOMAIN"),
+            expected_grievance_id="CIP-DEMO-2026-0042",
+            valid_domains={"CYBERCRIME", "PROPERTY_THEFT"},
+        )
+
+
+def test_external_ai_disabled_by_default_and_blocks_sensitive_non_restricted_pii() -> None:
+    non_restricted_sensitive = IntelligenceProviderInput(
+        grievance_id="CIP-DEMO-2026-0051",
+        domain_id="CYBERCRIME",
+        category_id="CYBER_IDENTITY_THEFT",
+        workspace_id="CYBERCRIME_WORKSPACE",
+        is_restricted=False,
+        taxonomy_version="1.0.0-frozen",
+        intake_narrative_untrusted="Sensitive PII narrative",
+        translated_narrative_untrusted=None,
+        current_priority="P2",
+        current_severity="HIGH",
+        is_emergency=False,
+        is_external_provider=True,
+        external_ai_authorized=False,
+        contains_sensitive_pii=True,
+    )
+    # Disabled by default even before restricted check.
+    with pytest.raises(ExternalAiTransmissionBlockedError, match="disabled by default"):
+        ensure_external_transmission_allowed(non_restricted_sensitive)
+
+    # Even if policy enables external AI, contains_sensitive_pii blocks non-restricted PII.
+    authorized_sensitive = replace(non_restricted_sensitive, external_ai_authorized=True)
+    with pytest.raises(ExternalAiTransmissionBlockedError, match="sensitive PII"):
+        ensure_external_transmission_allowed(authorized_sensitive)
+
+
+def test_calibration_and_accept_never_auto_verifies_claims() -> None:
+    uncalibrated = validate_provider_ai_output(
+        _valid_ai_payload(
+            classification_confidence=0.81,
+            confidence_unavailable_reason=None,
+        ),
+        is_demo_case=True,
+    )
+    assert uncalibrated.classification_confidence_calibration == "UNCALIBRATED"
+
+    officer = DEV_PERSONAS["DEV_FIN_FRAUD_OFFICER"].to_identity()
+    accepted = apply_officer_ai_review(
+        uncalibrated,
+        OfficerReviewRequest(
+            decision="ACCEPTED",
+            reason="Accepted overall overview only.",
+            expected_version=1,
+        ),
+        actor=officer,
+    )
+    assert accepted.review_status == "ACCEPTED"
+    assert accepted.extracted_facts[0].claim_type == "CITIZEN_REPORTED"
+    assert accepted.extracted_facts[1].claim_type == "AI_SUGGESTED"

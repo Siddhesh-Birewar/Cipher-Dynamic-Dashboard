@@ -37,6 +37,9 @@ export interface AiCaseSummaryPanelProps {
   errorMessage?: string | null;
   onRetry?: () => void;
   onSubmitReview?: (input: OfficerReviewDecisionInput) => void;
+  isSubmittingReview?: boolean;
+  reviewFeedback?: string | null;
+  reviewError?: string | null;
   className?: string;
 }
 
@@ -101,6 +104,9 @@ export function AiCaseSummaryPanel({
   errorMessage = null,
   onRetry,
   onSubmitReview,
+  isSubmittingReview = false,
+  reviewFeedback = null,
+  reviewError = null,
   className,
 }: AiCaseSummaryPanelProps) {
   const [decision, setDecision] =
@@ -117,10 +123,16 @@ export function AiCaseSummaryPanel({
   const reviewMeta = REVIEW_BADGE_MAP[intelligence.review_status];
   const assessedTs = formatCaseTimestamp(intelligence.assessed_at);
   const reviewedTs = formatCaseTimestamp(intelligence.officer_review.reviewed_at);
+  const calibrationLabel =
+    intelligence.classification_confidence_calibration === 'CALIBRATED'
+      ? 'Calibrated'
+      : intelligence.classification_confidence_calibration === 'UNCALIBRATED'
+        ? 'Uncalibrated'
+        : 'Unavailable';
 
   function handleReviewSubmit(event: SyntheticEvent) {
     event.preventDefault();
-    if (!canMutate || !onSubmitReview) {
+    if (!canMutate || !onSubmitReview || isSubmittingReview) {
       return;
     }
     const trimmedReason = reviewReason.trim();
@@ -139,6 +151,11 @@ export function AiCaseSummaryPanel({
         decision === 'CORRECTED' ? correctedSummary.trim() : undefined,
       reason: trimmedReason,
       expected_version: intelligence.record_version,
+      assessment_id: intelligence.assessment_id ?? undefined,
+      expected_assessment_version:
+        intelligence.assessment_version && intelligence.assessment_version > 0
+          ? intelligence.assessment_version
+          : undefined,
     });
   }
 
@@ -258,9 +275,15 @@ export function AiCaseSummaryPanel({
                   label: 'Classification Confidence',
                   value:
                     typeof intelligence.classification_confidence === 'number'
-                      ? `${String(Math.round(intelligence.classification_confidence * 100))}% (${intelligence.data_provenance})`
+                      ? `${String(Math.round(intelligence.classification_confidence * 100))}% (${calibrationLabel} · ${intelligence.data_provenance})`
                       : (intelligence.confidence_unavailable_reason ??
                         'Unavailable (Not provided by model)'),
+                },
+                {
+                  label: 'Assessment Version & Integrity',
+                  value: intelligence.assessment_version
+                    ? `Assessment v${String(intelligence.assessment_version)} (Source grievance v${String(intelligence.source_grievance_version ?? detail.version)})`
+                    : 'Transient / No persisted assessment',
                 },
                 {
                   label: 'Assessed Timestamp (Local / UTC)',
@@ -289,8 +312,25 @@ export function AiCaseSummaryPanel({
                 ) : null}
               </div>
               <p className="whitespace-pre-wrap text-sm text-[var(--cipher-text-primary)]">
-                {intelligence.summary_text ?? 'No AI summary text provided.'}
+                {intelligence.summary_is_masked
+                  ? '[REDACTED — Sensitive clearance required]'
+                  : (intelligence.summary_text ?? 'No AI summary text provided.')}
               </p>
+              {intelligence.is_stale ? (
+                <p
+                  role="status"
+                  className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-warning)]/45 bg-[var(--cipher-warning-subtle)] px-2.5 py-1.5 text-xs text-[var(--cipher-warning)]"
+                >
+                  Stale Assessment Notice:{' '}
+                  {intelligence.stale_reason ??
+                    'Underlying grievance details changed since this AI assessment was produced.'}
+                </p>
+              ) : null}
+              {intelligence.schema_validation_note ? (
+                <p className="text-[11px] text-[var(--cipher-text-secondary)]">
+                  {intelligence.schema_validation_note}
+                </p>
+              ) : null}
 
               {intelligence.officer_review.review_status === 'CORRECTED' &&
               intelligence.officer_review.corrected_summary_text ? (
@@ -527,12 +567,49 @@ export function AiCaseSummaryPanel({
                       {validationError}
                     </p>
                   ) : null}
+                  {reviewError ? (
+                    <p role="alert" className="text-xs text-[var(--cipher-critical)]">
+                      {reviewError}
+                    </p>
+                  ) : null}
+                  {reviewFeedback ? (
+                    <p role="status" className="text-xs text-[var(--cipher-success)]">
+                      {reviewFeedback}
+                    </p>
+                  ) : null}
 
-                  <Button type="submit" variant="secondary" size="sm">
-                    Submit Review Decision
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    size="sm"
+                    disabled={isSubmittingReview}
+                  >
+                    {isSubmittingReview
+                      ? 'Submitting Review...'
+                      : 'Submit Review Decision'}
                   </Button>
                 </form>
               )}
+
+              {(intelligence.review_history?.length ?? 0) > 0 ? (
+                <div className="mt-3 border-t border-[var(--cipher-border)]/70 pt-2.5">
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--cipher-text-secondary)]">
+                    Recorded Review History (
+                    {String(intelligence.review_history?.length ?? 0)})
+                  </p>
+                  <ul className="space-y-1 text-xs text-[var(--cipher-text-secondary)]">
+                    {intelligence.review_history?.map((evt) => (
+                      <li key={evt.review_event_id}>
+                        <span className="font-semibold text-[var(--cipher-text-primary)]">
+                          {evt.updated_review_status}
+                        </span>{' '}
+                        (Assessment v{String(evt.assessment_version)}) by {evt.actor_name}{' '}
+                        · {evt.correction_reason}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           </div>
         )}

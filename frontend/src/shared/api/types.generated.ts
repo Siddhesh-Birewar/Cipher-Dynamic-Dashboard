@@ -140,6 +140,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/ai-intelligence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve active validated AI case summary and extractions (M04) */
+    get: operations['get_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/ai-intelligence/review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Record authorized officer AI review decision (ACCEPTED/CORRECTED/REJECTED) */
+    post: operations['review_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_review_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/dashboard-definition': {
     parameters: {
       query?: never;
@@ -200,6 +234,40 @@ export interface paths {
     };
     /** Retrieve point-in-time lifecycle observation history for a grievance */
     get: operations['get_grievance_lifecycle_api_v1_grievances__grievance_id__lifecycle_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/priority': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Perform authorized manual operational priority override with mandatory reason */
+    patch: operations['override_grievance_priority_api_v1_grievances__grievance_id__priority_patch'];
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/priority-assessment': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve operational priority/severity alongside advisory assessment (M06) */
+    get: operations['get_grievance_priority_assessment_api_v1_grievances__grievance_id__priority_assessment_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -346,6 +414,54 @@ export interface components {
       sensitive_clearance: boolean;
       /** Workspace Ids */
       workspace_ids: string[];
+    };
+    /**
+     * AffectedPopulationItem
+     * @description Population scope summary populated only when empirically known/reported.
+     */
+    AffectedPopulationItem: {
+      /** Estimated Count Note */
+      estimated_count_note?: string | null;
+      /** Scope Label */
+      scope_label: string;
+    };
+    /**
+     * AiReviewHistoryItem
+     * @description Immutable append-only history entry recording an officer AI review transition.
+     */
+    AiReviewHistoryItem: {
+      /** Actor Id */
+      actor_id: string;
+      /** Actor Name */
+      actor_name: string;
+      /** Actor Role */
+      actor_role: string;
+      /** Assessment Id */
+      assessment_id: string;
+      /** Assessment Version */
+      assessment_version: number;
+      /** Corrected Summary Text */
+      corrected_summary_text?: string | null;
+      /** Correction Reason */
+      correction_reason: string;
+      /**
+       * Previous Review Status
+       * @enum {string}
+       */
+      previous_review_status:
+        'NOT_ASSESSED' | 'REVIEW_PENDING' | 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
+      /** Review Event Id */
+      review_event_id: string;
+      /**
+       * Reviewed At
+       * Format: date-time
+       */
+      reviewed_at: string;
+      /**
+       * Updated Review Status
+       * @enum {string}
+       */
+      updated_review_status: 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
     };
     /** AllCondition */
     AllCondition: {
@@ -569,6 +685,126 @@ export interface components {
       stage_id: string;
     };
     /**
+     * CaseAiIntelligenceResponse
+     * @description Strict validated AI case summary & extraction representation (M04).
+     */
+    CaseAiIntelligenceResponse: {
+      /** Assessed At */
+      assessed_at?: string | null;
+      /** Assessment Id */
+      assessment_id?: string | null;
+      /**
+       * Assessment Version
+       * @default 0
+       */
+      assessment_version: number;
+      /**
+       * Availability Status
+       * @enum {string}
+       */
+      availability_status:
+        | 'AVAILABLE'
+        | 'UNAVAILABLE'
+        | 'NOT_ASSESSED'
+        | 'PROVIDER_ERROR'
+        | 'RESTRICTED_REDACTION';
+      /** Classification Confidence */
+      classification_confidence?: number | null;
+      /**
+       * Classification Confidence Calibration
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      classification_confidence_calibration:
+        'CALIBRATED' | 'UNCALIBRATED' | 'UNAVAILABLE';
+      /** Confidence Unavailable Reason */
+      confidence_unavailable_reason?: string | null;
+      /** Created At */
+      created_at?: string | null;
+      /**
+       * Data Provenance
+       * @default NONE
+       * @enum {string}
+       */
+      data_provenance: 'NONE' | 'DEMONSTRATION' | 'SYNTHETIC' | 'VERIFIED_REAL';
+      /** Extracted Entities */
+      extracted_entities?: components['schemas']['ExtractedEntityItem'][];
+      /** Extracted Events */
+      extracted_events?: components['schemas']['ExtractedEventItem'][];
+      /** Extracted Facts */
+      extracted_facts?: components['schemas']['ExtractedFactItem'][];
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Active
+       * @default true
+       */
+      is_active: boolean;
+      /**
+       * Is Demo
+       * @default true
+       */
+      is_demo: boolean;
+      /**
+       * Is Stale
+       * @default false
+       */
+      is_stale: boolean;
+      /** Missing Information */
+      missing_information?: components['schemas']['MissingInfoItem'][];
+      /** Model Version */
+      model_version?: string | null;
+      officer_review?: components['schemas']['OfficerReviewRecord'];
+      /** Provider Id */
+      provider_id?: string | null;
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /** Review History */
+      review_history?: components['schemas']['AiReviewHistoryItem'][];
+      /**
+       * Review Status
+       * @default NOT_ASSESSED
+       * @enum {string}
+       */
+      review_status:
+        'NOT_ASSESSED' | 'REVIEW_PENDING' | 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
+      /**
+       * Schema Validation Note
+       * @default Schema-validated structure only; AI outputs do not establish factual verification without explicit officer review.
+       */
+      schema_validation_note: string;
+      /**
+       * Source Grievance Version
+       * @default 1
+       */
+      source_grievance_version: number;
+      /** Source References */
+      source_references?: components['schemas']['SourceReferenceItem'][];
+      /** Stale Reason */
+      stale_reason?: string | null;
+      /** Suggested Category Id */
+      suggested_category_id?: string | null;
+      /** Suggested Domain Id */
+      suggested_domain_id?: string | null;
+      /**
+       * Summary Has Sensitive Pii
+       * @default false
+       */
+      summary_has_sensitive_pii: boolean;
+      /**
+       * Summary Is Masked
+       * @default false
+       */
+      summary_is_masked: boolean;
+      /** Summary Text */
+      summary_text?: string | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+    };
+    /**
      * CaseDashboardDefinitionResponse
      * @description Authorized metadata definition resolved for a specific grievance & caller.
      */
@@ -697,6 +933,105 @@ export interface components {
       voice_transcript_language?: string | null;
       /** Voice Transcript Text */
       voice_transcript_text?: string | null;
+    };
+    /**
+     * CasePriorityAssessmentResponse
+     * @description Priority & severity assessment keeping operational state separate from advisory.
+     */
+    CasePriorityAssessmentResponse: {
+      affected_population?: components['schemas']['AffectedPopulationItem'] | null;
+      /** Assessed At */
+      assessed_at?: string | null;
+      /** Assessment Explanation */
+      assessment_explanation?: string | null;
+      /** Assessment Id */
+      assessment_id?: string | null;
+      /** Assessment Source */
+      assessment_source?: string | null;
+      /**
+       * Assessment Version
+       * @default 0
+       */
+      assessment_version: number;
+      /**
+       * Availability Status
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      availability_status:
+        | 'AVAILABLE'
+        | 'UNAVAILABLE'
+        | 'NOT_ASSESSED'
+        | 'PROVIDER_ERROR'
+        | 'RESTRICTED_REDACTION';
+      /** Created At */
+      created_at?: string | null;
+      /**
+       * Current Priority
+       * @enum {string}
+       */
+      current_priority: 'P1' | 'P2' | 'P3' | 'P4';
+      /**
+       * Current Severity
+       * @enum {string}
+       */
+      current_severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN';
+      /**
+       * Data Provenance
+       * @default NONE
+       * @enum {string}
+       */
+      data_provenance: 'NONE' | 'DEMONSTRATION' | 'SYNTHETIC' | 'VERIFIED_REAL';
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Active
+       * @default true
+       */
+      is_active: boolean;
+      /**
+       * Is Demo
+       * @default true
+       */
+      is_demo: boolean;
+      /** Is Emergency */
+      is_emergency: boolean;
+      /**
+       * Is Stale
+       * @default false
+       */
+      is_stale: boolean;
+      latest_override?: components['schemas']['PriorityOverrideRecord'] | null;
+      /** Override History */
+      override_history?: components['schemas']['PriorityOverrideRecord'][];
+      /** Policy Or Model Version */
+      policy_or_model_version?: string | null;
+      /** Recommended Priority */
+      recommended_priority?: ('P1' | 'P2' | 'P3' | 'P4') | null;
+      /** Recommended Severity */
+      recommended_severity?: ('CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN') | null;
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /**
+       * Review Status
+       * @default NOT_ASSESSED
+       * @enum {string}
+       */
+      review_status:
+        'NOT_ASSESSED' | 'REVIEW_PENDING' | 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
+      /**
+       * Source Grievance Version
+       * @default 1
+       */
+      source_grievance_version: number;
+      /** Stale Reason */
+      stale_reason?: string | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      urgency_assessment?: components['schemas']['UrgencyAssessmentItem'] | null;
     };
     /**
      * CaseTimelineEvent
@@ -895,6 +1230,90 @@ export interface components {
        * @enum {string}
        */
       op: 'exists';
+    };
+    /**
+     * ExtractedEntityItem
+     * @description Typed entity mentioned in intake records with explicit masking state.
+     */
+    ExtractedEntityItem: {
+      /**
+       * Claim Type
+       * @default AI_SUGGESTED
+       * @enum {string}
+       */
+      claim_type: 'CITIZEN_REPORTED' | 'AI_SUGGESTED' | 'OFFICER_VERIFIED';
+      /** Display Value */
+      display_value: string;
+      /** Entity Id */
+      entity_id: string;
+      /**
+       * Entity Type
+       * @enum {string}
+       */
+      entity_type:
+        | 'PERSON_REF'
+        | 'ORGANIZATION'
+        | 'PAYMENT_INSTRUMENT'
+        | 'PLATFORM_HANDLE'
+        | 'LOCATION_REF'
+        | 'IDENTIFIER'
+        | 'OTHER';
+      /**
+       * Is Masked
+       * @default false
+       */
+      is_masked: boolean;
+      /**
+       * Is Sensitive Pii
+       * @default false
+       */
+      is_sensitive_pii: boolean;
+      source_reference?: components['schemas']['SourceReferenceItem'] | null;
+    };
+    /**
+     * ExtractedEventItem
+     * @description Typed timeline event extracted from citizen report (separate from official log).
+     */
+    ExtractedEventItem: {
+      /**
+       * Claim Type
+       * @default CITIZEN_REPORTED
+       * @enum {string}
+       */
+      claim_type: 'CITIZEN_REPORTED' | 'AI_SUGGESTED' | 'OFFICER_VERIFIED';
+      /** Event Id */
+      event_id: string;
+      /** Event Label */
+      event_label: string;
+      /** Reported Time Note */
+      reported_time_note?: string | null;
+      source_reference?: components['schemas']['SourceReferenceItem'] | null;
+    };
+    /**
+     * ExtractedFactItem
+     * @description Typed fact extracted from untrusted intake text with reported/verified attribution.
+     */
+    ExtractedFactItem: {
+      /**
+       * Claim Type
+       * @enum {string}
+       */
+      claim_type: 'CITIZEN_REPORTED' | 'AI_SUGGESTED' | 'OFFICER_VERIFIED';
+      /** Fact Id */
+      fact_id: string;
+      /**
+       * Is Masked
+       * @default false
+       */
+      is_masked: boolean;
+      /**
+       * Is Sensitive Pii
+       * @default false
+       */
+      is_sensitive_pii: boolean;
+      source_reference?: components['schemas']['SourceReferenceItem'] | null;
+      /** Statement */
+      statement: string;
     };
     /** FieldValidationRule */
     FieldValidationRule: {
@@ -1305,6 +1724,24 @@ export interface components {
       /** Message */
       message: string;
     };
+    /**
+     * MissingInfoItem
+     * @description Identified intake or investigation gap requiring human follow-up.
+     */
+    MissingInfoItem: {
+      /** Gap Id */
+      gap_id: string;
+      /**
+       * Importance
+       * @default MEDIUM
+       * @enum {string}
+       */
+      importance: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+      /** Missing Item */
+      missing_item: string;
+      /** Policy Basis */
+      policy_basis?: string | null;
+    };
     /** NeqCondition */
     NeqCondition: {
       /** Field */
@@ -1333,6 +1770,75 @@ export interface components {
         | components['schemas']['AllCondition']
         | components['schemas']['AnyCondition']
         | components['schemas']['NotCondition'];
+    };
+    /**
+     * OfficerAiReviewResponse
+     * @description Composite response after recording an authorized officer AI review.
+     */
+    OfficerAiReviewResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      intelligence: components['schemas']['CaseAiIntelligenceResponse'];
+      review_event: components['schemas']['AiReviewHistoryItem'];
+      timeline_event: components['schemas']['CaseTimelineEvent'];
+    };
+    /**
+     * OfficerReviewRecord
+     * @description Audit-safe officer review/correction record separate from raw AI output.
+     */
+    OfficerReviewRecord: {
+      /** Assessment Id */
+      assessment_id?: string | null;
+      /**
+       * Assessment Version
+       * @default 0
+       */
+      assessment_version: number;
+      /** Corrected Summary Text */
+      corrected_summary_text?: string | null;
+      /** Correction Reason */
+      correction_reason?: string | null;
+      /** Previous Summary Reference */
+      previous_summary_reference?: string | null;
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /**
+       * Review Status
+       * @default NOT_ASSESSED
+       * @enum {string}
+       */
+      review_status:
+        'NOT_ASSESSED' | 'REVIEW_PENDING' | 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
+      /** Reviewed At */
+      reviewed_at?: string | null;
+      /** Reviewer Actor Id */
+      reviewer_actor_id?: string | null;
+      /** Reviewer Name */
+      reviewer_name?: string | null;
+    };
+    /**
+     * OfficerReviewRequest
+     * @description Validated human officer decision on an AI intelligence assessment.
+     */
+    OfficerReviewRequest: {
+      /** Assessment Id */
+      assessment_id?: string | null;
+      /** Corrected Summary Text */
+      corrected_summary_text?: string | null;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
+      /** Expected Assessment Version */
+      expected_assessment_version?: number | null;
+      /** Expected Version */
+      expected_version: number;
+      /** Reason */
+      reason: string;
     };
     /**
      * OverviewCountItem
@@ -1398,6 +1904,68 @@ export interface components {
        * @enum {string}
        */
       status: 'UNAVAILABLE' | 'DISABLED_BY_FEATURE_FLAG';
+    };
+    /**
+     * PriorityOverrideRecord
+     * @description Recorded human priority override distinct from advisory recommendations.
+     */
+    PriorityOverrideRecord: {
+      /** Actor Id */
+      actor_id: string;
+      /** Actor Name */
+      actor_name?: string | null;
+      /** Actor Role */
+      actor_role?: string | null;
+      /** Assessment Id */
+      assessment_id?: string | null;
+      /**
+       * Overridden At
+       * Format: date-time
+       */
+      overridden_at: string;
+      /** Override Id */
+      override_id?: string | null;
+      /**
+       * Previous Priority
+       * @enum {string}
+       */
+      previous_priority: 'P1' | 'P2' | 'P3' | 'P4';
+      /** Reason */
+      reason: string;
+      /** Record Version */
+      record_version: number;
+      /**
+       * Updated Priority
+       * @enum {string}
+       */
+      updated_priority: 'P1' | 'P2' | 'P3' | 'P4';
+    };
+    /**
+     * PriorityOverrideRequest
+     * @description Authorized manual priority override request with mandatory rationale.
+     */
+    PriorityOverrideRequest: {
+      /** Expected Version */
+      expected_version: number;
+      /**
+       * New Priority
+       * @enum {string}
+       */
+      new_priority: 'P1' | 'P2' | 'P3' | 'P4';
+      /** Reason */
+      reason: string;
+    };
+    /**
+     * PriorityOverrideResponse
+     * @description Atomic manual priority override response synchronized across dashboard and queue.
+     */
+    PriorityOverrideResponse: {
+      assessment: components['schemas']['CasePriorityAssessmentResponse'];
+      /** Audit Event Id */
+      audit_event_id: string;
+      grievance: components['schemas']['GrievanceDetail'];
+      override_record: components['schemas']['PriorityOverrideRecord'];
+      timeline_event: components['schemas']['CaseTimelineEvent'];
     };
     /**
      * ReadinessResponse
@@ -1473,6 +2041,28 @@ export interface components {
       uncertainty_info?: string | null;
     };
     /**
+     * SourceReferenceItem
+     * @description Reference linking an extracted item back to authorized intake or evidence source.
+     */
+    SourceReferenceItem: {
+      /** Excerpt Label */
+      excerpt_label: string;
+      /** Referenced Grievance Id */
+      referenced_grievance_id?: string | null;
+      /**
+       * Requires Sensitive Clearance
+       * @default false
+       */
+      requires_sensitive_clearance: boolean;
+      /** Source Id */
+      source_id: string;
+      /**
+       * Source Kind
+       * @enum {string}
+       */
+      source_kind: 'INTAKE_NARRATIVE' | 'TRANSLATION' | 'TRANSCRIPT' | 'EVIDENCE_REF';
+    };
+    /**
      * SystemInfoResponse
      * @description Public-safe system foundation metadata (zero secrets, paths, or DSNs).
      */
@@ -1502,6 +2092,21 @@ export interface components {
       widget_count: number;
       /** Workspace Config Count */
       workspace_config_count: number;
+    };
+    /**
+     * UrgencyAssessmentItem
+     * @description Advisory urgency signal returned strictly from documented policy or provider.
+     */
+    UrgencyAssessmentItem: {
+      /** Basis */
+      basis: string;
+      /**
+       * Level
+       * @enum {string}
+       */
+      level: 'IMMEDIATE' | 'HIGH' | 'MODERATE' | 'STANDARD';
+      /** Summary */
+      summary: string;
     };
     /**
      * WorkspaceDashboardDefinitionResponse
@@ -1891,6 +2496,90 @@ export interface operations {
       };
     };
   };
+  get_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseAiIntelligenceResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  review_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_review_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OfficerReviewRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OfficerAiReviewResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
   get_case_dashboard_definition_api_v1_grievances__grievance_id__dashboard_definition_get: {
     parameters: {
       query?: never;
@@ -2033,6 +2722,90 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['GrievanceLifecycleResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  override_grievance_priority_api_v1_grievances__grievance_id__priority_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PriorityOverrideRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PriorityOverrideResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_priority_assessment_api_v1_grievances__grievance_id__priority_assessment_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CasePriorityAssessmentResponse'];
         };
       };
       /** @description Validation Error */

@@ -22,6 +22,10 @@ export const cipherQueryKeys = {
     ['grievances', 'detail', grievanceId] as const,
   grievanceIntake: (grievanceId: string) =>
     ['grievances', 'intake', grievanceId] as const,
+  grievanceAiIntelligence: (grievanceId: string) =>
+    ['grievances', 'ai-intelligence', grievanceId] as const,
+  grievancePriorityAssessment: (grievanceId: string) =>
+    ['grievances', 'priority-assessment', grievanceId] as const,
   caseDashboardDefinition: (grievanceId: string) =>
     ['grievances', 'dashboard-definition', grievanceId] as const,
   grievanceTimeline: (grievanceId: string) =>

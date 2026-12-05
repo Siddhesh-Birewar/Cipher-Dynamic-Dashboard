@@ -94,6 +94,119 @@
         "title": "AdministratorIdentity",
         "type": "object"
       },
+      "AffectedPopulationItem": {
+        "additionalProperties": false,
+        "description": "Population scope summary populated only when empirically known/reported.",
+        "properties": {
+          "estimated_count_note": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Count Note"
+          },
+          "scope_label": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Scope Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope_label"
+        ],
+        "title": "AffectedPopulationItem",
+        "type": "object"
+      },
+      "AiReviewHistoryItem": {
+        "additionalProperties": false,
+        "description": "Immutable append-only history entry recording an officer AI review transition.",
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "actor_role": {
+            "title": "Actor Role",
+            "type": "string"
+          },
+          "assessment_id": {
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "assessment_version": {
+            "title": "Assessment Version",
+            "type": "integer"
+          },
+          "corrected_summary_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected Summary Text"
+          },
+          "correction_reason": {
+            "title": "Correction Reason",
+            "type": "string"
+          },
+          "previous_review_status": {
+            "enum": [
+              "NOT_ASSESSED",
+              "REVIEW_PENDING",
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Previous Review Status",
+            "type": "string"
+          },
+          "review_event_id": {
+            "title": "Review Event Id",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "updated_review_status": {
+            "enum": [
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Updated Review Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review_event_id",
+          "assessment_id",
+          "assessment_version",
+          "actor_id",
+          "actor_name",
+          "actor_role",
+          "previous_review_status",
+          "updated_review_status",
+          "correction_reason",
+          "reviewed_at"
+        ],
+        "title": "AiReviewHistoryItem",
+        "type": "object"
+      },
       "AllCondition": {
         "additionalProperties": false,
         "properties": {
@@ -634,6 +747,294 @@
         "title": "AuthorizedWorkflowStage",
         "type": "object"
       },
+      "CaseAiIntelligenceResponse": {
+        "additionalProperties": false,
+        "description": "Strict validated AI case summary & extraction representation (M04).",
+        "properties": {
+          "assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessed At"
+          },
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "assessment_version": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Assessment Version",
+            "type": "integer"
+          },
+          "availability_status": {
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "NOT_ASSESSED",
+              "PROVIDER_ERROR",
+              "RESTRICTED_REDACTION"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "classification_confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification Confidence"
+          },
+          "classification_confidence_calibration": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "CALIBRATED",
+              "UNCALIBRATED",
+              "UNAVAILABLE"
+            ],
+            "title": "Classification Confidence Calibration",
+            "type": "string"
+          },
+          "confidence_unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence Unavailable Reason"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "data_provenance": {
+            "default": "NONE",
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "extracted_entities": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedEntityItem"
+            },
+            "title": "Extracted Entities",
+            "type": "array"
+          },
+          "extracted_events": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedEventItem"
+            },
+            "title": "Extracted Events",
+            "type": "array"
+          },
+          "extracted_facts": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedFactItem"
+            },
+            "title": "Extracted Facts",
+            "type": "array"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "is_stale": {
+            "default": false,
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "missing_information": {
+            "items": {
+              "$ref": "#/components/schemas/MissingInfoItem"
+            },
+            "title": "Missing Information",
+            "type": "array"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "officer_review": {
+            "$ref": "#/components/schemas/OfficerReviewRecord"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "review_history": {
+            "items": {
+              "$ref": "#/components/schemas/AiReviewHistoryItem"
+            },
+            "title": "Review History",
+            "type": "array"
+          },
+          "review_status": {
+            "default": "NOT_ASSESSED",
+            "enum": [
+              "NOT_ASSESSED",
+              "REVIEW_PENDING",
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "schema_validation_note": {
+            "default": "Schema-validated structure only; AI outputs do not establish factual verification without explicit officer review.",
+            "title": "Schema Validation Note",
+            "type": "string"
+          },
+          "source_grievance_version": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Source Grievance Version",
+            "type": "integer"
+          },
+          "source_references": {
+            "items": {
+              "$ref": "#/components/schemas/SourceReferenceItem"
+            },
+            "title": "Source References",
+            "type": "array"
+          },
+          "stale_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale Reason"
+          },
+          "suggested_category_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Category Id"
+          },
+          "suggested_domain_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Domain Id"
+          },
+          "summary_has_sensitive_pii": {
+            "default": false,
+            "title": "Summary Has Sensitive Pii",
+            "type": "boolean"
+          },
+          "summary_is_masked": {
+            "default": false,
+            "title": "Summary Is Masked",
+            "type": "boolean"
+          },
+          "summary_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary Text"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "availability_status"
+        ],
+        "title": "CaseAiIntelligenceResponse",
+        "type": "object"
+      },
       "CaseDashboardDefinitionResponse": {
         "description": "Authorized metadata definition resolved for a specific grievance & caller.",
         "properties": {
@@ -1009,6 +1410,278 @@
           "submitted_at"
         ],
         "title": "CaseIntakeResponse",
+        "type": "object"
+      },
+      "CasePriorityAssessmentResponse": {
+        "additionalProperties": false,
+        "description": "Priority & severity assessment keeping operational state separate from advisory.",
+        "properties": {
+          "affected_population": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AffectedPopulationItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessed At"
+          },
+          "assessment_explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Explanation"
+          },
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "assessment_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Source"
+          },
+          "assessment_version": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Assessment Version",
+            "type": "integer"
+          },
+          "availability_status": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "NOT_ASSESSED",
+              "PROVIDER_ERROR",
+              "RESTRICTED_REDACTION"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "current_priority": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "title": "Current Priority",
+            "type": "string"
+          },
+          "current_severity": {
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "UNKNOWN"
+            ],
+            "title": "Current Severity",
+            "type": "string"
+          },
+          "data_provenance": {
+            "default": "NONE",
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "is_emergency": {
+            "title": "Is Emergency",
+            "type": "boolean"
+          },
+          "is_stale": {
+            "default": false,
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "latest_override": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriorityOverrideRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "override_history": {
+            "items": {
+              "$ref": "#/components/schemas/PriorityOverrideRecord"
+            },
+            "title": "Override History",
+            "type": "array"
+          },
+          "policy_or_model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Or Model Version"
+          },
+          "recommended_priority": {
+            "anyOf": [
+              {
+                "enum": [
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Priority"
+          },
+          "recommended_severity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNKNOWN"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Severity"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "review_status": {
+            "default": "NOT_ASSESSED",
+            "enum": [
+              "NOT_ASSESSED",
+              "REVIEW_PENDING",
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "source_grievance_version": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Source Grievance Version",
+            "type": "integer"
+          },
+          "stale_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale Reason"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "urgency_assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UrgencyAssessmentItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "grievance_id",
+          "current_priority",
+          "current_severity",
+          "is_emergency"
+        ],
+        "title": "CasePriorityAssessmentResponse",
         "type": "object"
       },
       "CaseTimelineEvent": {
@@ -1447,6 +2120,184 @@
           "field"
         ],
         "title": "ExistsCondition",
+        "type": "object"
+      },
+      "ExtractedEntityItem": {
+        "additionalProperties": false,
+        "description": "Typed entity mentioned in intake records with explicit masking state.",
+        "properties": {
+          "claim_type": {
+            "default": "AI_SUGGESTED",
+            "enum": [
+              "CITIZEN_REPORTED",
+              "AI_SUGGESTED",
+              "OFFICER_VERIFIED"
+            ],
+            "title": "Claim Type",
+            "type": "string"
+          },
+          "display_value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Display Value",
+            "type": "string"
+          },
+          "entity_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_type": {
+            "enum": [
+              "PERSON_REF",
+              "ORGANIZATION",
+              "PAYMENT_INSTRUMENT",
+              "PLATFORM_HANDLE",
+              "LOCATION_REF",
+              "IDENTIFIER",
+              "OTHER"
+            ],
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "is_masked": {
+            "default": false,
+            "title": "Is Masked",
+            "type": "boolean"
+          },
+          "is_sensitive_pii": {
+            "default": false,
+            "title": "Is Sensitive Pii",
+            "type": "boolean"
+          },
+          "source_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceReferenceItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entity_id",
+          "entity_type",
+          "display_value"
+        ],
+        "title": "ExtractedEntityItem",
+        "type": "object"
+      },
+      "ExtractedEventItem": {
+        "additionalProperties": false,
+        "description": "Typed timeline event extracted from citizen report (separate from official log).",
+        "properties": {
+          "claim_type": {
+            "default": "CITIZEN_REPORTED",
+            "enum": [
+              "CITIZEN_REPORTED",
+              "AI_SUGGESTED",
+              "OFFICER_VERIFIED"
+            ],
+            "title": "Claim Type",
+            "type": "string"
+          },
+          "event_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_label": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Event Label",
+            "type": "string"
+          },
+          "reported_time_note": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Time Note"
+          },
+          "source_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceReferenceItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "event_id",
+          "event_label"
+        ],
+        "title": "ExtractedEventItem",
+        "type": "object"
+      },
+      "ExtractedFactItem": {
+        "additionalProperties": false,
+        "description": "Typed fact extracted from untrusted intake text with reported/verified attribution.",
+        "properties": {
+          "claim_type": {
+            "enum": [
+              "CITIZEN_REPORTED",
+              "AI_SUGGESTED",
+              "OFFICER_VERIFIED"
+            ],
+            "title": "Claim Type",
+            "type": "string"
+          },
+          "fact_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Fact Id",
+            "type": "string"
+          },
+          "is_masked": {
+            "default": false,
+            "title": "Is Masked",
+            "type": "boolean"
+          },
+          "is_sensitive_pii": {
+            "default": false,
+            "title": "Is Sensitive Pii",
+            "type": "boolean"
+          },
+          "source_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceReferenceItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "statement": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fact_id",
+          "statement",
+          "claim_type"
+        ],
+        "title": "ExtractedFactItem",
         "type": "object"
       },
       "FieldValidationRule": {
@@ -2358,6 +3209,53 @@
         "title": "LogoutResponse",
         "type": "object"
       },
+      "MissingInfoItem": {
+        "additionalProperties": false,
+        "description": "Identified intake or investigation gap requiring human follow-up.",
+        "properties": {
+          "gap_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Gap Id",
+            "type": "string"
+          },
+          "importance": {
+            "default": "MEDIUM",
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "title": "Importance",
+            "type": "string"
+          },
+          "missing_item": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Missing Item",
+            "type": "string"
+          },
+          "policy_basis": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Basis"
+          }
+        },
+        "required": [
+          "gap_id",
+          "missing_item"
+        ],
+        "title": "MissingInfoItem",
+        "type": "object"
+      },
       "NeqCondition": {
         "additionalProperties": false,
         "properties": {
@@ -2451,6 +3349,210 @@
           "rule"
         ],
         "title": "NotCondition",
+        "type": "object"
+      },
+      "OfficerAiReviewResponse": {
+        "additionalProperties": false,
+        "description": "Composite response after recording an authorized officer AI review.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "intelligence": {
+            "$ref": "#/components/schemas/CaseAiIntelligenceResponse"
+          },
+          "review_event": {
+            "$ref": "#/components/schemas/AiReviewHistoryItem"
+          },
+          "timeline_event": {
+            "$ref": "#/components/schemas/CaseTimelineEvent"
+          }
+        },
+        "required": [
+          "intelligence",
+          "review_event",
+          "timeline_event",
+          "audit_event_id"
+        ],
+        "title": "OfficerAiReviewResponse",
+        "type": "object"
+      },
+      "OfficerReviewRecord": {
+        "additionalProperties": false,
+        "description": "Audit-safe officer review/correction record separate from raw AI output.",
+        "properties": {
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "assessment_version": {
+            "default": 0,
+            "title": "Assessment Version",
+            "type": "integer"
+          },
+          "corrected_summary_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected Summary Text"
+          },
+          "correction_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Reason"
+          },
+          "previous_summary_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Summary Reference"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "review_status": {
+            "default": "NOT_ASSESSED",
+            "enum": [
+              "NOT_ASSESSED",
+              "REVIEW_PENDING",
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewer_actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Actor Id"
+          },
+          "reviewer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Name"
+          }
+        },
+        "title": "OfficerReviewRecord",
+        "type": "object"
+      },
+      "OfficerReviewRequest": {
+        "additionalProperties": false,
+        "description": "Validated human officer decision on an AI intelligence assessment.",
+        "properties": {
+          "assessment_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "corrected_summary_text": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected Summary Text"
+          },
+          "decision": {
+            "enum": [
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "expected_assessment_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Assessment Version"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "reason",
+          "expected_version"
+        ],
+        "title": "OfficerReviewRequest",
         "type": "object"
       },
       "OverviewCountItem": {
@@ -2579,6 +3681,168 @@
           "reason"
         ],
         "title": "PredictionStatusModel",
+        "type": "object"
+      },
+      "PriorityOverrideRecord": {
+        "additionalProperties": false,
+        "description": "Recorded human priority override distinct from advisory recommendations.",
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name"
+          },
+          "actor_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Role"
+          },
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "overridden_at": {
+            "format": "date-time",
+            "title": "Overridden At",
+            "type": "string"
+          },
+          "override_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Id"
+          },
+          "previous_priority": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "title": "Previous Priority",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "record_version": {
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "updated_priority": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "title": "Updated Priority",
+            "type": "string"
+          }
+        },
+        "required": [
+          "previous_priority",
+          "updated_priority",
+          "actor_id",
+          "reason",
+          "overridden_at",
+          "record_version"
+        ],
+        "title": "PriorityOverrideRecord",
+        "type": "object"
+      },
+      "PriorityOverrideRequest": {
+        "additionalProperties": false,
+        "description": "Authorized manual priority override request with mandatory rationale.",
+        "properties": {
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "new_priority": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "title": "New Priority",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "new_priority",
+          "reason",
+          "expected_version"
+        ],
+        "title": "PriorityOverrideRequest",
+        "type": "object"
+      },
+      "PriorityOverrideResponse": {
+        "additionalProperties": false,
+        "description": "Atomic manual priority override response synchronized across dashboard and queue.",
+        "properties": {
+          "assessment": {
+            "$ref": "#/components/schemas/CasePriorityAssessmentResponse"
+          },
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "grievance": {
+            "$ref": "#/components/schemas/GrievanceDetail"
+          },
+          "override_record": {
+            "$ref": "#/components/schemas/PriorityOverrideRecord"
+          },
+          "timeline_event": {
+            "$ref": "#/components/schemas/CaseTimelineEvent"
+          }
+        },
+        "required": [
+          "grievance",
+          "assessment",
+          "override_record",
+          "timeline_event",
+          "audit_event_id"
+        ],
+        "title": "PriorityOverrideResponse",
         "type": "object"
       },
       "ReadinessResponse": {
@@ -2729,6 +3993,58 @@
         "title": "ResolutionPredictionContract",
         "type": "object"
       },
+      "SourceReferenceItem": {
+        "additionalProperties": false,
+        "description": "Reference linking an extracted item back to authorized intake or evidence source.",
+        "properties": {
+          "excerpt_label": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Excerpt Label",
+            "type": "string"
+          },
+          "referenced_grievance_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenced Grievance Id"
+          },
+          "requires_sensitive_clearance": {
+            "default": false,
+            "title": "Requires Sensitive Clearance",
+            "type": "boolean"
+          },
+          "source_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "INTAKE_NARRATIVE",
+              "TRANSLATION",
+              "TRANSCRIPT",
+              "EVIDENCE_REF"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_kind",
+          "source_id",
+          "excerpt_label"
+        ],
+        "title": "SourceReferenceItem",
+        "type": "object"
+      },
       "SystemInfoResponse": {
         "description": "Public-safe system foundation metadata (zero secrets, paths, or DSNs).",
         "properties": {
@@ -2796,6 +4112,41 @@
           "timestamp"
         ],
         "title": "SystemInfoResponse",
+        "type": "object"
+      },
+      "UrgencyAssessmentItem": {
+        "additionalProperties": false,
+        "description": "Advisory urgency signal returned strictly from documented policy or provider.",
+        "properties": {
+          "basis": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Basis",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "IMMEDIATE",
+              "HIGH",
+              "MODERATE",
+              "STANDARD"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "summary",
+          "basis"
+        ],
+        "title": "UrgencyAssessmentItem",
         "type": "object"
       },
       "WorkspaceDashboardDefinitionResponse": {
@@ -3417,6 +4768,120 @@
         ]
       }
     },
+    "/api/v1/grievances/{grievance_id}/ai-intelligence": {
+      "get": {
+        "operationId": "get_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAiIntelligenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve active validated AI case summary and extractions (M04)",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/ai-intelligence/review": {
+      "post": {
+        "operationId": "review_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficerReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficerAiReviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Record authorized officer AI review decision (ACCEPTED/CORRECTED/REJECTED)",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
     "/api/v1/grievances/{grievance_id}/dashboard-definition": {
       "get": {
         "operationId": "get_case_dashboard_definition_api_v1_grievances__grievance_id__dashboard_definition_get",
@@ -3630,6 +5095,120 @@
           }
         },
         "summary": "Retrieve point-in-time lifecycle observation history for a grievance",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/priority": {
+      "patch": {
+        "operationId": "override_grievance_priority_api_v1_grievances__grievance_id__priority_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriorityOverrideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriorityOverrideResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Perform authorized manual operational priority override with mandatory reason",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/priority-assessment": {
+      "get": {
+        "operationId": "get_grievance_priority_assessment_api_v1_grievances__grievance_id__priority_assessment_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasePriorityAssessmentResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve operational priority/severity alongside advisory assessment (M06)",
         "tags": [
           "Shared Grievances"
         ]

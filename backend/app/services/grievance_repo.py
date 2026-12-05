@@ -1,9 +1,17 @@
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
+from app.core.audit import AuditEventRecord
 from app.schemas.auth import AdministratorIdentity
+from app.schemas.case_intelligence import (
+    AiReviewHistoryItem,
+    CaseAiIntelligenceResponse,
+    CasePriorityAssessmentResponse,
+    OfficerReviewRecord,
+    PriorityOverrideRecord,
+)
 from app.schemas.config_engine import GrievanceLifecycleEventRecord
 from app.schemas.grievance import (
     CaseTimelineEvent,
@@ -146,6 +154,66 @@ class GrievanceRepository(Protocol):
         event: CaseTimelineEvent,
         expected_version: int | None = None,
     ) -> StoredGrievance: ...
+
+    def get_active_ai_intelligence(
+        self, grievance_id: str
+    ) -> CaseAiIntelligenceResponse | None: ...
+
+    def list_ai_intelligence_versions(
+        self, grievance_id: str
+    ) -> list[CaseAiIntelligenceResponse]: ...
+
+    def create_ai_intelligence_version(
+        self,
+        *,
+        grievance_id: str,
+        assessment: CaseAiIntelligenceResponse,
+        source_grievance_version: int,
+        created_at: datetime | None = None,
+    ) -> CaseAiIntelligenceResponse: ...
+
+    def record_ai_review(
+        self,
+        *,
+        grievance_id: str,
+        assessment_id: str,
+        expected_assessment_version: int,
+        expected_review_version: int,
+        decision: Literal["ACCEPTED", "CORRECTED", "REJECTED"],
+        reason: str,
+        corrected_summary_text: str | None,
+        actor: AdministratorIdentity,
+        reviewed_at: datetime,
+        timeline_event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> tuple[CaseAiIntelligenceResponse, AiReviewHistoryItem]: ...
+
+    def get_active_priority_assessment(
+        self, grievance_id: str
+    ) -> tuple[CasePriorityAssessmentResponse | None, list[PriorityOverrideRecord]]: ...
+
+    def create_priority_assessment_version(
+        self,
+        *,
+        grievance_id: str,
+        assessment: CasePriorityAssessmentResponse,
+        source_grievance_version: int,
+        created_at: datetime | None = None,
+    ) -> CasePriorityAssessmentResponse: ...
+
+    def override_priority(
+        self,
+        *,
+        grievance_id: str,
+        new_priority: PriorityLiteral,
+        reason: str,
+        actor: AdministratorIdentity,
+        overridden_at: datetime,
+        event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+        expected_version: int,
+        assessment_id: str | None = None,
+    ) -> tuple[StoredGrievance, PriorityOverrideRecord]: ...
 
 
 def _build_seed_grievances() -> list[StoredGrievance]:
@@ -1143,6 +1211,15 @@ def _build_seed_intake_records() -> dict[str, StoredIntakeRecord]:
     return {item.grievance_id: item for item in records}
 
 
+def _format_stale_reason(
+    grievance_version: int, assessment_version: int, source_version: int
+) -> str:
+    return (
+        f"Grievance updated to v{grievance_version} after assessment "
+        f"v{assessment_version} (source v{source_version})."
+    )
+
+
 class InMemoryMockGrievanceRepository:
     """Deterministic mock repository backing isolated tests and offline development."""
 
@@ -1151,6 +1228,9 @@ class InMemoryMockGrievanceRepository:
             item.grievance_id: item for item in _build_seed_grievances()
         }
         self._intake_records: dict[str, StoredIntakeRecord] = _build_seed_intake_records()
+        self._ai_assessments: dict[str, list[CaseAiIntelligenceResponse]] = {}
+        self._priority_assessments: dict[str, list[CasePriorityAssessmentResponse]] = {}
+        self._priority_overrides: dict[str, list[PriorityOverrideRecord]] = {}
 
     def list_all(self) -> list[StoredGrievance]:
         return list(self._items.values())
@@ -1221,6 +1301,34 @@ class InMemoryMockGrievanceRepository:
             return []
         return sorted(item.lifecycle_events, key=lambda evt: evt.occurred_at)
 
+    def _mark_active_assessments_stale(self, grievance_id: str, new_version: int) -> None:
+        ai_versions = self._ai_assessments.get(grievance_id, [])
+        for idx, rec in enumerate(ai_versions):
+            if rec.is_active and rec.source_grievance_version < new_version:
+                ai_versions[idx] = rec.model_copy(
+                    update={
+                        "is_stale": True,
+                        "stale_reason": _format_stale_reason(
+                            new_version,
+                            rec.assessment_version,
+                            rec.source_grievance_version,
+                        ),
+                    }
+                )
+        prio_versions = self._priority_assessments.get(grievance_id, [])
+        for idx, rec in enumerate(prio_versions):
+            if rec.is_active and rec.source_grievance_version < new_version:
+                prio_versions[idx] = rec.model_copy(
+                    update={
+                        "is_stale": True,
+                        "stale_reason": _format_stale_reason(
+                            new_version,
+                            rec.assessment_version,
+                            rec.source_grievance_version,
+                        ),
+                    }
+                )
+
     def update_status(
         self,
         *,
@@ -1248,6 +1356,7 @@ class InMemoryMockGrievanceRepository:
         item.timeline.append(event)
         if lifecycle_event is not None:
             item.lifecycle_events.append(lifecycle_event)
+        self._mark_active_assessments_stale(grievance_id, item.version)
         return item
 
     def update_dynamic_fields(
@@ -1268,7 +1377,261 @@ class InMemoryMockGrievanceRepository:
         item.updated_at = updated_at
         item.version += 1
         item.timeline.append(event)
+        self._mark_active_assessments_stale(grievance_id, item.version)
         return item
+
+    def get_active_ai_intelligence(
+        self, grievance_id: str
+    ) -> CaseAiIntelligenceResponse | None:
+        item = self._items.get(grievance_id)
+        versions = self._ai_assessments.get(grievance_id, [])
+        active = next((rec for rec in versions if rec.is_active), None)
+        if active is None or item is None:
+            return None
+        stale = active.is_stale or active.source_grievance_version < item.version
+        return active.model_copy(
+            update={
+                "is_stale": stale,
+                "stale_reason": (
+                    _format_stale_reason(
+                        item.version,
+                        active.assessment_version,
+                        active.source_grievance_version,
+                    )
+                    if stale
+                    else None
+                ),
+            }
+        )
+
+    def list_ai_intelligence_versions(
+        self, grievance_id: str
+    ) -> list[CaseAiIntelligenceResponse]:
+        return list(self._ai_assessments.get(grievance_id, []))
+
+    def create_ai_intelligence_version(
+        self,
+        *,
+        grievance_id: str,
+        assessment: CaseAiIntelligenceResponse,
+        source_grievance_version: int,
+        created_at: datetime | None = None,
+    ) -> CaseAiIntelligenceResponse:
+        if grievance_id not in self._items:
+            raise KeyError(grievance_id)
+        existing = self._ai_assessments.setdefault(grievance_id, [])
+        for idx, rec in enumerate(existing):
+            if rec.is_active:
+                existing[idx] = rec.model_copy(update={"is_active": False})
+        next_ver = (max((r.assessment_version for r in existing), default=0)) + 1
+        asm_id = build_ai_assessment_id()
+        ts = created_at or datetime.now(UTC)
+        review_state: Literal["NOT_ASSESSED", "REVIEW_PENDING"] = (
+            "REVIEW_PENDING"
+            if assessment.availability_status in {"AVAILABLE", "RESTRICTED_REDACTION"}
+            else "NOT_ASSESSED"
+        )
+        created = assessment.model_copy(
+            update={
+                "grievance_id": grievance_id,
+                "assessment_id": asm_id,
+                "assessment_version": next_ver,
+                "source_grievance_version": source_grievance_version,
+                "is_active": True,
+                "is_stale": False,
+                "stale_reason": None,
+                "created_at": ts,
+                "record_version": 1,
+                "review_status": review_state,
+                "officer_review": OfficerReviewRecord(
+                    assessment_id=asm_id,
+                    assessment_version=next_ver,
+                    review_status=review_state,
+                    record_version=1,
+                ),
+                "review_history": [],
+            }
+        )
+        existing.append(created)
+        return created
+
+    def record_ai_review(
+        self,
+        *,
+        grievance_id: str,
+        assessment_id: str,
+        expected_assessment_version: int,
+        expected_review_version: int,
+        decision: Literal["ACCEPTED", "CORRECTED", "REJECTED"],
+        reason: str,
+        corrected_summary_text: str | None,
+        actor: AdministratorIdentity,
+        reviewed_at: datetime,
+        timeline_event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> tuple[CaseAiIntelligenceResponse, AiReviewHistoryItem]:
+        item = self._items[grievance_id]
+        versions = self._ai_assessments.get(grievance_id, [])
+        active_idx = next((i for i, r in enumerate(versions) if r.is_active), None)
+        if active_idx is None:
+            raise KeyError(f"No active AI assessment for {grievance_id}")
+        active = versions[active_idx]
+        if (
+            active.assessment_id != assessment_id
+            or active.assessment_version != expected_assessment_version
+            or active.record_version != expected_review_version
+        ):
+            raise VersionConflictError(
+                f"Expected assessment {assessment_id} v{expected_assessment_version} "
+                f"(review v{expected_review_version}), found {active.assessment_id} "
+                f"v{active.assessment_version} (review v{active.record_version})."
+            )
+        next_review_ver = active.record_version + 1
+        history_item = AiReviewHistoryItem(
+            review_event_id=build_ai_review_event_id(),
+            assessment_id=assessment_id,
+            assessment_version=active.assessment_version,
+            actor_id=actor.actor_id,
+            actor_name=actor.display_name,
+            actor_role=actor.roles[0] if actor.roles else actor.role_label,
+            previous_review_status=active.review_status,
+            updated_review_status=decision,
+            correction_reason=reason,
+            corrected_summary_text=corrected_summary_text if decision == "CORRECTED" else None,
+            reviewed_at=reviewed_at,
+        )
+        updated_review = OfficerReviewRecord(
+            assessment_id=assessment_id,
+            assessment_version=active.assessment_version,
+            review_status=decision,
+            reviewer_actor_id=actor.actor_id,
+            reviewer_name=actor.display_name,
+            reviewed_at=reviewed_at,
+            previous_summary_reference=active.summary_text,
+            corrected_summary_text=history_item.corrected_summary_text,
+            correction_reason=reason,
+            record_version=next_review_ver,
+        )
+        updated = active.model_copy(
+            update={
+                "review_status": decision,
+                "record_version": next_review_ver,
+                "officer_review": updated_review,
+                "review_history": [history_item, *active.review_history],
+            }
+        )
+        versions[active_idx] = updated
+        item.timeline.append(timeline_event)
+        _ = audit_record
+        return updated, history_item
+
+    def get_active_priority_assessment(
+        self, grievance_id: str
+    ) -> tuple[CasePriorityAssessmentResponse | None, list[PriorityOverrideRecord]]:
+        item = self._items.get(grievance_id)
+        overrides = list(self._priority_overrides.get(grievance_id, []))
+        versions = self._priority_assessments.get(grievance_id, [])
+        active = next((rec for rec in versions if rec.is_active), None)
+        if active is None or item is None:
+            return None, overrides
+        stale = active.is_stale or active.source_grievance_version < item.version
+        return (
+            active.model_copy(
+                update={
+                    "current_priority": item.priority,
+                    "current_severity": item.severity,
+                    "is_emergency": item.is_emergency,
+                    "record_version": item.version,
+                    "is_stale": stale,
+                    "stale_reason": (
+                        _format_stale_reason(
+                            item.version,
+                            active.assessment_version,
+                            active.source_grievance_version,
+                        )
+                        if stale
+                        else None
+                    ),
+                    "latest_override": overrides[0] if overrides else None,
+                    "override_history": overrides,
+                }
+            ),
+            overrides,
+        )
+
+    def create_priority_assessment_version(
+        self,
+        *,
+        grievance_id: str,
+        assessment: CasePriorityAssessmentResponse,
+        source_grievance_version: int,
+        created_at: datetime | None = None,
+    ) -> CasePriorityAssessmentResponse:
+        item = self._items[grievance_id]
+        existing = self._priority_assessments.setdefault(grievance_id, [])
+        for idx, rec in enumerate(existing):
+            if rec.is_active:
+                existing[idx] = rec.model_copy(update={"is_active": False})
+        next_ver = (max((r.assessment_version for r in existing), default=0)) + 1
+        ts = created_at or datetime.now(UTC)
+        created = assessment.model_copy(
+            update={
+                "grievance_id": grievance_id,
+                "assessment_id": build_priority_assessment_id(),
+                "assessment_version": next_ver,
+                "source_grievance_version": source_grievance_version,
+                "is_active": True,
+                "is_stale": False,
+                "stale_reason": None,
+                "current_priority": item.priority,
+                "current_severity": item.severity,
+                "is_emergency": item.is_emergency,
+                "record_version": item.version,
+                "created_at": ts,
+            }
+        )
+        existing.append(created)
+        return created
+
+    def override_priority(
+        self,
+        *,
+        grievance_id: str,
+        new_priority: PriorityLiteral,
+        reason: str,
+        actor: AdministratorIdentity,
+        overridden_at: datetime,
+        event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+        expected_version: int,
+        assessment_id: str | None = None,
+    ) -> tuple[StoredGrievance, PriorityOverrideRecord]:
+        item = self._items[grievance_id]
+        if item.version != expected_version:
+            raise VersionConflictError(
+                f"Expected version {expected_version}, found {item.version}."
+            )
+        previous_priority = item.priority
+        item.priority = new_priority
+        item.updated_at = overridden_at
+        item.version += 1
+        item.timeline.append(event)
+        self._mark_active_assessments_stale(grievance_id, item.version)
+        override_entry = PriorityOverrideRecord(
+            override_id=build_priority_override_id(),
+            assessment_id=assessment_id,
+            previous_priority=previous_priority,
+            updated_priority=new_priority,
+            actor_id=actor.actor_id,
+            actor_name=actor.display_name,
+            actor_role=actor.roles[0] if actor.roles else actor.role_label,
+            reason=reason,
+            overridden_at=overridden_at,
+            record_version=item.version,
+        )
+        self._priority_overrides.setdefault(grievance_id, []).insert(0, override_entry)
+        _ = audit_record
+        return item, override_entry
 
 
 def build_timeline_event_id() -> str:
@@ -1277,3 +1640,19 @@ def build_timeline_event_id() -> str:
 
 def build_lifecycle_event_id() -> str:
     return f"lce_{uuid.uuid4().hex[:14]}"
+
+
+def build_ai_assessment_id() -> str:
+    return f"ai_asm_{uuid.uuid4().hex[:14]}"
+
+
+def build_ai_review_event_id() -> str:
+    return f"air_{uuid.uuid4().hex[:14]}"
+
+
+def build_priority_assessment_id() -> str:
+    return f"pri_asm_{uuid.uuid4().hex[:14]}"
+
+
+def build_priority_override_id() -> str:
+    return f"pri_ovr_{uuid.uuid4().hex[:14]}"

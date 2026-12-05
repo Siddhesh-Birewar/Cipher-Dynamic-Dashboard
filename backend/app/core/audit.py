@@ -14,6 +14,10 @@ AuditEventType = Literal[
     "DYNAMIC_FIELDS_UPDATED",
     "CONFIG_RESOLVED",
     "INTAKE_ACCESSED",
+    "AI_INTELLIGENCE_ACCESSED",
+    "AI_INTELLIGENCE_REVIEWED",
+    "PRIORITY_ASSESSMENT_ACCESSED",
+    "PRIORITY_OVERRIDDEN",
     "ACCESS_DENIED",
 ]
 AuditOutcome = Literal["SUCCESS", "DENIED"]
@@ -40,6 +44,44 @@ class InMemoryAuditLog:
         self._events: list[AuditEventRecord] = []
         self._db_manager = db_manager
 
+    def build_entry(
+        self,
+        *,
+        event_type: AuditEventType,
+        actor_id: str | None,
+        persona_id: str | None,
+        target_resource: str,
+        outcome: AuditOutcome,
+        reason_code: str,
+        request_id: str,
+        created_at: datetime | None = None,
+    ) -> AuditEventRecord:
+        """Create an audit event entry without immediately opening an independent DB commit."""
+        return AuditEventRecord(
+            audit_id=f"aud_{uuid.uuid4().hex[:16]}",
+            event_type=event_type,
+            actor_id=actor_id,
+            persona_id=persona_id,
+            target_resource=target_resource,
+            outcome=outcome,
+            reason_code=reason_code,
+            request_id=request_id,
+            created_at=created_at or datetime.now(UTC),
+        )
+
+    def append_committed_entry(self, entry: AuditEventRecord) -> AuditEventRecord:
+        """Mirror an audit entry committed atomically inside a DB transaction."""
+        self._events.append(entry)
+        logger.info(
+            "audit_event event_type=%s outcome=%s reason_code=%s actor_id=%s target=%s",
+            entry.event_type,
+            entry.outcome,
+            entry.reason_code,
+            entry.actor_id or "anonymous",
+            entry.target_resource,
+        )
+        return entry
+
     def record(
         self,
         *,
@@ -51,8 +93,7 @@ class InMemoryAuditLog:
         reason_code: str,
         request_id: str,
     ) -> AuditEventRecord:
-        entry = AuditEventRecord(
-            audit_id=f"aud_{uuid.uuid4().hex[:16]}",
+        entry = self.build_entry(
             event_type=event_type,
             actor_id=actor_id,
             persona_id=persona_id,
@@ -60,7 +101,6 @@ class InMemoryAuditLog:
             outcome=outcome,
             reason_code=reason_code,
             request_id=request_id,
-            created_at=datetime.now(UTC),
         )
         self._events.append(entry)
         if self._db_manager is not None:

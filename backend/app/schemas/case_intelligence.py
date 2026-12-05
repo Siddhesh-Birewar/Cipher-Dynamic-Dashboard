@@ -5,7 +5,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.schemas.grievance import PriorityLiteral, SeverityLiteral
+from app.schemas.grievance import (
+    CaseTimelineEvent,
+    GrievanceDetail,
+    PriorityLiteral,
+    SeverityLiteral,
+)
 
 DataProvenanceLiteral = Literal["NONE", "DEMONSTRATION", "SYNTHETIC", "VERIFIED_REAL"]
 IntelligenceAvailabilityLiteral = Literal[
@@ -24,6 +29,7 @@ ReviewStatusLiteral = Literal[
 ]
 ClaimTypeLiteral = Literal["CITIZEN_REPORTED", "AI_SUGGESTED", "OFFICER_VERIFIED"]
 ImportanceLiteral = Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+ConfidenceCalibrationLiteral = Literal["CALIBRATED", "UNCALIBRATED", "UNAVAILABLE"]
 
 _UNSAFE_HTML_RE = re.compile(r"<\s*script|javascript:|onerror\s*=|onload\s*=", re.IGNORECASE)
 
@@ -42,13 +48,13 @@ class SourceReferenceItem(BaseModel):
     source_kind: Literal["INTAKE_NARRATIVE", "TRANSLATION", "TRANSCRIPT", "EVIDENCE_REF"]
     source_id: str = Field(min_length=1, max_length=80)
     excerpt_label: str = Field(min_length=1, max_length=200)
+    referenced_grievance_id: str | None = Field(default=None, max_length=64)
     requires_sensitive_clearance: bool = False
 
-    @field_validator("source_id", "excerpt_label")
+    @field_validator("source_id", "excerpt_label", "referenced_grievance_id")
     @classmethod
-    def _validate_safe_strings(cls, v: str) -> str:
-        _reject_unsafe_markup(v, "source_reference")
-        return v
+    def _validate_safe_strings(cls, v: str | None) -> str | None:
+        return _reject_unsafe_markup(v, "source_reference")
 
 
 class ExtractedFactItem(BaseModel):
@@ -136,6 +142,8 @@ class OfficerReviewRecord(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    assessment_id: str | None = None
+    assessment_version: int = 0
     review_status: ReviewStatusLiteral = "NOT_ASSESSED"
     reviewer_actor_id: str | None = None
     reviewer_name: str | None = None
@@ -144,6 +152,24 @@ class OfficerReviewRecord(BaseModel):
     corrected_summary_text: str | None = None
     correction_reason: str | None = None
     record_version: int = 1
+
+
+class AiReviewHistoryItem(BaseModel):
+    """Immutable append-only history entry recording an officer AI review transition."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    review_event_id: str
+    assessment_id: str
+    assessment_version: int
+    actor_id: str
+    actor_name: str
+    actor_role: str
+    previous_review_status: ReviewStatusLiteral
+    updated_review_status: Literal["ACCEPTED", "CORRECTED", "REJECTED"]
+    correction_reason: str
+    corrected_summary_text: str | None = None
+    reviewed_at: datetime
 
 
 class OfficerReviewRequest(BaseModel):
@@ -155,11 +181,15 @@ class OfficerReviewRequest(BaseModel):
     corrected_summary_text: str | None = Field(default=None, max_length=2000)
     reason: str = Field(min_length=5, max_length=500)
     expected_version: int = Field(ge=1)
+    assessment_id: str | None = Field(default=None, max_length=64)
+    expected_assessment_version: int | None = Field(default=None, ge=1)
 
     @model_validator(mode="after")
     def _require_corrected_text_when_correcting(self) -> "OfficerReviewRequest":
         _reject_unsafe_markup(self.corrected_summary_text, "corrected_summary_text")
         _reject_unsafe_markup(self.reason, "reason")
+        if len(self.reason.strip()) < 5:
+            raise ValueError("Mandatory review reason must contain at least 5 characters.")
         if self.decision == "CORRECTED" and not (
             self.corrected_summary_text and self.corrected_summary_text.strip()
         ):
@@ -175,6 +205,13 @@ class CaseAiIntelligenceResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     grievance_id: str
+    assessment_id: str | None = None
+    assessment_version: int = Field(default=0, ge=0)
+    source_grievance_version: int = Field(default=1, ge=1)
+    is_active: bool = True
+    is_stale: bool = False
+    stale_reason: str | None = None
+
     availability_status: IntelligenceAvailabilityLiteral
     unavailable_reason: str | None = None
     provider_id: str | None = None
@@ -182,13 +219,21 @@ class CaseAiIntelligenceResponse(BaseModel):
     data_provenance: DataProvenanceLiteral = "NONE"
     is_demo: bool = True
     assessed_at: datetime | None = None
+    created_at: datetime | None = None
     record_version: int = 1
 
     suggested_domain_id: str | None = None
     suggested_category_id: str | None = None
     summary_text: str | None = None
+    summary_has_sensitive_pii: bool = False
+    summary_is_masked: bool = False
     classification_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    classification_confidence_calibration: ConfidenceCalibrationLiteral = "UNAVAILABLE"
     confidence_unavailable_reason: str | None = None
+    schema_validation_note: str = (
+        "Schema-validated structure only; AI outputs do not establish factual verification "
+        "without explicit officer review."
+    )
 
     extracted_facts: list[ExtractedFactItem] = Field(default_factory=list)
     extracted_entities: list[ExtractedEntityItem] = Field(default_factory=list)
@@ -198,6 +243,7 @@ class CaseAiIntelligenceResponse(BaseModel):
 
     review_status: ReviewStatusLiteral = "NOT_ASSESSED"
     officer_review: OfficerReviewRecord = Field(default_factory=OfficerReviewRecord)
+    review_history: list[AiReviewHistoryItem] = Field(default_factory=list)
 
     @field_validator("classification_confidence")
     @classmethod
@@ -206,13 +252,18 @@ class CaseAiIntelligenceResponse(BaseModel):
             raise ValueError("classification_confidence must be finite.")
         return v
 
-    @field_validator("summary_text", "unavailable_reason", "confidence_unavailable_reason")
+    @field_validator(
+        "summary_text",
+        "unavailable_reason",
+        "confidence_unavailable_reason",
+        "stale_reason",
+    )
     @classmethod
     def _validate_summary_text(cls, v: str | None) -> str | None:
         return _reject_unsafe_markup(v, "summary_text")
 
     @model_validator(mode="after")
-    def _enforce_unavailable_invariants(self) -> "CaseAiIntelligenceResponse":
+    def _enforce_invariants(self) -> "CaseAiIntelligenceResponse":
         if self.availability_status in {"UNAVAILABLE", "NOT_ASSESSED", "PROVIDER_ERROR"} and (
             self.summary_text is not None
             or self.classification_confidence is not None
@@ -224,7 +275,27 @@ class CaseAiIntelligenceResponse(BaseModel):
                 "Unavailable or failed AI intelligence responses must not carry "
                 "fabricated summaries, confidence scores, facts, entities, or events."
             )
+        if self.classification_confidence is None:
+            if self.classification_confidence_calibration != "UNAVAILABLE":
+                raise ValueError(
+                    "classification_confidence_calibration must be 'UNAVAILABLE' when "
+                    "classification_confidence is None."
+                )
+        elif self.classification_confidence_calibration == "UNAVAILABLE":
+            # Default numeric scores lacking calibration attestation to explicit UNCALIBRATED.
+            object.__setattr__(self, "classification_confidence_calibration", "UNCALIBRATED")
         return self
+
+
+class OfficerAiReviewResponse(BaseModel):
+    """Composite response after recording an authorized officer AI review."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    intelligence: CaseAiIntelligenceResponse
+    review_event: AiReviewHistoryItem
+    timeline_event: CaseTimelineEvent
+    audit_event_id: str
 
 
 class UrgencyAssessmentItem(BaseModel):
@@ -269,9 +340,13 @@ class PriorityOverrideRecord(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    override_id: str | None = None
+    assessment_id: str | None = None
     previous_priority: PriorityLiteral
     updated_priority: PriorityLiteral
     actor_id: str
+    actor_name: str | None = None
+    actor_role: str | None = None
     reason: str
     overridden_at: datetime
     record_version: int
@@ -283,6 +358,13 @@ class CasePriorityAssessmentResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     grievance_id: str
+    assessment_id: str | None = None
+    assessment_version: int = Field(default=0, ge=0)
+    source_grievance_version: int = Field(default=1, ge=1)
+    is_active: bool = True
+    is_stale: bool = False
+    stale_reason: str | None = None
+
     current_priority: PriorityLiteral
     current_severity: SeverityLiteral
     is_emergency: bool
@@ -300,8 +382,10 @@ class CasePriorityAssessmentResponse(BaseModel):
     data_provenance: DataProvenanceLiteral = "NONE"
     is_demo: bool = True
     assessed_at: datetime | None = None
+    created_at: datetime | None = None
     review_status: ReviewStatusLiteral = "NOT_ASSESSED"
     latest_override: PriorityOverrideRecord | None = None
+    override_history: list[PriorityOverrideRecord] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _enforce_unavailable_priority_invariants(
@@ -317,3 +401,15 @@ class CasePriorityAssessmentResponse(BaseModel):
                 "severity, or urgency values."
             )
         return self
+
+
+class PriorityOverrideResponse(BaseModel):
+    """Atomic manual priority override response synchronized across dashboard and queue."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    grievance: GrievanceDetail
+    assessment: CasePriorityAssessmentResponse
+    override_record: PriorityOverrideRecord
+    timeline_event: CaseTimelineEvent
+    audit_event_id: str

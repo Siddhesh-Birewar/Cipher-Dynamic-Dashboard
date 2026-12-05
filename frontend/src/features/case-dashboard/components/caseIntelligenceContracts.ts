@@ -10,11 +10,13 @@ export type IntelligenceAvailabilityStatus =
 export type IntelligenceReviewStatus =
   'NOT_ASSESSED' | 'REVIEW_PENDING' | 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
 export type ClaimType = 'CITIZEN_REPORTED' | 'AI_SUGGESTED' | 'OFFICER_VERIFIED';
+export type ConfidenceCalibration = 'CALIBRATED' | 'UNCALIBRATED' | 'UNAVAILABLE';
 
 export interface SourceReferenceItem {
   source_kind: 'INTAKE_NARRATIVE' | 'TRANSLATION' | 'TRANSCRIPT' | 'EVIDENCE_REF';
   source_id: string;
   excerpt_label: string;
+  referenced_grievance_id?: string | null;
   requires_sensitive_clearance?: boolean;
 }
 
@@ -60,6 +62,8 @@ export interface MissingInfoItem {
 }
 
 export interface OfficerReviewRecord {
+  assessment_id?: string | null;
+  assessment_version?: number;
   review_status: IntelligenceReviewStatus;
   reviewer_actor_id?: string | null;
   reviewer_name?: string | null;
@@ -70,15 +74,37 @@ export interface OfficerReviewRecord {
   record_version: number;
 }
 
+export interface AiReviewHistoryItem {
+  review_event_id: string;
+  assessment_id: string;
+  assessment_version: number;
+  actor_id: string;
+  actor_name: string;
+  actor_role: string;
+  previous_review_status: IntelligenceReviewStatus;
+  updated_review_status: 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
+  correction_reason: string;
+  corrected_summary_text?: string | null;
+  reviewed_at: string;
+}
+
 export interface OfficerReviewDecisionInput {
   decision: 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
   corrected_summary_text?: string | null;
   reason: string;
   expected_version: number;
+  assessment_id?: string | null;
+  expected_assessment_version?: number | null;
 }
 
 export interface CaseAiIntelligenceResponse {
   grievance_id: string;
+  assessment_id?: string | null;
+  assessment_version?: number;
+  source_grievance_version?: number;
+  is_active?: boolean;
+  is_stale?: boolean;
+  stale_reason?: string | null;
   availability_status: IntelligenceAvailabilityStatus;
   unavailable_reason?: string | null;
   provider_id?: string | null;
@@ -86,13 +112,18 @@ export interface CaseAiIntelligenceResponse {
   data_provenance: DataProvenance;
   is_demo: boolean;
   assessed_at?: string | null;
+  created_at?: string | null;
   record_version: number;
 
   suggested_domain_id?: string | null;
   suggested_category_id?: string | null;
   summary_text?: string | null;
+  summary_has_sensitive_pii?: boolean;
+  summary_is_masked?: boolean;
   classification_confidence?: number | null;
+  classification_confidence_calibration?: ConfidenceCalibration;
   confidence_unavailable_reason?: string | null;
+  schema_validation_note?: string;
 
   extracted_facts: ExtractedFactItem[];
   extracted_entities: ExtractedEntityItem[];
@@ -102,6 +133,7 @@ export interface CaseAiIntelligenceResponse {
 
   review_status: IntelligenceReviewStatus;
   officer_review: OfficerReviewRecord;
+  review_history?: AiReviewHistoryItem[];
 }
 
 export interface UrgencyAssessmentItem {
@@ -116,9 +148,13 @@ export interface AffectedPopulationItem {
 }
 
 export interface PriorityOverrideRecord {
+  override_id?: string | null;
+  assessment_id?: string | null;
   previous_priority: GrievanceDetail['priority'];
   updated_priority: GrievanceDetail['priority'];
   actor_id: string;
+  actor_name?: string | null;
+  actor_role?: string | null;
   reason: string;
   overridden_at: string;
   record_version: number;
@@ -132,6 +168,12 @@ export interface PriorityOverrideInput {
 
 export interface CasePriorityAssessmentResponse {
   grievance_id: string;
+  assessment_id?: string | null;
+  assessment_version?: number;
+  source_grievance_version?: number;
+  is_active?: boolean;
+  is_stale?: boolean;
+  stale_reason?: string | null;
   current_priority: GrievanceDetail['priority'];
   current_severity: GrievanceDetail['severity'];
   is_emergency: boolean;
@@ -149,8 +191,10 @@ export interface CasePriorityAssessmentResponse {
   data_provenance: DataProvenance;
   is_demo: boolean;
   assessed_at?: string | null;
+  created_at?: string | null;
   review_status: IntelligenceReviewStatus;
   latest_override?: PriorityOverrideRecord | null;
+  override_history?: PriorityOverrideRecord[];
 }
 
 const VALID_AVAILABILITY = new Set<IntelligenceAvailabilityStatus>([
@@ -373,9 +417,29 @@ export function validateCaseAiIntelligencePayload(
   const reviewObj = isRecord(raw.officer_review)
     ? (raw.officer_review as unknown as OfficerReviewRecord)
     : { review_status: review as IntelligenceReviewStatus, record_version: 1 };
+  const calibrationRaw = raw.classification_confidence_calibration;
+  const calibration: ConfidenceCalibration =
+    typeof raw.classification_confidence === 'number'
+      ? calibrationRaw === 'CALIBRATED' || calibrationRaw === 'UNCALIBRATED'
+        ? calibrationRaw
+        : 'UNCALIBRATED'
+      : 'UNAVAILABLE';
+  const reviewHistory = Array.isArray(raw.review_history)
+    ? (raw.review_history as AiReviewHistoryItem[])
+    : [];
 
   return {
     grievance_id: detail.grievance_id,
+    assessment_id: isSafeString(raw.assessment_id) ? raw.assessment_id : null,
+    assessment_version:
+      typeof raw.assessment_version === 'number' ? raw.assessment_version : 0,
+    source_grievance_version:
+      typeof raw.source_grievance_version === 'number'
+        ? raw.source_grievance_version
+        : detail.version,
+    is_active: typeof raw.is_active === 'boolean' ? raw.is_active : true,
+    is_stale: Boolean(raw.is_stale),
+    stale_reason: isSafeString(raw.stale_reason) ? raw.stale_reason : null,
     availability_status: avail as IntelligenceAvailabilityStatus,
     unavailable_reason: isSafeString(raw.unavailable_reason)
       ? raw.unavailable_reason
@@ -385,6 +449,7 @@ export function validateCaseAiIntelligencePayload(
     data_provenance: prov as DataProvenance,
     is_demo: Boolean(raw.is_demo ?? detail.is_demo),
     assessed_at: isSafeString(raw.assessed_at) ? raw.assessed_at : null,
+    created_at: isSafeString(raw.created_at) ? raw.created_at : null,
     record_version: typeof raw.record_version === 'number' ? raw.record_version : 1,
     suggested_domain_id: isSafeString(raw.suggested_domain_id)
       ? raw.suggested_domain_id
@@ -393,13 +458,19 @@ export function validateCaseAiIntelligencePayload(
       ? raw.suggested_category_id
       : null,
     summary_text: isSafeString(raw.summary_text) ? raw.summary_text : null,
+    summary_has_sensitive_pii: Boolean(raw.summary_has_sensitive_pii),
+    summary_is_masked: Boolean(raw.summary_is_masked),
     classification_confidence:
       typeof raw.classification_confidence === 'number'
         ? raw.classification_confidence
         : null,
+    classification_confidence_calibration: calibration,
     confidence_unavailable_reason: isSafeString(raw.confidence_unavailable_reason)
       ? raw.confidence_unavailable_reason
       : null,
+    schema_validation_note: isSafeString(raw.schema_validation_note)
+      ? raw.schema_validation_note
+      : 'Schema-validated structure only; AI outputs do not establish factual verification without explicit officer review.',
     extracted_facts: facts as ExtractedFactItem[],
     extracted_entities: entities as ExtractedEntityItem[],
     extracted_events: events as ExtractedEventItem[],
@@ -407,6 +478,7 @@ export function validateCaseAiIntelligencePayload(
     source_references: sources as SourceReferenceItem[],
     review_status: review as IntelligenceReviewStatus,
     officer_review: reviewObj,
+    review_history: reviewHistory,
   };
 }
 
@@ -482,13 +554,26 @@ export function validatePriorityAssessmentPayload(
     );
   }
 
+  const overrideHistory = Array.isArray(raw.override_history)
+    ? (raw.override_history as PriorityOverrideRecord[])
+    : [];
+
   return {
     grievance_id: detail.grievance_id,
+    assessment_id: isSafeString(raw.assessment_id) ? raw.assessment_id : null,
+    assessment_version:
+      typeof raw.assessment_version === 'number' ? raw.assessment_version : 0,
+    source_grievance_version:
+      typeof raw.source_grievance_version === 'number'
+        ? raw.source_grievance_version
+        : detail.version,
+    is_active: typeof raw.is_active === 'boolean' ? raw.is_active : true,
+    is_stale: Boolean(raw.is_stale),
+    stale_reason: isSafeString(raw.stale_reason) ? raw.stale_reason : null,
     current_priority: detail.priority,
     current_severity: detail.severity,
     is_emergency: detail.is_emergency,
-    record_version:
-      typeof raw.record_version === 'number' ? raw.record_version : detail.version,
+    record_version: detail.version,
     availability_status: avail as IntelligenceAvailabilityStatus,
     unavailable_reason: isSafeString(raw.unavailable_reason)
       ? raw.unavailable_reason
@@ -515,9 +600,11 @@ export function validatePriorityAssessmentPayload(
     data_provenance: prov as DataProvenance,
     is_demo: Boolean(raw.is_demo ?? detail.is_demo),
     assessed_at: isSafeString(raw.assessed_at) ? raw.assessed_at : null,
+    created_at: isSafeString(raw.created_at) ? raw.created_at : null,
     review_status: review as IntelligenceReviewStatus,
     latest_override: isRecord(raw.latest_override)
       ? (raw.latest_override as unknown as PriorityOverrideRecord)
       : null,
+    override_history: overrideHistory,
   };
 }

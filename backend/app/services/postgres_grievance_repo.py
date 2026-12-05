@@ -1,17 +1,37 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Literal, cast
 
 from sqlalchemy import Select, and_, case, func, or_, select, update
 from sqlalchemy.orm import Session
 
+from app.core.audit import AuditEventRecord
 from app.core.database import DatabaseManager
 from app.models.grievance import (
+    AiIntelligenceRecordModel,
+    AiReviewEventModel,
+    AuditLogModel,
     CaseTimelineEventModel,
     GrievanceIntakeRecordModel,
     GrievanceLifecycleEventModel,
     GrievanceModel,
+    PriorityAssessmentModel,
+    PriorityOverrideLogModel,
 )
 from app.schemas.auth import AdministratorIdentity
+from app.schemas.case_intelligence import (
+    AffectedPopulationItem,
+    AiReviewHistoryItem,
+    CaseAiIntelligenceResponse,
+    CasePriorityAssessmentResponse,
+    ConfidenceCalibrationLiteral,
+    DataProvenanceLiteral,
+    IntelligenceAvailabilityLiteral,
+    OfficerReviewRecord,
+    PriorityOverrideRecord,
+    ReviewStatusLiteral,
+    SourceReferenceItem,
+    UrgencyAssessmentItem,
+)
 from app.schemas.config_engine import GrievanceLifecycleEventRecord
 from app.schemas.grievance import (
     CaseTimelineEvent,
@@ -25,6 +45,10 @@ from app.services.grievance_repo import (
     StoredGrievance,
     StoredIntakeRecord,
     VersionConflictError,
+    build_ai_assessment_id,
+    build_ai_review_event_id,
+    build_priority_assessment_id,
+    build_priority_override_id,
 )
 
 
@@ -392,6 +416,7 @@ class PostgresGrievanceRepository:
                         notes=lifecycle_event.notes,
                     )
                 )
+            self._mark_active_assessments_stale_pg(session, grievance_id, updated_row.version)
             session.commit()
             timeline, lifecycle = self._load_children(session, grievance_id)
             return _model_to_stored(updated_row, timeline=timeline, lifecycle_events=lifecycle)
@@ -441,6 +466,667 @@ class PostgresGrievanceRepository:
                     created_at=event.created_at,
                 )
             )
+            self._mark_active_assessments_stale_pg(session, grievance_id, updated_row.version)
             session.commit()
             timeline, lifecycle = self._load_children(session, grievance_id)
             return _model_to_stored(updated_row, timeline=timeline, lifecycle_events=lifecycle)
+
+    def _mark_active_assessments_stale_pg(
+        self, session: Session, grievance_id: str, new_version: int
+    ) -> None:
+        session.execute(
+            update(AiIntelligenceRecordModel)
+            .where(
+                AiIntelligenceRecordModel.grievance_id == grievance_id,
+                AiIntelligenceRecordModel.is_active.is_(True),
+                AiIntelligenceRecordModel.source_grievance_version < new_version,
+            )
+            .values(is_stale=True)
+        )
+        session.execute(
+            update(PriorityAssessmentModel)
+            .where(
+                PriorityAssessmentModel.grievance_id == grievance_id,
+                PriorityAssessmentModel.is_active.is_(True),
+                PriorityAssessmentModel.source_grievance_version < new_version,
+            )
+            .values(is_stale=True)
+        )
+
+    def _row_to_ai_response(
+        self,
+        session: Session,
+        row: AiIntelligenceRecordModel,
+        *,
+        grievance_version: int,
+    ) -> CaseAiIntelligenceResponse:
+        rev_rows = session.scalars(
+            select(AiReviewEventModel)
+            .where(AiReviewEventModel.assessment_id == row.assessment_id)
+            .order_by(AiReviewEventModel.reviewed_at.desc())
+        ).all()
+        history = [
+            AiReviewHistoryItem(
+                review_event_id=rv.review_event_id,
+                assessment_id=rv.assessment_id,
+                assessment_version=rv.assessment_version,
+                actor_id=rv.actor_id,
+                actor_name=rv.actor_name,
+                actor_role=rv.actor_role,
+                previous_review_status=cast(ReviewStatusLiteral, rv.previous_review_status),
+                updated_review_status=cast(
+                    Literal["ACCEPTED", "CORRECTED", "REJECTED"], rv.updated_review_status
+                ),
+                correction_reason=rv.correction_reason,
+                corrected_summary_text=rv.corrected_summary_text,
+                reviewed_at=rv.reviewed_at,
+            )
+            for rv in rev_rows
+        ]
+        latest = history[0] if history else None
+        officer_review = OfficerReviewRecord(
+            assessment_id=row.assessment_id,
+            assessment_version=row.assessment_version,
+            review_status=cast(ReviewStatusLiteral, row.current_review_status),
+            reviewer_actor_id=latest.actor_id if latest else None,
+            reviewer_name=latest.actor_name if latest else None,
+            reviewed_at=latest.reviewed_at if latest else None,
+            previous_summary_reference=row.summary_text if latest else None,
+            corrected_summary_text=latest.corrected_summary_text if latest else None,
+            correction_reason=latest.correction_reason if latest else None,
+            record_version=row.review_version,
+        )
+        raw_payload = dict(row.raw_ai_payload_json or {})
+        stale = row.is_stale or row.source_grievance_version < grievance_version
+        stale_reason = (
+            f"Underlying grievance advanced to v{grievance_version} after assessment "
+            f"v{row.assessment_version} (source v{row.source_grievance_version})."
+            if stale
+            else None
+        )
+        return CaseAiIntelligenceResponse.model_validate(
+            {
+                "grievance_id": row.grievance_id,
+                "assessment_id": row.assessment_id,
+                "assessment_version": row.assessment_version,
+                "source_grievance_version": row.source_grievance_version,
+                "is_active": row.is_active,
+                "is_stale": stale,
+                "stale_reason": stale_reason,
+                "availability_status": cast(
+                    IntelligenceAvailabilityLiteral, row.availability_status
+                ),
+                "unavailable_reason": row.unavailable_reason,
+                "provider_id": row.provider_id,
+                "model_version": row.model_version,
+                "data_provenance": cast(DataProvenanceLiteral, row.data_provenance),
+                "is_demo": row.is_demo,
+                "assessed_at": row.assessed_at,
+                "created_at": row.created_at,
+                "record_version": row.review_version,
+                "suggested_domain_id": row.suggested_domain_id,
+                "suggested_category_id": row.suggested_category_id,
+                "summary_text": row.summary_text,
+                "summary_has_sensitive_pii": row.summary_has_sensitive_pii,
+                "summary_is_masked": False,
+                "classification_confidence": row.classification_confidence,
+                "classification_confidence_calibration": cast(
+                    ConfidenceCalibrationLiteral, row.classification_confidence_calibration
+                ),
+                "confidence_unavailable_reason": row.confidence_unavailable_reason,
+                "extracted_facts": raw_payload.get("extracted_facts", []),
+                "extracted_entities": raw_payload.get("extracted_entities", []),
+                "extracted_events": raw_payload.get("extracted_events", []),
+                "missing_information": raw_payload.get("missing_information", []),
+                "source_references": list(row.source_references_json or []),
+                "review_status": cast(ReviewStatusLiteral, row.current_review_status),
+                "officer_review": officer_review.model_dump(mode="python"),
+                "review_history": [h.model_dump(mode="python") for h in history],
+            }
+        )
+
+    def get_active_ai_intelligence(
+        self, grievance_id: str
+    ) -> CaseAiIntelligenceResponse | None:
+        with self._db_manager.session_factory() as session:
+            g_ver = session.scalar(
+                select(GrievanceModel.version).where(
+                    GrievanceModel.grievance_id == grievance_id
+                )
+            )
+            if g_ver is None:
+                return None
+            row = session.scalar(
+                select(AiIntelligenceRecordModel).where(
+                    AiIntelligenceRecordModel.grievance_id == grievance_id,
+                    AiIntelligenceRecordModel.is_active.is_(True),
+                )
+            )
+            if row is None:
+                return None
+            return self._row_to_ai_response(session, row, grievance_version=int(g_ver))
+
+    def list_ai_intelligence_versions(
+        self, grievance_id: str
+    ) -> list[CaseAiIntelligenceResponse]:
+        with self._db_manager.session_factory() as session:
+            g_ver = session.scalar(
+                select(GrievanceModel.version).where(
+                    GrievanceModel.grievance_id == grievance_id
+                )
+            )
+            if g_ver is None:
+                return []
+            rows = session.scalars(
+                select(AiIntelligenceRecordModel)
+                .where(AiIntelligenceRecordModel.grievance_id == grievance_id)
+                .order_by(AiIntelligenceRecordModel.assessment_version.asc())
+            ).all()
+            return [
+                self._row_to_ai_response(session, r, grievance_version=int(g_ver))
+                for r in rows
+            ]
+
+    def create_ai_intelligence_version(
+        self,
+        *,
+        grievance_id: str,
+        assessment: CaseAiIntelligenceResponse,
+        source_grievance_version: int,
+        created_at: datetime | None = None,
+    ) -> CaseAiIntelligenceResponse:
+        ts = created_at or datetime.now(UTC)
+        asm_id = build_ai_assessment_id()
+        with self._db_manager.session_factory() as session:
+            g_ver = session.scalar(
+                select(GrievanceModel.version).where(
+                    GrievanceModel.grievance_id == grievance_id
+                )
+            )
+            if g_ver is None:
+                raise KeyError(grievance_id)
+            max_ver = int(
+                session.scalar(
+                    select(
+                        func.coalesce(
+                            func.max(AiIntelligenceRecordModel.assessment_version), 0
+                        )
+                    ).where(AiIntelligenceRecordModel.grievance_id == grievance_id)
+                )
+                or 0
+            )
+            session.execute(
+                update(AiIntelligenceRecordModel)
+                .where(
+                    AiIntelligenceRecordModel.grievance_id == grievance_id,
+                    AiIntelligenceRecordModel.is_active.is_(True),
+                )
+                .values(is_active=False)
+            )
+            review_state = (
+                "REVIEW_PENDING"
+                if assessment.availability_status in {"AVAILABLE", "RESTRICTED_REDACTION"}
+                else "NOT_ASSESSED"
+            )
+            raw_payload = {
+                "extracted_facts": [
+                    f.model_dump(mode="json") for f in assessment.extracted_facts
+                ],
+                "extracted_entities": [
+                    e.model_dump(mode="json") for e in assessment.extracted_entities
+                ],
+                "extracted_events": [
+                    ev.model_dump(mode="json") for ev in assessment.extracted_events
+                ],
+                "missing_information": [
+                    m.model_dump(mode="json") for m in assessment.missing_information
+                ],
+            }
+            src_refs = [
+                SourceReferenceItem.model_validate(s).model_dump(mode="json")
+                for s in assessment.source_references
+            ]
+            row = AiIntelligenceRecordModel(
+                assessment_id=asm_id,
+                grievance_id=grievance_id,
+                assessment_version=max_ver + 1,
+                is_active=True,
+                is_stale=False,
+                source_grievance_version=source_grievance_version,
+                availability_status=assessment.availability_status,
+                unavailable_reason=assessment.unavailable_reason,
+                provider_id=assessment.provider_id,
+                model_version=assessment.model_version,
+                data_provenance=assessment.data_provenance,
+                is_demo=assessment.is_demo,
+                suggested_domain_id=assessment.suggested_domain_id,
+                suggested_category_id=assessment.suggested_category_id,
+                summary_text=assessment.summary_text,
+                summary_has_sensitive_pii=assessment.summary_has_sensitive_pii,
+                classification_confidence=assessment.classification_confidence,
+                classification_confidence_calibration=(
+                    assessment.classification_confidence_calibration
+                ),
+                confidence_unavailable_reason=assessment.confidence_unavailable_reason,
+                raw_ai_payload_json=raw_payload,
+                source_references_json=src_refs,
+                current_review_status=review_state,
+                review_version=1,
+                assessed_at=assessment.assessed_at,
+                created_at=ts,
+            )
+            session.add(row)
+            session.commit()
+            return self._row_to_ai_response(session, row, grievance_version=int(g_ver))
+
+    def record_ai_review(
+        self,
+        *,
+        grievance_id: str,
+        assessment_id: str,
+        expected_assessment_version: int,
+        expected_review_version: int,
+        decision: Literal["ACCEPTED", "CORRECTED", "REJECTED"],
+        reason: str,
+        corrected_summary_text: str | None,
+        actor: AdministratorIdentity,
+        reviewed_at: datetime,
+        timeline_event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> tuple[CaseAiIntelligenceResponse, AiReviewHistoryItem]:
+        with self._db_manager.session_factory() as session:
+            g_ver = session.scalar(
+                select(GrievanceModel.version).where(
+                    GrievanceModel.grievance_id == grievance_id
+                )
+            )
+            if g_ver is None:
+                raise KeyError(grievance_id)
+            row = session.scalar(
+                select(AiIntelligenceRecordModel).where(
+                    AiIntelligenceRecordModel.grievance_id == grievance_id,
+                    AiIntelligenceRecordModel.is_active.is_(True),
+                )
+            )
+            if row is None:
+                raise KeyError(f"No active AI assessment for {grievance_id}")
+
+            prev_status = cast(ReviewStatusLiteral, row.current_review_status)
+            next_review_ver = expected_review_version + 1
+            stmt = (
+                update(AiIntelligenceRecordModel)
+                .where(
+                    AiIntelligenceRecordModel.assessment_id == assessment_id,
+                    AiIntelligenceRecordModel.grievance_id == grievance_id,
+                    AiIntelligenceRecordModel.is_active.is_(True),
+                    AiIntelligenceRecordModel.assessment_version
+                    == expected_assessment_version,
+                    AiIntelligenceRecordModel.review_version == expected_review_version,
+                )
+                .values(
+                    current_review_status=decision,
+                    review_version=AiIntelligenceRecordModel.review_version + 1,
+                )
+                .returning(AiIntelligenceRecordModel)
+            )
+            updated_row = session.scalars(stmt).first()
+            if updated_row is None:
+                raise VersionConflictError(
+                    f"Expected assessment {assessment_id} v{expected_assessment_version} "
+                    f"(review v{expected_review_version}), found {row.assessment_id} "
+                    f"v{row.assessment_version} (review v{row.review_version})."
+                )
+
+            rev_id = build_ai_review_event_id()
+            actor_role = actor.roles[0] if actor.roles else actor.role_label
+            clean_corrected = corrected_summary_text if decision == "CORRECTED" else None
+            session.add(
+                AiReviewEventModel(
+                    review_event_id=rev_id,
+                    assessment_id=updated_row.assessment_id,
+                    grievance_id=grievance_id,
+                    assessment_version=updated_row.assessment_version,
+                    actor_id=actor.actor_id,
+                    actor_name=actor.display_name,
+                    actor_role=actor_role,
+                    previous_review_status=prev_status,
+                    updated_review_status=decision,
+                    correction_reason=reason,
+                    corrected_summary_text=clean_corrected,
+                    reviewed_at=reviewed_at,
+                )
+            )
+            session.add(
+                CaseTimelineEventModel(
+                    event_id=timeline_event.event_id,
+                    grievance_id=grievance_id,
+                    event_type=timeline_event.event_type,
+                    title=timeline_event.title,
+                    description=timeline_event.description,
+                    actor_id=timeline_event.actor_id,
+                    actor_name=timeline_event.actor_name,
+                    actor_role=timeline_event.actor_role,
+                    metadata_json=dict(timeline_event.metadata),
+                    created_at=timeline_event.created_at,
+                )
+            )
+            session.add(
+                AuditLogModel(
+                    audit_id=audit_record.audit_id,
+                    event_type=audit_record.event_type,
+                    actor_id=audit_record.actor_id,
+                    persona_id=audit_record.persona_id,
+                    target_resource=audit_record.target_resource,
+                    outcome=audit_record.outcome,
+                    reason_code=audit_record.reason_code,
+                    request_id=audit_record.request_id,
+                    details_json={
+                        "assessment_id": updated_row.assessment_id,
+                        "assessment_version": updated_row.assessment_version,
+                        "review_version": next_review_ver,
+                    },
+                    created_at=audit_record.created_at,
+                )
+            )
+            session.commit()
+            history_item = AiReviewHistoryItem(
+                review_event_id=rev_id,
+                assessment_id=updated_row.assessment_id,
+                assessment_version=updated_row.assessment_version,
+                actor_id=actor.actor_id,
+                actor_name=actor.display_name,
+                actor_role=actor_role,
+                previous_review_status=prev_status,
+                updated_review_status=decision,
+                correction_reason=reason,
+                corrected_summary_text=clean_corrected,
+                reviewed_at=reviewed_at,
+            )
+            return self._row_to_ai_response(
+                session, updated_row, grievance_version=int(g_ver)
+            ), history_item
+
+    def get_active_priority_assessment(
+        self, grievance_id: str
+    ) -> tuple[CasePriorityAssessmentResponse | None, list[PriorityOverrideRecord]]:
+        with self._db_manager.session_factory() as session:
+            g_row = session.get(GrievanceModel, grievance_id)
+            if g_row is None:
+                return None, []
+            ovr_rows = session.scalars(
+                select(PriorityOverrideLogModel)
+                .where(PriorityOverrideLogModel.grievance_id == grievance_id)
+                .order_by(PriorityOverrideLogModel.overridden_at.desc())
+            ).all()
+            overrides = [
+                PriorityOverrideRecord(
+                    override_id=o.override_id,
+                    assessment_id=o.assessment_id,
+                    previous_priority=cast(PriorityLiteral, o.previous_priority),
+                    updated_priority=cast(PriorityLiteral, o.updated_priority),
+                    actor_id=o.actor_id,
+                    actor_name=o.actor_name,
+                    actor_role=o.actor_role,
+                    reason=o.reason,
+                    overridden_at=o.overridden_at,
+                    record_version=o.grievance_version_after,
+                )
+                for o in ovr_rows
+            ]
+            row = session.scalar(
+                select(PriorityAssessmentModel).where(
+                    PriorityAssessmentModel.grievance_id == grievance_id,
+                    PriorityAssessmentModel.is_active.is_(True),
+                )
+            )
+            if row is None:
+                return None, overrides
+            stale = row.is_stale or row.source_grievance_version < g_row.version
+            return (
+                CasePriorityAssessmentResponse(
+                    grievance_id=grievance_id,
+                    assessment_id=row.assessment_id,
+                    assessment_version=row.assessment_version,
+                    source_grievance_version=row.source_grievance_version,
+                    is_active=row.is_active,
+                    is_stale=stale,
+                    stale_reason=(
+                        f"Underlying grievance advanced to v{g_row.version} after assessment "
+                        f"v{row.assessment_version} (source v{row.source_grievance_version})."
+                        if stale
+                        else None
+                    ),
+                    current_priority=cast(PriorityLiteral, g_row.priority),
+                    current_severity=cast(SeverityLiteral, g_row.severity),
+                    is_emergency=g_row.is_emergency,
+                    record_version=g_row.version,
+                    availability_status=cast(
+                        IntelligenceAvailabilityLiteral, row.availability_status
+                    ),
+                    unavailable_reason=row.unavailable_reason,
+                    recommended_priority=cast(
+                        PriorityLiteral | None, row.recommended_priority
+                    ),
+                    recommended_severity=cast(
+                        SeverityLiteral | None, row.recommended_severity
+                    ),
+                    urgency_assessment=(
+                        UrgencyAssessmentItem.model_validate(row.urgency_assessment_json)
+                        if row.urgency_assessment_json
+                        else None
+                    ),
+                    affected_population=(
+                        AffectedPopulationItem.model_validate(row.affected_population_json)
+                        if row.affected_population_json
+                        else None
+                    ),
+                    assessment_explanation=row.assessment_explanation,
+                    assessment_source=row.assessment_source,
+                    policy_or_model_version=row.policy_or_model_version,
+                    data_provenance=cast(DataProvenanceLiteral, row.data_provenance),
+                    is_demo=row.is_demo,
+                    assessed_at=row.assessed_at,
+                    created_at=row.created_at,
+                    review_status=cast(ReviewStatusLiteral, row.review_status),
+                    latest_override=overrides[0] if overrides else None,
+                    override_history=overrides,
+                ),
+                overrides,
+            )
+
+    def create_priority_assessment_version(
+        self,
+        *,
+        grievance_id: str,
+        assessment: CasePriorityAssessmentResponse,
+        source_grievance_version: int,
+        created_at: datetime | None = None,
+    ) -> CasePriorityAssessmentResponse:
+        ts = created_at or datetime.now(UTC)
+        asm_id = build_priority_assessment_id()
+        with self._db_manager.session_factory() as session:
+            g_row = session.get(GrievanceModel, grievance_id)
+            if g_row is None:
+                raise KeyError(grievance_id)
+            max_ver = int(
+                session.scalar(
+                    select(
+                        func.coalesce(func.max(PriorityAssessmentModel.assessment_version), 0)
+                    ).where(PriorityAssessmentModel.grievance_id == grievance_id)
+                )
+                or 0
+            )
+            session.execute(
+                update(PriorityAssessmentModel)
+                .where(
+                    PriorityAssessmentModel.grievance_id == grievance_id,
+                    PriorityAssessmentModel.is_active.is_(True),
+                )
+                .values(is_active=False)
+            )
+            row = PriorityAssessmentModel(
+                assessment_id=asm_id,
+                grievance_id=grievance_id,
+                assessment_version=max_ver + 1,
+                is_active=True,
+                is_stale=False,
+                source_grievance_version=source_grievance_version,
+                availability_status=assessment.availability_status,
+                unavailable_reason=assessment.unavailable_reason,
+                recommended_priority=assessment.recommended_priority,
+                recommended_severity=assessment.recommended_severity,
+                urgency_assessment_json=(
+                    assessment.urgency_assessment.model_dump(mode="json")
+                    if assessment.urgency_assessment
+                    else None
+                ),
+                affected_population_json=(
+                    assessment.affected_population.model_dump(mode="json")
+                    if assessment.affected_population
+                    else None
+                ),
+                assessment_explanation=assessment.assessment_explanation,
+                assessment_source=assessment.assessment_source,
+                policy_or_model_version=assessment.policy_or_model_version,
+                data_provenance=assessment.data_provenance,
+                is_demo=assessment.is_demo,
+                review_status=assessment.review_status,
+                assessed_at=assessment.assessed_at,
+                created_at=ts,
+            )
+            session.add(row)
+            session.commit()
+            return assessment.model_copy(
+                update={
+                    "grievance_id": grievance_id,
+                    "assessment_id": asm_id,
+                    "assessment_version": max_ver + 1,
+                    "source_grievance_version": source_grievance_version,
+                    "is_active": True,
+                    "is_stale": False,
+                    "stale_reason": None,
+                    "current_priority": cast(PriorityLiteral, g_row.priority),
+                    "current_severity": cast(SeverityLiteral, g_row.severity),
+                    "is_emergency": g_row.is_emergency,
+                    "record_version": g_row.version,
+                    "created_at": ts,
+                }
+            )
+
+    def override_priority(
+        self,
+        *,
+        grievance_id: str,
+        new_priority: PriorityLiteral,
+        reason: str,
+        actor: AdministratorIdentity,
+        overridden_at: datetime,
+        event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+        expected_version: int,
+        assessment_id: str | None = None,
+    ) -> tuple[StoredGrievance, PriorityOverrideRecord]:
+        with self._db_manager.session_factory() as session:
+            existing_prio = session.scalar(
+                select(GrievanceModel.priority).where(
+                    GrievanceModel.grievance_id == grievance_id
+                )
+            )
+            if existing_prio is None:
+                raise KeyError(grievance_id)
+            previous_priority = cast(PriorityLiteral, existing_prio)
+
+            stmt = (
+                update(GrievanceModel)
+                .where(
+                    GrievanceModel.grievance_id == grievance_id,
+                    GrievanceModel.version == expected_version,
+                )
+                .values(
+                    priority=new_priority,
+                    updated_at=overridden_at,
+                    version=GrievanceModel.version + 1,
+                )
+                .returning(GrievanceModel)
+            )
+            updated_row = session.scalars(stmt).first()
+            if updated_row is None:
+                current_ver = session.scalar(
+                    select(GrievanceModel.version).where(
+                        GrievanceModel.grievance_id == grievance_id
+                    )
+                )
+                if current_ver is None:
+                    raise KeyError(grievance_id)
+                raise VersionConflictError(
+                    f"Expected version {expected_version}, found {current_ver}."
+                )
+
+            self._mark_active_assessments_stale_pg(session, grievance_id, updated_row.version)
+            ovr_id = build_priority_override_id()
+            actor_role = actor.roles[0] if actor.roles else actor.role_label
+            session.add(
+                PriorityOverrideLogModel(
+                    override_id=ovr_id,
+                    grievance_id=grievance_id,
+                    assessment_id=assessment_id,
+                    previous_priority=previous_priority,
+                    updated_priority=new_priority,
+                    actor_id=actor.actor_id,
+                    actor_name=actor.display_name,
+                    actor_role=actor_role,
+                    reason=reason,
+                    grievance_version_before=expected_version,
+                    grievance_version_after=updated_row.version,
+                    overridden_at=overridden_at,
+                )
+            )
+            session.add(
+                CaseTimelineEventModel(
+                    event_id=event.event_id,
+                    grievance_id=grievance_id,
+                    event_type=event.event_type,
+                    title=event.title,
+                    description=event.description,
+                    actor_id=event.actor_id,
+                    actor_name=event.actor_name,
+                    actor_role=event.actor_role,
+                    metadata_json=dict(event.metadata),
+                    created_at=event.created_at,
+                )
+            )
+            session.add(
+                AuditLogModel(
+                    audit_id=audit_record.audit_id,
+                    event_type=audit_record.event_type,
+                    actor_id=audit_record.actor_id,
+                    persona_id=audit_record.persona_id,
+                    target_resource=audit_record.target_resource,
+                    outcome=audit_record.outcome,
+                    reason_code=audit_record.reason_code,
+                    request_id=audit_record.request_id,
+                    details_json={
+                        "previous_priority": previous_priority,
+                        "updated_priority": new_priority,
+                        "grievance_version_after": updated_row.version,
+                    },
+                    created_at=audit_record.created_at,
+                )
+            )
+            session.commit()
+            timeline, lifecycle = self._load_children(session, grievance_id)
+            override_record = PriorityOverrideRecord(
+                override_id=ovr_id,
+                assessment_id=assessment_id,
+                previous_priority=previous_priority,
+                updated_priority=new_priority,
+                actor_id=actor.actor_id,
+                actor_name=actor.display_name,
+                actor_role=actor_role,
+                reason=reason,
+                overridden_at=overridden_at,
+                record_version=updated_row.version,
+            )
+            return _model_to_stored(
+                updated_row, timeline=timeline, lifecycle_events=lifecycle
+            ), override_record

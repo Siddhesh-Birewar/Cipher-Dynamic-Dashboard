@@ -48,7 +48,7 @@
 - [ ] **CASE-M04-03**: Display key entities and events
 - [ ] **CASE-M04-04**: Display missing information identification
 - [ ] **CASE-M04-05**: Display AI classification confidence
-- [ ] **CASE-M04-06**: Support officer correction of AI-generated information
+- [x] **CASE-M04-06**: Support officer correction of AI-generated information
 
 ### M05 — Dynamic Domain-Specific Information (6 features)
 - [x] **CASE-M05-01**: Automatic selection of case fields based on domain
@@ -64,7 +64,7 @@
 - [ ] **CASE-M06-03**: Display urgency assessment
 - [ ] **CASE-M06-04**: Display affected population assessment
 - [ ] **CASE-M06-05**: Display explanation of priority assignment
-- [ ] **CASE-M06-06**: Support authorized manual priority override
+- [x] **CASE-M06-06**: Support authorized manual priority override
 - [ ] **CASE-M06-07**: Support emergency escalation
 
 ### M07 — Evidence Management (7 features)

@@ -80,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             repo=app.state.grievance_repo,
             audit_log=app.state.audit_log,
             registry=registry,
+            external_ai_enabled=resolved_settings.external_ai_enabled,
         )
         logger.info(
             "CIPHER backend foundation initialized (env=%s, auth_mode=%s, persistence=%s)",

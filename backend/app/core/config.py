@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     auth_mode: Literal["development", "production", "disabled"] = "development"
     persistence_mode: Literal["auto", "postgres", "memory"] = "auto"
     seed_demo_on_startup: bool = True
+    external_ai_enabled: bool = False
     session_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
     session_cookie_name: str = "cipher_dev_session"
     csrf_cookie_name: str = "cipher_csrf_token"

@@ -6,9 +6,13 @@ import {
   ApiClientError,
   cipherQueryKeys,
   fetchCaseDashboardDefinition,
+  fetchGrievanceAiIntelligence,
   fetchGrievanceDetail,
   fetchGrievanceIntake,
+  fetchGrievancePriorityAssessment,
   fetchResolutionPrediction,
+  overrideGrievancePriority,
+  submitOfficerAiReview,
   updateGrievanceDynamicFields,
   updateGrievanceStatus,
   type KnownGrievanceStatusApi,
@@ -23,6 +27,10 @@ import {
 import { PageContainer, PageHeader } from '@/shared/components/layout';
 import { Button } from '@/shared/components/ui';
 import { CasePersistentHeader } from './components/CasePersistentHeader';
+import {
+  type OfficerReviewDecisionInput,
+  type PriorityOverrideInput,
+} from './components/caseIntelligenceContracts';
 import { CaseTabPanels } from './components/CaseTabPanels';
 import { type CaseTabId, normalizeCaseTab } from './components/caseTabsMeta';
 
@@ -75,6 +83,25 @@ export function CaseDetailPage() {
     gcTime: 0,
   });
 
+  const aiIntelligenceQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceAiIntelligence(grievanceId),
+    queryFn: ({ signal }) => fetchGrievanceAiIntelligence(grievanceId, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'intelligence',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const priorityAssessmentQuery = useQuery({
+    queryKey: cipherQueryKeys.grievancePriorityAssessment(grievanceId),
+    queryFn: ({ signal }) => fetchGrievancePriorityAssessment(grievanceId, signal),
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      (activeTab === 'intelligence' || activeTab === 'workflow'),
+    staleTime: 0,
+    gcTime: 0,
+  });
+
   const allowedNext = detail?.allowed_next_statuses ?? [];
 
   const [selectedStatus, setSelectedStatus] = useState<string>('');
@@ -83,6 +110,12 @@ export function CaseDetailPage() {
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [fieldSaveFeedback, setFieldSaveFeedback] = useState<string | null>(null);
   const [fieldSaveError, setFieldSaveError] = useState<string | null>(null);
+  const [aiReviewFeedback, setAiReviewFeedback] = useState<string | null>(null);
+  const [aiReviewError, setAiReviewError] = useState<string | null>(null);
+  const [priorityOverrideFeedback, setPriorityOverrideFeedback] = useState<string | null>(
+    null,
+  );
+  const [priorityOverrideError, setPriorityOverrideError] = useState<string | null>(null);
 
   const effectiveSelectedStatus = allowedNext.includes(
     selectedStatus as KnownGrievanceStatusApi,
@@ -91,11 +124,23 @@ export function CaseDetailPage() {
     : (allowedNext[0] ?? '');
 
   useEffect(() => {
-    const err = detailQuery.error ?? definitionQuery.error ?? intakeQuery.error;
+    const err =
+      detailQuery.error ??
+      definitionQuery.error ??
+      intakeQuery.error ??
+      aiIntelligenceQuery.error ??
+      priorityAssessmentQuery.error;
     if (err instanceof ApiClientError && err.status === 401) {
       void refreshSession();
     }
-  }, [definitionQuery.error, detailQuery.error, intakeQuery.error, refreshSession]);
+  }, [
+    aiIntelligenceQuery.error,
+    definitionQuery.error,
+    detailQuery.error,
+    intakeQuery.error,
+    priorityAssessmentQuery.error,
+    refreshSession,
+  ]);
 
   const statusMutation = useMutation({
     mutationFn: (input: {
@@ -171,6 +216,99 @@ export function CaseDetailPage() {
         setFieldSaveError(err.message);
       } else {
         setFieldSaveError('Unable to save dynamic domain fields.');
+      }
+    },
+  });
+
+  const aiReviewMutation = useMutation({
+    mutationFn: (input: OfficerReviewDecisionInput) =>
+      submitOfficerAiReview(grievanceId, {
+        decision: input.decision,
+        corrected_summary_text: input.corrected_summary_text ?? null,
+        reason: input.reason,
+        expected_version: input.expected_version,
+        assessment_id: input.assessment_id ?? null,
+        expected_assessment_version: input.expected_assessment_version ?? null,
+      }),
+    onSuccess: (response) => {
+      setAiReviewError(null);
+      setAiReviewFeedback(
+        `AI summary decision (${response.review_event.updated_review_status}) persisted (Audit ${response.audit_event_id}).`,
+      );
+      queryClient.setQueryData(
+        cipherQueryKeys.grievanceAiIntelligence(grievanceId),
+        response.intelligence,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceAiIntelligence(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
+      });
+    },
+    onError: (err) => {
+      setAiReviewFeedback(null);
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setAiReviewError(err.message);
+      } else {
+        setAiReviewError('Unable to persist officer AI review decision.');
+      }
+    },
+  });
+
+  const priorityOverrideMutation = useMutation({
+    mutationFn: (input: PriorityOverrideInput) =>
+      overrideGrievancePriority(grievanceId, {
+        new_priority: input.new_priority,
+        reason: input.reason,
+        expected_version: input.expected_version,
+      }),
+    onSuccess: (response) => {
+      setPriorityOverrideError(null);
+      setPriorityOverrideFeedback(
+        `Priority updated ${response.override_record.previous_priority} -> ${response.override_record.updated_priority} (Audit ${response.audit_event_id}).`,
+      );
+      queryClient.setQueryData(
+        cipherQueryKeys.grievanceDetail(grievanceId),
+        response.grievance,
+      );
+      queryClient.setQueryData(
+        cipherQueryKeys.grievancePriorityAssessment(grievanceId),
+        response.assessment,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievancePriorityAssessment(grievanceId),
+      });
+      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.grievanceLists });
+      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.overview });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.caseDashboardDefinition(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceAiIntelligence(grievanceId),
+      });
+    },
+    onError: (err) => {
+      setPriorityOverrideFeedback(null);
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setPriorityOverrideError(err.message);
+      } else {
+        setPriorityOverrideError('Unable to persist manual priority override.');
       }
     },
   });
@@ -305,6 +443,20 @@ export function CaseDetailPage() {
         ? 'Unable to retrieve authorized citizen intake record.'
         : null;
 
+  const aiIntelligenceErrorMessage =
+    aiIntelligenceQuery.error instanceof ApiClientError
+      ? aiIntelligenceQuery.error.message
+      : aiIntelligenceQuery.isError
+        ? 'Unable to retrieve AI case intelligence record.'
+        : null;
+
+  const priorityAssessmentErrorMessage =
+    priorityAssessmentQuery.error instanceof ApiClientError
+      ? priorityAssessmentQuery.error.message
+      : priorityAssessmentQuery.isError
+        ? 'Unable to retrieve priority & severity assessment.'
+        : null;
+
   return (
     <PageContainer>
       <CasePersistentHeader
@@ -325,6 +477,30 @@ export function CaseDetailPage() {
         onRetryIntake={() => {
           void intakeQuery.refetch();
         }}
+        aiIntelligence={aiIntelligenceQuery.data ?? null}
+        aiIntelligenceLoading={aiIntelligenceQuery.isPending}
+        aiIntelligenceErrorMessage={aiIntelligenceErrorMessage}
+        onRetryAiIntelligence={() => {
+          void aiIntelligenceQuery.refetch();
+        }}
+        onSubmitAiReview={(input) => {
+          aiReviewMutation.mutate(input);
+        }}
+        isSubmittingAiReview={aiReviewMutation.isPending}
+        aiReviewFeedback={aiReviewFeedback}
+        aiReviewError={aiReviewError}
+        priorityAssessment={priorityAssessmentQuery.data ?? null}
+        priorityAssessmentLoading={priorityAssessmentQuery.isPending}
+        priorityAssessmentErrorMessage={priorityAssessmentErrorMessage}
+        onRetryPriorityAssessment={() => {
+          void priorityAssessmentQuery.refetch();
+        }}
+        onSubmitPriorityOverride={(input) => {
+          priorityOverrideMutation.mutate(input);
+        }}
+        isSubmittingPriorityOverride={priorityOverrideMutation.isPending}
+        priorityOverrideFeedback={priorityOverrideFeedback}
+        priorityOverrideError={priorityOverrideError}
         definition={resolvedDefinition}
         definitionLoading={definitionQuery.isPending}
         definitionErrorMessage={definitionErrorMessage}

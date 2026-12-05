@@ -26,6 +26,15 @@ export type ResolutionPredictionContract =
   components['schemas']['ResolutionPredictionContract'];
 export type GrievanceLifecycleResponse =
   components['schemas']['GrievanceLifecycleResponse'];
+export type CaseAiIntelligenceApiResponse =
+  components['schemas']['CaseAiIntelligenceResponse'];
+export type OfficerReviewRequestApi = components['schemas']['OfficerReviewRequest'];
+export type OfficerAiReviewApiResponse = components['schemas']['OfficerAiReviewResponse'];
+export type CasePriorityAssessmentApiResponse =
+  components['schemas']['CasePriorityAssessmentResponse'];
+export type PriorityOverrideRequestApi = components['schemas']['PriorityOverrideRequest'];
+export type PriorityOverrideApiResponse =
+  components['schemas']['PriorityOverrideResponse'];
 
 export function fetchDashboardOverview(
   signal?: AbortSignal,
@@ -159,6 +168,52 @@ export function updateGrievanceStatus(
 ): Promise<GrievanceStatusUpdateResponse> {
   return apiRequest<GrievanceStatusUpdateResponse>(
     `/api/v1/grievances/${encodeURIComponent(grievanceId)}/status`,
+    {
+      method: 'PATCH',
+      body: payload,
+    },
+  );
+}
+
+export function fetchGrievanceAiIntelligence(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CaseAiIntelligenceApiResponse> {
+  return apiRequest<CaseAiIntelligenceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/ai-intelligence`,
+    { signal },
+  );
+}
+
+export function submitOfficerAiReview(
+  grievanceId: string,
+  payload: OfficerReviewRequestApi,
+): Promise<OfficerAiReviewApiResponse> {
+  return apiRequest<OfficerAiReviewApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/ai-intelligence/review`,
+    {
+      method: 'POST',
+      body: payload,
+    },
+  );
+}
+
+export function fetchGrievancePriorityAssessment(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CasePriorityAssessmentApiResponse> {
+  return apiRequest<CasePriorityAssessmentApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/priority-assessment`,
+    { signal },
+  );
+}
+
+export function overrideGrievancePriority(
+  grievanceId: string,
+  payload: PriorityOverrideRequestApi,
+): Promise<PriorityOverrideApiResponse> {
+  return apiRequest<PriorityOverrideApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/priority`,
     {
       method: 'PATCH',
       body: payload,

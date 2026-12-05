@@ -220,3 +220,38 @@ def authorize_case_mutation(
             title="Mutation Not Permitted",
             message="Your active role has read-only access and cannot modify case status.",
         )
+
+
+def authorize_priority_override(
+    *,
+    actor: AdministratorIdentity,
+    grievance: GrievanceAccessSubject,
+    audit_log: InMemoryAuditLog,
+    request_id: str,
+) -> None:
+    """Enforce explicit priority override permission separate from generic writes."""
+    authorize_case_mutation(
+        actor=actor,
+        grievance=grievance,
+        audit_log=audit_log,
+        request_id=request_id,
+    )
+    if not actor.permissions.can_escalate_cases:
+        audit_log.record(
+            event_type="ACCESS_DENIED",
+            actor_id=actor.actor_id,
+            persona_id=actor.persona_id,
+            target_resource=f"grievance:{grievance.grievance_id}:priority",
+            outcome="DENIED",
+            reason_code="PRIORITY_OVERRIDE_PERMISSION_REQUIRED",
+            request_id=request_id,
+        )
+        raise AppError(
+            status_code=403,
+            code="FORBIDDEN_PRIORITY_OVERRIDE",
+            title="Priority Override Permission Required",
+            message=(
+                "Manual operational priority overrides require explicit escalation/priority "
+                "override authorization beyond generic case status updates."
+            ),
+        )

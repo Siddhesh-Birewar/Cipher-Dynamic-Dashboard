@@ -5,6 +5,14 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from app.core.authz import get_current_admin, get_request_id, require_csrf
 from app.core.errors import AppError
 from app.schemas.auth import AdministratorIdentity
+from app.schemas.case_intelligence import (
+    CaseAiIntelligenceResponse,
+    CasePriorityAssessmentResponse,
+    OfficerAiReviewResponse,
+    OfficerReviewRequest,
+    PriorityOverrideRequest,
+    PriorityOverrideResponse,
+)
 from app.schemas.config_engine import (
     CaseDashboardDefinitionResponse,
     DynamicFieldValuesUpdateRequest,
@@ -32,6 +40,12 @@ VALID_PRIORITIES = {"P1", "P2", "P3", "P4"}
 
 def _get_grievance_service(request: Request) -> GrievanceService:
     return request.app.state.grievance_service
+
+
+def _apply_private_cache_headers(response: Response) -> None:
+    response.headers["Cache-Control"] = "no-store, private"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Vary"] = "Cookie"
 
 
 @dashboard_router.get(
@@ -134,9 +148,7 @@ def get_grievance_intake(
     response: Response,
     actor: Annotated[AdministratorIdentity, Depends(get_current_admin)],
 ) -> CaseIntakeResponse:
-    response.headers["Cache-Control"] = "no-store, private"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Vary"] = "Cookie"
+    _apply_private_cache_headers(response)
     service = _get_grievance_service(request)
     return service.get_grievance_intake(
         actor=actor,
@@ -250,6 +262,90 @@ def update_grievance_status(
 ) -> GrievanceStatusUpdateResponse:
     service = _get_grievance_service(request)
     return service.update_grievance_status(
+        actor=session.identity,
+        grievance_id=grievance_id,
+        payload=payload,
+        request_id=get_request_id(request),
+    )
+
+
+@grievances_router.get(
+    "/{grievance_id}/ai-intelligence",
+    response_model=CaseAiIntelligenceResponse,
+    summary="Retrieve active validated AI case summary and extractions (M04)",
+)
+def get_grievance_ai_intelligence(
+    grievance_id: str,
+    request: Request,
+    response: Response,
+    actor: Annotated[AdministratorIdentity, Depends(get_current_admin)],
+) -> CaseAiIntelligenceResponse:
+    _apply_private_cache_headers(response)
+    service = _get_grievance_service(request)
+    return service.get_ai_intelligence(
+        actor=actor,
+        grievance_id=grievance_id,
+        request_id=get_request_id(request),
+    )
+
+
+@grievances_router.post(
+    "/{grievance_id}/ai-intelligence/review",
+    response_model=OfficerAiReviewResponse,
+    summary="Record authorized officer AI review decision (ACCEPTED/CORRECTED/REJECTED)",
+)
+def review_grievance_ai_intelligence(
+    grievance_id: str,
+    payload: OfficerReviewRequest,
+    request: Request,
+    response: Response,
+    session: Annotated[SessionRecord, Depends(require_csrf)],
+) -> OfficerAiReviewResponse:
+    _apply_private_cache_headers(response)
+    service = _get_grievance_service(request)
+    return service.review_ai_intelligence(
+        actor=session.identity,
+        grievance_id=grievance_id,
+        payload=payload,
+        request_id=get_request_id(request),
+    )
+
+
+@grievances_router.get(
+    "/{grievance_id}/priority-assessment",
+    response_model=CasePriorityAssessmentResponse,
+    summary="Retrieve operational priority/severity alongside advisory assessment (M06)",
+)
+def get_grievance_priority_assessment(
+    grievance_id: str,
+    request: Request,
+    response: Response,
+    actor: Annotated[AdministratorIdentity, Depends(get_current_admin)],
+) -> CasePriorityAssessmentResponse:
+    _apply_private_cache_headers(response)
+    service = _get_grievance_service(request)
+    return service.get_priority_assessment(
+        actor=actor,
+        grievance_id=grievance_id,
+        request_id=get_request_id(request),
+    )
+
+
+@grievances_router.patch(
+    "/{grievance_id}/priority",
+    response_model=PriorityOverrideResponse,
+    summary="Perform authorized manual operational priority override with mandatory reason",
+)
+def override_grievance_priority(
+    grievance_id: str,
+    payload: PriorityOverrideRequest,
+    request: Request,
+    response: Response,
+    session: Annotated[SessionRecord, Depends(require_csrf)],
+) -> PriorityOverrideResponse:
+    _apply_private_cache_headers(response)
+    service = _get_grievance_service(request)
+    return service.override_grievance_priority(
         actor=session.identity,
         grievance_id=grievance_id,
         payload=payload,

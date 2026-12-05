@@ -4,19 +4,21 @@
 - **B00 Baseline Commit:** `0d61a7cf236a7e86fde0cb75ad89ae399ab6b147` (CI Run #10 `47405124886` `success`)
 - **B01 UI Commit:** `4f280dc999be2d92b7098cffefe27c7c5b70426b` (CI Run #11 `47407984113` `success`)
 - **B01 Integrated Commit:** `f8fd1329cbd7757e622cf1f000d19008fc01737f` (CI Run #12 `47485418849` `success`)
-- **Current Milestone:** `B02 — AI Case Intelligence, Dynamic Information and Priority Assessment` (`D07-B`)
-- **Status:** **Shared Contract Coordination Checkpoint** (independent provider boundary, Pydantic v2 validators, redaction & external-AI privacy guard, strict TS validators, `AiCaseSummaryPanel`, `PriorityAssessmentPanel`, and tab integration complete & verified; `18` OpenAPI paths, `7` core DB tables, and `0001`–`0003` Alembic revisions intentionally preserved pending B02 Shared Contract Approval)
+- **B02 Checkpoint Commit:** `6f7fef58bc3dc20411b69a5a50faed30ce41c0f5` (CI Run #13 `47487452016` `success`)
+- **Current Milestone:** `B02 — Persistent AI Intelligence & Priority Assessment` (`D07-B`)
+- **Status:** **Complete (Persistent B02 Infrastructure, Review & Override Active; Live AI Provider Deliberately `UNAVAILABLE`)** — `22` OpenAPI paths (`4` additive B02 routes), Alembic revision `0004_case_ai_and_priority` (`11` persistent PostgreSQL tables), immutable versioned `ai_intelligence_records` + append-only `ai_review_events` + `priority_assessments` + atomic `priority_override_logs` + regenerated OpenAPI TypeScript types wired to lazy TanStack Query panels (`0` live ML/Ollama packages installed).
 - **Admin Dashboard Files Touched:** None (`frontend/src/features/admin-dashboard/` unmodified)
-- **Verified Regression Baseline + B02 Test Suite:** `51` backend Pytest (`44` baseline + `7` `test_intelligence_provider.py`) + `37` frontend Vitest (`10` files, including `5` `case-dashboard-b02.test.tsx` tests)
-- **Authoritative Inventory Totals (`142` Approved Requirements):** `35` Implemented, `31` Partial, `8` Foundation Available, `14` Placeholder/Deferred, `54` Not Implemented (`M04`: `0/6`, `M05`: `6/0`, `M06`: `2/5`)
+- **Verified Regression Baseline + B02 Test Suite:** `60` backend Pytest + `38` frontend Vitest (`10` files)
+- **Authoritative Inventory Totals (`142` Approved Requirements):** `37` Implemented, `29` Partial (persistent/provider-dependent), `8` Foundation Available, `14` Placeholder/Deferred, `54` Not Implemented (`M04`: `1/5`, `M05`: `6/0`, `M06`: `3/4`)
 - **Planning Artifacts:**
   - `CASE_TRACK_RULES.md`
+  - `PROPOSED_ROOT_AGENTS_AMENDMENT.md`
   - `M01_M22_INVENTORY.md`
   - `ROADMAP_B00_B11.md`
   - `B00-SUMMARY.md`
   - `B01-PLAN.md`
   - `B01-SHARED-CONTRACT-PROPOSAL.md` *(Option B authorized & implemented)*
   - `B01-SUMMARY.md`
-  - `B02-SHARED-CONTRACT-PROPOSAL.md` *(Proposed — awaiting authorization before schema/API/migration changes)*
+  - `B02-SHARED-CONTRACT-PROPOSAL.md` *(Authorized & implemented with B02 corrections)*
   - `B02-SUMMARY.md`
-- **Next Authorized Step:** Await B02 Shared Contract Approval for `B02-SHARED-CONTRACT-PROPOSAL.md` before adding `/ai-intelligence` & `/priority-assessment` endpoints or `0004` migration; do **not** start `B03` without explicit authorization.
+- **Next Authorized Milestone:** `B03 — Evidence Management (M07)` (do **not** start without explicit authorization)

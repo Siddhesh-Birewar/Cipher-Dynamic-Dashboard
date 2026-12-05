@@ -1,4 +1,4 @@
-import { type SyntheticEvent, useState } from 'react';
+import { type SyntheticEvent, useId, useState } from 'react';
 import { Gauge, ShieldAlert } from 'lucide-react';
 import type { GrievanceDetail } from '@/shared/api';
 import { InformationCard, KeyValueList } from '@/shared/components/data-display';
@@ -30,6 +30,9 @@ export interface PriorityAssessmentPanelProps {
   errorMessage?: string | null;
   onRetry?: () => void;
   onSubmitPriorityOverride?: (input: PriorityOverrideInput) => void;
+  isSubmittingOverride?: boolean;
+  overrideFeedback?: string | null;
+  overrideError?: string | null;
   className?: string;
 }
 
@@ -44,8 +47,12 @@ export function PriorityAssessmentPanel({
   errorMessage = null,
   onRetry,
   onSubmitPriorityOverride,
+  isSubmittingOverride = false,
+  overrideFeedback = null,
+  overrideError: serverOverrideError = null,
   className,
 }: PriorityAssessmentPanelProps) {
+  const reasonInputId = useId();
   const assessment: CasePriorityAssessmentResponse =
     rawPriorityAssessment !== undefined && rawPriorityAssessment !== null
       ? validatePriorityAssessmentPayload(rawPriorityAssessment, detail)
@@ -62,7 +69,13 @@ export function PriorityAssessmentPanel({
 
   function handleOverrideSubmit(event: SyntheticEvent) {
     event.preventDefault();
-    if (!canOverride || !onSubmitPriorityOverride) {
+    if (!canOverride || !onSubmitPriorityOverride || isSubmittingOverride) {
+      return;
+    }
+    if (selectedPriority === detail.priority) {
+      setOverrideError(
+        `Select a different priority than current operational priority (${detail.priority}).`,
+      );
       return;
     }
     const reason = overrideReason.trim();
@@ -74,7 +87,7 @@ export function PriorityAssessmentPanel({
     onSubmitPriorityOverride({
       new_priority: selectedPriority,
       reason,
-      expected_version: assessment.record_version,
+      expected_version: detail.version,
     });
   }
 
@@ -217,6 +230,16 @@ export function PriorityAssessmentPanel({
                 Policy Rationale: {assessment.assessment_explanation}
               </p>
             ) : null}
+            {assessment.is_stale ? (
+              <p
+                role="status"
+                className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-warning)]/45 bg-[var(--cipher-warning-subtle)] px-2.5 py-1.5 text-xs text-[var(--cipher-warning)]"
+              >
+                Stale Assessment Notice:{' '}
+                {assessment.stale_reason ??
+                  'Operational grievance record changed since this advisory assessment.'}
+              </p>
+            ) : null}
           </div>
         )}
 
@@ -267,13 +290,13 @@ export function PriorityAssessmentPanel({
               </div>
               <div>
                 <label
-                  htmlFor="priority-override-reason"
+                  htmlFor={reasonInputId}
                   className="mb-1 block text-xs font-medium text-[var(--cipher-text-secondary)]"
                 >
                   Mandatory Override Reason
                 </label>
                 <Input
-                  id="priority-override-reason"
+                  id={reasonInputId}
                   value={overrideReason}
                   onChange={(e) => {
                     setOverrideReason(e.target.value);
@@ -286,11 +309,45 @@ export function PriorityAssessmentPanel({
                   {overrideError}
                 </p>
               ) : null}
-              <Button type="submit" variant="secondary" size="sm">
-                Apply Authorized Priority Override
+              {serverOverrideError ? (
+                <p role="alert" className="text-xs text-[var(--cipher-critical)]">
+                  {serverOverrideError}
+                </p>
+              ) : null}
+              {overrideFeedback ? (
+                <p role="status" className="text-xs text-[var(--cipher-success)]">
+                  {overrideFeedback}
+                </p>
+              ) : null}
+              <Button
+                type="submit"
+                variant="secondary"
+                size="sm"
+                disabled={isSubmittingOverride}
+              >
+                {isSubmittingOverride
+                  ? 'Applying Override...'
+                  : 'Apply Authorized Priority Override'}
               </Button>
             </form>
           )}
+
+          {(assessment.override_history?.length ?? 0) > 0 ? (
+            <div className="mt-3 border-t border-[var(--cipher-border)]/70 pt-2.5">
+              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--cipher-text-secondary)]">
+                Override Audit Trail ({String(assessment.override_history?.length ?? 0)})
+              </p>
+              <ul className="space-y-1 text-xs text-[var(--cipher-text-secondary)]">
+                {assessment.override_history?.map((ovr, idx) => (
+                  <li key={ovr.override_id ?? `ovr-${String(idx)}`}>
+                    {ovr.previous_priority} {'->'} {ovr.updated_priority} by{' '}
+                    {ovr.actor_name ?? ovr.actor_id} (v{String(ovr.record_version)}) ·{' '}
+                    {ovr.reason}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       </div>
     </InformationCard>

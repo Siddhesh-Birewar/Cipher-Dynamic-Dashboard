@@ -44,11 +44,17 @@ export interface CaseTabPanelsProps {
   aiIntelligenceErrorMessage?: string | null;
   onRetryAiIntelligence?: () => void;
   onSubmitAiReview?: (input: OfficerReviewDecisionInput) => void;
+  isSubmittingAiReview?: boolean;
+  aiReviewFeedback?: string | null;
+  aiReviewError?: string | null;
   priorityAssessment?: unknown;
   priorityAssessmentLoading?: boolean;
   priorityAssessmentErrorMessage?: string | null;
   onRetryPriorityAssessment?: () => void;
   onSubmitPriorityOverride?: (input: PriorityOverrideInput) => void;
+  isSubmittingPriorityOverride?: boolean;
+  priorityOverrideFeedback?: string | null;
+  priorityOverrideError?: string | null;
   definition?: CaseDashboardDefinition;
   definitionLoading: boolean;
   definitionErrorMessage?: string | null;
@@ -91,11 +97,17 @@ export function CaseTabPanels({
   aiIntelligenceErrorMessage = null,
   onRetryAiIntelligence,
   onSubmitAiReview,
+  isSubmittingAiReview = false,
+  aiReviewFeedback = null,
+  aiReviewError = null,
   priorityAssessment,
   priorityAssessmentLoading = false,
   priorityAssessmentErrorMessage = null,
   onRetryPriorityAssessment,
   onSubmitPriorityOverride,
+  isSubmittingPriorityOverride = false,
+  priorityOverrideFeedback = null,
+  priorityOverrideError = null,
   definition,
   definitionLoading,
   definitionErrorMessage,
@@ -397,6 +409,9 @@ export function CaseTabPanels({
           errorMessage={aiIntelligenceErrorMessage}
           onRetry={onRetryAiIntelligence}
           onSubmitReview={onSubmitAiReview}
+          isSubmittingReview={isSubmittingAiReview}
+          reviewFeedback={aiReviewFeedback}
+          reviewError={aiReviewError}
         />
 
         <PriorityAssessmentPanel
@@ -408,6 +423,9 @@ export function CaseTabPanels({
           errorMessage={priorityAssessmentErrorMessage}
           onRetry={onRetryPriorityAssessment}
           onSubmitPriorityOverride={onSubmitPriorityOverride}
+          isSubmittingOverride={isSubmittingPriorityOverride}
+          overrideFeedback={priorityOverrideFeedback}
+          overrideError={priorityOverrideError}
         />
 
         <ContentGrid columns={2}>
@@ -499,6 +517,9 @@ export function CaseTabPanels({
           errorMessage={priorityAssessmentErrorMessage}
           onRetry={onRetryPriorityAssessment}
           onSubmitPriorityOverride={onSubmitPriorityOverride}
+          isSubmittingOverride={isSubmittingPriorityOverride}
+          overrideFeedback={priorityOverrideFeedback}
+          overrideError={priorityOverrideError}
         />
 
         {renderActionsCard()}

@@ -56,6 +56,15 @@ Every grievance endpoint shares a canonical core payload plus a schema-validated
 | `GET` | `/api/v1/grievances/{grievance_id}/lifecycle` | Cookie session + RBAC/ABAC | Return `T00`–`T14` lifecycle timestamp sequence (`grievance_lifecycle_events`) |
 | `GET` | `/api/v1/grievances/{grievance_id}/intake` | Cookie session + RBAC/ABAC + Field Clearance | Return `CaseIntakeResponse` (`M02`–`M03`): anonymized/cleared complainant identity, server-redacted contact/location/narrative/transcript visibility (`field_visibility`), translations, deferred media status, and `Cache-Control: no-store, private` |
 
+### B02 Implemented Persistent AI Intelligence & Priority Assessment Endpoints
+
+| Method | Path | Protection | Cache Policy | Purpose |
+|---|---|---|---|---|
+| `GET` | `/api/v1/grievances/{grievance_id}/ai-intelligence` | Cookie session + `authorize_case_read` + field PII redaction | `no-store, private` | Return active immutable `CaseAiIntelligenceResponse` (`assessment_id`, `assessment_version`, `is_stale`, calibration status, and honest `UNAVAILABLE` default when no live provider exists) |
+| `POST` | `/api/v1/grievances/{grievance_id}/ai-intelligence/review` | Cookie session + `X-CSRF-Token` + `authorize_case_mutation` + sensitive clearance gate | `no-store, private` | Persist officer decision (`ACCEPTED` \| `CORRECTED` \| `REJECTED`) referencing exact `assessment_id` & `assessment_version` without altering raw AI summary or promoting claims to `OFFICER_VERIFIED` |
+| `GET` | `/api/v1/grievances/{grievance_id}/priority-assessment` | Cookie session + `authorize_case_read` | `no-store, private` | Return operational `priority`/`severity`/`is_emergency` from canonical `grievances` cleanly separated from advisory recommendations (`UNAVAILABLE` default) |
+| `PATCH` | `/api/v1/grievances/{grievance_id}/priority` | Cookie session + `X-CSRF-Token` + `authorize_priority_override` (`can_escalate_cases`) + critical/emergency policy | `no-store, private` | Execute atomic manual operational priority override (`expected_version` optimistic lock -> `409 VERSION_CONFLICT`) with mandatory rationale, `priority_override_logs`, timeline & audit entry |
+
 ## 3. Proposed Endpoint Catalog (`D07`–`D08`, Not Yet Active)
 
 All endpoints below are **Proposed**:
@@ -88,13 +97,13 @@ All endpoints below are **Proposed**:
 2. `scripts/generate_api_types.sh` runs OpenAPI-to-TS codegen into `frontend/src/shared/api/types.generated.ts`.
 3. CI verifies `git diff` is empty after re-running codegen so frontend types can never drift silently from backend contracts.
 
-## 5. Foundation v0.1.0 API Compatibility & Freeze Policy (`D06`)
+## 5. Foundation v0.1.0 & Case Track Additive Compatibility Policy
 
-- **Implemented Endpoints (`18` Active Paths in `shared/openapi/openapi.json`)**:
+- **Implemented Endpoints (`22` Active Paths in `shared/openapi/openapi.json`)**:
   - Health & System (`3`): `/health/live`, `/health/ready`, `/api/v1/system/info`
   - Dev Auth (`4`, dev/test only): `/api/v1/auth/personas`, `/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/me`
   - Shared Workspace & Queue (`2`): `/api/v1/dashboard/overview`, `/api/v1/dashboard/workspace-definition`
-  - Grievances, Dynamic Engine, Intake & Prediction (`9`): `/api/v1/grievances`, `/api/v1/grievances/{grievance_id}`, `/api/v1/grievances/{grievance_id}/intake`, `/api/v1/grievances/{grievance_id}/timeline`, `/api/v1/grievances/{grievance_id}/status`, `/api/v1/grievances/{grievance_id}/dashboard-definition`, `/api/v1/grievances/{grievance_id}/dynamic-fields`, `/api/v1/grievances/{grievance_id}/resolution-prediction`, `/api/v1/grievances/{grievance_id}/lifecycle`
+  - Grievances, Dynamic Engine, Intake, Prediction & B02 Intelligence (`13`): `/api/v1/grievances`, `/api/v1/grievances/{grievance_id}`, `/api/v1/grievances/{grievance_id}/intake`, `/api/v1/grievances/{grievance_id}/ai-intelligence`, `/api/v1/grievances/{grievance_id}/ai-intelligence/review`, `/api/v1/grievances/{grievance_id}/priority-assessment`, `/api/v1/grievances/{grievance_id}/priority`, `/api/v1/grievances/{grievance_id}/timeline`, `/api/v1/grievances/{grievance_id}/status`, `/api/v1/grievances/{grievance_id}/dashboard-definition`, `/api/v1/grievances/{grievance_id}/dynamic-fields`, `/api/v1/grievances/{grievance_id}/resolution-prediction`, `/api/v1/grievances/{grievance_id}/lifecycle`
 - **All Other Catalog Entries in Section 3 Remain Proposed (`D07`–`D08`)**: Frontend callers must only depend on generated schemas in `types.generated.ts` and must handle optional/nullable fields (`estimated_remaining_duration_hours: null`, `assigned_officer_name: null`, etc.) cleanly.
 - **Auth & Mutation Headers**: Mutating requests (`POST /api/v1/auth/logout`, `PATCH /api/v1/grievances/{id}/status`, `PATCH /api/v1/grievances/{id}/dynamic-fields`) require both the `HttpOnly` session cookie (`credentials: 'include'`) and matching `X-CSRF-Token` header, returning standardized `ApiProblemResponse` payloads (`400`, `401`, `403`, `404`, `409 VERSION_CONFLICT`, `422`, `500`, `503`).
 - **Post-Release Contract Change Rule**: Neither `feature/admin-dashboard` nor `feature/case-dashboard` may modify any existing `/api/v1/` shared endpoint path, status enum, or `ApiProblemResponse` contract without a coordinated PR reviewed by both owners and updated OpenAPI/TS types.
