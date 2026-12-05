@@ -1,14 +1,18 @@
 import { Languages, MapPin, Shield, UserCheck } from 'lucide-react';
-import type { GrievanceDetail } from '@/shared/api';
+import type { CaseIntakeResponse, GrievanceDetail } from '@/shared/api';
 import { InformationCard, KeyValueList } from '@/shared/components/data-display';
+import { ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
 import { SensitiveDataPlaceholder } from '@/shared/components/grievance';
 import { cn } from '@/shared/utils/cn';
-import { type CaseIntakeDetails, extractAnonymizedCitizenLabel } from './caseIntakeTypes';
+import { extractAnonymizedCitizenLabel } from './caseIntakeTypes';
 
 export interface ComplainantInformationProps {
   detail: GrievanceDetail;
   canViewSensitiveFields: boolean;
-  intake?: CaseIntakeDetails | null;
+  intake?: CaseIntakeResponse | null;
+  intakeLoading?: boolean;
+  intakeErrorMessage?: string | null;
+  onRetryIntake?: () => void;
   className?: string;
 }
 
@@ -16,15 +20,21 @@ export function ComplainantInformation({
   detail,
   canViewSensitiveFields,
   intake,
+  intakeLoading = false,
+  intakeErrorMessage = null,
+  onRetryIntake,
   className,
 }: ComplainantInformationProps) {
+  const fieldVisibility = intake?.field_visibility as
+    Partial<CaseIntakeResponse['field_visibility']> | undefined;
+
   const authorizedIdentityName =
     canViewSensitiveFields &&
+    fieldVisibility?.complainant_identity === 'VISIBLE' &&
     intake?.is_identity_masked === false &&
     intake.complainant_display_name
       ? intake.complainant_display_name
       : null;
-  const showAuthorizedIdentity = Boolean(authorizedIdentityName);
 
   const citizenIdentity =
     authorizedIdentityName ??
@@ -32,8 +42,17 @@ export function ComplainantInformation({
     extractAnonymizedCitizenLabel(detail.citizen_contact_masked);
 
   const authorizedContact =
-    canViewSensitiveFields && intake?.contact_authorized_detail
+    canViewSensitiveFields &&
+    fieldVisibility?.contact_details === 'VISIBLE' &&
+    intake?.contact_authorized_detail
       ? intake.contact_authorized_detail
+      : null;
+
+  const authorizedPreciseLocation =
+    canViewSensitiveFields &&
+    fieldVisibility?.precise_location === 'VISIBLE' &&
+    intake?.precise_location_label
+      ? intake.precise_location_label
       : null;
 
   const preferredLanguage =
@@ -41,11 +60,19 @@ export function ComplainantInformation({
       ? intake.preferred_language
       : null;
 
-  const maskingReason = !canViewSensitiveFields
-    ? 'Masked server-side: current role lacks sensitive PII clearance (can_view_sensitive_fields: false).'
-    : detail.is_restricted
-      ? 'Restricted cell clearance verified; detailed intake contact awaits approved /intake endpoint.'
-      : 'Standard PII masking active: unmasked contact requires approved /intake policy projection.';
+  const maskingReason = intakeErrorMessage
+    ? 'Intake service error: contact details remain masked per backend fail-closed policy.'
+    : !intake?.intake_available
+      ? 'No persistent intake record exists for this grievance; masked reference only.'
+      : !canViewSensitiveFields
+        ? `Server-enforced redaction (${fieldVisibility?.contact_details ?? 'MASKED'}): active role lacks sensitive PII clearance.`
+        : 'Contact field masked or unavailable under current intake record policy.';
+
+  const badgeLabel = authorizedIdentityName
+    ? 'Authorized Identity'
+    : fieldVisibility?.complainant_identity === 'REDACTED'
+      ? 'Redacted Server-Side'
+      : 'Masked Server-Side';
 
   return (
     <InformationCard
@@ -56,13 +83,13 @@ export function ComplainantInformation({
         <span
           className={cn(
             'inline-flex items-center gap-1 rounded-[var(--cipher-radius-xs)] border px-2 py-0.5 text-[11px] font-semibold',
-            showAuthorizedIdentity
+            authorizedIdentityName
               ? 'border-[var(--cipher-success)]/45 bg-[var(--cipher-success-subtle)] text-[var(--cipher-success)]'
               : 'border-[var(--cipher-warning)]/45 bg-[var(--cipher-warning-subtle)] text-[var(--cipher-warning)]',
           )}
         >
           <Shield className="h-3 w-3" aria-hidden="true" />
-          {showAuthorizedIdentity ? 'Authorized Identity' : 'Masked Server-Side'}
+          {badgeLabel}
         </span>
       }
       footer={
@@ -73,10 +100,25 @@ export function ComplainantInformation({
       }
     >
       <div className="space-y-4">
+        {intakeLoading ? (
+          <LoadingSkeleton
+            lines={3}
+            label="Loading authorized complainant intake metadata"
+          />
+        ) : null}
+
+        {intakeErrorMessage ? (
+          <ErrorState
+            title="Complainant Intake Service Unavailable"
+            description={intakeErrorMessage}
+            onRetry={onRetryIntake}
+          />
+        ) : null}
+
         <KeyValueList
           items={[
             {
-              label: showAuthorizedIdentity
+              label: authorizedIdentityName
                 ? 'Authorized Complainant Identity'
                 : 'Anonymized Citizen Reference',
               value: (
@@ -101,7 +143,7 @@ export function ComplainantInformation({
                 </span>
               ) : (
                 <span className="text-xs italic text-[var(--cipher-text-secondary)]">
-                  Unavailable — preferred language awaits intake contract (M02-03)
+                  Unavailable — preferred language not recorded
                 </span>
               ),
             },
@@ -110,7 +152,7 @@ export function ComplainantInformation({
               value: `${detail.jurisdiction_label} (${detail.jurisdiction_id})`,
             },
             {
-              label: 'Reported Location',
+              label: 'Reported Location (Coarse)',
               value: (
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin
@@ -121,6 +163,20 @@ export function ComplainantInformation({
                     {detail.incident_location_label}
                     {detail.is_restricted ? ' · Coarse privacy scope' : ''}
                   </span>
+                </span>
+              ),
+            },
+            {
+              label: 'Precise Location Detail',
+              value: authorizedPreciseLocation ? (
+                <span>{authorizedPreciseLocation}</span>
+              ) : fieldVisibility?.precise_location === 'REDACTED' ? (
+                <span className="text-xs italic text-[var(--cipher-warning)]">
+                  Redacted — precise address requires sensitive clearance
+                </span>
+              ) : (
+                <span className="text-xs italic text-[var(--cipher-text-secondary)]">
+                  Unavailable
                 </span>
               ),
             },
@@ -143,7 +199,9 @@ export function ComplainantInformation({
         ) : (
           <SensitiveDataPlaceholder
             fieldLabel="Permission-Controlled Contact"
-            maskedPreview={detail.citizen_contact_masked}
+            maskedPreview={
+              intake?.contact_summary_masked ?? detail.citizen_contact_masked
+            }
             reason={maskingReason}
           />
         )}

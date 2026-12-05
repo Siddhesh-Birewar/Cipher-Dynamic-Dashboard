@@ -174,6 +174,23 @@ export interface paths {
     patch: operations['update_grievance_dynamic_fields_api_v1_grievances__grievance_id__dynamic_fields_patch'];
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/intake': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve authorized complainant & immutable original grievance intake view */
+    get: operations['get_grievance_intake_api_v1_grievances__grievance_id__intake_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/lifecycle': {
     parameters: {
       query?: never;
@@ -594,6 +611,92 @@ export interface components {
       workflow: components['schemas']['AuthorizedWorkflowRepresentation'];
       /** Workspace Id */
       workspace_id: string;
+    };
+    /**
+     * CaseIntakeResponse
+     * @description Authorized complainant & immutable original grievance intake projection (M02-M03).
+     */
+    CaseIntakeResponse: {
+      /** Case Reference */
+      case_reference: string;
+      /** Complainant Display Name */
+      complainant_display_name?: string | null;
+      /** Complainant Reference */
+      complainant_reference?: string | null;
+      /** Contact Authorized Detail */
+      contact_authorized_detail?: string | null;
+      /** Contact Summary Masked */
+      contact_summary_masked: string;
+      /** Data Provenance */
+      data_provenance?: string | null;
+      /**
+       * Field Masking Policy
+       * @default STANDARD_MASKED
+       * @enum {string}
+       */
+      field_masking_policy:
+        'STANDARD_MASKED' | 'CLEARANCE_SCOPED_REVEAL' | 'RESTRICTED_SAFEGUARDED';
+      field_visibility: components['schemas']['IntakeFieldVisibility'];
+      /** Grievance Id */
+      grievance_id: string;
+      /** Incident Location Label */
+      incident_location_label: string;
+      /**
+       * Intake Available
+       * @default true
+       */
+      intake_available: boolean;
+      /** Intake Channel */
+      intake_channel: string;
+      /**
+       * Is Identity Masked
+       * @default true
+       */
+      is_identity_masked: boolean;
+      /** Jurisdiction Id */
+      jurisdiction_id: string;
+      /** Jurisdiction Label */
+      jurisdiction_label: string;
+      /** Original Complaint Text */
+      original_complaint_text?: string | null;
+      /** Original Language */
+      original_language?: string | null;
+      /** Precise Location Label */
+      precise_location_label?: string | null;
+      /** Preferred Language */
+      preferred_language?: string | null;
+      /**
+       * Submitted At
+       * Format: date-time
+       */
+      submitted_at: string;
+      /** Translated Complaint Text */
+      translated_complaint_text?: string | null;
+      /** Translation Method */
+      translation_method?: string | null;
+      /** Translation Target Language */
+      translation_target_language?: string | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      /**
+       * Voice Media Status
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      voice_media_status: 'UNAVAILABLE' | 'DEFERRED_MEDIA_INFRA';
+      /** Voice Media Stream Path */
+      voice_media_stream_path?: string | null;
+      /**
+       * Voice Recording Available
+       * @default false
+       */
+      voice_recording_available: boolean;
+      /** Voice Recording Duration Seconds */
+      voice_recording_duration_seconds?: number | null;
+      /** Voice Transcript Language */
+      voice_transcript_language?: string | null;
+      /** Voice Transcript Text */
+      voice_transcript_text?: string | null;
     };
     /**
      * CaseTimelineEvent
@@ -1120,6 +1223,48 @@ export interface components {
       op: 'in';
       /** Values */
       values: (string | number | boolean)[];
+    };
+    /**
+     * IntakeFieldVisibility
+     * @description Per-field server-side projection policy evaluated for the active caller.
+     */
+    IntakeFieldVisibility: {
+      /**
+       * Complainant Identity
+       * @enum {string}
+       */
+      complainant_identity:
+        'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Contact Details
+       * @enum {string}
+       */
+      contact_details: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Media Reference
+       * @enum {string}
+       */
+      media_reference: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Original Narrative
+       * @enum {string}
+       */
+      original_narrative: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Precise Location
+       * @enum {string}
+       */
+      precise_location: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Translation
+       * @enum {string}
+       */
+      translation: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Voice Transcript
+       * @enum {string}
+       */
+      voice_transcript: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
     };
     /**
      * LivenessResponse
@@ -1808,6 +1953,46 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['GrievanceDetail'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_intake_api_v1_grievances__grievance_id__intake_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseIntakeResponse'];
         };
       };
       /** @description Validation Error */

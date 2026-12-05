@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 
 from app.core.authz import get_current_admin, get_request_id, require_csrf
 from app.core.errors import AppError
@@ -13,6 +13,7 @@ from app.schemas.config_engine import (
     WorkspaceDashboardDefinitionResponse,
 )
 from app.schemas.grievance import (
+    CaseIntakeResponse,
     CaseTimelineResponse,
     DepartmentOverviewResponse,
     GrievanceDetail,
@@ -116,6 +117,28 @@ def get_grievance_detail(
 ) -> GrievanceDetail:
     service = _get_grievance_service(request)
     return service.get_grievance_detail(
+        actor=actor,
+        grievance_id=grievance_id,
+        request_id=get_request_id(request),
+    )
+
+
+@grievances_router.get(
+    "/{grievance_id}/intake",
+    response_model=CaseIntakeResponse,
+    summary="Retrieve authorized complainant & immutable original grievance intake view",
+)
+def get_grievance_intake(
+    grievance_id: str,
+    request: Request,
+    response: Response,
+    actor: Annotated[AdministratorIdentity, Depends(get_current_admin)],
+) -> CaseIntakeResponse:
+    response.headers["Cache-Control"] = "no-store, private"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Vary"] = "Cookie"
+    service = _get_grievance_service(request)
+    return service.get_grievance_intake(
         actor=actor,
         grievance_id=grievance_id,
         request_id=get_request_id(request),

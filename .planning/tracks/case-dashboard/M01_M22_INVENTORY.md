@@ -10,11 +10,11 @@
 
 | Classification | Count | Definition |
 |---|---:|---|
-| **Implemented** | `26` | End-to-end implemented, verified in tests & live UI |
-| **Partially implemented** | `29` | Core data or UI slice rendered; module completeness requires B01 shared intake approval or B02–B10 work |
+| **Implemented** | `33` | End-to-end implemented, verified in tests & live UI |
+| **Partially implemented** | `22` | Core data or UI slice rendered; module completeness requires B02–B10 work |
 | **Foundation available** | `8` | DTO, schema, lifecycle storage, or UI primitive exists without module workflow |
-| **Placeholder** | `13` | Explicit placeholder widget/notice rendered cleanly without backing backend service |
-| **Not implemented** | `66` | Scheduled cleanly across `B01` (pending approval)–`B10` milestones |
+| **Placeholder** | `14` | Explicit placeholder/deferred notice rendered cleanly without backing backend/media service |
+| **Not implemented** | `65` | Scheduled cleanly across `B02`–`B10` milestones |
 | **Total** | **`142`** | Matches authoritative `.planning/REQUIREMENTS.md` count verbatim |
 
 ---
@@ -23,9 +23,9 @@
 
 | Module | Req Count | Implemented | Partially Implemented | Foundation Available | Placeholder | Not Implemented | Target Milestone(s) |
 |---|---:|---:|---:|---:|---:|---:|---|
-| **M01 — Case Header** | 8 | 8 (`M01-01..08`) | 0 | 0 | 0 | 0 | **Done (`B01` UI)** |
-| **M02 — Complainant Information** | 6 | 1 (`M02-04`) | 3 (`M02-01,02,06`) | 0 | 0 | 2 (`M02-03,05`) | `B01` Shared Intake (`01..03,06`), `B08` (`05`) |
-| **M03 — Original Grievance** | 6 | 2 (`M03-05,06`) | 4 (`M03-01..04`) | 0 | 0 | 0 | `B01` Shared Intake (`01..04`) / `M07` media |
+| **M01 — Case Header** | 8 | 8 (`M01-01..08`) | 0 | 0 | 0 | 0 | **Done (`B01`)** |
+| **M02 — Complainant Information** | 6 | 5 (`M02-01..04,06`) | 0 | 0 | 0 | 1 (`M02-05`) | **`B01` Done (`01..04,06`), `B08` (`05`)** |
+| **M03 — Original Grievance** | 6 | 5 (`M03-01,02,04..06`) | 0 | 0 | 1 (`M03-03`) | 0 | **`B01` Done (`01,02,04..06`), `B03`/`M07` media (`03`)** |
 | **M04 — AI-Generated Case Summary** | 6 | 0 | 0 | 0 | 0 | 6 (`M04-01..06`) | `B02` (D07-B) |
 | **M05 — Dynamic Domain-Specific Info** | 6 | 6 (`M05-01..06`) | 0 | 0 | 0 | 0 | **Done (D05–D06)** |
 | **M06 — Priority & Severity Intelligence** | 7 | 0 | 2 (`M06-01,02`) | 0 | 0 | 5 (`M06-03..07`) | `B02`, `B07` |
@@ -53,5 +53,5 @@
 - **Registered Engine Widgets (`12` in `frontend/src/engine/registry/caseWidgets.tsx`):** `CASE_WIDGET_HEADER`, `CASE_WIDGET_PRIORITY_STATUS`, `CASE_WIDGET_ASSIGNMENT`, `CASE_WIDGET_ORIGINAL_SUMMARY`, `CASE_WIDGET_KEY_VALUE`, `CASE_WIDGET_SLA_STATUS`, `CASE_WIDGET_WORKFLOW_PROGRESS`, `CASE_WIDGET_TIMELINE`, `CASE_WIDGET_EVIDENCE_VAULT`, `CASE_WIDGET_PREDICTION`, `CASE_WIDGET_RESTRICTED_NOTICE`, `CASE_WIDGET_HISTORICAL_SIMILAR`.
 - **Generic Dynamic Engine (`frontend/src/engine/`):** `DashboardRenderer`, `SectionRenderer`, `FieldRenderer` (`12` field types), `DynamicFormRenderer`, `WorkflowRenderer`, `WidgetRenderer`, `FeatureAvailabilityRenderer`, and `evaluateCondition`.
 - **Shared UI Components (`frontend/src/shared/components/`):** `AppShell`, `PageContainer`, `PageHeader`, `SectionHeader`, `ContentGrid`, `InformationCard`, `KeyValueList`, `MetricCard`, `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `ConfirmationDialog`, `UnavailableState`, `ErrorState`, `LoadingSkeleton`, `EmptyState`, `PriorityBadge`, `SeverityBadge`, `StatusBadge`, `EmergencyIndicator`, `DomainBadge`, `SLAIndicator`, `PredictionAvailabilityIndicator`, `CaseReference`, `AssignmentIndicator`, `EvidenceFileCard`, `TimelineItem`, `WorkflowStep`, `ProgressIndicator`, `SensitiveDataPlaceholder`, `AIRecommendationCard`, `AuditEventCard`.
-- **Implemented APIs (`shared/openapi/openapi.json`):** `GET /api/v1/grievances/{id}`, `GET /api/v1/grievances/{id}/timeline`, `PATCH /api/v1/grievances/{id}/status`, `GET /api/v1/grievances/{id}/dashboard-definition`, `PATCH /api/v1/grievances/{id}/dynamic-fields`, `GET /api/v1/grievances/{id}/resolution-prediction`, `GET /api/v1/grievances/{id}/lifecycle`.
+- **Implemented APIs (`shared/openapi/openapi.json`):** `GET /api/v1/grievances/{id}`, `GET /api/v1/grievances/{id}/intake`, `GET /api/v1/grievances/{id}/timeline`, `PATCH /api/v1/grievances/{id}/status`, `GET /api/v1/grievances/{id}/dashboard-definition`, `PATCH /api/v1/grievances/{id}/dynamic-fields`, `GET /api/v1/grievances/{id}/resolution-prediction`, `GET /api/v1/grievances/{id}/lifecycle`.
 - **Validated Configs (`shared/configs/dashboards/cases/`):** `10` schema-v1.1.0 case configs + `widget_registry_v1_1.json` + frozen V1 taxonomy `1.0.0-frozen`.

@@ -6,7 +6,7 @@ import {
   type CaseDashboardDefinition,
   type ResolutionPredictionContract,
 } from '@/engine';
-import type { GrievanceDetail } from '@/shared/api';
+import type { CaseIntakeResponse, GrievanceDetail } from '@/shared/api';
 import {
   InformationCard,
   KeyValueList,
@@ -18,7 +18,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui
 import { CaseActionsPanel } from './CaseActionsPanel';
 import { ComplainantInformation } from './ComplainantInformation';
 import { CaseUnavailablePanel } from './CaseUnavailablePanel';
-import type { CaseIntakeDetails } from './caseIntakeTypes';
 import { CASE_TABS, type CaseTabId } from './caseTabsMeta';
 import { OriginalGrievance } from './OriginalGrievance';
 
@@ -27,7 +26,10 @@ export interface CaseTabPanelsProps {
   onTabChange: (tab: CaseTabId) => void;
   detail: GrievanceDetail;
   canViewSensitiveFields: boolean;
-  intake?: CaseIntakeDetails | null;
+  intake?: CaseIntakeResponse | null;
+  intakeLoading?: boolean;
+  intakeErrorMessage?: string | null;
+  onRetryIntake?: () => void;
   definition?: CaseDashboardDefinition;
   definitionLoading: boolean;
   definitionErrorMessage?: string | null;
@@ -61,6 +63,9 @@ export function CaseTabPanels({
   detail,
   canViewSensitiveFields,
   intake,
+  intakeLoading = false,
+  intakeErrorMessage = null,
+  onRetryIntake,
   definition,
   definitionLoading,
   definitionErrorMessage,
@@ -207,10 +212,19 @@ export function CaseTabPanels({
               detail={detail}
               canViewSensitiveFields={canViewSensitiveFields}
               intake={intake}
+              intakeLoading={intakeLoading}
+              intakeErrorMessage={intakeErrorMessage}
+              onRetryIntake={onRetryIntake}
             />
           </div>
           <div className="lg:col-span-7">
-            <OriginalGrievance detail={detail} intake={intake} />
+            <OriginalGrievance
+              detail={detail}
+              intake={intake}
+              intakeLoading={intakeLoading}
+              intakeErrorMessage={intakeErrorMessage}
+              onRetryIntake={onRetryIntake}
+            />
           </div>
         </div>
 

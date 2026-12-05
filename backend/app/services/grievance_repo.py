@@ -16,6 +16,34 @@ from app.schemas.grievance import (
 
 
 @dataclass(slots=True)
+class StoredIntakeRecord:
+    """Immutable 1:1 intake narrative, translation, and voice metadata record."""
+
+    grievance_id: str
+    complainant_reference: str
+    complainant_display_name_fictional: str | None
+    authorized_contact_fictional: str | None
+    precise_location_fictional: str | None
+    preferred_language: str | None
+    original_complaint_text: str
+    original_complaint_masked_text: str | None
+    narrative_has_sensitive_pii: bool
+    original_language: str | None
+    translated_complaint_text: str | None
+    translated_complaint_masked_text: str | None
+    translation_target_language: str | None
+    translation_method: str | None
+    voice_recording_available: bool
+    voice_recording_duration_seconds: int | None
+    voice_transcript_text: str | None
+    transcript_has_sensitive_pii: bool
+    voice_transcript_language: str | None
+    submitted_at: datetime
+    created_at: datetime
+    data_provenance: str = "CIPHER_B01_DEV_FIXTURE"
+
+
+@dataclass(slots=True)
 class StoredGrievance:
     """Internal repository model shared cleanly across Dashboard A and Dashboard B."""
 
@@ -89,6 +117,8 @@ class GrievanceRepository(Protocol):
     ) -> tuple[list[StoredGrievance], int]: ...
 
     def get_by_id(self, grievance_id: str) -> StoredGrievance | None: ...
+
+    def get_intake_by_grievance_id(self, grievance_id: str) -> StoredIntakeRecord | None: ...
 
     def get_timeline(self, grievance_id: str) -> list[CaseTimelineEvent]: ...
 
@@ -871,6 +901,248 @@ def _build_seed_grievances() -> list[StoredGrievance]:
     return fixtures
 
 
+def _build_seed_intake_records() -> dict[str, StoredIntakeRecord]:
+    """Deterministic fictional intake fixtures for B01; strictly omits CIP-DEMO-2026-0115."""
+    base = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
+
+    def rec(
+        grievance_id: str,
+        hours_offset: int,
+        complainant_ref: str,
+        original_text: str,
+        *,
+        display_name: str | None = None,
+        authorized_contact: str | None = None,
+        precise_location: str | None = None,
+        preferred_language: str | None = "English (en)",
+        masked_text: str | None = None,
+        narrative_sensitive: bool = False,
+        original_language: str | None = "English (en)",
+        translated_text: str | None = None,
+        translated_masked_text: str | None = None,
+        translation_target_language: str | None = None,
+        translation_method: str | None = None,
+        voice_recording_available: bool = False,
+        voice_duration: int | None = None,
+        voice_transcript_text: str | None = None,
+        transcript_sensitive: bool = False,
+        voice_transcript_language: str | None = None,
+    ) -> StoredIntakeRecord:
+        ts = base + timedelta(hours=hours_offset)
+        return StoredIntakeRecord(
+            grievance_id=grievance_id,
+            complainant_reference=complainant_ref,
+            complainant_display_name_fictional=display_name,
+            authorized_contact_fictional=authorized_contact,
+            precise_location_fictional=precise_location,
+            preferred_language=preferred_language,
+            original_complaint_text=original_text,
+            original_complaint_masked_text=masked_text,
+            narrative_has_sensitive_pii=narrative_sensitive,
+            original_language=original_language,
+            translated_complaint_text=translated_text,
+            translated_complaint_masked_text=translated_masked_text,
+            translation_target_language=translation_target_language,
+            translation_method=translation_method,
+            voice_recording_available=voice_recording_available,
+            voice_recording_duration_seconds=voice_duration,
+            voice_transcript_text=voice_transcript_text,
+            transcript_has_sensitive_pii=transcript_sensitive,
+            voice_transcript_language=voice_transcript_language,
+            submitted_at=ts,
+            created_at=ts,
+        )
+
+    records = [
+        # Bilingual financial fraud case (no audio/transcript)
+        rec(
+            "CIP-DEMO-2026-0042",
+            0,
+            "Citizen-Demo-0042",
+            (
+                "मदत हवी आहे — बनावट केवायसी एसएमएसद्वारे माझ्या बँक खात्यातून "
+                "परवानगीशिवाय INR 42,500 यूपीआय द्वारे वळवले गेले आहेत (Demo Bank Ref DEMO-NPCI-42)."
+            ),
+            display_name="Fictional Citizen A. Rao (Demo)",
+            authorized_contact="+91-98000-04201 · demo-0042@example.invalid",
+            precise_location="Flat 4B, Demo Civic Residency, Sector 7, DIST-01 (Fictional)",
+            preferred_language="Marathi (mr)",
+            original_language="Marathi (mr)",
+            translated_text=(
+                "Assistance required — INR 42,500 was debited without authorization via UPI "
+                "collect requests after a spoofed KYC SMS alert (Demo Bank Ref DEMO-NPCI-42)."
+            ),
+            translation_target_language="English (en)",
+            translation_method="Human Intake Translation",
+        ),
+        # Unassigned helpline fraud case (voice recorded + transcript, no translation)
+        rec(
+            "CIP-DEMO-2026-0043",
+            4,
+            "Citizen-Demo-0043",
+            (
+                "Full helpline statement (fictional): Received a fake parcel verification "
+                "URL requesting demo debit card CVV approval; INR 12,000 was debited later."
+            ),
+            display_name="Fictional Citizen R. Mehta (Demo)",
+            authorized_contact="+91-98000-04308 · demo-0043@example.invalid",
+            precise_location="Ward 12 Commercial Arcade, DIST-01 (Fictional)",
+            voice_recording_available=True,
+            voice_duration=94,
+            voice_transcript_text=(
+                "Helpline 1930 demo transcript: Caller reports spoofed parcel link at 12:30 "
+                "IST; bank freeze ticket logged prior to helpline handoff."
+            ),
+            voice_transcript_language="English (en)",
+        ),
+        # Identity theft with narrative/transcript PII requiring field-level clearance
+        rec(
+            "CIP-DEMO-2026-0051",
+            3,
+            "Citizen-Demo-0051",
+            (
+                "Original report: Lookalike social profile contacted neighborhood members "
+                "via direct line +91-98000-05112 and private ID REF-5112 requesting transfer."
+            ),
+            masked_text=(
+                "Original report (masked): Lookalike social profile contacted neighborhood "
+                "via [REDACTED CONTACT] and [REDACTED PRIVATE REF] requesting transfer."
+            ),
+            narrative_sensitive=True,
+            display_name="Fictional Citizen S. Kulkarni (Demo)",
+            authorized_contact="+91-98000-05112 · demo-0051@example.invalid",
+            precise_location="Civic Zone Block C, DIST-01 (Fictional)",
+            voice_recording_available=True,
+            voice_duration=62,
+            voice_transcript_text=(
+                "Clearance-gated transcript containing unmasked callback +91-98000-05112 "
+                "and complainant household contact details."
+            ),
+            transcript_sensitive=True,
+            voice_transcript_language="English (en)",
+        ),
+        rec(
+            "CIP-DEMO-2026-0060",
+            1,
+            "Municipal-Ops-0060",
+            (
+                "Original CERT intake note: Anomalous credential stuffing spike logged "
+                "against municipal clinic SSO."
+            ),
+            authorized_contact="security-desk-0060@example.invalid",
+        ),
+        rec(
+            "CIP-DEMO-2026-0065",
+            6,
+            "Citizen-Demo-0065",
+            (
+                "Original intake statement: Coordinated defamatory threads reported on "
+                "neighborhood board."
+            ),
+            authorized_contact="+91-98000-06509 · demo-0065@example.invalid",
+        ),
+        rec(
+            "CIP-DEMO-2026-0071",
+            8,
+            "Citizen-Demo-0071",
+            (
+                "Original intake statement: Classifieds listing collected advance fee "
+                "without fulfilment."
+            ),
+            authorized_contact="+91-98000-07104 · demo-0071@example.invalid",
+        ),
+        rec(
+            "CIP-DEMO-2026-0078",
+            2,
+            "Citizen-Demo-0078",
+            (
+                "Original District-02 helpline intake: Multi-hop mule wallet alert "
+                "totaling INR 88,000."
+            ),
+            display_name="Fictional Citizen D. Sawant (Demo)",
+            authorized_contact="+91-98000-07803 · demo-0078@example.invalid",
+            precise_location="Transit Node Sector 4, DIST-02 (Fictional)",
+        ),
+        # Restricted special-cell intake records
+        rec(
+            "CIP-DEMO-2026-0084",
+            5,
+            "Protected-Survivor-0084",
+            (
+                "मूल विवरण (काल्पनिक डेमो): ऑनलाइन पीछा करने और निजी संपर्क सार्वजनिक करने "
+                "की धमकियां प्राप्त हुई हैं; विशेष प्रकोष्ठ सहायता आवश्यक है।"
+            ),
+            masked_text=(
+                "Restricted special-cell submission; clearance required to inspect full "
+                "statement."
+            ),
+            narrative_sensitive=True,
+            display_name="Protected Witness 0084 (Fictional Demo)",
+            authorized_contact="Women Safety Liaison Desk Ext-8401 (Demo Only)",
+            precise_location="DIST-01 Safezone Liaison Point 4 (Fictional)",
+            preferred_language="Hindi (hi)",
+            original_language="Hindi (hi)",
+            translated_text=(
+                "Original statement (fictional demo): Sustained online stalking and "
+                "doxxing threats reported via special cell helpline; protective triage "
+                "requested."
+            ),
+            translated_masked_text="Restricted translation; clearance required.",
+            translation_target_language="English (en)",
+            translation_method="Special Cell Translator",
+            voice_recording_available=True,
+            voice_duration=118,
+            voice_transcript_text=(
+                "Cleared special-cell transcript (fictional): Caller requested urgent digital "
+                "takedown coordination and anonymized contact handling."
+            ),
+            transcript_sensitive=True,
+            voice_transcript_language="English (en)",
+        ),
+        rec(
+            "CIP-DEMO-2026-0092",
+            7,
+            "Protected-Reporter-0092",
+            (
+                "Mandatory cyber tipline referral statement (fictional safeguarded "
+                "demonstration fixture)."
+            ),
+            narrative_sensitive=True,
+            display_name="Protected Safeguarding Reporter 0092 (Demo)",
+            authorized_contact="Child Safeguarding Helpline Ext-9201 (Demo Only)",
+        ),
+        rec(
+            "CIP-DEMO-2026-0099",
+            9,
+            "Protected-Complainant-0099",
+            (
+                "Original special-cell takedown intake requesting urgent image hash block "
+                "and isolation."
+            ),
+            narrative_sensitive=True,
+            display_name="Protected Complainant 0099 (Demo)",
+            authorized_contact="Sensitive Review Liaison Ext-9901 (Demo Only)",
+        ),
+        # General grievance walk-in (no translation, no recording/transcript)
+        rec(
+            "CIP-DEMO-2026-0110",
+            10,
+            "Citizen-Demo-0110",
+            (
+                "Immutable Walk-In Desk Statement: Commuter locker B-14 showed duplicate-key "
+                "tampering between 17:15 and 18:10 IST; tablet serial ref DEMO-TAB-110 "
+                "logged by clerk."
+            ),
+            display_name="Fictional Citizen P. Nair (Demo)",
+            authorized_contact="+91-98000-11014 · demo-0110@example.invalid",
+            precise_location="Metro North Commuter Concourse B-14, DIST-01 (Fictional)",
+            preferred_language="English (en)",
+            original_language="English (en)",
+        ),
+    ]
+    return {item.grievance_id: item for item in records}
+
+
 class InMemoryMockGrievanceRepository:
     """Deterministic mock repository backing isolated tests and offline development."""
 
@@ -878,6 +1150,7 @@ class InMemoryMockGrievanceRepository:
         self._items: dict[str, StoredGrievance] = {
             item.grievance_id: item for item in _build_seed_grievances()
         }
+        self._intake_records: dict[str, StoredIntakeRecord] = _build_seed_intake_records()
 
     def list_all(self) -> list[StoredGrievance]:
         return list(self._items.values())
@@ -932,6 +1205,9 @@ class InMemoryMockGrievanceRepository:
 
     def get_by_id(self, grievance_id: str) -> StoredGrievance | None:
         return self._items.get(grievance_id)
+
+    def get_intake_by_grievance_id(self, grievance_id: str) -> StoredIntakeRecord | None:
+        return self._intake_records.get(grievance_id)
 
     def get_timeline(self, grievance_id: str) -> list[CaseTimelineEvent]:
         item = self._items.get(grievance_id)

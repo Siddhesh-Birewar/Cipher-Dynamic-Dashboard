@@ -4,6 +4,8 @@ import { apiRequest } from './client';
 
 export type GrievanceListItem = components['schemas']['GrievanceListItem'];
 export type GrievanceDetail = components['schemas']['GrievanceDetail'];
+export type CaseIntakeResponse = components['schemas']['CaseIntakeResponse'];
+export type IntakeFieldVisibility = components['schemas']['IntakeFieldVisibility'];
 export type PaginatedGrievanceResponse =
   components['schemas']['PaginatedGrievanceResponse'];
 export type CaseTimelineEvent = components['schemas']['CaseTimelineEvent'];
@@ -84,6 +86,16 @@ export function fetchGrievanceDetail(
 ): Promise<GrievanceDetail> {
   return apiRequest<GrievanceDetail>(
     `/api/v1/grievances/${encodeURIComponent(grievanceId)}`,
+    { signal },
+  );
+}
+
+export function fetchGrievanceIntake(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CaseIntakeResponse> {
+  return apiRequest<CaseIntakeResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/intake`,
     { signal },
   );
 }

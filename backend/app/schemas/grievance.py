@@ -147,3 +147,67 @@ class DepartmentOverviewResponse(BaseModel):
     by_status: list[OverviewCountItem]
     restricted_aggregate_note: str | None = None
     generated_at: datetime
+
+
+FieldAccessStatusLiteral = Literal[
+    "VISIBLE",
+    "MASKED",
+    "REDACTED",
+    "UNAVAILABLE",
+    "DEFERRED",
+]
+
+
+class IntakeFieldVisibility(BaseModel):
+    """Per-field server-side projection policy evaluated for the active caller."""
+
+    complainant_identity: FieldAccessStatusLiteral
+    contact_details: FieldAccessStatusLiteral
+    precise_location: FieldAccessStatusLiteral
+    original_narrative: FieldAccessStatusLiteral
+    translation: FieldAccessStatusLiteral
+    voice_transcript: FieldAccessStatusLiteral
+    media_reference: FieldAccessStatusLiteral
+
+
+class CaseIntakeResponse(BaseModel):
+    """Authorized complainant & immutable original grievance intake projection (M02-M03)."""
+
+    grievance_id: str
+    case_reference: str
+    intake_available: bool = True
+    unavailable_reason: str | None = None
+    data_provenance: str | None = None
+
+    # M02 — Complainant & location metadata (server-masked unless authorized clearance exists)
+    complainant_reference: str | None = None
+    complainant_display_name: str | None = None
+    is_identity_masked: bool = True
+    contact_summary_masked: str
+    contact_authorized_detail: str | None = None
+    preferred_language: str | None = None
+    jurisdiction_id: str
+    jurisdiction_label: str
+    incident_location_label: str
+    precise_location_label: str | None = None
+    field_masking_policy: Literal[
+        "STANDARD_MASKED",
+        "CLEARANCE_SCOPED_REVEAL",
+        "RESTRICTED_SAFEGUARDED",
+    ] = "STANDARD_MASKED"
+    field_visibility: IntakeFieldVisibility
+
+    # M03 — Immutable original complaint, translation, transcript & deferred media state
+    intake_channel: str
+    submitted_at: datetime
+    original_complaint_text: str | None = None
+    original_language: str | None = None
+    translated_complaint_text: str | None = None
+    translation_target_language: str | None = None
+    translation_method: str | None = None
+    voice_recording_available: bool = False
+    voice_media_status: Literal["UNAVAILABLE", "DEFERRED_MEDIA_INFRA"] = "UNAVAILABLE"
+    voice_media_stream_path: str | None = None
+    voice_recording_duration_seconds: int | None = None
+    voice_transcript_text: str | None = None
+    voice_transcript_language: str | None = None

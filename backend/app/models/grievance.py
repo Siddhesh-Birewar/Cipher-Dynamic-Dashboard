@@ -199,3 +199,50 @@ class AuditLogModel(Base):
     request_id: Mapped[str] = mapped_column(String(64), nullable=False)
     details_json: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class GrievanceIntakeRecordModel(Base):
+    """Normalized 1:1 immutable citizen intake, translation, and voice metadata."""
+
+    __tablename__ = "grievance_intake_records"
+
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    complainant_reference: Mapped[str] = mapped_column(String(120), nullable=False)
+    complainant_display_name_fictional: Mapped[str | None] = mapped_column(
+        String(160), nullable=True
+    )
+    authorized_contact_fictional: Mapped[str | None] = mapped_column(
+        String(160), nullable=True
+    )
+    precise_location_fictional: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    preferred_language: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    original_complaint_text: Mapped[str] = mapped_column(Text, nullable=False)
+    original_complaint_masked_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    narrative_has_sensitive_pii: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    original_language: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    translated_complaint_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    translated_complaint_masked_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    translation_target_language: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    translation_method: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    voice_recording_available: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    voice_recording_duration_seconds: Mapped[int | None] = mapped_column(
+        Integer, nullable=True
+    )
+    voice_transcript_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    transcript_has_sensitive_pii: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    voice_transcript_language: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    data_provenance: Mapped[str] = mapped_column(
+        String(64), nullable=False, default="CIPHER_B01_DEV_FIXTURE"
+    )
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

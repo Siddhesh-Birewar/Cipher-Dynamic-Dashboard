@@ -747,6 +747,270 @@
         "title": "CaseDashboardDefinitionResponse",
         "type": "object"
       },
+      "CaseIntakeResponse": {
+        "description": "Authorized complainant & immutable original grievance intake projection (M02-M03).",
+        "properties": {
+          "case_reference": {
+            "title": "Case Reference",
+            "type": "string"
+          },
+          "complainant_display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complainant Display Name"
+          },
+          "complainant_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complainant Reference"
+          },
+          "contact_authorized_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Authorized Detail"
+          },
+          "contact_summary_masked": {
+            "title": "Contact Summary Masked",
+            "type": "string"
+          },
+          "data_provenance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Provenance"
+          },
+          "field_masking_policy": {
+            "default": "STANDARD_MASKED",
+            "enum": [
+              "STANDARD_MASKED",
+              "CLEARANCE_SCOPED_REVEAL",
+              "RESTRICTED_SAFEGUARDED"
+            ],
+            "title": "Field Masking Policy",
+            "type": "string"
+          },
+          "field_visibility": {
+            "$ref": "#/components/schemas/IntakeFieldVisibility"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "incident_location_label": {
+            "title": "Incident Location Label",
+            "type": "string"
+          },
+          "intake_available": {
+            "default": true,
+            "title": "Intake Available",
+            "type": "boolean"
+          },
+          "intake_channel": {
+            "title": "Intake Channel",
+            "type": "string"
+          },
+          "is_identity_masked": {
+            "default": true,
+            "title": "Is Identity Masked",
+            "type": "boolean"
+          },
+          "jurisdiction_id": {
+            "title": "Jurisdiction Id",
+            "type": "string"
+          },
+          "jurisdiction_label": {
+            "title": "Jurisdiction Label",
+            "type": "string"
+          },
+          "original_complaint_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Complaint Text"
+          },
+          "original_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Language"
+          },
+          "precise_location_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precise Location Label"
+          },
+          "preferred_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Language"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "translated_complaint_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translated Complaint Text"
+          },
+          "translation_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Method"
+          },
+          "translation_target_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Target Language"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "voice_media_status": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "UNAVAILABLE",
+              "DEFERRED_MEDIA_INFRA"
+            ],
+            "title": "Voice Media Status",
+            "type": "string"
+          },
+          "voice_media_stream_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Media Stream Path"
+          },
+          "voice_recording_available": {
+            "default": false,
+            "title": "Voice Recording Available",
+            "type": "boolean"
+          },
+          "voice_recording_duration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Recording Duration Seconds"
+          },
+          "voice_transcript_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Transcript Language"
+          },
+          "voice_transcript_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Transcript Text"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "case_reference",
+          "contact_summary_masked",
+          "jurisdiction_id",
+          "jurisdiction_label",
+          "incident_location_label",
+          "field_visibility",
+          "intake_channel",
+          "submitted_at"
+        ],
+        "title": "CaseIntakeResponse",
+        "type": "object"
+      },
       "CaseTimelineEvent": {
         "description": "Chronological grievance workflow or authorization audit event.",
         "properties": {
@@ -1938,6 +2202,99 @@
           "values"
         ],
         "title": "InCondition",
+        "type": "object"
+      },
+      "IntakeFieldVisibility": {
+        "description": "Per-field server-side projection policy evaluated for the active caller.",
+        "properties": {
+          "complainant_identity": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Complainant Identity",
+            "type": "string"
+          },
+          "contact_details": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Contact Details",
+            "type": "string"
+          },
+          "media_reference": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Media Reference",
+            "type": "string"
+          },
+          "original_narrative": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Original Narrative",
+            "type": "string"
+          },
+          "precise_location": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Precise Location",
+            "type": "string"
+          },
+          "translation": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Translation",
+            "type": "string"
+          },
+          "voice_transcript": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Voice Transcript",
+            "type": "string"
+          }
+        },
+        "required": [
+          "complainant_identity",
+          "contact_details",
+          "precise_location",
+          "original_narrative",
+          "translation",
+          "voice_transcript",
+          "media_reference"
+        ],
+        "title": "IntakeFieldVisibility",
         "type": "object"
       },
       "LivenessResponse": {
@@ -3169,6 +3526,58 @@
           }
         },
         "summary": "Update validated domain-specific dynamic fields (excludes protected attributes)",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/intake": {
+      "get": {
+        "operationId": "get_grievance_intake_api_v1_grievances__grievance_id__intake_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseIntakeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve authorized complainant & immutable original grievance intake view",
         "tags": [
           "Shared Grievances"
         ]

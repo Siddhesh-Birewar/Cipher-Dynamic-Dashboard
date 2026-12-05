@@ -13,6 +13,7 @@ AuditEventType = Literal[
     "STATUS_CHANGED",
     "DYNAMIC_FIELDS_UPDATED",
     "CONFIG_RESOLVED",
+    "INTAKE_ACCESSED",
     "ACCESS_DENIED",
 ]
 AuditOutcome = Literal["SUCCESS", "DENIED"]

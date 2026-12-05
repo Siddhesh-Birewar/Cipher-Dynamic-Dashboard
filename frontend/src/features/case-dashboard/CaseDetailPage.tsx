@@ -7,6 +7,7 @@ import {
   cipherQueryKeys,
   fetchCaseDashboardDefinition,
   fetchGrievanceDetail,
+  fetchGrievanceIntake,
   fetchResolutionPrediction,
   updateGrievanceDynamicFields,
   updateGrievanceStatus,
@@ -65,6 +66,15 @@ export function CaseDetailPage() {
 
   const detail = detailQuery.data;
   const definition = definitionQuery.data;
+
+  const intakeQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceIntake(grievanceId),
+    queryFn: ({ signal }) => fetchGrievanceIntake(grievanceId, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'overview',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
   const allowedNext = detail?.allowed_next_statuses ?? [];
 
   const [selectedStatus, setSelectedStatus] = useState<string>('');
@@ -81,11 +91,11 @@ export function CaseDetailPage() {
     : (allowedNext[0] ?? '');
 
   useEffect(() => {
-    const err = detailQuery.error ?? definitionQuery.error;
+    const err = detailQuery.error ?? definitionQuery.error ?? intakeQuery.error;
     if (err instanceof ApiClientError && err.status === 401) {
       void refreshSession();
     }
-  }, [definitionQuery.error, detailQuery.error, refreshSession]);
+  }, [definitionQuery.error, detailQuery.error, intakeQuery.error, refreshSession]);
 
   const statusMutation = useMutation({
     mutationFn: (input: {
@@ -288,6 +298,13 @@ export function CaseDetailPage() {
         ? 'Unable to resolve dynamic schema configuration for this case.'
         : null;
 
+  const intakeErrorMessage =
+    intakeQuery.error instanceof ApiClientError
+      ? intakeQuery.error.message
+      : intakeQuery.isError
+        ? 'Unable to retrieve authorized citizen intake record.'
+        : null;
+
   return (
     <PageContainer>
       <CasePersistentHeader
@@ -301,6 +318,12 @@ export function CaseDetailPage() {
         onTabChange={handleTabChange}
         detail={detail}
         canViewSensitiveFields={Boolean(user?.permissions.can_view_sensitive_fields)}
+        intake={intakeQuery.data ?? null}
+        intakeLoading={intakeQuery.isPending}
+        intakeErrorMessage={intakeErrorMessage}
+        onRetryIntake={() => {
+          void intakeQuery.refetch();
+        }}
         definition={resolvedDefinition}
         definitionLoading={definitionQuery.isPending}
         definitionErrorMessage={definitionErrorMessage}

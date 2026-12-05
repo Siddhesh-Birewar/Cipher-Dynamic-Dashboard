@@ -27,18 +27,18 @@
 - [x] **CASE-M01-08**: Display emergency indicator
 
 ### M02 — Complainant Information (6 features)
-- [ ] **CASE-M02-01**: Display citizen name or anonymized identity
-- [ ] **CASE-M02-02**: Display contact information with permission controls
-- [ ] **CASE-M02-03**: Display preferred language
+- [x] **CASE-M02-01**: Display citizen name or anonymized identity
+- [x] **CASE-M02-02**: Display contact information with permission controls
+- [x] **CASE-M02-03**: Display preferred language
 - [x] **CASE-M02-04**: Display location and jurisdiction
 - [ ] **CASE-M02-05**: Display communication history
-- [ ] **CASE-M02-06**: Enforce sensitive information masking
+- [x] **CASE-M02-06**: Enforce sensitive information masking
 
 ### M03 — Original Grievance (6 features)
-- [ ] **CASE-M03-01**: Display original complaint text
-- [ ] **CASE-M03-02**: Display translated complaint
+- [x] **CASE-M03-01**: Display original complaint text
+- [x] **CASE-M03-02**: Display translated complaint
 - [ ] **CASE-M03-03**: Play/access original voice recording, if available
-- [ ] **CASE-M03-04**: Display voice transcription
+- [x] **CASE-M03-04**: Display voice transcription
 - [x] **CASE-M03-05**: Display complaint source or submission channel
 - [x] **CASE-M03-06**: Display original submission timestamp
 

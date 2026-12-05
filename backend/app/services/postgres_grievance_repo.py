@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.database import DatabaseManager
 from app.models.grievance import (
     CaseTimelineEventModel,
+    GrievanceIntakeRecordModel,
     GrievanceLifecycleEventModel,
     GrievanceModel,
 )
@@ -20,7 +21,11 @@ from app.schemas.grievance import (
     SeverityLiteral,
     SlaStateLiteral,
 )
-from app.services.grievance_repo import StoredGrievance, VersionConflictError
+from app.services.grievance_repo import (
+    StoredGrievance,
+    StoredIntakeRecord,
+    VersionConflictError,
+)
 
 
 def _prediction_status_for(row: GrievanceModel) -> PredictionStatusModel:
@@ -263,6 +268,36 @@ class PostgresGrievanceRepository:
                 return None
             timeline, lifecycle = self._load_children(session, grievance_id)
             return _model_to_stored(row, timeline=timeline, lifecycle_events=lifecycle)
+
+    def get_intake_by_grievance_id(self, grievance_id: str) -> StoredIntakeRecord | None:
+        with self._db_manager.session_factory() as session:
+            row = session.get(GrievanceIntakeRecordModel, grievance_id)
+            if row is None:
+                return None
+            return StoredIntakeRecord(
+                grievance_id=row.grievance_id,
+                complainant_reference=row.complainant_reference,
+                complainant_display_name_fictional=row.complainant_display_name_fictional,
+                authorized_contact_fictional=row.authorized_contact_fictional,
+                precise_location_fictional=row.precise_location_fictional,
+                preferred_language=row.preferred_language,
+                original_complaint_text=row.original_complaint_text,
+                original_complaint_masked_text=row.original_complaint_masked_text,
+                narrative_has_sensitive_pii=row.narrative_has_sensitive_pii,
+                original_language=row.original_language,
+                translated_complaint_text=row.translated_complaint_text,
+                translated_complaint_masked_text=row.translated_complaint_masked_text,
+                translation_target_language=row.translation_target_language,
+                translation_method=row.translation_method,
+                voice_recording_available=row.voice_recording_available,
+                voice_recording_duration_seconds=row.voice_recording_duration_seconds,
+                voice_transcript_text=row.voice_transcript_text,
+                transcript_has_sensitive_pii=row.transcript_has_sensitive_pii,
+                voice_transcript_language=row.voice_transcript_language,
+                submitted_at=row.submitted_at,
+                created_at=row.created_at,
+                data_provenance=row.data_provenance,
+            )
 
     def get_timeline(self, grievance_id: str) -> list[CaseTimelineEvent]:
         with self._db_manager.session_factory() as session:

@@ -1,29 +1,48 @@
-# B01 Completion Summary — Case Header, Complainant Information & Original Grievance
+# B01 Completion Summary — Case Header, Complainant Information & Authorized Intake Integration
 
 **Branch:** `feature/case-dashboard`
-**Base Tag / Commit:** `v0.1.0-foundation` / `0d61a7cf236a7e86fde0cb75ad89ae399ab6b147` (CIPHER CI Run `#10` `47405124886` verified `success`)
-**B01 Overall Status:** **PARTIAL** *(Independent frontend slice implemented and verified; backend intake endpoint & Alembic schema extension paused at Shared Contract Coordination Approval checkpoint — see [B01-SHARED-CONTRACT-PROPOSAL.md](./B01-SHARED-CONTRACT-PROPOSAL.md))*
+**Base Tag:** `v0.1.0-foundation` (`02f4cf7bd2097b56ff6ad4197e7895c1ceb72877`)
+**B01 Overall Status:** **COMPLETE** *(with `CASE-M03-03` audio playback infrastructure explicitly deferred to `M07` evidence storage; `18/19` B01-targeted requirements implemented & verified, `1` explicitly deferred to `M07`, and `M02-05` remaining scheduled in `B08`)*
 
 ---
 
-## 1. Requirement Delivery Status (`19` Target Requirements)
+## 1. Authorized Backend & Shared Contract Integration (Option B)
 
-- **Completed (`11`):**
-  - **M01 (`CASE-M01-01`..`08`):** Unique grievance ID/tracking code, title + short description, domain + subdomain, current status, priority + severity, dual local/UTC registration & update timestamps, department + officer assignment (with honest `Unassigned` state), and active/standard emergency indicator.
-  - **M02 (`CASE-M02-04`):** Location and jurisdiction display with explicit coarse-privacy scope indicator on restricted records.
-  - **M03 (`CASE-M03-05`, `CASE-M03-06`):** Submission intake channel and dual local/UTC original submission timestamp.
-- **Partial — UI Ready / Backend Shared Contract Pending (`7`):**
-  - **M02 (`CASE-M02-01`, `02`, `03` via UI unavailable, `06`):** `ComplainantInformation` renders anonymized citizen references, server-masked contact placeholders (`SensitiveDataPlaceholder`) without unrestricted reveal buttons, and optional authorized projection slots cleanly while awaiting approved `/api/v1/grievances/{grievance_id}/intake` (`M02-03` preferred language currently renders honest unavailable state).
-  - **M03 (`CASE-M03-01`, `02`, `03`, `04`):** `OriginalGrievance` renders immutable summary projection narrative (`M03-01`), accessible `Original` / `Translation` / `Side-by-Side` switcher when translation metadata arrives (`M03-02`), gated `<audio>` playback only when authorized stream URL exists (`M03-03`), voice transcript view (`M03-04`), and honest unavailable notices whenever backend data or media infrastructure is absent.
-- **Deferred Beyond B01 (`1` target + underlying audio service):**
-  - `CASE-M02-05` citizen communication history -> scheduled in **B08** (`Comms & Timeline`).
-  - Backend intake persistence/endpoint (`grievance_intake_records`, `GET /api/v1/grievances/{id}/intake`) -> blocked at **Task 2 Shared Contract Approval Checkpoint**.
-  - Audio media storage/streaming service (`CASE-M03-03` backend) -> deferred until authorized media infrastructure (`M07`/`D08`).
+- **Endpoint:** `GET /api/v1/grievances/{grievance_id}/intake` (`backend/app/api/v1/shared/grievances.py`) returning `CaseIntakeResponse` (`shared/openapi/openapi.json` -> `18` OpenAPI paths; zero modifications to existing 17 routes, queue items `GrievanceListItem`, or status mutation responses `GrievanceDetail`).
+- **Response Cache Headers:** `Cache-Control: no-store, private`, `Pragma: no-cache`, `Vary: Cookie`.
+- **Database Migration:** Alembic revision `0003_case_intake_records` (revising `0002_core_grievance_persistence`), adding normalized 1:1 `grievance_intake_records` table (`ON DELETE CASCADE`, UTC timestamps, immutable narrative handling, translation & transcript metadata, `data_provenance`). No generic update/overwrite path exists for `original_complaint_text`.
+- **Fictional Seed Fixtures (`11` of `12` cases):** Includes bilingual Marathi/English complaint (`CIP-DEMO-2026-0042`), voice-recorded + transcript without translation (`CIP-DEMO-2026-0043`), PII-flagged narrative/transcript triggering server redaction for non-cleared officers (`CIP-DEMO-2026-0051`), general walk-in without translation/audio/transcript (`CIP-DEMO-2026-0110`), restricted special-cell records (`0084`, `0092`, `0099`), and explicit missing intake record (`CIP-DEMO-2026-0115`).
 
-## 2. Implemented Case UI Components (`frontend/src/features/case-dashboard/`)
+---
 
-- `components/CasePersistentHeader.tsx`: Completed `M01-01`..`M01-08` header & status/assignment strip with `sr-only` heading hierarchy preservation (`h1 -> h2 -> h3`).
-- `components/ComplainantInformation.tsx`: Permission-aware complainant identity, masking policy badge, jurisdiction/location, preferred language unavailable state, and B08 deferral note.
-- `components/OriginalGrievance.tsx`: Immutable complaint narrative, language/channel/timestamp provenance, accessible translation toggle (when provided), honest unavailable states for missing translation/audio/transcript, and explicit B02 AI summary separation.
-- `components/formatCaseDate.ts` & `components/caseIntakeTypes.ts`: Dual local timezone + UTC formatter and optional intake view-model types.
-- `components/CaseTabPanels.tsx` & `CaseDetailPage.tsx`: Responsive `12`-column intake layout inside the `Overview & Intake` tab, preserving dynamic `SectionRenderer` forms, category widgets, fallback mode, and workflow actions.
+## 2. Authorization & 7-Field Redaction Matrix
+
+Enforces `authorize_case_read` (`401` unauthenticated, `404 CASE_NOT_FOUND` on restricted cases without clearance, `403 FORBIDDEN_CASE_ACCESS` cross-domain / cross-jurisdiction) **plus** server-side field clearance (`can_view_sensitive_fields and sensitive_clearance and "ROLE_READONLY_AUDITOR" not in actor.roles`) preserving all persona privileges in `backend/app/core/personas.py`:
+
+| Field Area | Non-Cleared Officers & Read-Only Auditor (`can_view_sensitive_fields=False`) | Cleared Safeguarding Officers (`can_view_sensitive_fields=True`, Scoped) |
+|---|---|---|
+| `complainant_identity` | `complainant_reference` pseudonym only; `complainant_display_name = None` (`MASKED`/`REDACTED`) | Fictional authorized display label when case record authorizes reveal (`VISIBLE`) |
+| `contact_details` | `contact_summary_masked` only; `contact_authorized_detail = None` (`MASKED`/`REDACTED`) | Fictional liaison/contact when in scope (`VISIBLE`) |
+| `precise_location` | `precise_location_label = None` (`REDACTED` or `UNAVAILABLE`) | Cleared fictional safezone/location (`VISIBLE`) |
+| `original_narrative` | Safe narrative (`VISIBLE`) or `original_complaint_masked_text` (`MASKED`) when PII-flagged | Full immutable narrative within authorized restricted scope (`VISIBLE`) |
+| `translation` | Safe translation (`VISIBLE`) / masked translation (`MASKED`) / `None` (`UNAVAILABLE`) | Full translation when present (`VISIBLE`) |
+| `voice_transcript` | Safe transcript (`VISIBLE`) / `None` (`REDACTED`) when transcript contains PII / `None` (`UNAVAILABLE`) | Cleared transcript (`VISIBLE`) when present |
+| `media_reference` | `voice_media_stream_path = None` (`DEFERRED` if recorded, else `UNAVAILABLE`) | `voice_media_stream_path = None` (`DEFERRED` until M07 media infra) |
+
+- **Audit Trail:** Emits `"INTAKE_ACCESSED"` to `audit_logs` (`target_resource="grievance:<id>:intake"`, `reason_code="INTAKE_RECORD_FOUND_MASKED" | "INTAKE_RECORD_FOUND_CLEARED" | "INTAKE_RECORD_MISSING"`) with zero complaint text, contact values, credentials, or media tokens.
+
+---
+
+## 3. Requirement Traceability (`19` Target Requirements)
+
+- **Completed (`18`):** `CASE-M01-01`–`08`, `CASE-M02-01`–`04`, `CASE-M02-06`, `CASE-M03-01`, `CASE-M03-02`, `CASE-M03-04`, `CASE-M03-05`, `CASE-M03-06`.
+- **Placeholder / Deferred Media (`1`):** `CASE-M03-03` (*"Play/access original voice recording, if available"*) — deferred honestly until authorized M07 signed media infrastructure (`voice_media_status = "DEFERRED_MEDIA_INFRA"` / `UNAVAILABLE`, zero fake `<audio>` player).
+- **Deferred Outside B01 (`1`):** `CASE-M02-05` (*citizen communication history*) scheduled in `B08`.
+
+---
+
+## 4. Verification Summary
+
+- **Backend:** `uv lock --check`, `ruff check .`, `ruff format --check .`, **`44` Pytest passing** (`34` baseline + `10` new tests in `test_case_intake.py` including live PostgreSQL persistence, idempotent seeding, and isolated schema `alembic upgrade -> downgrade -> upgrade`).
+- **Frontend:** `tsc` (`0` errors), `eslint` (`0` warnings/errors), `prettier --check .`, **`32` Vitest passing** (`9` files including `6` B01 unit/integration/`axe-core` tests verifying lazy fetch on overview only, missing intake `Case Summary` vs `Original Complaint Unavailable` separation, 503 recovery, and logout cache cleanup), and `vite build` (`CaseDetailPage` `61.74 kB`, main `494.74 kB`).
+- **Live Browser (`1440x900` & `390x844`):** Verified across Financial Fraud & Bilingual (`0042`), Unassigned Voice/Transcript (`0043`), General Walk-In (`0110`), Missing Intake (`0115`), Restricted (`0084`), Logout/Persona isolation, and Admin Dashboard (`/dashboard/admin`), with `0` console/HTTP `>=400` errors.

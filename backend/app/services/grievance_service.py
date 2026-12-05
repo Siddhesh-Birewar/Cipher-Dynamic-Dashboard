@@ -1,5 +1,6 @@
 from collections import Counter
 from datetime import UTC, datetime
+from typing import Literal
 
 from app.core.audit import InMemoryAuditLog
 from app.core.authz import (
@@ -18,13 +19,16 @@ from app.schemas.config_engine import (
     WorkspaceDashboardDefinitionResponse,
 )
 from app.schemas.grievance import (
+    CaseIntakeResponse,
     CaseTimelineEvent,
     CaseTimelineResponse,
     DepartmentOverviewResponse,
+    FieldAccessStatusLiteral,
     GrievanceDetail,
     GrievanceListItem,
     GrievanceStatusUpdate,
     GrievanceStatusUpdateResponse,
+    IntakeFieldVisibility,
     KnownStatusLiteral,
     OverviewCountItem,
     PaginatedGrievanceResponse,
@@ -269,6 +273,214 @@ class GrievanceService:
             request_id=request_id,
         )
         return self._to_detail(actor, item)
+
+    def get_grievance_intake(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        grievance_id: str,
+        request_id: str,
+    ) -> CaseIntakeResponse:
+        item = self._require_existing(grievance_id)
+        authorize_case_read(
+            actor=actor,
+            grievance=item,
+            audit_log=self._audit_log,
+            request_id=request_id,
+        )
+
+        # Field-level PII clearance strictly preserves existing persona privileges.
+        can_view_sensitive = (
+            actor.permissions.can_view_sensitive_fields
+            and actor.sensitive_clearance
+            and "ROLE_READONLY_AUDITOR" not in actor.roles
+        )
+        policy: Literal[
+            "STANDARD_MASKED",
+            "CLEARANCE_SCOPED_REVEAL",
+            "RESTRICTED_SAFEGUARDED",
+        ] = (
+            "RESTRICTED_SAFEGUARDED"
+            if item.is_restricted
+            else ("CLEARANCE_SCOPED_REVEAL" if can_view_sensitive else "STANDARD_MASKED")
+        )
+
+        intake = self._repo.get_intake_by_grievance_id(item.grievance_id)
+        if intake is None:
+            self._audit_log.record(
+                event_type="INTAKE_ACCESSED",
+                actor_id=actor.actor_id,
+                persona_id=actor.persona_id,
+                target_resource=f"grievance:{item.grievance_id}:intake",
+                outcome="SUCCESS",
+                reason_code="INTAKE_RECORD_MISSING",
+                request_id=request_id,
+            )
+            return CaseIntakeResponse(
+                grievance_id=item.grievance_id,
+                case_reference=item.case_reference,
+                intake_available=False,
+                unavailable_reason=(
+                    "No immutable original citizen intake record is stored for this grievance."
+                ),
+                data_provenance=None,
+                complainant_reference=None,
+                complainant_display_name=None,
+                is_identity_masked=True,
+                contact_summary_masked=item.citizen_contact_masked,
+                contact_authorized_detail=None,
+                preferred_language=None,
+                jurisdiction_id=item.jurisdiction_id,
+                jurisdiction_label=item.jurisdiction_label,
+                incident_location_label=item.incident_location_label,
+                precise_location_label=None,
+                field_masking_policy=policy,
+                field_visibility=IntakeFieldVisibility(
+                    complainant_identity="MASKED",
+                    contact_details="MASKED",
+                    precise_location="UNAVAILABLE" if can_view_sensitive else "REDACTED",
+                    original_narrative="UNAVAILABLE",
+                    translation="UNAVAILABLE",
+                    voice_transcript="UNAVAILABLE",
+                    media_reference="UNAVAILABLE",
+                ),
+                intake_channel=item.intake_channel,
+                submitted_at=item.submitted_at,
+                original_complaint_text=None,
+                original_language=None,
+                translated_complaint_text=None,
+                translation_target_language=None,
+                translation_method=None,
+                voice_recording_available=False,
+                voice_media_status="UNAVAILABLE",
+                voice_media_stream_path=None,
+                voice_recording_duration_seconds=None,
+                voice_transcript_text=None,
+                voice_transcript_language=None,
+            )
+
+        # 1. Complainant identity
+        if can_view_sensitive and intake.complainant_display_name_fictional:
+            complainant_display_name: str | None = intake.complainant_display_name_fictional
+            is_identity_masked = False
+            identity_vis: FieldAccessStatusLiteral = "VISIBLE"
+        else:
+            complainant_display_name = None
+            is_identity_masked = True
+            identity_vis = (
+                "REDACTED" if intake.complainant_display_name_fictional else "MASKED"
+            )
+
+        # 2. Contact details
+        if can_view_sensitive and intake.authorized_contact_fictional:
+            contact_authorized_detail: str | None = intake.authorized_contact_fictional
+            contact_vis: FieldAccessStatusLiteral = "VISIBLE"
+        else:
+            contact_authorized_detail = None
+            contact_vis = "REDACTED" if intake.authorized_contact_fictional else "MASKED"
+
+        # 3. Precise location
+        if can_view_sensitive and intake.precise_location_fictional:
+            precise_location_label: str | None = intake.precise_location_fictional
+            location_vis: FieldAccessStatusLiteral = "VISIBLE"
+        elif intake.precise_location_fictional:
+            precise_location_label = None
+            location_vis = "REDACTED"
+        else:
+            precise_location_label = None
+            location_vis = "UNAVAILABLE"
+
+        # 4. Original narrative & 5. Translation (narratives may themselves hold PII)
+        if intake.narrative_has_sensitive_pii and not can_view_sensitive:
+            original_text: str | None = intake.original_complaint_masked_text
+            narrative_vis: FieldAccessStatusLiteral = (
+                "MASKED" if intake.original_complaint_masked_text else "REDACTED"
+            )
+            if intake.translated_complaint_text:
+                translated_text: str | None = intake.translated_complaint_masked_text
+                translation_vis: FieldAccessStatusLiteral = (
+                    "MASKED" if intake.translated_complaint_masked_text else "REDACTED"
+                )
+            else:
+                translated_text = None
+                translation_vis = "UNAVAILABLE"
+        else:
+            original_text = intake.original_complaint_text
+            narrative_vis = "VISIBLE"
+            translated_text = intake.translated_complaint_text
+            translation_vis = "VISIBLE" if translated_text else "UNAVAILABLE"
+
+        # 6. Voice transcript
+        if not intake.voice_transcript_text:
+            transcript_text: str | None = None
+            transcript_vis: FieldAccessStatusLiteral = "UNAVAILABLE"
+        elif intake.transcript_has_sensitive_pii and not can_view_sensitive:
+            transcript_text = None
+            transcript_vis = "REDACTED"
+        else:
+            transcript_text = intake.voice_transcript_text
+            transcript_vis = "VISIBLE"
+
+        # 7. Media reference & streaming path (deferred until M07 media storage infrastructure)
+        media_status: Literal["UNAVAILABLE", "DEFERRED_MEDIA_INFRA"] = (
+            "DEFERRED_MEDIA_INFRA" if intake.voice_recording_available else "UNAVAILABLE"
+        )
+        media_vis: FieldAccessStatusLiteral = (
+            "DEFERRED" if intake.voice_recording_available else "UNAVAILABLE"
+        )
+
+        self._audit_log.record(
+            event_type="INTAKE_ACCESSED",
+            actor_id=actor.actor_id,
+            persona_id=actor.persona_id,
+            target_resource=f"grievance:{item.grievance_id}:intake",
+            outcome="SUCCESS",
+            reason_code="INTAKE_RECORD_FOUND_CLEARED"
+            if can_view_sensitive
+            else "INTAKE_RECORD_FOUND_MASKED",
+            request_id=request_id,
+        )
+
+        return CaseIntakeResponse(
+            grievance_id=item.grievance_id,
+            case_reference=item.case_reference,
+            intake_available=True,
+            unavailable_reason=None,
+            data_provenance=intake.data_provenance,
+            complainant_reference=intake.complainant_reference,
+            complainant_display_name=complainant_display_name,
+            is_identity_masked=is_identity_masked,
+            contact_summary_masked=item.citizen_contact_masked,
+            contact_authorized_detail=contact_authorized_detail,
+            preferred_language=intake.preferred_language,
+            jurisdiction_id=item.jurisdiction_id,
+            jurisdiction_label=item.jurisdiction_label,
+            incident_location_label=item.incident_location_label,
+            precise_location_label=precise_location_label,
+            field_masking_policy=policy,
+            field_visibility=IntakeFieldVisibility(
+                complainant_identity=identity_vis,
+                contact_details=contact_vis,
+                precise_location=location_vis,
+                original_narrative=narrative_vis,
+                translation=translation_vis,
+                voice_transcript=transcript_vis,
+                media_reference=media_vis,
+            ),
+            intake_channel=item.intake_channel,
+            submitted_at=intake.submitted_at,
+            original_complaint_text=original_text,
+            original_language=intake.original_language,
+            translated_complaint_text=translated_text,
+            translation_target_language=intake.translation_target_language,
+            translation_method=intake.translation_method,
+            voice_recording_available=intake.voice_recording_available,
+            voice_media_status=media_status,
+            voice_media_stream_path=None,
+            voice_recording_duration_seconds=intake.voice_recording_duration_seconds,
+            voice_transcript_text=transcript_text,
+            voice_transcript_language=intake.voice_transcript_language,
+        )
 
     def get_grievance_timeline(
         self,

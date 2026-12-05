@@ -9,10 +9,11 @@ from app.models.grievance import (
     CaseTimelineEventModel,
     ConfigurationReferenceModel,
     DepartmentModel,
+    GrievanceIntakeRecordModel,
     GrievanceLifecycleEventModel,
     GrievanceModel,
 )
-from app.services.grievance_repo import _build_seed_grievances
+from app.services.grievance_repo import _build_seed_grievances, _build_seed_intake_records
 
 DEMO_DEPARTMENTS = [
     ("DEPT-DISTRICT-COMMAND", "District Grievance Command (DIST-01)", "CYBERCRIME", False),
@@ -42,6 +43,7 @@ def seed_development_data(
 
     now = datetime.now(UTC)
     inserted_grievances = 0
+    inserted_intake_records = 0
 
     with db_manager.session_factory() as session:
         for dept_id, name, domain_id, is_restricted in DEMO_DEPARTMENTS:
@@ -165,9 +167,45 @@ def seed_development_data(
                     .on_conflict_do_nothing(index_elements=["lifecycle_event_id"])
                 )
 
+        for intake in _build_seed_intake_records().values():
+            inserted_intake_id = session.scalar(
+                pg_insert(GrievanceIntakeRecordModel)
+                .values(
+                    grievance_id=intake.grievance_id,
+                    complainant_reference=intake.complainant_reference,
+                    complainant_display_name_fictional=intake.complainant_display_name_fictional,
+                    authorized_contact_fictional=intake.authorized_contact_fictional,
+                    precise_location_fictional=intake.precise_location_fictional,
+                    preferred_language=intake.preferred_language,
+                    original_complaint_text=intake.original_complaint_text,
+                    original_complaint_masked_text=intake.original_complaint_masked_text,
+                    narrative_has_sensitive_pii=intake.narrative_has_sensitive_pii,
+                    original_language=intake.original_language,
+                    translated_complaint_text=intake.translated_complaint_text,
+                    translated_complaint_masked_text=intake.translated_complaint_masked_text,
+                    translation_target_language=intake.translation_target_language,
+                    translation_method=intake.translation_method,
+                    voice_recording_available=intake.voice_recording_available,
+                    voice_recording_duration_seconds=intake.voice_recording_duration_seconds,
+                    voice_transcript_text=intake.voice_transcript_text,
+                    transcript_has_sensitive_pii=intake.transcript_has_sensitive_pii,
+                    voice_transcript_language=intake.voice_transcript_language,
+                    data_provenance=intake.data_provenance,
+                    submitted_at=intake.submitted_at,
+                    created_at=intake.created_at,
+                )
+                .on_conflict_do_nothing(index_elements=["grievance_id"])
+                .returning(GrievanceIntakeRecordModel.grievance_id)
+            )
+            if inserted_intake_id is not None:
+                inserted_intake_records += 1
+
         session.commit()
 
-    return {"inserted_grievances": inserted_grievances}
+    return {
+        "inserted_grievances": inserted_grievances,
+        "inserted_intake_records": inserted_intake_records,
+    }
 
 
 def main() -> None:
