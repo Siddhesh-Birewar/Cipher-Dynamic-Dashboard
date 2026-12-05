@@ -59,8 +59,8 @@
 - [x] **CASE-M05-06**: Support unknown or ambiguous classifications (generic fallback)
 
 ### M06 — Priority and Severity Intelligence (7 features)
-- [ ] **CASE-M06-01**: Display priority level
-- [ ] **CASE-M06-02**: Display severity assessment
+- [x] **CASE-M06-01**: Display priority level
+- [x] **CASE-M06-02**: Display severity assessment
 - [ ] **CASE-M06-03**: Display urgency assessment
 - [ ] **CASE-M06-04**: Display affected population assessment
 - [ ] **CASE-M06-05**: Display explanation of priority assignment

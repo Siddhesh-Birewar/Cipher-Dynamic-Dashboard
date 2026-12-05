@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | **B00** | Audit and Dashboard Layout | All 22 modules inventory + tabbed multi-domain shell (`Overview`, `Evidence & Location`, `AI & Intelligence`, `Workflow & Actions`, `Prediction & SLA`, `Comms & Timeline`, `Analytics & Reports`) | `D07-B` Entry | **Complete (`0d61a7c`)** |
 | **B01** | Case Header, Complainant & Original Grievance | `M01` (`01..08`), `M02` (`01..04,06`), `M03` (`01,02,04..06`); `M03-03` audio playback deferred to `M07` (`B03`); `M02-05` in `B08` | `D07-B` | **Complete (`0003` + `/intake`)** |
-| **B02** | AI Summary, Dynamic Fields & Priority Intelligence | `M04` (`01..06`), `M05` (maintenance), `M06` (`01..07` urgency, affected population, priority rationale/override) | `D07-B` + AI `D08` | Pending |
+| **B02** | AI Summary, Dynamic Fields & Priority Intelligence | `M04` (`01..06`), `M05` (verified), `M06` (`01,02` complete; `03..07` provider contract + UI built) | `D07-B` + AI `D08` | **Shared Contract Checkpoint** (`B02-SHARED-CONTRACT-PROPOSAL.md`) |
 | **B03** | Evidence Management | `M07` (`01..07`: attachments, upload validation `PROP-08`, previews, OCR integration, evidence audit) | `D08` | Pending |
 | **B04** | Location Intelligence | `M08` (`01..06`: coordinates, interactive map, authorized nearby/recurring incident view) | `D08` | Pending |
 | **B05** | Historical Cases & Duplicate Detection | `M09` (`01..07`), `M10` (`01..06`: candidate clustering, side-by-side compare, human link confirmation) | `D08` | Pending |

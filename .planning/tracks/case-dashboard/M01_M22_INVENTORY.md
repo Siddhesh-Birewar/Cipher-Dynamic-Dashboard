@@ -10,11 +10,11 @@
 
 | Classification | Count | Definition |
 |---|---:|---|
-| **Implemented** | `33` | End-to-end implemented, verified in tests & live UI |
-| **Partially implemented** | `22` | Core data or UI slice rendered; module completeness requires B02–B10 work |
+| **Implemented** | `35` | End-to-end implemented, verified in tests & live UI |
+| **Partially implemented** | `31` | Core data or UI slice rendered; module completeness requires B02–B10 work |
 | **Foundation available** | `8` | DTO, schema, lifecycle storage, or UI primitive exists without module workflow |
 | **Placeholder** | `14` | Explicit placeholder/deferred notice rendered cleanly without backing backend/media service |
-| **Not implemented** | `65` | Scheduled cleanly across `B02`–`B10` milestones |
+| **Not implemented** | `54` | Scheduled cleanly across `B02`–`B10` milestones |
 | **Total** | **`142`** | Matches authoritative `.planning/REQUIREMENTS.md` count verbatim |
 
 ---
@@ -26,9 +26,9 @@
 | **M01 — Case Header** | 8 | 8 (`M01-01..08`) | 0 | 0 | 0 | 0 | **Done (`B01`)** |
 | **M02 — Complainant Information** | 6 | 5 (`M02-01..04,06`) | 0 | 0 | 0 | 1 (`M02-05`) | **`B01` Done (`01..04,06`), `B08` (`05`)** |
 | **M03 — Original Grievance** | 6 | 5 (`M03-01,02,04..06`) | 0 | 0 | 1 (`M03-03`) | 0 | **`B01` Done (`01,02,04..06`), `B03`/`M07` media (`03`)** |
-| **M04 — AI-Generated Case Summary** | 6 | 0 | 0 | 0 | 0 | 6 (`M04-01..06`) | `B02` (D07-B) |
-| **M05 — Dynamic Domain-Specific Info** | 6 | 6 (`M05-01..06`) | 0 | 0 | 0 | 0 | **Done (D05–D06)** |
-| **M06 — Priority & Severity Intelligence** | 7 | 0 | 2 (`M06-01,02`) | 0 | 0 | 5 (`M06-03..07`) | `B02`, `B07` |
+| **M04 — AI-Generated Case Summary** | 6 | 0 | 6 (`M04-01..06`) | 0 | 0 | 0 | `B02` Checkpoint (awaiting shared contract) |
+| **M05 — Dynamic Domain-Specific Info** | 6 | 6 (`M05-01..06`) | 0 | 0 | 0 | 0 | **Done (D05–D06, verified B02)** |
+| **M06 — Priority & Severity Intelligence** | 7 | 2 (`M06-01,02`) | 5 (`M06-03..07`) | 0 | 0 | 0 | `B02` Checkpoint (`03..07` awaiting shared contract) |
 | **M07 — Evidence Management** | 7 | 0 | 0 | 1 (`M07-06`) | 6 (`M07-01..05,07`) | 0 | `B03` (D08) |
 | **M08 — Location Intelligence** | 6 | 0 | 2 (`M08-01,03`) | 0 | 0 | 4 (`M08-02,04..06`) | `B04` (D08) |
 | **M09 — Historical Case Memory** | 7 | 0 | 0 | 0 | 7 (`M09-01..07`) | 0 | `B05` (D08) |

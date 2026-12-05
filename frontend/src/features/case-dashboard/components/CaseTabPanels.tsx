@@ -16,20 +16,39 @@ import { EmptyState, ErrorState, LoadingSkeleton } from '@/shared/components/fee
 import { ContentGrid } from '@/shared/components/layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
 import { CaseActionsPanel } from './CaseActionsPanel';
+import { AiCaseSummaryPanel } from './AiCaseSummaryPanel';
 import { ComplainantInformation } from './ComplainantInformation';
 import { CaseUnavailablePanel } from './CaseUnavailablePanel';
+import {
+  buildUnavailableAiIntelligence,
+  buildUnavailablePriorityAssessment,
+  type OfficerReviewDecisionInput,
+  type PriorityOverrideInput,
+} from './caseIntelligenceContracts';
 import { CASE_TABS, type CaseTabId } from './caseTabsMeta';
 import { OriginalGrievance } from './OriginalGrievance';
+import { PriorityAssessmentPanel } from './PriorityAssessmentPanel';
 
 export interface CaseTabPanelsProps {
   activeTab: CaseTabId;
   onTabChange: (tab: CaseTabId) => void;
   detail: GrievanceDetail;
   canViewSensitiveFields: boolean;
+  canEscalateCases?: boolean;
   intake?: CaseIntakeResponse | null;
   intakeLoading?: boolean;
   intakeErrorMessage?: string | null;
   onRetryIntake?: () => void;
+  aiIntelligence?: unknown;
+  aiIntelligenceLoading?: boolean;
+  aiIntelligenceErrorMessage?: string | null;
+  onRetryAiIntelligence?: () => void;
+  onSubmitAiReview?: (input: OfficerReviewDecisionInput) => void;
+  priorityAssessment?: unknown;
+  priorityAssessmentLoading?: boolean;
+  priorityAssessmentErrorMessage?: string | null;
+  onRetryPriorityAssessment?: () => void;
+  onSubmitPriorityOverride?: (input: PriorityOverrideInput) => void;
   definition?: CaseDashboardDefinition;
   definitionLoading: boolean;
   definitionErrorMessage?: string | null;
@@ -62,10 +81,21 @@ export function CaseTabPanels({
   onTabChange,
   detail,
   canViewSensitiveFields,
+  canEscalateCases = false,
   intake,
   intakeLoading = false,
   intakeErrorMessage = null,
   onRetryIntake,
+  aiIntelligence,
+  aiIntelligenceLoading = false,
+  aiIntelligenceErrorMessage = null,
+  onRetryAiIntelligence,
+  onSubmitAiReview,
+  priorityAssessment,
+  priorityAssessmentLoading = false,
+  priorityAssessmentErrorMessage = null,
+  onRetryPriorityAssessment,
+  onSubmitPriorityOverride,
   definition,
   definitionLoading,
   definitionErrorMessage,
@@ -135,6 +165,8 @@ export function CaseTabPanels({
   const stages = definition?.workflow.stages ?? [];
   const completedStages = stages.filter((s) => s.completion_state === 'COMPLETED').length;
   const recentTimeline = detail.recent_timeline ?? [];
+  const defaultAiIntel = buildUnavailableAiIntelligence(detail);
+  const defaultPriorityAssessment = buildUnavailablePriorityAssessment(detail);
 
   const renderDefinitionFallbackNotice = () => {
     if (definitionLoading) {
@@ -267,6 +299,40 @@ export function CaseTabPanels({
           </ContentGrid>
         ) : null}
 
+        <InformationCard
+          title="Case Intelligence & Priority Readiness Summary"
+          description="Cross-module availability across AI summarization (M04), dynamic schema fields (M05), and priority assessment (M06)"
+        >
+          <KeyValueList
+            items={[
+              {
+                label: 'AI Summary & Extractions (M04)',
+                value:
+                  aiIntelligence !== undefined && aiIntelligence !== null
+                    ? 'Validated Provider Payload Loaded (See AI & Intelligence tab)'
+                    : `${defaultAiIntel.availability_status} (${defaultAiIntel.review_status})`,
+              },
+              {
+                label: 'Priority & Severity Intelligence (M06)',
+                value:
+                  priorityAssessment !== undefined && priorityAssessment !== null
+                    ? `Current: ${detail.priority} / ${detail.severity} · Assessment Loaded`
+                    : `Current: ${detail.priority} / ${detail.severity} · Advisory ${defaultPriorityAssessment.availability_status}`,
+              },
+              {
+                label: 'Domain Telemetry Completeness (M05)',
+                value: `${String(populatedCount)} / ${String(totalVisibleFields)} visible fields populated`,
+              },
+              {
+                label: 'Fallback Mode',
+                value: definition?.is_fallback
+                  ? 'Active (DEFAULT_GENERIC_CASE)'
+                  : 'Domain-Specific Schema Active',
+              },
+            ]}
+          />
+        </InformationCard>
+
         {renderActionsCard()}
       </TabsContent>
 
@@ -320,21 +386,31 @@ export function CaseTabPanels({
         </ContentGrid>
       </TabsContent>
 
-      {/* TAB 3: AI Summary, Historical Memory & Duplicate Detection */}
+      {/* TAB 3: AI Summary, Priority Intelligence, Historical Memory & Duplicate Detection */}
       <TabsContent value="intelligence" className="space-y-4">
         <h2 className="sr-only">AI &amp; Intelligence</h2>
-        <ContentGrid columns={2}>
-          <CaseUnavailablePanel
-            title="AI-Generated Case Summary & Entities"
-            moduleCode="M04"
-            milestone="B02"
-            description="Untrusted-data assistive overview pending AI pipeline activation"
-            reason={
-              detail.classification_confidence_note ??
-              'AI case summarization, entity extraction, and missing-info detection arrive in milestone B02. Officers always verify and override AI outputs.'
-            }
-          />
+        <AiCaseSummaryPanel
+          detail={detail}
+          canMutate={detail.can_current_user_mutate}
+          rawIntelligence={aiIntelligence}
+          isLoading={aiIntelligenceLoading}
+          errorMessage={aiIntelligenceErrorMessage}
+          onRetry={onRetryAiIntelligence}
+          onSubmitReview={onSubmitAiReview}
+        />
 
+        <PriorityAssessmentPanel
+          detail={detail}
+          canMutate={detail.can_current_user_mutate}
+          canEscalate={canEscalateCases}
+          rawPriorityAssessment={priorityAssessment}
+          isLoading={priorityAssessmentLoading}
+          errorMessage={priorityAssessmentErrorMessage}
+          onRetry={onRetryPriorityAssessment}
+          onSubmitPriorityOverride={onSubmitPriorityOverride}
+        />
+
+        <ContentGrid columns={2}>
           {historicalWidget ? (
             <WidgetRenderer
               widget={historicalWidget}
@@ -350,15 +426,15 @@ export function CaseTabPanels({
               reason="Semantic similarity search and precedent comparison arrive in milestone B05 once pgvector indexing is authorized."
             />
           )}
-        </ContentGrid>
 
-        <CaseUnavailablePanel
-          title="Duplicate & Related Case Detection"
-          moduleCode="M10"
-          milestone="B05"
-          description="Mandatory human confirmation required for any duplicate linkage"
-          reason="Automated candidate detection and cross-case linking arrive in milestone B05 without altering original complainant submissions."
-        />
+          <CaseUnavailablePanel
+            title="Duplicate & Related Case Detection"
+            moduleCode="M10"
+            milestone="B05"
+            description="Mandatory human confirmation required for any duplicate linkage"
+            reason="Automated candidate detection and cross-case linking arrive in milestone B05 without altering original complainant submissions."
+          />
+        </ContentGrid>
       </TabsContent>
 
       {/* TAB 4: Workflow, Assignment, AI Recommendations & Actions */}
@@ -412,6 +488,17 @@ export function CaseTabPanels({
           milestone="B07"
           description="Assistive next-step suggestions requiring explicit human sign-off"
           reason="AI investigation recommendations and accept/modify/dismiss controls arrive in milestone B07. Autonomous execution remains strictly prohibited."
+        />
+
+        <PriorityAssessmentPanel
+          detail={detail}
+          canMutate={detail.can_current_user_mutate}
+          canEscalate={canEscalateCases}
+          rawPriorityAssessment={priorityAssessment}
+          isLoading={priorityAssessmentLoading}
+          errorMessage={priorityAssessmentErrorMessage}
+          onRetry={onRetryPriorityAssessment}
+          onSubmitPriorityOverride={onSubmitPriorityOverride}
         />
 
         {renderActionsCard()}

@@ -3,16 +3,20 @@
 - **Base Foundation:** `v0.1.0-foundation` (`02f4cf7bd2097b56ff6ad4197e7895c1ceb72877`)
 - **B00 Baseline Commit:** `0d61a7cf236a7e86fde0cb75ad89ae399ab6b147` (CI Run #10 `47405124886` `success`)
 - **B01 UI Commit:** `4f280dc999be2d92b7098cffefe27c7c5b70426b` (CI Run #11 `47407984113` `success`)
-- **Current Milestone:** `B01 — Authorized Case Intake Integration` (`D07-B`)
-- **Status:** **Complete** (`18` OpenAPI paths including `GET /api/v1/grievances/{grievance_id}/intake`, Alembic revision `0003_case_intake_records`, 7-field server redaction + `INTAKE_ACCESSED` audit, generated TS types wired to lazy Overview intake UI; `CASE-M03-03` media streaming cleanly deferred until `M07`, `CASE-M02-05` in `B08`)
+- **B01 Integrated Commit:** `f8fd1329cbd7757e622cf1f000d19008fc01737f` (CI Run #12 `47485418849` `success`)
+- **Current Milestone:** `B02 — AI Case Intelligence, Dynamic Information and Priority Assessment` (`D07-B`)
+- **Status:** **Shared Contract Coordination Checkpoint** (independent provider boundary, Pydantic v2 validators, redaction & external-AI privacy guard, strict TS validators, `AiCaseSummaryPanel`, `PriorityAssessmentPanel`, and tab integration complete & verified; `18` OpenAPI paths, `7` core DB tables, and `0001`–`0003` Alembic revisions intentionally preserved pending B02 Shared Contract Approval)
 - **Admin Dashboard Files Touched:** None (`frontend/src/features/admin-dashboard/` unmodified)
-- **Verified Regression Baseline + B01 Test Suite:** `44` backend Pytest + `32` frontend Vitest (`9` files, including `10` backend intake tests & `6` frontend B01 tests)
-- **Authoritative Inventory Totals (`142` Approved Requirements):** `33` Implemented, `22` Partial, `8` Foundation Available, `14` Placeholder/Deferred (`M03-03` + `M07` + `M09`), `65` Not Implemented
+- **Verified Regression Baseline + B02 Test Suite:** `51` backend Pytest (`44` baseline + `7` `test_intelligence_provider.py`) + `37` frontend Vitest (`10` files, including `5` `case-dashboard-b02.test.tsx` tests)
+- **Authoritative Inventory Totals (`142` Approved Requirements):** `35` Implemented, `31` Partial, `8` Foundation Available, `14` Placeholder/Deferred, `54` Not Implemented (`M04`: `0/6`, `M05`: `6/0`, `M06`: `2/5`)
 - **Planning Artifacts:**
+  - `CASE_TRACK_RULES.md`
   - `M01_M22_INVENTORY.md`
   - `ROADMAP_B00_B11.md`
   - `B00-SUMMARY.md`
   - `B01-PLAN.md`
   - `B01-SHARED-CONTRACT-PROPOSAL.md` *(Option B authorized & implemented)*
   - `B01-SUMMARY.md`
-- **Next Authorized Milestone:** `B02 — AI-Generated Case Summary, Dynamic Fields & Priority Intelligence` (do not start without explicit authorization)
+  - `B02-SHARED-CONTRACT-PROPOSAL.md` *(Proposed — awaiting authorization before schema/API/migration changes)*
+  - `B02-SUMMARY.md`
+- **Next Authorized Step:** Await B02 Shared Contract Approval for `B02-SHARED-CONTRACT-PROPOSAL.md` before adding `/ai-intelligence` & `/priority-assessment` endpoints or `0004` migration; do **not** start `B03` without explicit authorization.

@@ -318,6 +318,7 @@ export function CaseDetailPage() {
         onTabChange={handleTabChange}
         detail={detail}
         canViewSensitiveFields={Boolean(user?.permissions.can_view_sensitive_fields)}
+        canEscalateCases={Boolean(user?.permissions.can_escalate_cases)}
         intake={intakeQuery.data ?? null}
         intakeLoading={intakeQuery.isPending}
         intakeErrorMessage={intakeErrorMessage}
