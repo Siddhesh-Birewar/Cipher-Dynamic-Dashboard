@@ -1,0 +1,125 @@
+{
+  "taxonomy_version": "1.0.0",
+  "target_domains": {
+    "CYBERCRIME": {
+      "display_name": "Cybercrime",
+      "implementation_mode": "SUPERVISED_CLASSIFIER",
+      "groups": {
+        "ONLINE_FINANCIAL_FRAUD": {
+          "display_name": "Online Financial Fraud",
+          "implementation_mode": "SUPERVISED_CLASSIFIER",
+          "subgroups": {
+            "UPI_FRAUD": {
+              "display_name": "UPI Related Frauds"
+            },
+            "BANKING_FRAUD": {
+              "display_name": "Internet Banking Related Fraud"
+            },
+            "CARD_SIM_FRAUD": {
+              "display_name": "Debit/Credit Card & SIM Swap Fraud"
+            },
+            "WALLET_FRAUD": {
+              "display_name": "E-Wallet Related Fraud"
+            },
+            "VISHING": {
+              "display_name": "Fraud Call / Vishing"
+            },
+            "JOB_FRAUD": {
+              "display_name": "Online Job Fraud"
+            },
+            "MATRIMONIAL_FRAUD": {
+              "display_name": "Online Matrimonial Fraud"
+            },
+            "CRYPTO_FRAUD": {
+              "display_name": "Cryptocurrency Fraud"
+            }
+          }
+        },
+        "IDENTITY_THEFT_IMPERSONATION": {
+          "display_name": "Identity Theft and Impersonation",
+          "implementation_mode": "SUPERVISED_CLASSIFIER",
+          "subgroups": {
+            "PROFILE_IDENTITY_THEFT": {
+              "display_name": "Profile Hacking / Identity Theft"
+            },
+            "FAKE_PROFILE": {
+              "display_name": "Fake / Impersonating Profile"
+            },
+            "IMPERSONATION_FRAUD": {
+              "display_name": "Cheating by Impersonation / Impersonating Email"
+            }
+          }
+        },
+        "CYBERSECURITY_ACCOUNT_ATTACKS": {
+          "display_name": "Cybersecurity and Account Attacks",
+          "implementation_mode": "SUPERVISED_CLASSIFIER",
+          "subgroups": {
+            "UNAUTHORIZED_ACCESS": {
+              "display_name": "Unauthorized Access"
+            },
+            "DATA_BREACH": {
+              "display_name": "Data Breach / Theft"
+            },
+            "MALWARE_ATTACK": {
+              "display_name": "Malware Attack"
+            },
+            "RANSOMWARE_ATTACK": {
+              "display_name": "Ransomware Attack"
+            },
+            "HACKING_DEFACEMENT": {
+              "display_name": "Hacking / Website Defacement"
+            },
+            "DOS_DDOS_ATTACK": {
+              "display_name": "DoS / DDoS Attack"
+            },
+            "SOURCE_TAMPERING": {
+              "display_name": "Tampering with Computer Source Documents"
+            }
+          }
+        },
+        "ONLINE_HARASSMENT_SOCIAL_MEDIA": {
+          "display_name": "Online Harassment and Social Media Crime",
+          "implementation_mode": "SUPERVISED_CLASSIFIER",
+          "subgroups": {
+            "CYBER_HARASSMENT_COMBINED": {
+              "display_name": "Cyber Bullying / Stalking / Sexting (Combined)"
+            },
+            "SOCIAL_MEDIA_OTHER": {
+              "display_name": "Other Social Media Harassment / Provocative Speech"
+            }
+          }
+        },
+        "OTHER_CYBERCRIME": {
+          "display_name": "Other Cybercrime",
+          "implementation_mode": "REJECTION_OR_HUMAN_REVIEW",
+          "subgroups": {
+            "ONLINE_GAMBLING": {
+              "display_name": "Online Gambling / Betting"
+            },
+            "OTHER_CYBER_OFFENCES": {
+              "display_name": "Other Cyber Offences"
+            }
+          }
+        }
+      }
+    }
+  },
+  "operational_workspaces": {
+    "WOMEN_SAFETY": {
+      "display_name": "Women Safety",
+      "implementation_mode": "RAG_AND_CASE_MEMORY_ONLY"
+    },
+    "CHILD_PROTECTION": {
+      "display_name": "Child Protection",
+      "implementation_mode": "RAG_ONLY"
+    },
+    "RESTRICTED_SEXUAL_CONTENT": {
+      "display_name": "Restricted Sexual Content",
+      "implementation_mode": "HUMAN_ESCALATION_ONLY"
+    },
+    "GENERAL_GRIEVANCES": {
+      "display_name": "General Grievances",
+      "implementation_mode": "HUMAN_ROUTING_ONLY"
+    }
+  }
+}
