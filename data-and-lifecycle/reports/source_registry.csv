@@ -1,0 +1,49 @@
+dataset_id,file_path,domain,file_type,source_type,permitted_ml_use,file_size_kb,integrity_status
+DS_001,datasets/raw/child_protection/ncrb/TABLE4A21.xlsx,child_protection,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,114.84,OK
+DS_002,datasets/raw/child_protection/ncrb/TABLE4A51.xlsx,child_protection,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,24.51,OK
+DS_003,datasets/raw/child_protection/ncrb/TABLE4A61.xlsx,child_protection,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,18.15,OK
+DS_004,datasets/raw/child_protection/ncrb/TABLE4B-21.xlsx,child_protection,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,47.98,OK
+DS_005,datasets/raw/child_protection/ncrb/TABLE4B-3.xlsx,child_protection,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,25.91,OK
+DS_006,datasets/raw/child_protection/ncrb/TABLE4B-4.xlsx,child_protection,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,15.35,OK
+DS_007,datasets/raw/cybercrime/cipher_cybercrime_clean_all.csv,cybercrime,csv,REAL_COMPLAINT,CLASSIFICATION,59277.58,OK
+DS_008,datasets/raw/cybercrime/Indian_Cyber_Scam_Hinglish_Dataset.csv,cybercrime,csv,SYNTHETIC_AUX,CASE_MEMORY,1302.68,OK
+DS_009,datasets/raw/cybercrime/ncrb/Crime Head-wise & City-wise.xlsx,cybercrime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,29.37,OK
+DS_010,datasets/raw/cybercrime/ncrb/Cyber Crimes (Crime Head-wise & StateUT-wise) -2024.xlsx,cybercrime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,31.72,OK
+DS_011,datasets/raw/cybercrime/ncrb/Cyber Crimes against Children.xlsx,cybercrime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,12.22,OK
+DS_012,datasets/raw/cybercrime/ncrb/Cyber Crimes against Women.xlsx,cybercrime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,12.53,OK
+DS_013,datasets/raw/cybercrime/ncrb/Police Disposal — City-wise.xlsx,cybercrime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,15.42,OK
+DS_014,datasets/raw/cybercrime/ncrb/Police Disposal — Crime Head-wise-City-wise.xlsx,cybercrime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,23.1,OK
+DS_015,datasets/raw/cybercrime/ncrb/Police Disposal — Crime Head-wise.xlsx,cybercrime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,23.55,OK
+DS_016,datasets/raw/cybercrime/ncrb/Police Disposal — StateUT-wise.xlsx,cybercrime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,19.07,OK
+DS_017,datasets/raw/property_crime/ncrb/Cases Reported and Property Stolen by Place of Occurrence - 2024.xlsx,property_crime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,13.59,OK
+DS_018,datasets/raw/property_crime/ncrb/Police Disposal of IPCBNS Crime Cases (City-wise) - 2024.xlsx,property_crime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,15.6,OK
+DS_019,datasets/raw/property_crime/ncrb/Police Disposal of IPCBNS Crime Cases (Crime Head-wise) - 2024.xlsx,property_crime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,49.67,OK
+DS_020,datasets/raw/property_crime/ncrb/Police Disposal of IPCBNS Crime Cases (StateUT-wise) - 2024.xlsx,property_crime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,20.02,OK
+DS_021,datasets/raw/property_crime/ncrb/Property Stolen & Recovered - 2022-2024.xlsx,property_crime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,13.8,OK
+DS_022,datasets/raw/property_crime/ncrb/Type of Property Stolen & Recovered - 2024.xlsx,property_crime,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,11.8,OK
+DS_023,datasets/raw/senior_citizens/ncrb/TABLE6A22.xlsx,senior_citizens,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,48.12,OK
+DS_024,datasets/raw/senior_citizens/ncrb/TABLE6A32.xlsx,senior_citizens,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,15.5,OK
+DS_025,datasets/raw/senior_citizens/ncrb/TABLE6A41.xlsx,senior_citizens,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,18.82,OK
+DS_026,datasets/raw/senior_citizens/ncrb/TABLE6B25.xlsx,senior_citizens,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,25.52,OK
+DS_027,datasets/raw/senior_citizens/ncrb/TABLE6B34.xlsx,senior_citizens,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,15.13,OK
+DS_028,datasets/raw/women_safety/ncrb/Crime Head-wise & City-wise — IPCBNS & SLL.xlsx,women_safety,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,114.84,OK
+DS_029,datasets/raw/women_safety/ncrb/Crime Head-wise & StateUT-wise — IPCBNS & SLL.xlsx,women_safety,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,62.71,OK
+DS_030,datasets/raw/women_safety/ncrb/Police Disposal City-wise.xlsx,women_safety,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,19.26,OK
+DS_031,"datasets/raw/women_safety/ncrb/Police Disposal — Crime Head-wise, Metros.xlsx",women_safety,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,26.53,OK
+DS_032,datasets/raw/women_safety/ncrb/Police Disposal — Crime Head-wise-women.xlsx,women_safety,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,23.16,OK
+DS_033,datasets/raw/women_safety/ncrb/Police Disposal — StateUT-wise-women.xlsx,women_safety,xlsx,AGGREGATE_BENCHMARK,DELAY_CALIBRATION,14.47,OK
+DS_034,datasets/raw/women_safety/safecity/dev.csv,women_safety,csv,CROWDSOURCED_AUX,CASE_MEMORY,118.55,OK
+DS_035,datasets/raw/women_safety/safecity/test.csv,women_safety,csv,CROWDSOURCED_AUX,CASE_MEMORY,213.4,OK
+DS_036,datasets/raw/women_safety/safecity/train.csv,women_safety,csv,CROWDSOURCED_AUX,CASE_MEMORY,932.56,OK
+DS_037,docs/sops/child_protection/SOP-for-enforcement-of-the-child-and-adolescent-labour-prohibition-and-regulation-act-1986.pdf,child_protection,pdf,POLICY_PDF,RAG_ONLY,2326.52,OK
+DS_038,docs/sops/child_protection/sop_ch_vatsalya.pdf,child_protection,pdf,POLICY_PDF,RAG_ONLY,1523.68,OK
+DS_039,docs/sops/child_protection/sop_missing_child.pdf,child_protection,pdf,POLICY_PDF,RAG_ONLY,5709.08,OK
+DS_040,docs/sops/cybercrime/CFCFRMS_SOP.pdf,cybercrime,pdf,POLICY_PDF,RAG_ONLY,2351.42,OK
+DS_041,docs/sops/cybercrime/Commercial_Banks_Responsible_Business_Conduct-third_ammendment.pdf,cybercrime,pdf,POLICY_PDF,RAG_ONLY,354.18,OK
+DS_042,docs/sops/cybercrime/RBI_limited_liability_policy.pdf,cybercrime,pdf,POLICY_PDF,RAG_ONLY,97.68,OK
+DS_043,docs/sops/property_crime/Sanchar Saathi CEIR Mobile User Manual.pdf,property_crime,pdf,POLICY_PDF,RAG_ONLY,2197.52,OK
+DS_044,docs/sops/property_crime/SOP of Audio Video Recording of Scene of Crime_pdf.pdf,property_crime,pdf,POLICY_PDF,RAG_ONLY,7189.71,OK
+DS_045,docs/sops/senior_citizens/FAQ_Elderline.pdf,senior_citizens,pdf,POLICY_PDF,RAG_ONLY,301.33,OK
+DS_046,docs/sops/senior_citizens/StandingOrderYear19Jul2019.pdf,senior_citizens,pdf,POLICY_PDF,RAG_ONLY,5031.24,OK
+DS_047,docs/sops/senior_citizens/THE-MAINTENANCE-AND-WELFARE-OF-PARENTS-AND-SENIOR-CITIZENS-ACT-2007.pdf,senior_citizens,pdf,POLICY_PDF,RAG_ONLY,186.87,OK
+DS_048,docs/sops/women_safety/MeitY NCII 24-Hour Takedown SOP.pdf,women_safety,pdf,POLICY_PDF,RAG_ONLY,302.06,OK

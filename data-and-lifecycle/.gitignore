@@ -1,0 +1,18 @@
+# Large datasets and role-scoped Drive handoff packages
+datasets/
+handoff_packages/
+
+# Python / caches / virtual environments
+__pycache__/
+.venv/
+venv/
+.pytest_cache/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini

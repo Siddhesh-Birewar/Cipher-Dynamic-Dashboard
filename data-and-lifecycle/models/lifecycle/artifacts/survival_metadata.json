@@ -1,0 +1,57 @@
+{
+  "model_name": "LogNormalAFTFitter",
+  "penalizer": 0.05,
+  "categorical_features": [
+    "domain_id",
+    "workspace_id",
+    "jurisdiction_tier",
+    "state_or_city",
+    "severity_tier"
+  ],
+  "numeric_features": [
+    "statutory_sla_hours",
+    "pendency_rate_prior",
+    "recovery_rate_prior"
+  ],
+  "max_duration_cap": 84614.76,
+  "val_comparison": [
+    {
+      "model": "LogNormalAFTFitter",
+      "val_c_index": 0.8578,
+      "val_mae_hours": 586.58,
+      "log_likelihood": -65195.46,
+      "aic": 130534.93,
+      "inf_medians_capped": 0
+    },
+    {
+      "model": "LogLogisticAFTFitter",
+      "val_c_index": 0.8576,
+      "val_mae_hours": 585.47,
+      "log_likelihood": -65297.44,
+      "aic": 130738.88,
+      "inf_medians_capped": 0
+    },
+    {
+      "model": "WeibullAFTFitter",
+      "val_c_index": 0.8546,
+      "val_mae_hours": 682.21,
+      "log_likelihood": -65743.16,
+      "aic": 131630.31,
+      "inf_medians_capped": 0
+    },
+    {
+      "model": "CoxPHFitter",
+      "val_c_index": 0.853,
+      "val_mae_hours": 3113.38,
+      "log_likelihood": -74136.75,
+      "aic": 148413.51,
+      "inf_medians_capped": 420
+    }
+  ],
+  "test_c_index": 0.8573,
+  "test_mae_resolved_hours": 607.85,
+  "test_inf_capped_median": 0,
+  "test_inf_capped_p75": 0,
+  "step2_breach_prob_correlation": 0.8591,
+  "lifelines_version": "0.30.3"
+}
