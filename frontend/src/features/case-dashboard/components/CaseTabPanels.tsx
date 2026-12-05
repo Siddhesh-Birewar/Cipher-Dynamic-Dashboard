@@ -19,6 +19,7 @@ import { CaseActionsPanel } from './CaseActionsPanel';
 import { AiCaseSummaryPanel } from './AiCaseSummaryPanel';
 import { ComplainantInformation } from './ComplainantInformation';
 import { CaseUnavailablePanel } from './CaseUnavailablePanel';
+import { EvidenceManagementPanel } from './EvidenceManagementPanel';
 import {
   buildUnavailableAiIntelligence,
   buildUnavailablePriorityAssessment,
@@ -28,6 +29,7 @@ import {
 import { CASE_TABS, type CaseTabId } from './caseTabsMeta';
 import { OriginalGrievance } from './OriginalGrievance';
 import { PriorityAssessmentPanel } from './PriorityAssessmentPanel';
+import type { EvidenceAccessEventItem, UploadProgressState } from './evidenceContracts';
 
 export interface CaseTabPanelsProps {
   activeTab: CaseTabId;
@@ -55,6 +57,14 @@ export interface CaseTabPanelsProps {
   isSubmittingPriorityOverride?: boolean;
   priorityOverrideFeedback?: string | null;
   priorityOverrideError?: string | null;
+  evidenceInventory?: unknown;
+  evidenceLoading?: boolean;
+  evidenceErrorMessage?: string | null;
+  evidenceOcrById?: Record<string, unknown>;
+  evidenceHistoryById?: Record<string, EvidenceAccessEventItem[]>;
+  evidenceUploadProgress?: UploadProgressState | null;
+  onRetryEvidence?: () => void;
+  onUploadEvidence?: (file: File) => void;
   definition?: CaseDashboardDefinition;
   definitionLoading: boolean;
   definitionErrorMessage?: string | null;
@@ -108,6 +118,14 @@ export function CaseTabPanels({
   isSubmittingPriorityOverride = false,
   priorityOverrideFeedback = null,
   priorityOverrideError = null,
+  evidenceInventory,
+  evidenceLoading = false,
+  evidenceErrorMessage = null,
+  evidenceOcrById,
+  evidenceHistoryById,
+  evidenceUploadProgress = null,
+  onRetryEvidence,
+  onUploadEvidence,
   definition,
   definitionLoading,
   definitionErrorMessage,
@@ -351,51 +369,62 @@ export function CaseTabPanels({
       {/* TAB 2: Evidence & Location Intelligence */}
       <TabsContent value="evidence" className="space-y-4">
         <h2 className="sr-only">Evidence &amp; Location</h2>
-        <ContentGrid columns={2}>
-          {evidenceWidget ? (
-            <WidgetRenderer
-              widget={evidenceWidget}
-              grievance={detail}
-              workflow={definition?.workflow}
-              prediction={prediction}
-            />
-          ) : (
-            <CaseUnavailablePanel
-              title="Evidence Vault & OCR"
-              moduleCode="M07"
-              milestone="B03"
-              description={`${String(detail.evidence_count)} attachment reference(s) recorded at intake`}
-              reason="Authorized evidence file upload, signed download preview, media playback, and OCR extraction arrive in milestone B03."
-            />
-          )}
+        <div className="space-y-4">
+          <EvidenceManagementPanel
+            detail={detail}
+            canMutate={detail.can_current_user_mutate}
+            canViewSensitiveFields={canViewSensitiveFields}
+            rawInventory={evidenceInventory}
+            rawOcrByEvidenceId={evidenceOcrById}
+            accessHistoryByEvidenceId={evidenceHistoryById}
+            isLoading={evidenceLoading}
+            errorMessage={evidenceErrorMessage}
+            uploadProgress={evidenceUploadProgress}
+            onRetry={onRetryEvidence}
+            onUploadFile={onUploadEvidence}
+          />
 
-          <InformationCard
-            title="Location & Jurisdiction Context"
-            description="Reported approximate incident location without unverified GIS inference"
-          >
-            <div className="space-y-4">
-              <KeyValueList
-                items={[
-                  {
-                    label: 'Reported Location Label',
-                    value: detail.incident_location_label,
-                  },
-                  {
-                    label: 'Jurisdiction Scope',
-                    value: `${detail.jurisdiction_label} (${detail.jurisdiction_id})`,
-                  },
-                  { label: 'Coordinates / GIS Map', value: 'Deferred to B04 (PostGIS)' },
-                ]}
+          <ContentGrid columns={2}>
+            {evidenceWidget ? (
+              <WidgetRenderer
+                widget={evidenceWidget}
+                grievance={detail}
+                workflow={definition?.workflow}
+                prediction={prediction}
               />
-              <CaseUnavailablePanel
-                title="Interactive Map & Nearby Incidents"
-                moduleCode="M08"
-                milestone="B04"
-                reason="Interactive geospatial clustering and coordinate visualization require B04 PostGIS integration and authorized clearance checks."
-              />
-            </div>
-          </InformationCard>
-        </ContentGrid>
+            ) : null}
+
+            <InformationCard
+              title="Location & Jurisdiction Context"
+              description="Reported approximate incident location without unverified GIS inference"
+            >
+              <div className="space-y-4">
+                <KeyValueList
+                  items={[
+                    {
+                      label: 'Reported Location Label',
+                      value: detail.incident_location_label,
+                    },
+                    {
+                      label: 'Jurisdiction Scope',
+                      value: `${detail.jurisdiction_label} (${detail.jurisdiction_id})`,
+                    },
+                    {
+                      label: 'Coordinates / GIS Map',
+                      value: 'Deferred to B04 (PostGIS)',
+                    },
+                  ]}
+                />
+                <CaseUnavailablePanel
+                  title="Interactive Map & Nearby Incidents"
+                  moduleCode="M08"
+                  milestone="B04"
+                  reason="Interactive geospatial clustering and coordinate visualization require B04 PostGIS integration and authorized clearance checks."
+                />
+              </div>
+            </InformationCard>
+          </ContentGrid>
+        </div>
       </TabsContent>
 
       {/* TAB 3: AI Summary, Priority Intelligence, Historical Memory & Duplicate Detection */}

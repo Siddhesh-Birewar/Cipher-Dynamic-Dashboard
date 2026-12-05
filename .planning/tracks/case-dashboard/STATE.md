@@ -5,11 +5,12 @@
 - **B01 UI Commit:** `4f280dc999be2d92b7098cffefe27c7c5b70426b` (CI Run #11 `47407984113` `success`)
 - **B01 Integrated Commit:** `f8fd1329cbd7757e622cf1f000d19008fc01737f` (CI Run #12 `47485418849` `success`)
 - **B02 Checkpoint Commit:** `6f7fef58bc3dc20411b69a5a50faed30ce41c0f5` (CI Run #13 `47487452016` `success`)
-- **Current Milestone:** `B02 — Persistent AI Intelligence & Priority Assessment` (`D07-B`)
-- **Status:** **Complete (Persistent B02 Infrastructure, Review & Override Active; Live AI Provider Deliberately `UNAVAILABLE`)** — `22` OpenAPI paths (`4` additive B02 routes), Alembic revision `0004_case_ai_and_priority` (`11` persistent PostgreSQL tables), immutable versioned `ai_intelligence_records` + append-only `ai_review_events` + `priority_assessments` + atomic `priority_override_logs` + regenerated OpenAPI TypeScript types wired to lazy TanStack Query panels (`0` live ML/Ollama packages installed).
+- **B02 Integrated Commit:** `2fa856e10891695f61852514c1a63689b2d72f6b` (CI Run #14 `47492092384` `success`)
+- **Current Milestone:** `B03 — Evidence Management, Authorized Media and OCR Foundation` (`M07` + `M03-03`)
+- **Status:** **Shared Contract Approval Checkpoint Reached (Isolated Backend Interfaces & Frontend Evidence Vault Panel Built; Zero Shared OpenAPI/Alembic/Lockfile Mutations)** — `22` OpenAPI paths preserved (`shared/openapi/openapi.json` unchanged), `11` persistent PostgreSQL tables preserved (`backend/alembic/` ends cleanly at `0004_case_ai_and_priority`), isolated storage (`evidence_storage.py`), upload/scanner/authz security (`evidence_security.py`), OCR provider guardrails (`ocr_provider.py`), Pydantic v2 DTO contracts (`evidence.py`), and `EvidenceManagementPanel` UI (`CaseTabPanels.tsx`) implemented. `B03-SHARED-CONTRACT-PROPOSAL.md` awaits explicit approval (`0005_evidence_media_and_ocr` + `6` additive `/evidence` routes, ClamAV memory/runtime policy, and `PyMuPDF` + `glm-ocr:latest` approval).
 - **Admin Dashboard Files Touched:** None (`frontend/src/features/admin-dashboard/` unmodified)
-- **Verified Regression Baseline + B02 Test Suite:** `60` backend Pytest + `38` frontend Vitest (`10` files)
-- **Authoritative Inventory Totals (`142` Approved Requirements):** `37` Implemented, `29` Partial (persistent/provider-dependent), `8` Foundation Available, `14` Placeholder/Deferred, `54` Not Implemented (`M04`: `1/5`, `M05`: `6/0`, `M06`: `3/4`)
+- **Verified Regression Baseline + B03 Interface Suite:** `66` backend Pytest + `42` frontend Vitest (`11` files)
+- **Authoritative Inventory Totals (`142` Approved Requirements):** `37` Implemented, `35` Partial (`M04`: `5`, `M06`: `4`, `M07`: `6` isolated interface/UI checkpoint, etc.), `8` Foundation Available (`M07-05` OCR interface), `8` Placeholder/Deferred (`M03-03` original voice media awaiting route/storage, `M09`: `7`), `54` Not Implemented (`B04`–`B10`)
 - **Planning Artifacts:**
   - `CASE_TRACK_RULES.md`
   - `PROPOSED_ROOT_AGENTS_AMENDMENT.md`
@@ -21,4 +22,6 @@
   - `B01-SUMMARY.md`
   - `B02-SHARED-CONTRACT-PROPOSAL.md` *(Authorized & implemented with B02 corrections)*
   - `B02-SUMMARY.md`
-- **Next Authorized Milestone:** `B03 — Evidence Management (M07)` (do **not** start without explicit authorization)
+  - `B03-SHARED-CONTRACT-PROPOSAL.md` *(Proposed — awaiting Shared Contract Approval before `0005_evidence_media_and_ocr`)*
+  - `B03-SUMMARY.md`
+- **Next Authorized Step:** Await B03 Shared Contract Approval (or Phase B04 authorization); do **not** begin `B04` or install `ClamAV` / `PyMuPDF` without approval.

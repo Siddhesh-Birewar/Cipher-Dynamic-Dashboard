@@ -10,7 +10,7 @@
 | **B00** | Audit and Dashboard Layout | All 22 modules inventory + tabbed multi-domain shell (`Overview`, `Evidence & Location`, `AI & Intelligence`, `Workflow & Actions`, `Prediction & SLA`, `Comms & Timeline`, `Analytics & Reports`) | `D07-B` Entry | **Complete (`0d61a7c`)** |
 | **B01** | Case Header, Complainant & Original Grievance | `M01` (`01..08`), `M02` (`01..04,06`), `M03` (`01,02,04..06`); `M03-03` audio playback deferred to `M07` (`B03`); `M02-05` in `B08` | `D07-B` | **Complete (`0003` + `/intake`)** |
 | **B02** | AI Summary, Dynamic Fields & Priority Intelligence | `M04` (`06` + `0004` persistence; `01..05` await provider), `M05` (`01..06`), `M06` (`01,02,06`; `03..05` await provider, `07` `B07`) | `D07-B` + AI `D08` | **Complete (`0004` + APIs; AI provider `UNAVAILABLE`)** |
-| **B03** | Evidence Management | `M07` (`01..07`: attachments, upload validation `PROP-08`, previews, OCR integration, evidence audit) | `D08` | Pending |
+| **B03** | Evidence Management | `M07` (`01..07`: attachments, upload validation `PROP-08`, previews, OCR integration, evidence audit) + `M03-03` media playback | `D08` | **Checkpoint (Isolated backend interfaces & UI built; awaits Shared Contract `0005` + scanner/OCR approval)** |
 | **B04** | Location Intelligence | `M08` (`01..06`: coordinates, interactive map, authorized nearby/recurring incident view) | `D08` | Pending |
 | **B05** | Historical Cases & Duplicate Detection | `M09` (`01..07`), `M10` (`01..06`: candidate clustering, side-by-side compare, human link confirmation) | `D08` | Pending |
 | **B06** | Resolution Prediction & SLA | `M11` (`01..06` integration w/ `T13`), `M12` (`01..07` stage SLAs, breach risk, extensions w/ reason) | `D07-B` (`M12`) + `D08`/`T13` (`M11`) | Pending |
