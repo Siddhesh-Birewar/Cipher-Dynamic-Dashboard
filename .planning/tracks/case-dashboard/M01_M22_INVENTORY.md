@@ -12,9 +12,9 @@
 |---|---:|---|
 | **Implemented** | `50` | End-to-end implemented, verified in tests & live UI |
 | **Partially implemented** | `28` | Persistent infrastructure, isolated service/security layer, validated contract, or UI slice exists; citizen submission, provider, or future workflow awaited |
-| **Foundation available** | `7` | DTO, schema, lifecycle storage, provider interface, or UI primitive exists without live module workflow |
-| **Placeholder** | `7` | Explicit placeholder/deferred notice rendered cleanly without backing backend/media service |
-| **Not implemented** | `50` | Scheduled cleanly across `B05`–`B10` milestones |
+| **Foundation available** | `18` | DTO, schema, lifecycle storage, provider interface, or UI primitive exists without live module workflow |
+| **Placeholder** | `2` | Explicit placeholder/deferred notice rendered cleanly without backing backend/media service |
+| **Not implemented** | `44` | Scheduled cleanly across `B06`–`B10` milestones |
 | **Total** | **`142`** | Matches authoritative `.planning/REQUIREMENTS.md` count verbatim |
 
 ---
@@ -31,8 +31,8 @@
 | **M06 — Priority & Severity Intelligence** | 7 | 3 (`M06-01,02,06`) | 4 (`M06-03..05` provider-dep., `07` `B07`) | 0 | 0 | 0 | **`B02` Done (`01,02,06` + persistent infra; `03..05` await policy/provider, `07` in `B07`)** |
 | **M07 — Evidence Management** | 7 | 7 (`M07-01..07`) | 0 | 0 | 0 | 0 | **Done (`B03` `0005` + ClamAV + Range streaming + pypdf/GLM-OCR)** |
 | **M08 — Location Intelligence** | 6 | 6 (`M08-01..06`) | 0 | 0 | 0 | 0 | **Done (`B04` `0006` + Haversine + coordinate plot + recurrence review; external tiles/geocoding disabled, B05 dupes noted)** |
-| **M09 — Historical Case Memory** | 7 | 0 | 0 | 0 | 7 (`M09-01..07`) | 0 | `B05` (D08) |
-| **M10 — Duplicate & Related Detection** | 6 | 0 | 0 | 0 | 0 | 6 (`M10-01..06`) | `B05` (D08) |
+| **M09 — Historical Case Memory** | 7 | 0 | 0 | 7 (`M09-01..07`) | 0 | 0 | **`B05` Checkpoint (Provider interfaces, validators & UI built; live View B RAG service & shared routes awaited)** |
+| **M10 — Duplicate & Related Detection** | 6 | 0 | 0 | 6 (`M10-01..06`) | 0 | 0 | **`B05` Checkpoint (Provider interfaces, decoupled signals, human review UI & cluster design built; `0007` links & routes awaited)** |
 | **M11 — Resolution Time Prediction** | 6 | 1 (`M11-06`) | 0 | 5 (`M11-01..05`) | 0 | 0 | `B06` (`D08` / `T13`) |
 | **M12 — SLA Monitoring** | 7 | 0 | 3 (`M12-01..03`) | 0 | 0 | 4 (`M12-04..07`) | `B06` (D07-B) |
 | **M13 — Dynamic Workflow** | 6 | 0 | 4 (`M13-01..04`) | 0 | 0 | 2 (`M13-05,06`) | `B07` (D07-B) |

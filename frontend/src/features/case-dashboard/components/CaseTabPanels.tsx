@@ -29,7 +29,13 @@ import {
 import { CASE_TABS, type CaseTabId } from './caseTabsMeta';
 import { OriginalGrievance } from './OriginalGrievance';
 import { PriorityAssessmentPanel } from './PriorityAssessmentPanel';
+import { DuplicateDetectionPanel } from './DuplicateDetectionPanel';
+import { HistoricalCaseMemoryPanel } from './HistoricalCaseMemoryPanel';
 import { LocationIntelligencePanel } from './LocationIntelligencePanel';
+import type {
+  DuplicateReviewDecisionInput,
+  HistoricalRetrievalFilters,
+} from './historicalDuplicateContracts';
 import type {
   CaseLocationUpdatePayload,
   LocationIntelligenceFilterState,
@@ -94,6 +100,21 @@ export interface CaseTabPanelsProps {
   isUpdatingLocation?: boolean;
   locationUpdateFeedback?: string | null;
   locationUpdateError?: string | null;
+  historicalMemory?: unknown;
+  historicalMemoryLoading?: boolean;
+  historicalMemoryErrorMessage?: string | null;
+  historicalFilters?: HistoricalRetrievalFilters;
+  onChangeHistoricalFilters?: (next: HistoricalRetrievalFilters) => void;
+  onRetryHistoricalMemory?: () => void;
+  duplicateDetection?: unknown;
+  duplicateDetectionLoading?: boolean;
+  duplicateDetectionErrorMessage?: string | null;
+  onRetryDuplicateDetection?: () => void;
+  canReviewDuplicates?: boolean;
+  onSubmitDuplicateReview?: (input: DuplicateReviewDecisionInput) => void;
+  isSubmittingDuplicateReview?: boolean;
+  duplicateReviewFeedback?: string | null;
+  duplicateReviewError?: string | null;
   definition?: CaseDashboardDefinition;
   definitionLoading: boolean;
   definitionErrorMessage?: string | null;
@@ -178,6 +199,21 @@ export function CaseTabPanels({
   isUpdatingLocation = false,
   locationUpdateFeedback = null,
   locationUpdateError = null,
+  historicalMemory = null,
+  historicalMemoryLoading = false,
+  historicalMemoryErrorMessage = null,
+  historicalFilters,
+  onChangeHistoricalFilters,
+  onRetryHistoricalMemory,
+  duplicateDetection = null,
+  duplicateDetectionLoading = false,
+  duplicateDetectionErrorMessage = null,
+  onRetryDuplicateDetection,
+  canReviewDuplicates = true,
+  onSubmitDuplicateReview,
+  isSubmittingDuplicateReview = false,
+  duplicateReviewFeedback = null,
+  duplicateReviewError = null,
   definition,
   definitionLoading,
   definitionErrorMessage,
@@ -507,7 +543,31 @@ export function CaseTabPanels({
           overrideError={priorityOverrideError}
         />
 
-        <ContentGrid columns={2}>
+        <div className="space-y-4">
+          <HistoricalCaseMemoryPanel
+            detail={detail}
+            rawHistoricalMemory={historicalMemory ?? undefined}
+            isLoading={historicalMemoryLoading}
+            errorMessage={historicalMemoryErrorMessage}
+            filters={historicalFilters}
+            onChangeFilters={onChangeHistoricalFilters}
+            onRetry={onRetryHistoricalMemory}
+          />
+
+          <DuplicateDetectionPanel
+            detail={detail}
+            canMutate={detail.can_current_user_mutate}
+            canReviewDuplicates={canReviewDuplicates}
+            rawDuplicateDetection={duplicateDetection ?? undefined}
+            isLoading={duplicateDetectionLoading}
+            errorMessage={duplicateDetectionErrorMessage}
+            onRetry={onRetryDuplicateDetection}
+            onSubmitDuplicateReview={onSubmitDuplicateReview}
+            isSubmittingReview={isSubmittingDuplicateReview}
+            reviewFeedback={duplicateReviewFeedback}
+            reviewError={duplicateReviewError}
+          />
+
           {historicalWidget ? (
             <WidgetRenderer
               widget={historicalWidget}
@@ -515,23 +575,8 @@ export function CaseTabPanels({
               workflow={definition?.workflow}
               prediction={prediction}
             />
-          ) : (
-            <CaseUnavailablePanel
-              title="Historical Case Memory"
-              moduleCode="M09"
-              milestone="B05"
-              reason="Semantic similarity search and precedent comparison arrive in milestone B05 once pgvector indexing is authorized."
-            />
-          )}
-
-          <CaseUnavailablePanel
-            title="Duplicate & Related Case Detection"
-            moduleCode="M10"
-            milestone="B05"
-            description="Mandatory human confirmation required for any duplicate linkage"
-            reason="Automated candidate detection and cross-case linking arrive in milestone B05 without altering original complainant submissions."
-          />
-        </ContentGrid>
+          ) : null}
+        </div>
       </TabsContent>
 
       {/* TAB 4: Workflow, Assignment, AI Recommendations & Actions */}
