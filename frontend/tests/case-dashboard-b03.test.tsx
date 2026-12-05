@@ -502,7 +502,9 @@ describe('B03 Evidence Management, Security Controls, Media Playback & OCR UI', 
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Location & Jurisdiction Context/i)).toBeInTheDocument();
-    expect(screen.getByText(/Deferred to B04 \(PostGIS\)/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Coordinates & GIS index await B04 shared backend contract/i),
+    ).toBeInTheDocument();
   });
 
   it('connects CaseDetailPage lazily to /evidence, runs rescan & local OCR, plays CLEAN audio, and clears on logout', async () => {

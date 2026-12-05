@@ -12,9 +12,9 @@
 |---|---:|---|
 | **Implemented** | `44` | End-to-end implemented, verified in tests & live UI |
 | **Partially implemented** | `30` | Persistent infrastructure, isolated service/security layer, validated contract, or UI slice exists; citizen submission, provider, or future workflow awaited |
-| **Foundation available** | `7` | DTO, schema, lifecycle storage, provider interface, or UI primitive exists without live module workflow |
+| **Foundation available** | `11` | DTO, schema, lifecycle storage, provider interface, or UI primitive exists without live module workflow |
 | **Placeholder** | `7` | Explicit placeholder/deferred notice rendered cleanly without backing backend/media service |
-| **Not implemented** | `54` | Scheduled cleanly across `B04`–`B10` milestones |
+| **Not implemented** | `50` | Scheduled cleanly across `B05`–`B10` milestones |
 | **Total** | **`142`** | Matches authoritative `.planning/REQUIREMENTS.md` count verbatim |
 
 ---
@@ -30,7 +30,7 @@
 | **M05 — Dynamic Domain-Specific Info** | 6 | 6 (`M05-01..06`) | 0 | 0 | 0 | 0 | **Done (D05–D06, verified B02)** |
 | **M06 — Priority & Severity Intelligence** | 7 | 3 (`M06-01,02,06`) | 4 (`M06-03..05` provider-dep., `07` `B07`) | 0 | 0 | 0 | **`B02` Done (`01,02,06` + persistent infra; `03..05` await policy/provider, `07` in `B07`)** |
 | **M07 — Evidence Management** | 7 | 7 (`M07-01..07`) | 0 | 0 | 0 | 0 | **Done (`B03` `0005` + ClamAV + Range streaming + pypdf/GLM-OCR)** |
-| **M08 — Location Intelligence** | 6 | 0 | 2 (`M08-01,03`) | 0 | 0 | 4 (`M08-02,04..06`) | `B04` (D08) |
+| **M08 — Location Intelligence** | 6 | 0 | 2 (`M08-01,03`) | 4 (`M08-02,04..06`) | 0 | 0 | `B04` Checkpoint (Frontend + contract ready; backend pending) |
 | **M09 — Historical Case Memory** | 7 | 0 | 0 | 0 | 7 (`M09-01..07`) | 0 | `B05` (D08) |
 | **M10 — Duplicate & Related Detection** | 6 | 0 | 0 | 0 | 0 | 6 (`M10-01..06`) | `B05` (D08) |
 | **M11 — Resolution Time Prediction** | 6 | 1 (`M11-06`) | 0 | 5 (`M11-01..05`) | 0 | 0 | `B06` (`D08` / `T13`) |

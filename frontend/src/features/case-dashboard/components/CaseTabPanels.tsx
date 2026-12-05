@@ -29,6 +29,7 @@ import {
 import { CASE_TABS, type CaseTabId } from './caseTabsMeta';
 import { OriginalGrievance } from './OriginalGrievance';
 import { PriorityAssessmentPanel } from './PriorityAssessmentPanel';
+import { LocationIntelligencePanel } from './LocationIntelligencePanel';
 import type { EvidenceAccessEventItem, UploadProgressState } from './evidenceContracts';
 
 export interface CaseTabPanelsProps {
@@ -74,6 +75,10 @@ export interface CaseTabPanelsProps {
   isRunningEvidenceOcr?: boolean;
   evidenceActionFeedback?: string | null;
   evidenceActionError?: string | null;
+  locationIntelligence?: unknown;
+  locationLoading?: boolean;
+  locationErrorMessage?: string | null;
+  onRetryLocation?: () => void;
   definition?: CaseDashboardDefinition;
   definitionLoading: boolean;
   definitionErrorMessage?: string | null;
@@ -144,6 +149,10 @@ export function CaseTabPanels({
   isRunningEvidenceOcr = false,
   evidenceActionFeedback = null,
   evidenceActionError = null,
+  locationIntelligence = null,
+  locationLoading = false,
+  locationErrorMessage = null,
+  onRetryLocation,
   definition,
   definitionLoading,
   definitionErrorMessage,
@@ -412,46 +421,24 @@ export function CaseTabPanels({
             actionError={evidenceActionError}
           />
 
-          <ContentGrid columns={2}>
-            {evidenceWidget ? (
-              <WidgetRenderer
-                widget={evidenceWidget}
-                grievance={detail}
-                workflow={definition?.workflow}
-                prediction={prediction}
-              />
-            ) : null}
+          {evidenceWidget ? (
+            <WidgetRenderer
+              widget={evidenceWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : null}
 
-            <InformationCard
-              title="Location & Jurisdiction Context"
-              description="Reported approximate incident location without unverified GIS inference"
-            >
-              <div className="space-y-4">
-                <KeyValueList
-                  items={[
-                    {
-                      label: 'Reported Location Label',
-                      value: detail.incident_location_label,
-                    },
-                    {
-                      label: 'Jurisdiction Scope',
-                      value: `${detail.jurisdiction_label} (${detail.jurisdiction_id})`,
-                    },
-                    {
-                      label: 'Coordinates / GIS Map',
-                      value: 'Deferred to B04 (PostGIS)',
-                    },
-                  ]}
-                />
-                <CaseUnavailablePanel
-                  title="Interactive Map & Nearby Incidents"
-                  moduleCode="M08"
-                  milestone="B04"
-                  reason="Interactive geospatial clustering and coordinate visualization require B04 PostGIS integration and authorized clearance checks."
-                />
-              </div>
-            </InformationCard>
-          </ContentGrid>
+          <LocationIntelligencePanel
+            detail={detail}
+            canViewSensitiveFields={canViewSensitiveFields}
+            canMutate={detail.can_current_user_mutate}
+            rawLocationIntelligence={locationIntelligence}
+            isLoading={locationLoading}
+            errorMessage={locationErrorMessage}
+            onRetry={onRetryLocation}
+          />
         </div>
       </TabsContent>
 

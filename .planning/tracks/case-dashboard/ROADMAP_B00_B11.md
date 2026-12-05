@@ -11,7 +11,7 @@
 | **B01** | Case Header, Complainant & Original Grievance | `M01` (`01..08`), `M02` (`01..04,06`), `M03` (`01,02,04..06`); `M03-03` audio playback deferred to `M07` (`B03`); `M02-05` in `B08` | `D07-B` | **Complete (`0003` + `/intake`)** |
 | **B02** | AI Summary, Dynamic Fields & Priority Intelligence | `M04` (`06` + `0004` persistence; `01..05` await provider), `M05` (`01..06`), `M06` (`01,02,06`; `03..05` await provider, `07` `B07`) | `D07-B` + AI `D08` | **Complete (`0004` + APIs; AI provider `UNAVAILABLE`)** |
 | **B03** | Evidence Management | `M07` (`01..07`: attachments, upload validation `PROP-08`, previews, OCR integration, evidence audit) + `M03-03` media infra | `D08` | **Complete (`0005` + ClamAV + pypdf/GLM-OCR; `M03-03` Partial awaiting stored citizen audio)** |
-| **B04** | Location Intelligence | `M08` (`01..06`: coordinates, interactive map, authorized nearby/recurring incident view) | `D08` | Pending |
+| **B04** | Location Intelligence | `M08` (`01..06`: coordinates, interactive map, authorized nearby/recurring incident view) | `D08` | **Checkpoint (Frontend + `B04-SHARED-CONTRACT-PROPOSAL.md`; backend pending)** |
 | **B05** | Historical Cases & Duplicate Detection | `M09` (`01..07`), `M10` (`01..06`: candidate clustering, side-by-side compare, human link confirmation) | `D08` | Pending |
 | **B06** | Resolution Prediction & SLA | `M11` (`01..06` integration w/ `T13`), `M12` (`01..07` stage SLAs, breach risk, extensions w/ reason) | `D07-B` (`M12`) + `D08`/`T13` (`M11`) | Pending |
 | **B07** | Workflow, Recommendations, Assignment & Actions | `M13` (`01..06`), `M14` (`01..07`), `M15` (`01..06`), `M16` (`01..07` notes, assign, escalate, resolve, reopen) | `D07-B` + `D08` (`M14`) | Pending |

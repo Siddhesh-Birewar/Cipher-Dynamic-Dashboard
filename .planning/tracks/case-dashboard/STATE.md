@@ -7,11 +7,12 @@
 - **B02 Checkpoint Commit:** `6f7fef58bc3dc20411b69a5a50faed30ce41c0f5` (CI Run #13 `47487452016` `success`)
 - **B02 Integrated Commit:** `2fa856e10891695f61852514c1a63689b2d72f6b` (CI Run #14 `47492092384` `success`)
 - **B03 Checkpoint Commit:** `a75b9fb5c5ca7462856d864cd0664c805d2c80e3` (CI Run #15 `47501320290` `success`)
-- **Current Milestone:** `B03 — Persistent Evidence, Secure Media and Local OCR` (`M07` + `M03-03`)
-- **Status:** **Complete (Persistent PostgreSQL `0005`, Private Quarantine/Immutable Storage, ClamAV TCP Scanner, HTTP Range Streaming & Local PDF/GLM-OCR Active)** — `28` OpenAPI paths (`6` unique B03 evidence paths / `8` operations), Alembic revision `0005_evidence_media_and_ocr` (`13` persistent PostgreSQL tables), permissive PDF/image deps (`pypdf`, `pypdfium2`, `pillow`, `python-multipart` — rejected `PyMuPDF` AGPL-3.0), isolated `clamav/clamav-debian` Docker profile, local Ollama GLM-OCR integration (`glm-ocr:latest` primary w/ `mosaic-glm-ocr:native-bf16-10-9-3` fallback on local `ollama 0.24.0`), and live browser verification completed.
+- **B03 Integrated Commit:** `eeb3a98ead005eb8b546f21cbd3a9706b2304ebe` (CI Run #16 `47514731902` `success`)
+- **Current Milestone:** `B04 — Location Intelligence` (`M08-01..06` Checkpoint)
+- **Status:** **Shared-Contract Approval Checkpoint (Frontend UI, Interactive Coordinate/Radius Viewport, Runtime Contracts & A11y Tests Ready; Backend Unmodified at `28` OpenAPI Paths & `13` Application Tables)** — Preserves coarse reported location & jurisdiction identification (`M08-01,03`), renders honest `Awaiting Contract (B04)` / `Unavailable` states until backend persistence is authorized, enforces defense-in-depth redaction + fail-closed validation, and proposes Alembic `0006_case_location_intelligence` + `+3` `/location` paths.
 - **Admin Dashboard Files Touched:** None (`frontend/src/features/admin-dashboard/` unmodified)
-- **Verified Regression Baseline + B03 Integration Suite:** `74` backend Pytest + `43` frontend Vitest (`11` files)
-- **Authoritative Inventory Totals (`142` Approved Requirements):** `44` Implemented (`M07-01..07` complete), `30` Partial (`M03-03` citizen audio storage pending, `M04`: `5`, `M06`: `4`, etc.), `7` Foundation Available, `7` Placeholder (`M09`: `7`), `54` Not Implemented (`B04`–`B10`)
+- **Verified Regression Baseline + B04 UI Suite:** `74` backend Pytest + `47` frontend Vitest (`12` files) = `121` total tests
+- **Authoritative Inventory Totals (`142` Approved Requirements):** `44` Implemented, `30` Partial (`M08-01,03`, `M03-03`, `M04`, `M06`, etc.), `11` Foundation Available (`M08-02,04..06`, `M11-01..05`), `7` Placeholder (`M09`: `7`), `50` Not Implemented (`B05`–`B10`)
 - **Planning Artifacts:**
   - `CASE_TRACK_RULES.md`
   - `PROPOSED_ROOT_AGENTS_AMENDMENT.md`
@@ -25,4 +26,6 @@
   - `B02-SUMMARY.md`
   - `B03-SHARED-CONTRACT-PROPOSAL.md` *(Authorized & implemented with `POST /rescan`, `POST /ocr`, and `ON DELETE RESTRICT`)*
   - `B03-SUMMARY.md`
-- **Next Authorized Milestone:** `B04 — Location Intelligence` (`M08`; do **not** begin without explicit authorization)
+  - `B04-SHARED-CONTRACT-PROPOSAL.md` *(Pending shared-contract approval)*
+  - `B04-SUMMARY.md`
+- **Next Authorized Step:** Await approval of `B04-SHARED-CONTRACT-PROPOSAL.md` before `B04 Completion` backend work; do **not** begin `B05` (`Historical Cases & Duplicate Detection`) without explicit authorization.
