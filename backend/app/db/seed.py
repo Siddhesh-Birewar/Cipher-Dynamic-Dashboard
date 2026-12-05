@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.core.config import Settings, get_settings
@@ -9,6 +10,7 @@ from app.models.grievance import (
     CaseTimelineEventModel,
     ConfigurationReferenceModel,
     DepartmentModel,
+    EvidenceAttachmentModel,
     GrievanceIntakeRecordModel,
     GrievanceLifecycleEventModel,
     GrievanceModel,
@@ -199,6 +201,28 @@ def seed_development_data(
             )
             if inserted_intake_id is not None:
                 inserted_intake_records += 1
+
+        # Reconcile demo evidence_count to match actual non-rejected persisted attachments.
+        for g_row in session.scalars(
+            select(GrievanceModel).where(GrievanceModel.is_demo.is_(True))
+        ).all():
+            actual_count = int(
+                session.scalar(
+                    select(func.count())
+                    .select_from(EvidenceAttachmentModel)
+                    .where(
+                        EvidenceAttachmentModel.grievance_id == g_row.grievance_id,
+                        EvidenceAttachmentModel.quarantine_state != "REJECTED",
+                    )
+                )
+                or 0
+            )
+            if g_row.evidence_count != actual_count:
+                session.execute(
+                    update(GrievanceModel)
+                    .where(GrievanceModel.grievance_id == g_row.grievance_id)
+                    .values(evidence_count=actual_count)
+                )
 
         session.commit()
 

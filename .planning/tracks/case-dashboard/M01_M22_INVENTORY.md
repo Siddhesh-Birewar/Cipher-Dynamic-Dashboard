@@ -10,10 +10,10 @@
 
 | Classification | Count | Definition |
 |---|---:|---|
-| **Implemented** | `37` | End-to-end implemented, verified in tests & live UI |
-| **Partially implemented** | `35` | Persistent infrastructure, isolated service/security layer, validated contract, or UI slice exists; shared contract, provider, or future workflow awaited |
-| **Foundation available** | `8` | DTO, schema, lifecycle storage, provider interface, or UI primitive exists without live module workflow |
-| **Placeholder** | `8` | Explicit placeholder/deferred notice rendered cleanly without backing backend/media service |
+| **Implemented** | `44` | End-to-end implemented, verified in tests & live UI |
+| **Partially implemented** | `30` | Persistent infrastructure, isolated service/security layer, validated contract, or UI slice exists; citizen submission, provider, or future workflow awaited |
+| **Foundation available** | `7` | DTO, schema, lifecycle storage, provider interface, or UI primitive exists without live module workflow |
+| **Placeholder** | `7` | Explicit placeholder/deferred notice rendered cleanly without backing backend/media service |
 | **Not implemented** | `54` | Scheduled cleanly across `B04`–`B10` milestones |
 | **Total** | **`142`** | Matches authoritative `.planning/REQUIREMENTS.md` count verbatim |
 
@@ -25,11 +25,11 @@
 |---|---:|---:|---:|---:|---:|---:|---|
 | **M01 — Case Header** | 8 | 8 (`M01-01..08`) | 0 | 0 | 0 | 0 | **Done (`B01`)** |
 | **M02 — Complainant Information** | 6 | 5 (`M02-01..04,06`) | 0 | 0 | 0 | 1 (`M02-05`) | **`B01` Done (`01..04,06`), `B08` (`05`)** |
-| **M03 — Original Grievance** | 6 | 5 (`M03-01,02,04..06`) | 0 | 0 | 1 (`M03-03`) | 0 | **`B01` Done (`01,02,04..06`), `B03` Checkpoint media player/Range helper ready (`03` awaits approved `/evidence` routes)** |
+| **M03 — Original Grievance** | 6 | 5 (`M03-01,02,04..06`) | 1 (`M03-03` citizen audio playback infra) | 0 | 0 | 0 | **`B01` Done (`01,02,04..06`); `B03` Range stream + `<audio>` ready (`03` stays Partial until real citizen recording stored)** |
 | **M04 — AI-Generated Case Summary** | 6 | 1 (`M04-06`) | 5 (`M04-01..05` persistent/provider-dep.) | 0 | 0 | 0 | **`B02` Done (`06` review + persistent infra; `01..05` await live AI provider)** |
 | **M05 — Dynamic Domain-Specific Info** | 6 | 6 (`M05-01..06`) | 0 | 0 | 0 | 0 | **Done (D05–D06, verified B02)** |
 | **M06 — Priority & Severity Intelligence** | 7 | 3 (`M06-01,02,06`) | 4 (`M06-03..05` provider-dep., `07` `B07`) | 0 | 0 | 0 | **`B02` Done (`01,02,06` + persistent infra; `03..05` await policy/provider, `07` in `B07`)** |
-| **M07 — Evidence Management** | 7 | 0 | 6 (`M07-01..04,06,07` B03 Checkpoint) | 1 (`M07-05` OCR interface) | 0 | 0 | **`B03` Checkpoint (storage/security/UI interfaces ready; awaits `0005` contract approval, ClamAV & PyMuPDF/glm-ocr)** |
+| **M07 — Evidence Management** | 7 | 7 (`M07-01..07`) | 0 | 0 | 0 | 0 | **Done (`B03` `0005` + ClamAV + Range streaming + pypdf/GLM-OCR)** |
 | **M08 — Location Intelligence** | 6 | 0 | 2 (`M08-01,03`) | 0 | 0 | 4 (`M08-02,04..06`) | `B04` (D08) |
 | **M09 — Historical Case Memory** | 7 | 0 | 0 | 0 | 7 (`M09-01..07`) | 0 | `B05` (D08) |
 | **M10 — Duplicate & Related Detection** | 6 | 0 | 0 | 0 | 0 | 6 (`M10-01..06`) | `B05` (D08) |

@@ -2,11 +2,13 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     DateTime,
     Float,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     String,
@@ -486,3 +488,189 @@ class PriorityOverrideLogModel(Base):
     grievance_version_before: Mapped[int] = mapped_column(Integer, nullable=False)
     grievance_version_after: Mapped[int] = mapped_column(Integer, nullable=False)
     overridden_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class EvidenceAttachmentModel(Base):
+    """Immutable evidence attachment metadata isolated from raw binary storage and OCR."""
+
+    __tablename__ = "evidence_attachments"
+    __table_args__ = (
+        CheckConstraint("size_bytes > 0", name="valid_evidence_size_positive"),
+        CheckConstraint(
+            "media_kind IN ('document','image','audio','video')",
+            name="valid_evidence_media_kind",
+        ),
+        CheckConstraint(
+            "quarantine_state IN ('QUARANTINED','RELEASED','REJECTED')",
+            name="valid_evidence_quarantine_state",
+        ),
+        CheckConstraint(
+            "scan_status IN ('PENDING_SCAN','SCAN_UNAVAILABLE','CLEAN','INFECTED',"
+            "'SCAN_FAILED')",
+            name="valid_evidence_scan_status",
+        ),
+        CheckConstraint(
+            "availability_status IN ('AVAILABLE','PENDING_SCAN','SCAN_BLOCKED',"
+            "'UNAVAILABLE','MISSING_STORAGE_OBJECT','RESTRICTED_REDACTION')",
+            name="valid_evidence_availability_status",
+        ),
+        CheckConstraint(
+            "sensitivity_level IN ('STANDARD','SENSITIVE_PII','RESTRICTED_SAFEGUARDING')",
+            name="valid_evidence_sensitivity_level",
+        ),
+        CheckConstraint(
+            "data_provenance IN ('NONE','DEMONSTRATION','SYNTHETIC','VERIFIED_REAL')",
+            name="valid_evidence_data_provenance",
+        ),
+        CheckConstraint(
+            "availability_status != 'AVAILABLE' OR "
+            "(quarantine_state = 'RELEASED' AND scan_status = 'CLEAN' AND "
+            "opaque_storage_key IS NOT NULL)",
+            name="valid_evidence_release_gate",
+        ),
+        UniqueConstraint(
+            "grievance_id",
+            "evidence_id",
+            name="uq_evidence_grievance_evidence_id",
+        ),
+        Index("ix_evidence_attachments_grievance_uploaded", "grievance_id", "uploaded_at"),
+        Index("ix_evidence_attachments_grievance_sha256", "grievance_id", "sha256_checksum"),
+        Index("ix_evidence_attachments_scan_state", "quarantine_state", "scan_status"),
+    )
+
+    evidence_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    original_display_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    declared_mime_type: Mapped[str] = mapped_column(String(120), nullable=False)
+    validated_mime_type: Mapped[str] = mapped_column(String(120), nullable=False)
+    media_kind: Mapped[str] = mapped_column(String(24), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    sha256_checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    storage_provider_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    opaque_quarantine_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    opaque_storage_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    quarantine_state: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="QUARANTINED"
+    )
+    scan_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="SCAN_UNAVAILABLE"
+    )
+    scanner_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    scanner_version: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    scanner_definitions_info: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    scan_detail: Mapped[str | None] = mapped_column(Text, nullable=True)
+    scanned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    availability_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="PENDING_SCAN"
+    )
+    unavailable_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    sensitivity_level: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="STANDARD"
+    )
+    is_original_citizen_media: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    is_derived_artifact: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    supports_inline_preview: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    supports_media_streaming: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    data_provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="NONE")
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    uploaded_by_actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    uploaded_by_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    retention_policy_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    retention_hold_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    legal_hold_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class EvidenceOcrRecordModel(Base):
+    """Versioned untrusted OCR extraction isolated from original bytes and verified facts."""
+
+    __tablename__ = "evidence_ocr_records"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["grievance_id", "evidence_id"],
+            ["evidence_attachments.grievance_id", "evidence_attachments.evidence_id"],
+            ondelete="RESTRICT",
+            name="fk_ocr_attachment_grievance_scope",
+        ),
+        CheckConstraint(
+            "extraction_mode IN ('NATIVE_PDF_TEXT','SCANNED_DOCUMENT_OCR',"
+            "'IMAGE_OCR','UNSUPPORTED_MEDIA')",
+            name="valid_ocr_extraction_mode",
+        ),
+        CheckConstraint(
+            "ocr_status IN ('UNAVAILABLE','PENDING','COMPLETED','FAILED','UNSUPPORTED')",
+            name="valid_ocr_status",
+        ),
+        CheckConstraint(
+            "confidence_calibration IN ('CALIBRATED','UNCALIBRATED','UNAVAILABLE')",
+            name="valid_ocr_confidence_calibration",
+        ),
+        CheckConstraint(
+            "confidence_score IS NULL OR "
+            "(confidence_score >= 0.0 AND confidence_score <= 1.0)",
+            name="valid_ocr_confidence_range",
+        ),
+        CheckConstraint("is_untrusted_text IS TRUE", name="valid_ocr_untrusted_marker"),
+        CheckConstraint(
+            "officer_verified_status IN ('UNVERIFIED','OFFICER_VERIFIED')",
+            name="valid_ocr_officer_verified_status",
+        ),
+        CheckConstraint(
+            "data_provenance IN ('NONE','DEMONSTRATION','SYNTHETIC','VERIFIED_REAL')",
+            name="valid_ocr_data_provenance",
+        ),
+        UniqueConstraint("evidence_id", "extraction_version", name="uq_evidence_ocr_version"),
+        Index("ix_evidence_ocr_grievance_created", "grievance_id", "created_at"),
+        Index(
+            "ux_evidence_ocr_active",
+            "evidence_id",
+            unique=True,
+            postgresql_where=text("is_active IS TRUE"),
+        ),
+    )
+
+    ocr_record_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    evidence_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    grievance_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    extraction_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    source_sha256_checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    extraction_mode: Mapped[str] = mapped_column(String(32), nullable=False)
+    ocr_status: Mapped[str] = mapped_column(String(24), nullable=False, default="UNAVAILABLE")
+    provider_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    provider_version: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    model_name: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    extracted_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    pages_processed: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    page_limit_applied: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    truncated_output: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    confidence_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    confidence_calibration: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="UNAVAILABLE"
+    )
+    is_untrusted_text: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    officer_verified_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="UNVERIFIED"
+    )
+    data_provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="NONE")
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    unavailable_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    failure_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    processed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

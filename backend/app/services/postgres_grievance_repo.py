@@ -11,6 +11,8 @@ from app.models.grievance import (
     AiReviewEventModel,
     AuditLogModel,
     CaseTimelineEventModel,
+    EvidenceAttachmentModel,
+    EvidenceOcrRecordModel,
     GrievanceIntakeRecordModel,
     GrievanceLifecycleEventModel,
     GrievanceModel,
@@ -33,6 +35,18 @@ from app.schemas.case_intelligence import (
     UrgencyAssessmentItem,
 )
 from app.schemas.config_engine import GrievanceLifecycleEventRecord
+from app.schemas.evidence import (
+    EvidenceAvailabilityStatusLiteral,
+    EvidenceMediaKindLiteral,
+    EvidenceOcrResponse,
+    EvidenceProvenanceLiteral,
+    EvidenceQuarantineStateLiteral,
+    EvidenceScanStatusLiteral,
+    EvidenceSensitivityLiteral,
+    OcrCalibrationLiteral,
+    OcrModeLiteral,
+    OcrStatusLiteral,
+)
 from app.schemas.grievance import (
     CaseTimelineEvent,
     KnownStatusLiteral,
@@ -42,11 +56,14 @@ from app.schemas.grievance import (
     SlaStateLiteral,
 )
 from app.services.grievance_repo import (
+    StoredEvidenceOcrRecord,
+    StoredEvidenceRecord,
     StoredGrievance,
     StoredIntakeRecord,
     VersionConflictError,
     build_ai_assessment_id,
     build_ai_review_event_id,
+    build_evidence_ocr_id,
     build_priority_assessment_id,
     build_priority_override_id,
 )
@@ -1130,3 +1147,485 @@ class PostgresGrievanceRepository:
             return _model_to_stored(
                 updated_row, timeline=timeline, lifecycle_events=lifecycle
             ), override_record
+
+    @staticmethod
+    def _row_to_evidence(row: EvidenceAttachmentModel) -> StoredEvidenceRecord:
+        return StoredEvidenceRecord(
+            evidence_id=row.evidence_id,
+            grievance_id=row.grievance_id,
+            original_display_filename=row.original_display_filename,
+            declared_mime_type=row.declared_mime_type,
+            validated_mime_type=row.validated_mime_type,
+            media_kind=cast(EvidenceMediaKindLiteral, row.media_kind),
+            size_bytes=row.size_bytes,
+            sha256_checksum=row.sha256_checksum,
+            storage_provider_id=row.storage_provider_id,
+            opaque_quarantine_id=row.opaque_quarantine_id,
+            opaque_storage_key=row.opaque_storage_key,
+            quarantine_state=cast(EvidenceQuarantineStateLiteral, row.quarantine_state),
+            scan_status=cast(EvidenceScanStatusLiteral, row.scan_status),
+            scanner_id=row.scanner_id,
+            scanner_version=row.scanner_version,
+            scanner_definitions_info=row.scanner_definitions_info,
+            scan_detail=row.scan_detail,
+            scanned_at=row.scanned_at,
+            availability_status=cast(
+                EvidenceAvailabilityStatusLiteral, row.availability_status
+            ),
+            unavailable_reason=row.unavailable_reason,
+            sensitivity_level=cast(EvidenceSensitivityLiteral, row.sensitivity_level),
+            is_original_citizen_media=row.is_original_citizen_media,
+            is_derived_artifact=row.is_derived_artifact,
+            supports_inline_preview=row.supports_inline_preview,
+            supports_media_streaming=row.supports_media_streaming,
+            data_provenance=cast(EvidenceProvenanceLiteral, row.data_provenance),
+            is_demo=row.is_demo,
+            uploaded_by_actor_id=row.uploaded_by_actor_id,
+            uploaded_by_name=row.uploaded_by_name,
+            uploaded_at=row.uploaded_at,
+            retention_policy_code=row.retention_policy_code,
+            retention_hold_until=row.retention_hold_until,
+            legal_hold_active=row.legal_hold_active,
+            created_at=row.created_at,
+            updated_at=row.updated_at,
+        )
+
+    @staticmethod
+    def _row_to_evidence_ocr(row: EvidenceOcrRecordModel) -> StoredEvidenceOcrRecord:
+        return StoredEvidenceOcrRecord(
+            ocr_record_id=row.ocr_record_id,
+            evidence_id=row.evidence_id,
+            grievance_id=row.grievance_id,
+            extraction_version=row.extraction_version,
+            is_active=row.is_active,
+            source_sha256_checksum=row.source_sha256_checksum,
+            extraction_mode=cast(OcrModeLiteral, row.extraction_mode),
+            ocr_status=cast(OcrStatusLiteral, row.ocr_status),
+            provider_id=row.provider_id,
+            provider_version=row.provider_version,
+            model_name=row.model_name,
+            extracted_text=row.extracted_text,
+            pages_processed=row.pages_processed,
+            page_limit_applied=row.page_limit_applied,
+            truncated_output=row.truncated_output,
+            confidence_score=row.confidence_score,
+            confidence_calibration=cast(OcrCalibrationLiteral, row.confidence_calibration),
+            is_untrusted_text=row.is_untrusted_text,
+            officer_verified_status=cast(
+                Literal["UNVERIFIED", "OFFICER_VERIFIED"], row.officer_verified_status
+            ),
+            data_provenance=cast(EvidenceProvenanceLiteral, row.data_provenance),
+            is_demo=row.is_demo,
+            unavailable_reason=row.unavailable_reason,
+            failure_reason=row.failure_reason,
+            processed_at=row.processed_at,
+            created_at=row.created_at,
+        )
+
+    @staticmethod
+    def _reconcile_evidence_count_pg(session: Session, grievance_id: str) -> int:
+        count = int(
+            session.scalar(
+                select(func.count())
+                .select_from(EvidenceAttachmentModel)
+                .where(
+                    EvidenceAttachmentModel.grievance_id == grievance_id,
+                    EvidenceAttachmentModel.quarantine_state != "REJECTED",
+                )
+            )
+            or 0
+        )
+        session.execute(
+            update(GrievanceModel)
+            .where(GrievanceModel.grievance_id == grievance_id)
+            .values(evidence_count=count)
+        )
+        return count
+
+    def list_evidence_attachments(self, grievance_id: str) -> list[StoredEvidenceRecord]:
+        with self._db_manager.session_factory() as session:
+            rows = session.scalars(
+                select(EvidenceAttachmentModel)
+                .where(EvidenceAttachmentModel.grievance_id == grievance_id)
+                .order_by(EvidenceAttachmentModel.uploaded_at.desc())
+            ).all()
+            return [self._row_to_evidence(r) for r in rows]
+
+    def get_evidence_attachment(
+        self, grievance_id: str, evidence_id: str
+    ) -> StoredEvidenceRecord | None:
+        with self._db_manager.session_factory() as session:
+            row = session.scalar(
+                select(EvidenceAttachmentModel).where(
+                    EvidenceAttachmentModel.grievance_id == grievance_id,
+                    EvidenceAttachmentModel.evidence_id == evidence_id,
+                )
+            )
+            return self._row_to_evidence(row) if row is not None else None
+
+    def find_active_evidence_by_sha256(
+        self, grievance_id: str, sha256_checksum: str
+    ) -> StoredEvidenceRecord | None:
+        with self._db_manager.session_factory() as session:
+            row = session.scalar(
+                select(EvidenceAttachmentModel).where(
+                    EvidenceAttachmentModel.grievance_id == grievance_id,
+                    EvidenceAttachmentModel.sha256_checksum == sha256_checksum,
+                    EvidenceAttachmentModel.quarantine_state != "REJECTED",
+                )
+            )
+            return self._row_to_evidence(row) if row is not None else None
+
+    def create_evidence_attachment(
+        self,
+        *,
+        record: StoredEvidenceRecord,
+        event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> tuple[StoredEvidenceRecord, StoredGrievance]:
+        with self._db_manager.session_factory() as session:
+            g_row = session.get(GrievanceModel, record.grievance_id)
+            if g_row is None:
+                raise KeyError(record.grievance_id)
+            model = EvidenceAttachmentModel(
+                evidence_id=record.evidence_id,
+                grievance_id=record.grievance_id,
+                original_display_filename=record.original_display_filename,
+                declared_mime_type=record.declared_mime_type,
+                validated_mime_type=record.validated_mime_type,
+                media_kind=record.media_kind,
+                size_bytes=record.size_bytes,
+                sha256_checksum=record.sha256_checksum,
+                storage_provider_id=record.storage_provider_id,
+                opaque_quarantine_id=record.opaque_quarantine_id,
+                opaque_storage_key=record.opaque_storage_key,
+                quarantine_state=record.quarantine_state,
+                scan_status=record.scan_status,
+                scanner_id=record.scanner_id,
+                scanner_version=record.scanner_version,
+                scanner_definitions_info=record.scanner_definitions_info,
+                scan_detail=record.scan_detail,
+                scanned_at=record.scanned_at,
+                availability_status=record.availability_status,
+                unavailable_reason=record.unavailable_reason,
+                sensitivity_level=record.sensitivity_level,
+                is_original_citizen_media=record.is_original_citizen_media,
+                is_derived_artifact=record.is_derived_artifact,
+                supports_inline_preview=record.supports_inline_preview,
+                supports_media_streaming=record.supports_media_streaming,
+                data_provenance=record.data_provenance,
+                is_demo=record.is_demo,
+                uploaded_by_actor_id=record.uploaded_by_actor_id,
+                uploaded_by_name=record.uploaded_by_name,
+                uploaded_at=record.uploaded_at,
+                retention_policy_code=record.retention_policy_code,
+                retention_hold_until=record.retention_hold_until,
+                legal_hold_active=record.legal_hold_active,
+                created_at=record.created_at,
+                updated_at=record.updated_at,
+            )
+            session.add(model)
+            session.flush()
+            self._reconcile_evidence_count_pg(session, record.grievance_id)
+            session.execute(
+                update(GrievanceModel)
+                .where(GrievanceModel.grievance_id == record.grievance_id)
+                .values(updated_at=record.updated_at)
+            )
+            session.add(
+                CaseTimelineEventModel(
+                    event_id=event.event_id,
+                    grievance_id=record.grievance_id,
+                    event_type=event.event_type,
+                    title=event.title,
+                    description=event.description,
+                    actor_id=event.actor_id,
+                    actor_name=event.actor_name,
+                    actor_role=event.actor_role,
+                    metadata_json=dict(event.metadata),
+                    created_at=event.created_at,
+                )
+            )
+            session.add(
+                AuditLogModel(
+                    audit_id=audit_record.audit_id,
+                    event_type=audit_record.event_type,
+                    actor_id=audit_record.actor_id,
+                    persona_id=audit_record.persona_id,
+                    target_resource=audit_record.target_resource,
+                    outcome=audit_record.outcome,
+                    reason_code=audit_record.reason_code,
+                    request_id=audit_record.request_id,
+                    details_json={
+                        "evidence_id": record.evidence_id,
+                        "scan_status": record.scan_status,
+                        "quarantine_state": record.quarantine_state,
+                    },
+                    created_at=audit_record.created_at,
+                )
+            )
+            session.commit()
+            session.refresh(model)
+            session.refresh(g_row)
+            timeline, lifecycle = self._load_children(session, record.grievance_id)
+            return self._row_to_evidence(model), _model_to_stored(
+                g_row, timeline=timeline, lifecycle_events=lifecycle
+            )
+
+    def update_evidence_scan_state(
+        self,
+        *,
+        grievance_id: str,
+        evidence_id: str,
+        quarantine_state: EvidenceQuarantineStateLiteral,
+        scan_status: EvidenceScanStatusLiteral,
+        scanner_id: str | None,
+        scanner_version: str | None,
+        scanner_definitions_info: str | None,
+        scan_detail: str | None,
+        scanned_at: datetime | None,
+        opaque_storage_key: str | None,
+        opaque_quarantine_id: str | None,
+        availability_status: EvidenceAvailabilityStatusLiteral,
+        unavailable_reason: str | None,
+        updated_at: datetime,
+        event: CaseTimelineEvent | None,
+        audit_record: AuditEventRecord,
+    ) -> StoredEvidenceRecord:
+        with self._db_manager.session_factory() as session:
+            row = session.scalar(
+                select(EvidenceAttachmentModel).where(
+                    EvidenceAttachmentModel.grievance_id == grievance_id,
+                    EvidenceAttachmentModel.evidence_id == evidence_id,
+                )
+            )
+            if row is None:
+                raise KeyError(evidence_id)
+            row.quarantine_state = quarantine_state
+            row.scan_status = scan_status
+            row.scanner_id = scanner_id
+            row.scanner_version = scanner_version
+            row.scanner_definitions_info = scanner_definitions_info
+            row.scan_detail = scan_detail
+            row.scanned_at = scanned_at
+            row.opaque_storage_key = opaque_storage_key
+            row.opaque_quarantine_id = opaque_quarantine_id
+            row.availability_status = availability_status
+            row.unavailable_reason = unavailable_reason
+            row.updated_at = updated_at
+            session.flush()
+            self._reconcile_evidence_count_pg(session, grievance_id)
+            if event is not None:
+                session.add(
+                    CaseTimelineEventModel(
+                        event_id=event.event_id,
+                        grievance_id=grievance_id,
+                        event_type=event.event_type,
+                        title=event.title,
+                        description=event.description,
+                        actor_id=event.actor_id,
+                        actor_name=event.actor_name,
+                        actor_role=event.actor_role,
+                        metadata_json=dict(event.metadata),
+                        created_at=event.created_at,
+                    )
+                )
+            session.add(
+                AuditLogModel(
+                    audit_id=audit_record.audit_id,
+                    event_type=audit_record.event_type,
+                    actor_id=audit_record.actor_id,
+                    persona_id=audit_record.persona_id,
+                    target_resource=audit_record.target_resource,
+                    outcome=audit_record.outcome,
+                    reason_code=audit_record.reason_code,
+                    request_id=audit_record.request_id,
+                    details_json={
+                        "evidence_id": evidence_id,
+                        "scan_status": scan_status,
+                        "quarantine_state": quarantine_state,
+                    },
+                    created_at=audit_record.created_at,
+                )
+            )
+            session.commit()
+            session.refresh(row)
+            return self._row_to_evidence(row)
+
+    def mark_evidence_storage_issue(
+        self,
+        *,
+        grievance_id: str,
+        evidence_id: str,
+        availability_status: EvidenceAvailabilityStatusLiteral,
+        unavailable_reason: str,
+        updated_at: datetime,
+        audit_record: AuditEventRecord,
+    ) -> StoredEvidenceRecord:
+        with self._db_manager.session_factory() as session:
+            row = session.scalar(
+                select(EvidenceAttachmentModel).where(
+                    EvidenceAttachmentModel.grievance_id == grievance_id,
+                    EvidenceAttachmentModel.evidence_id == evidence_id,
+                )
+            )
+            if row is None:
+                raise KeyError(evidence_id)
+            row.availability_status = availability_status
+            row.unavailable_reason = unavailable_reason
+            row.updated_at = updated_at
+            session.add(
+                AuditLogModel(
+                    audit_id=audit_record.audit_id,
+                    event_type=audit_record.event_type,
+                    actor_id=audit_record.actor_id,
+                    persona_id=audit_record.persona_id,
+                    target_resource=audit_record.target_resource,
+                    outcome=audit_record.outcome,
+                    reason_code=audit_record.reason_code,
+                    request_id=audit_record.request_id,
+                    details_json={
+                        "evidence_id": evidence_id,
+                        "availability_status": availability_status,
+                    },
+                    created_at=audit_record.created_at,
+                )
+            )
+            session.commit()
+            session.refresh(row)
+            return self._row_to_evidence(row)
+
+    def get_active_evidence_ocr(
+        self, grievance_id: str, evidence_id: str
+    ) -> StoredEvidenceOcrRecord | None:
+        with self._db_manager.session_factory() as session:
+            row = session.scalar(
+                select(EvidenceOcrRecordModel).where(
+                    EvidenceOcrRecordModel.grievance_id == grievance_id,
+                    EvidenceOcrRecordModel.evidence_id == evidence_id,
+                    EvidenceOcrRecordModel.is_active.is_(True),
+                )
+            )
+            return self._row_to_evidence_ocr(row) if row is not None else None
+
+    def create_evidence_ocr_version(
+        self,
+        *,
+        grievance_id: str,
+        evidence_id: str,
+        source_sha256_checksum: str,
+        ocr_output: EvidenceOcrResponse,
+        audit_record: AuditEventRecord,
+        created_at: datetime | None = None,
+    ) -> StoredEvidenceOcrRecord:
+        with self._db_manager.session_factory() as session:
+            att = session.scalar(
+                select(EvidenceAttachmentModel).where(
+                    EvidenceAttachmentModel.grievance_id == grievance_id,
+                    EvidenceAttachmentModel.evidence_id == evidence_id,
+                )
+            )
+            if att is None:
+                raise KeyError(evidence_id)
+            max_ver = (
+                session.scalar(
+                    select(func.max(EvidenceOcrRecordModel.extraction_version)).where(
+                        EvidenceOcrRecordModel.evidence_id == evidence_id
+                    )
+                )
+                or 0
+            )
+            session.execute(
+                update(EvidenceOcrRecordModel)
+                .where(
+                    EvidenceOcrRecordModel.evidence_id == evidence_id,
+                    EvidenceOcrRecordModel.is_active.is_(True),
+                )
+                .values(is_active=False)
+            )
+            ts = created_at or datetime.now(UTC)
+            model = EvidenceOcrRecordModel(
+                ocr_record_id=build_evidence_ocr_id(),
+                evidence_id=evidence_id,
+                grievance_id=grievance_id,
+                extraction_version=max_ver + 1,
+                is_active=True,
+                source_sha256_checksum=source_sha256_checksum,
+                extraction_mode=ocr_output.extraction_mode,
+                ocr_status=ocr_output.ocr_status,
+                provider_id=ocr_output.provider_id,
+                provider_version=ocr_output.provider_version,
+                model_name=ocr_output.model_name,
+                extracted_text=ocr_output.extracted_text,
+                pages_processed=ocr_output.pages_processed,
+                page_limit_applied=ocr_output.page_limit_applied,
+                truncated_output=ocr_output.truncated_output,
+                confidence_score=ocr_output.confidence_score,
+                confidence_calibration=ocr_output.confidence_calibration,
+                is_untrusted_text=True,
+                officer_verified_status="UNVERIFIED",
+                data_provenance=ocr_output.data_provenance,
+                is_demo=ocr_output.is_demo,
+                unavailable_reason=ocr_output.unavailable_reason,
+                failure_reason=ocr_output.failure_reason,
+                processed_at=ocr_output.processed_at,
+                created_at=ts,
+            )
+            session.add(model)
+            session.add(
+                AuditLogModel(
+                    audit_id=audit_record.audit_id,
+                    event_type=audit_record.event_type,
+                    actor_id=audit_record.actor_id,
+                    persona_id=audit_record.persona_id,
+                    target_resource=audit_record.target_resource,
+                    outcome=audit_record.outcome,
+                    reason_code=audit_record.reason_code,
+                    request_id=audit_record.request_id,
+                    details_json={
+                        "evidence_id": evidence_id,
+                        "ocr_status": ocr_output.ocr_status,
+                        "extraction_version": max_ver + 1,
+                    },
+                    created_at=audit_record.created_at,
+                )
+            )
+            session.commit()
+            session.refresh(model)
+            return self._row_to_evidence_ocr(model)
+
+    def list_evidence_access_history(
+        self, grievance_id: str, evidence_id: str
+    ) -> list[AuditEventRecord]:
+        target = f"grievance:{grievance_id}:evidence:{evidence_id}"
+        with self._db_manager.session_factory() as session:
+            rows = session.scalars(
+                select(AuditLogModel)
+                .where(AuditLogModel.target_resource == target)
+                .order_by(AuditLogModel.created_at.desc())
+                .limit(100)
+            ).all()
+            return [
+                AuditEventRecord(
+                    audit_id=r.audit_id,
+                    event_type=r.event_type,
+                    actor_id=r.actor_id,
+                    persona_id=r.persona_id,
+                    target_resource=r.target_resource,
+                    outcome=r.outcome,
+                    reason_code=r.reason_code,
+                    request_id=r.request_id,
+                    created_at=r.created_at,
+                )
+                for r in rows
+            ]
+
+    def list_referenced_quarantine_ids(self) -> set[str]:
+        with self._db_manager.session_factory() as session:
+            rows = session.scalars(
+                select(EvidenceAttachmentModel.opaque_quarantine_id).where(
+                    EvidenceAttachmentModel.quarantine_state == "QUARANTINED",
+                    EvidenceAttachmentModel.opaque_quarantine_id.is_not(None),
+                )
+            ).all()
+            return {r for r in rows if r}

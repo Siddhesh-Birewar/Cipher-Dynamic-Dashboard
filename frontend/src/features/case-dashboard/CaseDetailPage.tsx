@@ -6,15 +6,21 @@ import {
   ApiClientError,
   cipherQueryKeys,
   fetchCaseDashboardDefinition,
+  fetchEvidenceAccessHistory,
+  fetchEvidenceOcr,
   fetchGrievanceAiIntelligence,
   fetchGrievanceDetail,
+  fetchGrievanceEvidence,
   fetchGrievanceIntake,
   fetchGrievancePriorityAssessment,
   fetchResolutionPrediction,
   overrideGrievancePriority,
+  rescanGrievanceEvidence,
+  runEvidenceOcr,
   submitOfficerAiReview,
   updateGrievanceDynamicFields,
   updateGrievanceStatus,
+  uploadGrievanceEvidence,
   type KnownGrievanceStatusApi,
 } from '@/shared/api';
 import { useAuthSession } from '@/shared/auth';
@@ -33,6 +39,10 @@ import {
 } from './components/caseIntelligenceContracts';
 import { CaseTabPanels } from './components/CaseTabPanels';
 import { type CaseTabId, normalizeCaseTab } from './components/caseTabsMeta';
+import type {
+  EvidenceAccessEventItem,
+  UploadProgressState,
+} from './components/evidenceContracts';
 
 function extractBackToQueueTarget(state: unknown): string {
   if (typeof state === 'object' && state !== null && 'returnTo' in state) {
@@ -102,6 +112,102 @@ export function CaseDetailPage() {
     gcTime: 0,
   });
 
+  const evidenceQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceEvidence(grievanceId),
+    queryFn: ({ signal }) => fetchGrievanceEvidence(grievanceId, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'evidence',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const evidenceScopeKey = `${grievanceId}:${user?.actor_id ?? 'anon'}`;
+  const [selectedEvidenceState, setSelectedEvidenceState] = useState<{
+    scope: string;
+    id: string | null;
+  }>({ scope: evidenceScopeKey, id: null });
+  const [uploadProgressState, setUploadProgressState] = useState<{
+    scope: string;
+    value: UploadProgressState | null;
+  }>({ scope: evidenceScopeKey, value: null });
+  const [actionFeedbackState, setActionFeedbackState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+  const [actionErrorState, setActionErrorState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+
+  const selectedEvidenceId =
+    selectedEvidenceState.scope === evidenceScopeKey ? selectedEvidenceState.id : null;
+  const evidenceUploadProgress =
+    uploadProgressState.scope === evidenceScopeKey ? uploadProgressState.value : null;
+  const evidenceActionFeedback =
+    actionFeedbackState.scope === evidenceScopeKey ? actionFeedbackState.value : null;
+  const evidenceActionError =
+    actionErrorState.scope === evidenceScopeKey ? actionErrorState.value : null;
+
+  function setSelectedEvidenceId(id: string | null) {
+    setSelectedEvidenceState({ scope: evidenceScopeKey, id });
+  }
+  function setEvidenceUploadProgress(value: UploadProgressState | null) {
+    setUploadProgressState({ scope: evidenceScopeKey, value });
+  }
+  function setEvidenceActionFeedback(value: string | null) {
+    setActionFeedbackState({ scope: evidenceScopeKey, value });
+  }
+  function setEvidenceActionError(value: string | null) {
+    setActionErrorState({ scope: evidenceScopeKey, value });
+  }
+
+  const evidenceItems = evidenceQuery.data?.items ?? [];
+  const effectiveSelectedEvidenceItem =
+    evidenceItems.find((item) => item.evidence_id === selectedEvidenceId) ??
+    evidenceItems[0] ??
+    null;
+  const effectiveSelectedEvidenceId = effectiveSelectedEvidenceItem?.evidence_id ?? null;
+
+  const canQueryCleanOcr = Boolean(
+    effectiveSelectedEvidenceItem &&
+    effectiveSelectedEvidenceItem.quarantine_state === 'RELEASED' &&
+    effectiveSelectedEvidenceItem.scan_status === 'CLEAN' &&
+    effectiveSelectedEvidenceItem.availability_status === 'AVAILABLE',
+  );
+
+  const evidenceOcrQuery = useQuery({
+    queryKey: cipherQueryKeys.evidenceOcr(
+      grievanceId,
+      effectiveSelectedEvidenceId ?? 'none',
+    ),
+    queryFn: ({ signal }) =>
+      fetchEvidenceOcr(grievanceId, effectiveSelectedEvidenceId ?? '', signal),
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      activeTab === 'evidence' &&
+      Boolean(effectiveSelectedEvidenceId) &&
+      canQueryCleanOcr,
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const evidenceHistoryQuery = useQuery({
+    queryKey: cipherQueryKeys.evidenceAccessHistory(
+      grievanceId,
+      effectiveSelectedEvidenceId ?? 'none',
+    ),
+    queryFn: ({ signal }) =>
+      fetchEvidenceAccessHistory(grievanceId, effectiveSelectedEvidenceId ?? '', signal),
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      activeTab === 'evidence' &&
+      Boolean(effectiveSelectedEvidenceId) &&
+      effectiveSelectedEvidenceItem?.availability_status !== 'RESTRICTED_REDACTION',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
   const allowedNext = detail?.allowed_next_statuses ?? [];
 
   const [selectedStatus, setSelectedStatus] = useState<string>('');
@@ -129,7 +235,8 @@ export function CaseDetailPage() {
       definitionQuery.error ??
       intakeQuery.error ??
       aiIntelligenceQuery.error ??
-      priorityAssessmentQuery.error;
+      priorityAssessmentQuery.error ??
+      evidenceQuery.error;
     if (err instanceof ApiClientError && err.status === 401) {
       void refreshSession();
     }
@@ -137,6 +244,7 @@ export function CaseDetailPage() {
     aiIntelligenceQuery.error,
     definitionQuery.error,
     detailQuery.error,
+    evidenceQuery.error,
     intakeQuery.error,
     priorityAssessmentQuery.error,
     refreshSession,
@@ -313,6 +421,145 @@ export function CaseDetailPage() {
     },
   });
 
+  const evidenceUploadMutation = useMutation({
+    mutationFn: async (file: File) => {
+      setEvidenceActionError(null);
+      setEvidenceActionFeedback(null);
+      setEvidenceUploadProgress({
+        fileName: file.name,
+        percent: 5,
+        stage: 'VALIDATING',
+        message: 'Checking file extension and byte limit…',
+      });
+      return uploadGrievanceEvidence(grievanceId, file, {
+        onProgress: (pct) => {
+          setEvidenceUploadProgress({
+            fileName: file.name,
+            percent: pct,
+            stage: 'UPLOADING',
+            message: 'Streaming into private quarantine storage…',
+          });
+        },
+      });
+    },
+    onSuccess: (response) => {
+      setSelectedEvidenceId(response.evidence.evidence_id);
+      const isReleased =
+        response.evidence.quarantine_state === 'RELEASED' &&
+        response.evidence.scan_status === 'CLEAN';
+      setEvidenceUploadProgress({
+        fileName: response.evidence.original_display_filename,
+        percent: 100,
+        stage:
+          response.evidence.quarantine_state === 'REJECTED'
+            ? 'REJECTED'
+            : isReleased
+              ? 'COMPLETED'
+              : 'QUARANTINED',
+        message: response.deduplicated
+          ? 'Duplicate SHA-256 retry matched existing attachment cleanly.'
+          : isReleased
+            ? 'Verified CLEAN and promoted to immutable evidence storage.'
+            : `Stored in quarantine (${response.evidence.scan_status}).`,
+      });
+      setEvidenceActionFeedback(
+        response.deduplicated
+          ? `Existing evidence matched cleanly (${response.evidence.evidence_id}).`
+          : `Uploaded '${response.evidence.original_display_filename}' (${response.evidence.scan_status}, Audit ${response.audit_event_id}).`,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceEvidence(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
+      });
+      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.grievanceLists });
+      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.overview });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
+      });
+    },
+    onError: (err, file) => {
+      setEvidenceActionFeedback(null);
+      const message =
+        err instanceof ApiClientError ? err.message : 'Unable to upload evidence file.';
+      if (err instanceof ApiClientError && err.status === 401) {
+        void refreshSession();
+      }
+      setEvidenceUploadProgress({
+        fileName: file.name,
+        percent: 0,
+        stage: 'REJECTED',
+        message,
+      });
+      setEvidenceActionError(message);
+    },
+  });
+
+  const evidenceRescanMutation = useMutation({
+    mutationFn: (evidenceId: string) => rescanGrievanceEvidence(grievanceId, evidenceId),
+    onSuccess: (response) => {
+      setEvidenceActionError(null);
+      setEvidenceActionFeedback(
+        `Malware rescan completed: ${response.evidence.scan_status} (${response.evidence.quarantine_state}, Audit ${response.audit_event_id}).`,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceEvidence(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.evidenceAccessHistory(
+          grievanceId,
+          response.evidence.evidence_id,
+        ),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
+      });
+    },
+    onError: (err) => {
+      setEvidenceActionFeedback(null);
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setEvidenceActionError(err.message);
+      } else {
+        setEvidenceActionError('Unable to run malware rescan.');
+      }
+    },
+  });
+
+  const evidenceOcrMutation = useMutation({
+    mutationFn: (evidenceId: string) => runEvidenceOcr(grievanceId, evidenceId),
+    onSuccess: (ocrResp) => {
+      setEvidenceActionError(null);
+      setEvidenceActionFeedback(
+        `OCR ${ocrResp.ocr_status} (${ocrResp.extraction_mode}${ocrResp.model_name ? ` · ${ocrResp.model_name}` : ''}).`,
+      );
+      queryClient.setQueryData(
+        cipherQueryKeys.evidenceOcr(grievanceId, ocrResp.evidence_id),
+        ocrResp,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.evidenceAccessHistory(grievanceId, ocrResp.evidence_id),
+      });
+    },
+    onError: (err) => {
+      setEvidenceActionFeedback(null);
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setEvidenceActionError(err.message);
+      } else {
+        setEvidenceActionError('Unable to execute local OCR.');
+      }
+    },
+  });
+
   if (detailQuery.isPending) {
     return (
       <PageContainer>
@@ -457,6 +704,26 @@ export function CaseDetailPage() {
         ? 'Unable to retrieve priority & severity assessment.'
         : null;
 
+  const evidenceErrorMessage =
+    evidenceQuery.error instanceof ApiClientError
+      ? evidenceQuery.error.message
+      : evidenceQuery.isError
+        ? 'Unable to retrieve case evidence vault inventory.'
+        : null;
+
+  const evidenceOcrById: Record<string, unknown> =
+    effectiveSelectedEvidenceId && evidenceOcrQuery.data
+      ? { [effectiveSelectedEvidenceId]: evidenceOcrQuery.data }
+      : {};
+
+  const evidenceHistoryById: Record<string, EvidenceAccessEventItem[]> =
+    effectiveSelectedEvidenceId && evidenceHistoryQuery.data
+      ? {
+          [effectiveSelectedEvidenceId]: evidenceHistoryQuery.data
+            .items as EvidenceAccessEventItem[],
+        }
+      : {};
+
   return (
     <PageContainer>
       <CasePersistentHeader
@@ -501,6 +768,33 @@ export function CaseDetailPage() {
         isSubmittingPriorityOverride={priorityOverrideMutation.isPending}
         priorityOverrideFeedback={priorityOverrideFeedback}
         priorityOverrideError={priorityOverrideError}
+        evidenceInventory={evidenceQuery.data ?? null}
+        evidenceLoading={evidenceQuery.isPending}
+        evidenceErrorMessage={evidenceErrorMessage}
+        evidenceOcrById={evidenceOcrById}
+        evidenceHistoryById={evidenceHistoryById}
+        evidenceUploadProgress={evidenceUploadProgress}
+        selectedEvidenceId={effectiveSelectedEvidenceId}
+        onSelectEvidenceId={setSelectedEvidenceId}
+        onRetryEvidence={() => {
+          void evidenceQuery.refetch();
+        }}
+        onRefreshEvidence={() => {
+          void evidenceQuery.refetch();
+        }}
+        onUploadEvidence={(file) => {
+          evidenceUploadMutation.mutate(file);
+        }}
+        onRescanEvidence={(evidenceId) => {
+          evidenceRescanMutation.mutate(evidenceId);
+        }}
+        isRescanningEvidence={evidenceRescanMutation.isPending}
+        onRunEvidenceOcr={(evidenceId) => {
+          evidenceOcrMutation.mutate(evidenceId);
+        }}
+        isRunningEvidenceOcr={evidenceOcrMutation.isPending}
+        evidenceActionFeedback={evidenceActionFeedback}
+        evidenceActionError={evidenceActionError}
         definition={resolvedDefinition}
         definitionLoading={definitionQuery.isPending}
         definitionErrorMessage={definitionErrorMessage}

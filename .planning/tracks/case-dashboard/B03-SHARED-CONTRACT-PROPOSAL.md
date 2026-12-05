@@ -1,7 +1,7 @@
 # B03 Shared Contract Coordination Proposal (`M07` & `M03-03`)
 
-**Track / Branch:** `feature/case-dashboard` (based on `B02` verified commit `2fa856e10891695f61852514c1a63689b2d72f6b`, CI Run `#14` `success`)
-**Approval Checkpoint Status:** **PENDING REVIEW** *(Shared API routes, `shared/openapi/openapi.json` [`22` paths], and `backend/alembic/` [`0001`–`0004`, `11` tables] remain untouched until approved.)*
+**Track / Branch:** `feature/case-dashboard` (Checkpoint commit `a75b9fb5c5ca7462856d864cd0664c805d2c80e3`, CI Run `#15` `success`)
+**Approval Checkpoint Status:** **AUTHORIZED & IMPLEMENTED** *(Implemented Alembic `0005_evidence_media_and_ocr`, `13` PostgreSQL tables with `ON DELETE RESTRICT` + composite FK, `28` OpenAPI paths / `+8` evidence operations including explicit `POST .../rescan` & `POST .../ocr`, permissive `pypdf` + `pypdfium2` + `pillow` + `python-multipart` deps, isolated ClamAV TCP `3310` profile, and local Ollama GLM-OCR integration.)*
 
 ---
 

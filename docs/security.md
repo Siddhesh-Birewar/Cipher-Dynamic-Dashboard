@@ -28,10 +28,12 @@
 - **No Autonomous Sensitive Actions (`CASE-M14-07`)**: AI never updates case status, assigns officers, transfers jurisdiction, triggers citizen communication, merges/closes duplicates, overrides SLA/priority, or closes cases without explicit human confirmation (`CASE-M22-07`).
 - **Tamper-Resistant Audit Trail (`M19`)**: All `ALLOW`/`DENY` policy decisions, human overrides (with mandatory reason `CASE-M19-05`), AI recommendation decisions, and evidence accesses write immutable records to `audit_logs`.
 
-## 5. Evidence Security (`M07`)
+## 5. Evidence Security (`M07`, B03 Active Pipeline)
 
-- Upload validation (`PROP-08`): MIME allowlist, size limit (10 MB V1 baseline), SHA-256 checksum (`PROP-06`), and malware scan gating (`scan_status == CLEAN`) before preview.
-- Time-limited signed download URLs; restricted CSAM/sexual-content evidence blocks inline preview without safeguarding clearance (`ZERO_EVIDENCE_PREVIEW_WITHOUT_CLEARANCE`).
+- **Upload Validation (`PROP-08`), Structure & Symlink Defense**: Bounded chunked streaming (`CIPHER_MAX_EVIDENCE_UPLOAD_BYTES=10485760`), non-symlink private quarantine/object roots outside static web roots, safe display filenames, magic-byte + structural verification (`pypdf` active PDF script/JavaScript rejection, `Pillow` decompression-bomb `ocr_max_image_pixels` verification, incremental UTF-8 + `<script`/`<svg` chunk checks), and incremental SHA-256 checksums (`PROP-06`).
+- **Malware Scan Gating & Fail-Closed Quarantine**: Isolated ClamAV Docker profile (`docker compose --profile security up -d --no-deps clamav` exposing `127.0.0.1:3310`) via pure-socket `zINSTREAM\0` (zero shell execution/filename interpolation). When ClamAV is stopped or unreachable, `UnavailableMalwareScannerProvider` fails closed (`SCAN_UNAVAILABLE`), keeping uploads quarantined and returning HTTP `423` on `/content`, `/stream`, and `/ocr`; genuine `INFECTED` detections (verified with EICAR fixture) discard quarantine binaries and never increment `evidence_count`.
+- **Hardened Content & Range Streaming**: Every `/content` and `/stream` (`206`/`416`) request re-verifies RBAC/ABAC, sensitive clearance (`403`), cross-case ownership (`404`), and SHA-256 object integrity, returning `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, `Cache-Control: no-store, private`, and sanitized `Content-Disposition`.
+- **Untrusted Local OCR Boundary**: Native PDF text (`pypdf`, `BSD-3-Clause`) runs before rasterized fallback (`pypdfium2`, `Apache-2.0`/`BSD-3-Clause` + `Pillow`, `MIT-CMU` + local loopback Ollama `http://127.0.0.1:11434` with bounded pages/pixels/dimensions/characters/concurrency). Extracted OCR text is stored separately with `is_untrusted_text=True` and `officer_verified_status='UNVERIFIED'`, XSS-filtered, never auto-verifies facts or updates priority, and never calls external services without `CIPHER_EXTERNAL_OCR_AUTHORIZED=true` and non-sensitive status.
 
 ---
 

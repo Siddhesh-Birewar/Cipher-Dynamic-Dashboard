@@ -43,6 +43,29 @@ class Settings(BaseSettings):
     persistence_mode: Literal["auto", "postgres", "memory"] = "auto"
     seed_demo_on_startup: bool = True
     external_ai_enabled: bool = False
+    external_ocr_authorized: bool = False
+
+    evidence_storage_dir: Path = REPO_ROOT / "evidence"
+    max_evidence_upload_bytes: int = Field(
+        default=10 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024
+    )
+    malware_scanner_mode: Literal["auto", "clamav", "unavailable"] = "auto"
+    clamav_host: str = "127.0.0.1"
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    clamav_timeout_seconds: float = Field(default=15.0, ge=1.0, le=120.0)
+    clamav_max_scan_bytes: int = Field(default=10 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
+
+    ocr_mode: Literal["auto", "local", "unavailable"] = "auto"
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_ocr_model: str = "glm-ocr:latest"
+    ollama_ocr_fallback_model: str | None = "mosaic-glm-ocr:native-bf16-10-9-3"
+    ocr_timeout_seconds: float = Field(default=45.0, ge=2.0, le=180.0)
+    ocr_max_pages: int = Field(default=5, ge=1, le=20)
+    ocr_max_image_pixels: int = Field(default=16_000_000, ge=10_000, le=64_000_000)
+    ocr_max_render_dim: int = Field(default=1600, ge=256, le=4096)
+    ocr_max_output_chars: int = Field(default=24_000, ge=500, le=200_000)
+    ocr_max_concurrent_jobs: int = Field(default=2, ge=1, le=8)
+
     session_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
     session_cookie_name: str = "cipher_dev_session"
     csrf_cookie_name: str = "cipher_csrf_token"

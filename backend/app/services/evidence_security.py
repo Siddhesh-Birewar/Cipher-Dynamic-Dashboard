@@ -1,8 +1,15 @@
+import codecs
 import re
+import socket
+import struct
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, Protocol
+
+from PIL import Image, UnidentifiedImageError
+from pypdf import PdfReader
+from pypdf.errors import PdfReadError
 
 from app.core.audit import InMemoryAuditLog
 from app.core.authz import (
@@ -10,6 +17,7 @@ from app.core.authz import (
     authorize_case_mutation,
     authorize_case_read,
 )
+from app.core.config import Settings
 from app.core.errors import AppError
 from app.schemas.auth import AdministratorIdentity
 from app.schemas.evidence import (
@@ -93,6 +101,7 @@ class MalwareScanResult:
     scanner_version: str | None
     scanned_at: datetime | None
     detail: str
+    scanner_definitions_info: str | None = None
 
 
 class MalwareScannerProvider(Protocol):
@@ -102,11 +111,22 @@ class MalwareScannerProvider(Protocol):
 
     def scan_file(self, file_path: Path, *, sha256_checksum: str) -> MalwareScanResult: ...
 
+    def status_summary(self) -> tuple[bool, str | None, str]: ...
+
 
 class UnavailableMalwareScannerProvider:
     """Fail-closed default scanner preserving SCAN_UNAVAILABLE instead of faking CLEAN."""
 
     scanner_id = "NONE"
+
+    def __init__(self, reason: str | None = None) -> None:
+        self._reason = reason or (
+            "Malware scanner unavailable (clamd sidecar not connected); "
+            "evidence remains quarantined and blocked from preview or download."
+        )
+
+    def status_summary(self) -> tuple[bool, str | None, str]:
+        return False, None, self._reason
 
     def scan_file(self, file_path: Path, *, sha256_checksum: str) -> MalwareScanResult:
         _ = (file_path, sha256_checksum)
@@ -115,11 +135,192 @@ class UnavailableMalwareScannerProvider:
             scanner_id=None,
             scanner_version=None,
             scanned_at=None,
-            detail=(
-                "Malware scanner unavailable (clamd sidecar not connected); "
-                "evidence remains quarantined and blocked from preview or download."
-            ),
+            detail=self._reason,
+            scanner_definitions_info=None,
         )
+
+
+class ClamdMalwareScannerProvider:
+    """Isolated ClamAV TCP clamd INSTREAM scanner without shell interpolation."""
+
+    scanner_id = "CLAMAV_CLAMD"
+
+    def __init__(
+        self,
+        *,
+        host: str = "127.0.0.1",
+        port: int = 3310,
+        timeout_seconds: float = 15.0,
+        max_scan_bytes: int = DEFAULT_MAX_EVIDENCE_BYTES,
+    ) -> None:
+        self._host = host
+        self._port = port
+        self._timeout = timeout_seconds
+        self._max_scan_bytes = max_scan_bytes
+
+    def _query_command(self, cmd: bytes) -> str:
+        with socket.create_connection((self._host, self._port), timeout=self._timeout) as sock:
+            sock.settimeout(self._timeout)
+            sock.sendall(cmd)
+            chunks: list[bytes] = []
+            while True:
+                data = sock.recv(4096)
+                if not data:
+                    break
+                chunks.append(data)
+                if b"\x00" in data or b"\n" in data:
+                    break
+            return b"".join(chunks).rstrip(b"\x00\r\n ").decode("utf-8", errors="replace")
+
+    def _read_version_info(self) -> tuple[str | None, str | None]:
+        raw = self._query_command(b"zVERSION\x00")
+        # Example: "ClamAV 1.5.5/28197/Mon Nov 30 06:27:54 2026"
+        parts = raw.split("/", 2)
+        ver = parts[0].strip() if parts else raw.strip() or None
+        defs = "/".join(parts[1:]).strip() if len(parts) > 1 else None
+        return ver, defs
+
+    def status_summary(self) -> tuple[bool, str | None, str]:
+        try:
+            pong = self._query_command(b"zPING\x00")
+            if pong != "PONG":
+                return (
+                    False,
+                    None,
+                    f"ClamAV health probe failed (unexpected response: {pong}).",
+                )
+            ver, defs = self._read_version_info()
+            def_label = f" (defs {defs})" if defs else ""
+            return (
+                True,
+                ver,
+                f"ClamAV daemon active: {ver or 'unknown'}{def_label}; "
+                "all uploads scanned prior to release.",
+            )
+        except OSError:
+            return (
+                False,
+                None,
+                "Malware scanner unavailable (ClamAV container stopped or unreachable); "
+                "fail-closed quarantine enforced.",
+            )
+
+    def scan_file(self, file_path: Path, *, sha256_checksum: str) -> MalwareScanResult:
+        _ = sha256_checksum
+        if not file_path.is_file():
+            return MalwareScanResult(
+                scan_status="SCAN_FAILED",
+                scanner_id=self.scanner_id,
+                scanner_version=None,
+                scanned_at=datetime.now(UTC),
+                detail="Quarantined file disappeared prior to ClamAV scan.",
+            )
+        size = file_path.stat().st_size
+        if size <= 0 or size > self._max_scan_bytes:
+            return MalwareScanResult(
+                scan_status="SCAN_FAILED",
+                scanner_id=self.scanner_id,
+                scanner_version=None,
+                scanned_at=datetime.now(UTC),
+                detail=(
+                    f"File size ({size} bytes) exceeds scanner max bound "
+                    f"({self._max_scan_bytes} bytes)."
+                ),
+            )
+
+        try:
+            ver, defs = self._read_version_info()
+            with socket.create_connection(
+                (self._host, self._port), timeout=self._timeout
+            ) as s:
+                s.settimeout(self._timeout)
+                s.sendall(b"zINSTREAM\x00")
+                with file_path.open("rb") as handle:
+                    while chunk := handle.read(65536):
+                        s.sendall(struct.pack("!I", len(chunk)) + chunk)
+                s.sendall(b"\x00\x00\x00\x00")
+
+                reply_chunks: list[bytes] = []
+                while True:
+                    buf = s.recv(4096)
+                    if not buf:
+                        break
+                    reply_chunks.append(buf)
+                    if b"\x00" in buf or b"\n" in buf:
+                        break
+                reply = (
+                    b"".join(reply_chunks)
+                    .rstrip(b"\x00\r\n ")
+                    .decode("utf-8", errors="replace")
+                )
+        except TimeoutError:
+            return MalwareScanResult(
+                scan_status="SCAN_FAILED",
+                scanner_id=self.scanner_id,
+                scanner_version=None,
+                scanned_at=datetime.now(UTC),
+                detail="ClamAV scan exceeded execution time limit; file remains quarantined.",
+            )
+        except OSError:
+            return MalwareScanResult(
+                scan_status="SCAN_UNAVAILABLE",
+                scanner_id=None,
+                scanner_version=None,
+                scanned_at=None,
+                detail=(
+                    "ClamAV daemon unreachable during upload scan; file remains quarantined "
+                    "with fail-closed protection."
+                ),
+            )
+
+        scanned_at = datetime.now(UTC)
+        if reply.endswith("OK"):
+            return MalwareScanResult(
+                scan_status="CLEAN",
+                scanner_id=self.scanner_id,
+                scanner_version=ver,
+                scanner_definitions_info=defs,
+                scanned_at=scanned_at,
+                detail="ClamAV verified zero malware signatures (CLEAN).",
+            )
+        if "FOUND" in reply:
+            sig = reply.removeprefix("stream:").strip()
+            return MalwareScanResult(
+                scan_status="INFECTED",
+                scanner_id=self.scanner_id,
+                scanner_version=ver,
+                scanner_definitions_info=defs,
+                scanned_at=scanned_at,
+                detail=f"Malware signature detected by ClamAV ({sig}).",
+            )
+        return MalwareScanResult(
+            scan_status="SCAN_FAILED",
+            scanner_id=self.scanner_id,
+            scanner_version=ver,
+            scanner_definitions_info=defs,
+            scanned_at=scanned_at,
+            detail=f"Unexpected ClamAV scan verdict: {reply or 'empty response'}.",
+        )
+
+
+def resolve_malware_scanner(settings: Settings) -> MalwareScannerProvider:
+    """Resolve runtime malware scanner honoring fail-closed availability policy."""
+    if settings.malware_scanner_mode == "unavailable":
+        return UnavailableMalwareScannerProvider(
+            "Malware scanner explicitly disabled in configuration; uploads stay quarantined."
+        )
+    clamd = ClamdMalwareScannerProvider(
+        host=settings.clamav_host,
+        port=settings.clamav_port,
+        timeout_seconds=settings.clamav_timeout_seconds,
+        max_scan_bytes=settings.clamav_max_scan_bytes,
+    )
+    if settings.malware_scanner_mode == "clamav":
+        return clamd
+    ok, _, _ = clamd.status_summary()
+    if ok:
+        return clamd
+    return UnavailableMalwareScannerProvider()
 
 
 def evaluate_scanner_verdict(
@@ -259,6 +460,112 @@ def validate_file_signature(
         supports_inline_preview=media_kind in {"image", "document"},
         supports_media_streaming=media_kind in {"audio", "video"},
     )
+
+
+_DISALLOWED_PDF_ACTIONS_RE = re.compile(
+    rb"/(?:JavaScript|JS|OpenAction|AA|Launch|RichMedia)\b"
+)
+
+
+def validate_uploaded_file_structure(
+    file_path: Path,
+    *,
+    raw_filename: str,
+    declared_mime_type: str,
+    max_image_pixels: int = 16_000_000,
+) -> ValidatedSignatureResult:
+    """Validate magic signature and file structure on disk without full RAM buffering."""
+    with file_path.open("rb") as handle:
+        header = handle.read(8192)
+    sig = validate_file_signature(
+        header,
+        raw_filename=raw_filename,
+        declared_mime_type=declared_mime_type,
+    )
+
+    mime = sig.validated_mime_type
+    if mime == "application/pdf":
+        # Reject active PDF scripting actions cleanly before OCR or download.
+        with file_path.open("rb") as handle:
+            while chunk := handle.read(131072):
+                if _DISALLOWED_PDF_ACTIONS_RE.search(chunk):
+                    raise EvidenceValidationError(
+                        "PDF contains disallowed interactive/JavaScript actions."
+                    )
+        try:
+            reader = PdfReader(str(file_path), strict=False)
+            if len(reader.pages) <= 0:
+                raise EvidenceValidationError("Uploaded PDF contains zero pages.")
+        except (PdfReadError, Exception) as exc:
+            if isinstance(exc, EvidenceValidationError):
+                raise
+            raise EvidenceValidationError(
+                "Uploaded PDF failed structural integrity verification."
+            ) from exc
+
+    elif sig.media_kind == "image":
+        prev_limit = Image.MAX_IMAGE_PIXELS
+        Image.MAX_IMAGE_PIXELS = max_image_pixels
+        try:
+            with Image.open(file_path) as img:
+                img.verify()
+            with Image.open(file_path) as img2:
+                width, height = img2.size
+                if width <= 0 or height <= 0 or (width * height) > max_image_pixels:
+                    raise EvidenceValidationError(
+                        "Image dimensions violate configured pixel safety bounds."
+                    )
+        except (Image.DecompressionBombError, UnidentifiedImageError, OSError) as exc:
+            raise EvidenceValidationError(
+                "Uploaded image failed structural decode and pixel-bound validation."
+            ) from exc
+        finally:
+            Image.MAX_IMAGE_PIXELS = prev_limit
+
+    elif mime == "text/plain":
+        decoder = codecs.getincrementaldecoder("utf-8")(errors="strict")
+        tail = b""
+        with file_path.open("rb") as handle:
+            while chunk := handle.read(65536):
+                if b"\x00" in chunk:
+                    raise EvidenceValidationError(
+                        "Binary NUL bytes detected inside text evidence."
+                    )
+                window = tail + chunk
+                if _ACTIVE_WEB_MARKUP_RE.search(window):
+                    raise EvidenceValidationError(
+                        "Active HTML, SVG, or script markup rejected inside text evidence."
+                    )
+                tail = window[-128:]
+                try:
+                    decoder.decode(chunk, final=False)
+                except UnicodeDecodeError as exc:
+                    raise EvidenceValidationError(
+                        "Text evidence contains invalid UTF-8 sequences."
+                    ) from exc
+        try:
+            decoder.decode(b"", final=True)
+        except UnicodeDecodeError as exc:
+            raise EvidenceValidationError(
+                "Text evidence contains truncated UTF-8 sequence."
+            ) from exc
+
+    elif (
+        mime
+        in {
+            "audio/wav",
+            "audio/ogg",
+            "audio/mpeg",
+            "audio/mp4",
+            "video/mp4",
+            "audio/webm",
+            "video/webm",
+        }
+        and file_path.stat().st_size < 12
+    ):
+        raise EvidenceValidationError("Media container too small to contain valid headers.")
+
+    return sig
 
 
 def authorize_evidence_upload(

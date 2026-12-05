@@ -68,13 +68,13 @@
 - [ ] **CASE-M06-07**: Support emergency escalation
 
 ### M07 — Evidence Management (7 features)
-- [ ] **CASE-M07-01**: Manage document and image attachments
-- [ ] **CASE-M07-02**: Manage audio and video attachments
-- [ ] **CASE-M07-03**: Provide authorized evidence preview
-- [ ] **CASE-M07-04**: Support authorized evidence upload
-- [ ] **CASE-M07-05**: Integrate OCR-extracted text
-- [ ] **CASE-M07-06**: Display evidence metadata and timestamps
-- [ ] **CASE-M07-07**: Enforce access restrictions and track evidence history
+- [x] **CASE-M07-01**: Manage document and image attachments
+- [x] **CASE-M07-02**: Manage audio and video attachments
+- [x] **CASE-M07-03**: Provide authorized evidence preview
+- [x] **CASE-M07-04**: Support authorized evidence upload
+- [x] **CASE-M07-05**: Integrate OCR-extracted text
+- [x] **CASE-M07-06**: Display evidence metadata and timestamps
+- [x] **CASE-M07-07**: Enforce access restrictions and track evidence history
 
 ### M08 — Location Intelligence (6 features)
 - [ ] **CASE-M08-01**: Display incident location

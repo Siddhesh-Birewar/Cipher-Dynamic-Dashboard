@@ -5,13 +5,14 @@ import {
   FileSearch,
   History,
   Lock,
+  RefreshCw,
   ScanText,
   ShieldAlert,
   ShieldCheck,
   Upload,
   Volume2,
 } from 'lucide-react';
-import type { GrievanceDetail } from '@/shared/api';
+import { resolveApiAssetUrl, type GrievanceDetail } from '@/shared/api';
 import { InformationCard, KeyValueList } from '@/shared/components/data-display';
 import {
   EmptyState,
@@ -46,8 +47,17 @@ export interface EvidenceManagementPanelProps {
   isLoading?: boolean;
   errorMessage?: string | null;
   uploadProgress?: UploadProgressState | null;
+  selectedEvidenceId?: string | null;
+  onSelectEvidenceId?: (evidenceId: string) => void;
   onRetry?: () => void;
+  onRefresh?: () => void;
   onUploadFile?: (file: File) => void;
+  onRescanEvidence?: (evidenceId: string) => void;
+  isRescanningEvidence?: boolean;
+  onRunOcr?: (evidenceId: string) => void;
+  isRunningOcr?: boolean;
+  actionFeedback?: string | null;
+  actionError?: string | null;
   className?: string;
 }
 
@@ -98,12 +108,21 @@ export function EvidenceManagementPanel({
   isLoading = false,
   errorMessage = null,
   uploadProgress = null,
+  selectedEvidenceId: controlledSelectedId,
+  onSelectEvidenceId,
   onRetry,
+  onRefresh,
   onUploadFile,
+  onRescanEvidence,
+  isRescanningEvidence = false,
+  onRunOcr,
+  isRunningOcr = false,
+  actionFeedback = null,
+  actionError = null,
   className,
 }: EvidenceManagementPanelProps) {
   const fileInputId = useId();
-  const [selectedEvidenceId, setSelectedEvidenceId] = useState<string | null>(null);
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preflightError, setPreflightError] = useState<string | null>(null);
 
@@ -112,10 +131,16 @@ export function EvidenceManagementPanel({
       ? validateEvidenceInventoryPayload(rawInventory, detail)
       : buildUnavailableEvidenceInventory(detail);
 
+  const effectiveSelectedId = controlledSelectedId ?? internalSelectedId;
   const activeItem =
-    inventory.items.find((item) => item.evidence_id === selectedEvidenceId) ??
+    inventory.items.find((item) => item.evidence_id === effectiveSelectedId) ??
     inventory.items[0] ??
     null;
+
+  function handleSelectEvidence(evidenceId: string) {
+    setInternalSelectedId(evidenceId);
+    onSelectEvidenceId?.(evidenceId);
+  }
 
   const rawOcr = activeItem ? rawOcrByEvidenceId[activeItem.evidence_id] : undefined;
   const ocrRecord: EvidenceOcrRecord | null =
@@ -160,12 +185,26 @@ export function EvidenceManagementPanel({
       title="Evidence Vault, Media & OCR Foundation (M07 · M03-03)"
       description="Private quarantine-gated storage, integrity verification, authenticated streaming, and untrusted OCR boundary"
       headerAction={
-        <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--cipher-text-secondary)]">
-          {String(
-            inventory.items.length > 0 ? inventory.items.length : detail.evidence_count,
-          )}{' '}
-          Ref(s)
-        </span>
+        <div className="flex items-center gap-2">
+          {typeof onRefresh === 'function' ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={onRefresh}
+              disabled={isLoading}
+            >
+              <RefreshCw className="h-3 w-3" aria-hidden="true" />
+              Refresh Vault
+            </Button>
+          ) : null}
+          <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--cipher-text-secondary)]">
+            {String(
+              inventory.items.length > 0 ? inventory.items.length : detail.evidence_count,
+            )}{' '}
+            Ref(s)
+          </span>
+        </div>
       }
       footer={
         <span>
@@ -226,12 +265,60 @@ export function EvidenceManagementPanel({
             />
           </div>
         ) : inventory.items.length === 0 ? (
-          <EmptyState
-            title="No Evidence Attachments Uploaded"
-            description="No digital documents, images, audio, or video files are currently stored for this grievance."
-          />
+          <div className="space-y-3">
+            <EmptyState
+              title="No Evidence Attachments Uploaded"
+              description="No digital documents, images, audio, or video files are currently stored for this grievance."
+            />
+            <KeyValueList
+              items={[
+                {
+                  label: 'Malware Scan Policy',
+                  value: inventory.scanner_status_note,
+                },
+                {
+                  label: 'Original Voice Recording (M03-03)',
+                  value:
+                    inventory.original_voice_status_note ??
+                    'Unavailable / Deferred — no authorized citizen voice recording object attached.',
+                },
+              ]}
+            />
+          </div>
         ) : (
           <div className="space-y-4">
+            <KeyValueList
+              items={[
+                {
+                  label: 'Malware Scan Status',
+                  value: inventory.scanner_status_note,
+                },
+                ...(inventory.original_voice_status_note
+                  ? [
+                      {
+                        label: 'Original Voice Recording (M03-03)',
+                        value: inventory.original_voice_status_note,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+            {actionFeedback ? (
+              <p
+                role="status"
+                className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-success)]/40 bg-[var(--cipher-success-subtle)] px-2.5 py-1.5 text-xs text-[var(--cipher-success)]"
+              >
+                {actionFeedback}
+              </p>
+            ) : null}
+            {actionError ? (
+              <p
+                role="alert"
+                className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-critical)]/40 bg-[var(--cipher-critical-subtle)] px-2.5 py-1.5 text-xs text-[var(--cipher-critical)]"
+              >
+                {actionError}
+              </p>
+            ) : null}
             {/* Evidence Inventory List */}
             <div className="space-y-2.5">
               {inventory.items.map((item) => {
@@ -256,7 +343,7 @@ export function EvidenceManagementPanel({
                       checksumShort={`${item.sha256_checksum.slice(0, 12)}…`}
                       restrictedReason={blockedReason}
                       onPreview={() => {
-                        setSelectedEvidenceId(item.evidence_id);
+                        handleSelectEvidence(item.evidence_id);
                       }}
                     />
                     <div className="mt-1 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[var(--cipher-text-secondary)]">
@@ -280,7 +367,7 @@ export function EvidenceManagementPanel({
                           size="sm"
                           variant="outline"
                           onClick={() => {
-                            setSelectedEvidenceId(item.evidence_id);
+                            handleSelectEvidence(item.evidence_id);
                           }}
                         >
                           <FileSearch className="h-3 w-3" aria-hidden="true" />
@@ -342,6 +429,23 @@ export function EvidenceManagementPanel({
                   ]}
                 />
 
+                {activeItem.rescan_allowed && typeof onRescanEvidence === 'function' ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={isRescanningEvidence}
+                    onClick={() => {
+                      onRescanEvidence(activeItem.evidence_id);
+                    }}
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    {isRescanningEvidence
+                      ? 'Scanning Quarantine…'
+                      : 'Re-run Malware Scan'}
+                  </Button>
+                ) : null}
+
                 {/* Preview / Download / Media Player Boundary */}
                 {activeItem.availability_status !== 'AVAILABLE' ||
                 activeItem.scan_status !== 'CLEAN' ? (
@@ -359,7 +463,7 @@ export function EvidenceManagementPanel({
                       {activeItem.preview_url && activeItem.supports_inline_preview ? (
                         <Button variant="secondary" size="sm" asChild>
                           <a
-                            href={activeItem.preview_url}
+                            href={resolveApiAssetUrl(activeItem.preview_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
@@ -370,7 +474,7 @@ export function EvidenceManagementPanel({
                       ) : null}
                       {activeItem.download_url ? (
                         <Button variant="outline" size="sm" asChild>
-                          <a href={activeItem.download_url} download>
+                          <a href={resolveApiAssetUrl(activeItem.download_url)} download>
                             <Download className="h-3.5 w-3.5" aria-hidden="true" />
                             Download Verified Copy
                           </a>
@@ -387,7 +491,8 @@ export function EvidenceManagementPanel({
                         <audio
                           controls
                           preload="metadata"
-                          src={activeItem.stream_url}
+                          crossOrigin="use-credentials"
+                          src={resolveApiAssetUrl(activeItem.stream_url)}
                           className="w-full"
                         />
                       </div>
@@ -396,7 +501,8 @@ export function EvidenceManagementPanel({
                         <video
                           controls
                           preload="metadata"
-                          src={activeItem.stream_url}
+                          crossOrigin="use-credentials"
+                          src={resolveApiAssetUrl(activeItem.stream_url)}
                           className="max-h-72 w-full rounded-[var(--cipher-radius-xs)]"
                         />
                       </div>
@@ -406,10 +512,30 @@ export function EvidenceManagementPanel({
 
                 {/* OCR Extraction Display (Untrusted Data Boundary) */}
                 <div className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] p-2.5">
-                  <h4 className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--cipher-text-secondary)]">
-                    <ScanText className="h-3.5 w-3.5" aria-hidden="true" />
-                    OCR Extraction ({ocrRecord?.ocr_status ?? 'UNAVAILABLE'})
-                  </h4>
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--cipher-text-secondary)]">
+                      <ScanText className="h-3.5 w-3.5" aria-hidden="true" />
+                      OCR Extraction ({ocrRecord?.ocr_status ?? 'UNAVAILABLE'})
+                    </h4>
+                    {activeItem.ocr_allowed && typeof onRunOcr === 'function' ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isRunningOcr}
+                        onClick={() => {
+                          onRunOcr(activeItem.evidence_id);
+                        }}
+                      >
+                        <ScanText className="h-3 w-3" aria-hidden="true" />
+                        {isRunningOcr
+                          ? 'Running Local OCR…'
+                          : ocrRecord?.ocr_status === 'COMPLETED'
+                            ? 'Re-run OCR Extraction'
+                            : 'Run PDF / Local OCR'}
+                      </Button>
+                    ) : null}
+                  </div>
                   {!ocrRecord || ocrRecord.ocr_status !== 'COMPLETED' ? (
                     <p className="text-xs text-[var(--cipher-text-secondary)]">
                       {ocrRecord?.failure_reason ??
@@ -420,10 +546,21 @@ export function EvidenceManagementPanel({
                     <div className="space-y-1.5 text-xs">
                       <p className="font-semibold text-[var(--cipher-warning)]">
                         Untrusted OCR Output ({ocrRecord.extraction_mode} ·{' '}
-                        {ocrRecord.provider_id ?? 'OCR'} · Status:{' '}
+                        {ocrRecord.model_name ?? ocrRecord.provider_id ?? 'OCR'} · v
+                        {String(ocrRecord.extraction_version ?? 1)} · Status:{' '}
                         {ocrRecord.officer_verified_status}) — Verify against original
                         file.
                       </p>
+                      {ocrRecord.page_limit_applied || ocrRecord.truncated_output ? (
+                        <p className="text-[11px] text-[var(--cipher-text-secondary)]">
+                          Bounded extraction:{' '}
+                          {ocrRecord.pages_processed
+                            ? `${String(ocrRecord.pages_processed)} page(s) processed. `
+                            : ''}
+                          {ocrRecord.page_limit_applied ? 'Page limit applied. ' : ''}
+                          {ocrRecord.truncated_output ? 'Output text clipped.' : ''}
+                        </p>
+                      ) : null}
                       <pre className="whitespace-pre-wrap rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-2 font-mono text-[11px] text-[var(--cipher-text-primary)]">
                         {ocrRecord.extracted_text}
                       </pre>

@@ -1,6 +1,7 @@
 import hashlib
 import os
 import re
+import time
 import uuid
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
@@ -161,6 +162,8 @@ def _validate_opaque_identifier(identifier: str) -> str:
 
 
 def _ensure_private_storage_root(root_dir: Path) -> Path:
+    if root_dir.is_symlink():
+        raise StorageSecurityError("Private evidence storage root cannot be a symlink.")
     resolved = root_dir.resolve()
     parts = [part.lower() for part in resolved.parts]
     for forbidden_parent in ("frontend", "public", "dist", "static"):
@@ -178,10 +181,16 @@ class LocalPrivateEvidenceStorageProvider:
 
     def __init__(self, root_dir: Path) -> None:
         self._root = _ensure_private_storage_root(root_dir)
-        self._quarantine_dir = (self._root / "quarantine").resolve()
-        self._objects_dir = (self._root / "objects").resolve()
-        self._quarantine_dir.mkdir(parents=True, exist_ok=True)
-        self._objects_dir.mkdir(parents=True, exist_ok=True)
+        quarantine_raw = self._root / "quarantine"
+        objects_raw = self._root / "objects"
+        if quarantine_raw.is_symlink() or objects_raw.is_symlink():
+            raise StorageSecurityError(
+                "Quarantine and immutable object directories must not be symlinks."
+            )
+        quarantine_raw.mkdir(parents=True, exist_ok=True)
+        objects_raw.mkdir(parents=True, exist_ok=True)
+        self._quarantine_dir = quarantine_raw.resolve()
+        self._objects_dir = objects_raw.resolve()
 
     @property
     def root_dir(self) -> Path:
@@ -189,17 +198,72 @@ class LocalPrivateEvidenceStorageProvider:
 
     def _quarantine_path(self, opaque_id: str) -> Path:
         safe_id = _validate_opaque_identifier(opaque_id)
-        candidate = (self._quarantine_dir / f"{safe_id}.part").resolve()
+        raw_candidate = self._quarantine_dir / f"{safe_id}.part"
+        if raw_candidate.is_symlink():
+            raise StorageSecurityError("Symlinks are prohibited inside quarantine storage.")
+        candidate = raw_candidate.resolve()
         if candidate.parent != self._quarantine_dir:
             raise StorageSecurityError("Quarantine path escaped quarantine root.")
         return candidate
 
     def _object_path(self, storage_key: str) -> Path:
         safe_key = _validate_opaque_identifier(storage_key)
-        candidate = (self._objects_dir / safe_key).resolve()
+        raw_candidate = self._objects_dir / safe_key
+        if raw_candidate.is_symlink():
+            raise StorageSecurityError("Symlinks are prohibited inside immutable storage.")
+        candidate = raw_candidate.resolve()
         if candidate.parent != self._objects_dir:
             raise StorageSecurityError("Storage object path escaped objects root.")
         return candidate
+
+    def get_quarantine_file_path(self, opaque_quarantine_id: str) -> Path:
+        """Internal validated filesystem handle for quarantine scanning/validation."""
+        path = self._quarantine_path(opaque_quarantine_id)
+        if not path.is_file():
+            raise MissingStorageObjectError(
+                f"Quarantined upload '{opaque_quarantine_id}' is missing."
+            )
+        return path
+
+    def get_object_file_path(self, storage_key: str) -> Path:
+        """Internal validated filesystem handle for OCR or integrity verification only."""
+        path = self._object_path(storage_key)
+        if not path.is_file():
+            raise MissingStorageObjectError(f"Evidence object '{storage_key}' is missing.")
+        return path
+
+    def quarantine_exists(self, opaque_quarantine_id: str) -> bool:
+        try:
+            return self._quarantine_path(opaque_quarantine_id).is_file()
+        except StorageSecurityError:
+            return False
+
+    def compensate_rollback_promoted_object(self, storage_key: str) -> None:
+        """Compensating cleanup invoked solely when DB commit fails right after promotion."""
+        obj = self._object_path(storage_key)
+        if obj.is_file():
+            os.chmod(obj, 0o600)
+            obj.unlink(missing_ok=True)
+
+    def cleanup_orphan_quarantine_files(
+        self,
+        *,
+        referenced_quarantine_ids: set[str],
+        min_age_seconds: int = 3600,
+    ) -> int:
+        """Remove unreferenced stale quarantine .part files left by interrupted uploads."""
+        removed = 0
+        cutoff = time.time() - max(0, min_age_seconds)
+        for entry in self._quarantine_dir.iterdir():
+            if entry.is_symlink() or not entry.is_file() or entry.suffix != ".part":
+                continue
+            q_id = entry.stem
+            if q_id in referenced_quarantine_ids:
+                continue
+            if min_age_seconds == 0 or entry.stat().st_mtime <= cutoff:
+                entry.unlink(missing_ok=True)
+                removed += 1
+        return removed
 
     def put_quarantine_stream(
         self,

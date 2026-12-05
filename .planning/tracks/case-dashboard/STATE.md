@@ -6,11 +6,12 @@
 - **B01 Integrated Commit:** `f8fd1329cbd7757e622cf1f000d19008fc01737f` (CI Run #12 `47485418849` `success`)
 - **B02 Checkpoint Commit:** `6f7fef58bc3dc20411b69a5a50faed30ce41c0f5` (CI Run #13 `47487452016` `success`)
 - **B02 Integrated Commit:** `2fa856e10891695f61852514c1a63689b2d72f6b` (CI Run #14 `47492092384` `success`)
-- **Current Milestone:** `B03 — Evidence Management, Authorized Media and OCR Foundation` (`M07` + `M03-03`)
-- **Status:** **Shared Contract Approval Checkpoint Reached (Isolated Backend Interfaces & Frontend Evidence Vault Panel Built; Zero Shared OpenAPI/Alembic/Lockfile Mutations)** — `22` OpenAPI paths preserved (`shared/openapi/openapi.json` unchanged), `11` persistent PostgreSQL tables preserved (`backend/alembic/` ends cleanly at `0004_case_ai_and_priority`), isolated storage (`evidence_storage.py`), upload/scanner/authz security (`evidence_security.py`), OCR provider guardrails (`ocr_provider.py`), Pydantic v2 DTO contracts (`evidence.py`), and `EvidenceManagementPanel` UI (`CaseTabPanels.tsx`) implemented. `B03-SHARED-CONTRACT-PROPOSAL.md` awaits explicit approval (`0005_evidence_media_and_ocr` + `6` additive `/evidence` routes, ClamAV memory/runtime policy, and `PyMuPDF` + `glm-ocr:latest` approval).
+- **B03 Checkpoint Commit:** `a75b9fb5c5ca7462856d864cd0664c805d2c80e3` (CI Run #15 `47501320290` `success`)
+- **Current Milestone:** `B03 — Persistent Evidence, Secure Media and Local OCR` (`M07` + `M03-03`)
+- **Status:** **Complete (Persistent PostgreSQL `0005`, Private Quarantine/Immutable Storage, ClamAV TCP Scanner, HTTP Range Streaming & Local PDF/GLM-OCR Active)** — `28` OpenAPI paths (`6` unique B03 evidence paths / `8` operations), Alembic revision `0005_evidence_media_and_ocr` (`13` persistent PostgreSQL tables), permissive PDF/image deps (`pypdf`, `pypdfium2`, `pillow`, `python-multipart` — rejected `PyMuPDF` AGPL-3.0), isolated `clamav/clamav-debian` Docker profile, local Ollama GLM-OCR integration (`glm-ocr:latest` primary w/ `mosaic-glm-ocr:native-bf16-10-9-3` fallback on local `ollama 0.24.0`), and live browser verification completed.
 - **Admin Dashboard Files Touched:** None (`frontend/src/features/admin-dashboard/` unmodified)
-- **Verified Regression Baseline + B03 Interface Suite:** `66` backend Pytest + `42` frontend Vitest (`11` files)
-- **Authoritative Inventory Totals (`142` Approved Requirements):** `37` Implemented, `35` Partial (`M04`: `5`, `M06`: `4`, `M07`: `6` isolated interface/UI checkpoint, etc.), `8` Foundation Available (`M07-05` OCR interface), `8` Placeholder/Deferred (`M03-03` original voice media awaiting route/storage, `M09`: `7`), `54` Not Implemented (`B04`–`B10`)
+- **Verified Regression Baseline + B03 Integration Suite:** `74` backend Pytest + `43` frontend Vitest (`11` files)
+- **Authoritative Inventory Totals (`142` Approved Requirements):** `44` Implemented (`M07-01..07` complete), `30` Partial (`M03-03` citizen audio storage pending, `M04`: `5`, `M06`: `4`, etc.), `7` Foundation Available, `7` Placeholder (`M09`: `7`), `54` Not Implemented (`B04`–`B10`)
 - **Planning Artifacts:**
   - `CASE_TRACK_RULES.md`
   - `PROPOSED_ROOT_AGENTS_AMENDMENT.md`
@@ -22,6 +23,6 @@
   - `B01-SUMMARY.md`
   - `B02-SHARED-CONTRACT-PROPOSAL.md` *(Authorized & implemented with B02 corrections)*
   - `B02-SUMMARY.md`
-  - `B03-SHARED-CONTRACT-PROPOSAL.md` *(Proposed — awaiting Shared Contract Approval before `0005_evidence_media_and_ocr`)*
+  - `B03-SHARED-CONTRACT-PROPOSAL.md` *(Authorized & implemented with `POST /rescan`, `POST /ocr`, and `ON DELETE RESTRICT`)*
   - `B03-SUMMARY.md`
-- **Next Authorized Step:** Await B03 Shared Contract Approval (or Phase B04 authorization); do **not** begin `B04` or install `ClamAV` / `PyMuPDF` without approval.
+- **Next Authorized Milestone:** `B04 — Location Intelligence` (`M08`; do **not** begin without explicit authorization)

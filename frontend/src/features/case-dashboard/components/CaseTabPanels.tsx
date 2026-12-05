@@ -63,8 +63,17 @@ export interface CaseTabPanelsProps {
   evidenceOcrById?: Record<string, unknown>;
   evidenceHistoryById?: Record<string, EvidenceAccessEventItem[]>;
   evidenceUploadProgress?: UploadProgressState | null;
+  selectedEvidenceId?: string | null;
+  onSelectEvidenceId?: (evidenceId: string) => void;
   onRetryEvidence?: () => void;
+  onRefreshEvidence?: () => void;
   onUploadEvidence?: (file: File) => void;
+  onRescanEvidence?: (evidenceId: string) => void;
+  isRescanningEvidence?: boolean;
+  onRunEvidenceOcr?: (evidenceId: string) => void;
+  isRunningEvidenceOcr?: boolean;
+  evidenceActionFeedback?: string | null;
+  evidenceActionError?: string | null;
   definition?: CaseDashboardDefinition;
   definitionLoading: boolean;
   definitionErrorMessage?: string | null;
@@ -124,8 +133,17 @@ export function CaseTabPanels({
   evidenceOcrById,
   evidenceHistoryById,
   evidenceUploadProgress = null,
+  selectedEvidenceId = null,
+  onSelectEvidenceId,
   onRetryEvidence,
+  onRefreshEvidence,
   onUploadEvidence,
+  onRescanEvidence,
+  isRescanningEvidence = false,
+  onRunEvidenceOcr,
+  isRunningEvidenceOcr = false,
+  evidenceActionFeedback = null,
+  evidenceActionError = null,
   definition,
   definitionLoading,
   definitionErrorMessage,
@@ -371,6 +389,7 @@ export function CaseTabPanels({
         <h2 className="sr-only">Evidence &amp; Location</h2>
         <div className="space-y-4">
           <EvidenceManagementPanel
+            key={`${detail.grievance_id}:${String(detail.can_current_user_mutate)}`}
             detail={detail}
             canMutate={detail.can_current_user_mutate}
             canViewSensitiveFields={canViewSensitiveFields}
@@ -380,8 +399,17 @@ export function CaseTabPanels({
             isLoading={evidenceLoading}
             errorMessage={evidenceErrorMessage}
             uploadProgress={evidenceUploadProgress}
+            selectedEvidenceId={selectedEvidenceId}
+            onSelectEvidenceId={onSelectEvidenceId}
             onRetry={onRetryEvidence}
+            onRefresh={onRefreshEvidence}
             onUploadFile={onUploadEvidence}
+            onRescanEvidence={onRescanEvidence}
+            isRescanningEvidence={isRescanningEvidence}
+            onRunOcr={onRunEvidenceOcr}
+            isRunningOcr={isRunningEvidenceOcr}
+            actionFeedback={evidenceActionFeedback}
+            actionError={evidenceActionError}
           />
 
           <ContentGrid columns={2}>

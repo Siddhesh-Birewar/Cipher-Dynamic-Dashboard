@@ -40,6 +40,7 @@ export interface EvidenceMetadataItem {
   scan_status: EvidenceScanStatus;
   scanner_id?: string | null;
   scanner_version?: string | null;
+  scanner_definitions_info?: string | null;
   scanned_at?: string | null;
   sensitivity_level: EvidenceSensitivityLevel;
   availability_status: EvidenceAvailabilityStatus;
@@ -49,6 +50,10 @@ export interface EvidenceMetadataItem {
   preview_url?: string | null;
   download_url?: string | null;
   stream_url?: string | null;
+  rescan_allowed?: boolean;
+  ocr_allowed?: boolean;
+  retention_policy_code?: string | null;
+  legal_hold_active?: boolean;
 }
 
 export interface EvidenceOcrRecord {
@@ -60,6 +65,12 @@ export interface EvidenceOcrRecord {
   unavailable_reason?: string | null;
   provider_id?: string | null;
   provider_version?: string | null;
+  model_name?: string | null;
+  extraction_version?: number;
+  source_sha256_checksum?: string | null;
+  pages_processed?: number | null;
+  page_limit_applied?: boolean;
+  truncated_output?: boolean;
   extracted_text?: string | null;
   confidence_score?: number | null;
   confidence_calibration?: 'CALIBRATED' | 'UNCALIBRATED' | 'UNAVAILABLE';
@@ -81,6 +92,7 @@ export interface EvidenceAccessEventItem {
     | 'DOWNLOADED'
     | 'STREAMED'
     | 'OCR_ACCESSED'
+    | 'OCR_EXECUTED'
     | 'DENIED';
   actor_id?: string | null;
   actor_label: string;
@@ -95,6 +107,10 @@ export interface EvidenceInventoryPayload {
   unavailable_reason?: string | null;
   can_upload_evidence: boolean;
   scanner_status_note: string;
+  scanner_id?: string | null;
+  scanner_version?: string | null;
+  original_voice_evidence_id?: string | null;
+  original_voice_status_note?: string | null;
   items: EvidenceMetadataItem[];
 }
 
@@ -285,6 +301,9 @@ export function validateEvidenceInventoryPayload(
       scan_status: scanStatus,
       scanner_id: isSafeString(entry.scanner_id) ? entry.scanner_id : null,
       scanner_version: isSafeString(entry.scanner_version) ? entry.scanner_version : null,
+      scanner_definitions_info: isSafeString(entry.scanner_definitions_info)
+        ? entry.scanner_definitions_info
+        : null,
       scanned_at: isSafeString(entry.scanned_at) ? entry.scanned_at : null,
       sensitivity_level:
         entry.sensitivity_level === 'SENSITIVE_PII' ||
@@ -311,6 +330,12 @@ export function validateEvidenceInventoryPayload(
         safeAvailability === 'AVAILABLE' && isSafeString(entry.stream_url)
           ? entry.stream_url
           : null,
+      rescan_allowed: Boolean(entry.rescan_allowed),
+      ocr_allowed: Boolean(entry.ocr_allowed) && safeAvailability === 'AVAILABLE',
+      retention_policy_code: isSafeString(entry.retention_policy_code)
+        ? entry.retention_policy_code
+        : null,
+      legal_hold_active: Boolean(entry.legal_hold_active),
     });
   }
 
@@ -328,6 +353,14 @@ export function validateEvidenceInventoryPayload(
     scanner_status_note: isSafeString(raw.scanner_status_note)
       ? raw.scanner_status_note
       : 'Malware scan gating enforced prior to access.',
+    scanner_id: isSafeString(raw.scanner_id) ? raw.scanner_id : null,
+    scanner_version: isSafeString(raw.scanner_version) ? raw.scanner_version : null,
+    original_voice_evidence_id: isSafeString(raw.original_voice_evidence_id)
+      ? raw.original_voice_evidence_id
+      : null,
+    original_voice_status_note: isSafeString(raw.original_voice_status_note)
+      ? raw.original_voice_status_note
+      : null,
     items: validItems,
   };
 }
@@ -405,6 +438,15 @@ export function validateEvidenceOcrPayload(
       : null,
     provider_id: isSafeString(raw.provider_id) ? raw.provider_id : null,
     provider_version: isSafeString(raw.provider_version) ? raw.provider_version : null,
+    model_name: isSafeString(raw.model_name) ? raw.model_name : null,
+    extraction_version:
+      typeof raw.extraction_version === 'number' ? raw.extraction_version : 1,
+    source_sha256_checksum: isSafeString(raw.source_sha256_checksum)
+      ? raw.source_sha256_checksum
+      : null,
+    pages_processed: typeof raw.pages_processed === 'number' ? raw.pages_processed : null,
+    page_limit_applied: Boolean(raw.page_limit_applied),
+    truncated_output: Boolean(raw.truncated_output),
     extracted_text: isSafeString(raw.extracted_text) ? raw.extracted_text : null,
     confidence_score:
       typeof raw.confidence_score === 'number' &&

@@ -71,12 +71,20 @@ class EvidenceMetadataResponse(BaseModel):
     scan_status: EvidenceScanStatusLiteral = "SCAN_UNAVAILABLE"
     scanner_id: str | None = None
     scanner_version: str | None = None
+    scanner_definitions_info: str | None = None
     scanned_at: datetime | None = None
     sensitivity_level: EvidenceSensitivityLiteral = "STANDARD"
     availability_status: EvidenceAvailabilityStatusLiteral = "PENDING_SCAN"
     unavailable_reason: str | None = None
     supports_inline_preview: bool = False
     supports_media_streaming: bool = False
+    preview_url: str | None = None
+    download_url: str | None = None
+    stream_url: str | None = None
+    rescan_allowed: bool = False
+    ocr_allowed: bool = False
+    retention_policy_code: str | None = None
+    legal_hold_active: bool = False
 
     @field_validator("original_display_filename", "unavailable_reason")
     @classmethod
@@ -116,7 +124,32 @@ class EvidenceInventoryResponse(BaseModel):
     unavailable_reason: str | None = None
     can_upload_evidence: bool = False
     scanner_status_note: str
+    scanner_id: str | None = None
+    scanner_version: str | None = None
+    original_voice_evidence_id: str | None = None
+    original_voice_status_note: str | None = None
     items: list[EvidenceMetadataResponse] = Field(default_factory=list)
+
+
+class EvidenceUploadResponse(BaseModel):
+    """Response returned after bounded multipart upload, signature check & quarantine."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    evidence: EvidenceMetadataResponse
+    deduplicated: bool = False
+    audit_event_id: str
+    grievance_version: int
+    evidence_count: int
+
+
+class EvidenceRescanResponse(BaseModel):
+    """Response returned after explicit authorized malware rescan operation."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    evidence: EvidenceMetadataResponse
+    audit_event_id: str
 
 
 class EvidenceOcrResponse(BaseModel):
@@ -132,6 +165,12 @@ class EvidenceOcrResponse(BaseModel):
     unavailable_reason: str | None = None
     provider_id: str | None = None
     provider_version: str | None = None
+    model_name: str | None = None
+    extraction_version: int = 1
+    source_sha256_checksum: str | None = None
+    pages_processed: int | None = None
+    page_limit_applied: bool = False
+    truncated_output: bool = False
     extracted_text: str | None = None
     confidence_score: float | None = Field(default=None, ge=0.0, le=1.0)
     confidence_calibration: OcrCalibrationLiteral = "UNAVAILABLE"
@@ -188,6 +227,7 @@ class EvidenceAccessEventItem(BaseModel):
         "DOWNLOADED",
         "STREAMED",
         "OCR_ACCESSED",
+        "OCR_EXECUTED",
         "DENIED",
     ]
     actor_id: str | None = None

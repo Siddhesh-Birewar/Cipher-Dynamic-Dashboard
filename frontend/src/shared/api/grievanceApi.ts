@@ -1,6 +1,6 @@
 import type { components } from './types.generated';
 import type { GrievanceQueryFilters } from './queryKeys';
-import { apiRequest } from './client';
+import { apiRequest, uploadMultipartWithProgress } from './client';
 
 export type GrievanceListItem = components['schemas']['GrievanceListItem'];
 export type GrievanceDetail = components['schemas']['GrievanceDetail'];
@@ -35,6 +35,13 @@ export type CasePriorityAssessmentApiResponse =
 export type PriorityOverrideRequestApi = components['schemas']['PriorityOverrideRequest'];
 export type PriorityOverrideApiResponse =
   components['schemas']['PriorityOverrideResponse'];
+export type EvidenceInventoryApiResponse =
+  components['schemas']['EvidenceInventoryResponse'];
+export type EvidenceUploadApiResponse = components['schemas']['EvidenceUploadResponse'];
+export type EvidenceRescanApiResponse = components['schemas']['EvidenceRescanResponse'];
+export type EvidenceOcrApiResponse = components['schemas']['EvidenceOcrResponse'];
+export type EvidenceAccessHistoryApiResponse =
+  components['schemas']['EvidenceAccessHistoryResponse'];
 
 export function fetchDashboardOverview(
   signal?: AbortSignal,
@@ -218,5 +225,81 @@ export function overrideGrievancePriority(
       method: 'PATCH',
       body: payload,
     },
+  );
+}
+
+export function fetchGrievanceEvidence(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<EvidenceInventoryApiResponse> {
+  return apiRequest<EvidenceInventoryApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence`,
+    { signal },
+  );
+}
+
+export function uploadGrievanceEvidence(
+  grievanceId: string,
+  file: File,
+  options: {
+    sensitivityLevel?: 'STANDARD' | 'SENSITIVE_PII' | 'RESTRICTED_SAFEGUARDING';
+    onProgress?: (percent: number) => void;
+    signal?: AbortSignal;
+  } = {},
+): Promise<EvidenceUploadApiResponse> {
+  const formData = new FormData();
+  formData.append('file', file, file.name);
+  if (options.sensitivityLevel) {
+    formData.append('sensitivity_level', options.sensitivityLevel);
+  }
+  return uploadMultipartWithProgress<EvidenceUploadApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence`,
+    formData,
+    {
+      onProgress: options.onProgress,
+      signal: options.signal,
+    },
+  );
+}
+
+export function rescanGrievanceEvidence(
+  grievanceId: string,
+  evidenceId: string,
+): Promise<EvidenceRescanApiResponse> {
+  return apiRequest<EvidenceRescanApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence/${encodeURIComponent(evidenceId)}/rescan`,
+    { method: 'POST' },
+  );
+}
+
+export function fetchEvidenceOcr(
+  grievanceId: string,
+  evidenceId: string,
+  signal?: AbortSignal,
+): Promise<EvidenceOcrApiResponse> {
+  return apiRequest<EvidenceOcrApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence/${encodeURIComponent(evidenceId)}/ocr`,
+    { signal },
+  );
+}
+
+export function runEvidenceOcr(
+  grievanceId: string,
+  evidenceId: string,
+): Promise<EvidenceOcrApiResponse> {
+  return apiRequest<EvidenceOcrApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence/${encodeURIComponent(evidenceId)}/ocr`,
+    { method: 'POST' },
+  );
+}
+
+export function fetchEvidenceAccessHistory(
+  grievanceId: string,
+  evidenceId: string,
+  signal?: AbortSignal,
+): Promise<EvidenceAccessHistoryApiResponse> {
+  return apiRequest<EvidenceAccessHistoryApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence/${encodeURIComponent(evidenceId)}/access-history`,
+    { signal },
   );
 }

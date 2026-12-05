@@ -65,6 +65,19 @@ Every grievance endpoint shares a canonical core payload plus a schema-validated
 | `GET` | `/api/v1/grievances/{grievance_id}/priority-assessment` | Cookie session + `authorize_case_read` | `no-store, private` | Return operational `priority`/`severity`/`is_emergency` from canonical `grievances` cleanly separated from advisory recommendations (`UNAVAILABLE` default) |
 | `PATCH` | `/api/v1/grievances/{grievance_id}/priority` | Cookie session + `X-CSRF-Token` + `authorize_priority_override` (`can_escalate_cases`) + critical/emergency policy | `no-store, private` | Execute atomic manual operational priority override (`expected_version` optimistic lock -> `409 VERSION_CONFLICT`) with mandatory rationale, `priority_override_logs`, timeline & audit entry |
 
+### B03 Implemented Persistent Evidence, Media Streaming & Local OCR Endpoints (`6` Unique Paths / `8` Operations)
+
+| Method | Path | Protection | Cache & Security Headers | Purpose |
+|---|---|---|---|---|
+| `GET` | `/api/v1/grievances/{grievance_id}/evidence` | Cookie session + `authorize_case_read` + storage health reconciliation | `no-store, private` | List evidence metadata, malware scan status, `M03-03` original citizen audio status, and read-cleared download/stream URLs without leaking raw paths |
+| `POST` | `/api/v1/grievances/{grievance_id}/evidence` | Cookie session + `X-CSRF-Token` + `authorize_evidence_upload` (`403` read-only) | `no-store, private` | Bounded streaming multipart upload to quarantine (`10 MiB` default), magic-byte + structural check (`pypdf`/`Pillow`/UTF-8), duplicate SHA-256 deduplication, ClamAV `INSTREAM` scan, atomic `0o440` promotion + compensating rollback |
+| `POST` | `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/rescan` | Cookie session + `X-CSRF-Token` + `authorize_case_mutation` + clearance check | `no-store, private` | Explicitly re-run malware scanner on quarantined/failed items; promotes to immutable storage only on verified `CLEAN` + SHA-256 match |
+| `GET` | `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/content` | Cookie session + `authorize_evidence_access` + SHA-256 integrity verify | `nosniff`, `CSP: default-src 'none'; sandbox`, `no-store, private`, safe `Content-Disposition` | Authenticated download or sandboxed preview of `CLEAN` released bytes (`423` on quarantined/unscanned, `403` without sensitive clearance, `404` cross-case) |
+| `GET` | `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/stream` | Cookie session + `authorize_evidence_access` on every request/range + SHA-256 verify | `Accept-Ranges: bytes`, `nosniff`, `CSP: default-src 'none'; sandbox`, `no-store, private` | Authenticated audio/video playback with HTTP `Range` (`206 Partial Content`, `416 Range Not Satisfiable`) |
+| `GET` | `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/ocr` | Cookie session + `authorize_evidence_access` | `no-store, private` | Strictly read-only retrieval of active stored OCR output or honest `UNAVAILABLE` / `UNSUPPORTED` state (never runs inference on `GET`) |
+| `POST` | `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/ocr` | Cookie session + `X-CSRF-Token` + `authorize_case_mutation` + `authorize_evidence_access` | `no-store, private` | Execute bounded native PDF (`pypdf`) or scanned PDF/image (`pypdfium2` + `Pillow` + local Ollama GLM-OCR) extraction, persisting immutable versioned `UNVERIFIED` untrusted OCR rows |
+| `GET` | `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/access-history` | Cookie session + `authorize_case_read` + sensitive clearance gate | `no-store, private` | Retrieve filtered `audit_logs` security events for the attachment (excludes raw bytes and OCR text) |
+
 ## 3. Proposed Endpoint Catalog (`D07`–`D08`, Not Yet Active)
 
 All endpoints below are **Proposed**:
@@ -99,11 +112,12 @@ All endpoints below are **Proposed**:
 
 ## 5. Foundation v0.1.0 & Case Track Additive Compatibility Policy
 
-- **Implemented Endpoints (`22` Active Paths in `shared/openapi/openapi.json`)**:
+- **Implemented Endpoints (`28` Active Paths in `shared/openapi/openapi.json`)**:
   - Health & System (`3`): `/health/live`, `/health/ready`, `/api/v1/system/info`
   - Dev Auth (`4`, dev/test only): `/api/v1/auth/personas`, `/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/me`
   - Shared Workspace & Queue (`2`): `/api/v1/dashboard/overview`, `/api/v1/dashboard/workspace-definition`
   - Grievances, Dynamic Engine, Intake, Prediction & B02 Intelligence (`13`): `/api/v1/grievances`, `/api/v1/grievances/{grievance_id}`, `/api/v1/grievances/{grievance_id}/intake`, `/api/v1/grievances/{grievance_id}/ai-intelligence`, `/api/v1/grievances/{grievance_id}/ai-intelligence/review`, `/api/v1/grievances/{grievance_id}/priority-assessment`, `/api/v1/grievances/{grievance_id}/priority`, `/api/v1/grievances/{grievance_id}/timeline`, `/api/v1/grievances/{grievance_id}/status`, `/api/v1/grievances/{grievance_id}/dashboard-definition`, `/api/v1/grievances/{grievance_id}/dynamic-fields`, `/api/v1/grievances/{grievance_id}/resolution-prediction`, `/api/v1/grievances/{grievance_id}/lifecycle`
+  - Evidence Management, Media Streaming & Local OCR (`6` unique paths / `8` operations): `/api/v1/grievances/{grievance_id}/evidence`, `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/rescan`, `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/content`, `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/stream`, `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/ocr`, `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/access-history`
 - **All Other Catalog Entries in Section 3 Remain Proposed (`D07`–`D08`)**: Frontend callers must only depend on generated schemas in `types.generated.ts` and must handle optional/nullable fields (`estimated_remaining_duration_hours: null`, `assigned_officer_name: null`, etc.) cleanly.
 - **Auth & Mutation Headers**: Mutating requests (`POST /api/v1/auth/logout`, `PATCH /api/v1/grievances/{id}/status`, `PATCH /api/v1/grievances/{id}/dynamic-fields`) require both the `HttpOnly` session cookie (`credentials: 'include'`) and matching `X-CSRF-Token` header, returning standardized `ApiProblemResponse` payloads (`400`, `401`, `403`, `404`, `409 VERSION_CONFLICT`, `422`, `500`, `503`).
 - **Post-Release Contract Change Rule**: Neither `feature/admin-dashboard` nor `feature/case-dashboard` may modify any existing `/api/v1/` shared endpoint path, status enum, or `ApiProblemResponse` contract without a coordinated PR reviewed by both owners and updated OpenAPI/TS types.

@@ -747,6 +747,39 @@
         "title": "AuthorizedWorkflowStage",
         "type": "object"
       },
+      "Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Bounded evidence file upload",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "sensitivity_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "STANDARD",
+                  "SENSITIVE_PII",
+                  "RESTRICTED_SAFEGUARDING"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional sensitivity tier; restricted cases force safeguarding",
+            "title": "Sensitivity Level"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post",
+        "type": "object"
+      },
       "CaseAiIntelligenceResponse": {
         "additionalProperties": false,
         "description": "Strict validated AI case summary & extraction representation (M04).",
@@ -2100,6 +2133,762 @@
           "timestamp"
         ],
         "title": "ErrorDetail",
+        "type": "object"
+      },
+      "EvidenceAccessEventItem": {
+        "additionalProperties": false,
+        "description": "Sanitized access audit projection omitting raw bytes and OCR text.",
+        "properties": {
+          "action": {
+            "enum": [
+              "UPLOADED",
+              "SCAN_UPDATED",
+              "PREVIEWED",
+              "DOWNLOADED",
+              "STREAMED",
+              "OCR_ACCESSED",
+              "OCR_EXECUTED",
+              "DENIED"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_label": {
+            "title": "Actor Label",
+            "type": "string"
+          },
+          "audit_id": {
+            "title": "Audit Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "SUCCESS",
+              "DENIED"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason_code": {
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audit_id",
+          "evidence_id",
+          "action",
+          "actor_label",
+          "outcome",
+          "reason_code",
+          "occurred_at"
+        ],
+        "title": "EvidenceAccessEventItem",
+        "type": "object"
+      },
+      "EvidenceAccessHistoryResponse": {
+        "additionalProperties": false,
+        "description": "Chronological access audit list for a single authorized evidence item.",
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceAccessEventItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "evidence_id"
+        ],
+        "title": "EvidenceAccessHistoryResponse",
+        "type": "object"
+      },
+      "EvidenceInventoryResponse": {
+        "additionalProperties": false,
+        "description": "Authorized evidence list response keeping metadata distinct from raw binaries.",
+        "properties": {
+          "availability_status": {
+            "default": "AVAILABLE",
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "RESTRICTED_REDACTION"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "can_upload_evidence": {
+            "default": false,
+            "title": "Can Upload Evidence",
+            "type": "boolean"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceMetadataResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "original_voice_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Voice Evidence Id"
+          },
+          "original_voice_status_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Voice Status Note"
+          },
+          "scanner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanner Id"
+          },
+          "scanner_status_note": {
+            "title": "Scanner Status Note",
+            "type": "string"
+          },
+          "scanner_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanner Version"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "scanner_status_note"
+        ],
+        "title": "EvidenceInventoryResponse",
+        "type": "object"
+      },
+      "EvidenceMetadataResponse": {
+        "additionalProperties": false,
+        "description": "Canonical immutable evidence attachment metadata separate from raw bytes/OCR.",
+        "properties": {
+          "availability_status": {
+            "default": "PENDING_SCAN",
+            "enum": [
+              "AVAILABLE",
+              "PENDING_SCAN",
+              "SCAN_BLOCKED",
+              "UNAVAILABLE",
+              "MISSING_STORAGE_OBJECT",
+              "RESTRICTED_REDACTION"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "data_provenance": {
+            "default": "VERIFIED_REAL",
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "download_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Url"
+          },
+          "evidence_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "grievance_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "is_derived_artifact": {
+            "default": false,
+            "title": "Is Derived Artifact",
+            "type": "boolean"
+          },
+          "is_original_citizen_media": {
+            "default": false,
+            "title": "Is Original Citizen Media",
+            "type": "boolean"
+          },
+          "legal_hold_active": {
+            "default": false,
+            "title": "Legal Hold Active",
+            "type": "boolean"
+          },
+          "media_kind": {
+            "enum": [
+              "document",
+              "image",
+              "audio",
+              "video"
+            ],
+            "title": "Media Kind",
+            "type": "string"
+          },
+          "ocr_allowed": {
+            "default": false,
+            "title": "Ocr Allowed",
+            "type": "boolean"
+          },
+          "original_display_filename": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Original Display Filename",
+            "type": "string"
+          },
+          "preview_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Url"
+          },
+          "quarantine_state": {
+            "default": "QUARANTINED",
+            "enum": [
+              "QUARANTINED",
+              "RELEASED",
+              "REJECTED"
+            ],
+            "title": "Quarantine State",
+            "type": "string"
+          },
+          "rescan_allowed": {
+            "default": false,
+            "title": "Rescan Allowed",
+            "type": "boolean"
+          },
+          "retention_policy_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Policy Code"
+          },
+          "scan_status": {
+            "default": "SCAN_UNAVAILABLE",
+            "enum": [
+              "PENDING_SCAN",
+              "SCAN_UNAVAILABLE",
+              "CLEAN",
+              "INFECTED",
+              "SCAN_FAILED"
+            ],
+            "title": "Scan Status",
+            "type": "string"
+          },
+          "scanned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanned At"
+          },
+          "scanner_definitions_info": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanner Definitions Info"
+          },
+          "scanner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanner Id"
+          },
+          "scanner_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanner Version"
+          },
+          "sensitivity_level": {
+            "default": "STANDARD",
+            "enum": [
+              "STANDARD",
+              "SENSITIVE_PII",
+              "RESTRICTED_SAFEGUARDING"
+            ],
+            "title": "Sensitivity Level",
+            "type": "string"
+          },
+          "sha256_checksum": {
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Sha256 Checksum",
+            "type": "string"
+          },
+          "size_bytes": {
+            "minimum": 1.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "storage_reference_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Storage Reference Id",
+            "type": "string"
+          },
+          "stream_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stream Url"
+          },
+          "supports_inline_preview": {
+            "default": false,
+            "title": "Supports Inline Preview",
+            "type": "boolean"
+          },
+          "supports_media_streaming": {
+            "default": false,
+            "title": "Supports Media Streaming",
+            "type": "boolean"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "uploaded_at": {
+            "format": "date-time",
+            "title": "Uploaded At",
+            "type": "string"
+          },
+          "uploaded_by_actor_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Uploaded By Actor Id",
+            "type": "string"
+          },
+          "uploaded_by_name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Uploaded By Name",
+            "type": "string"
+          },
+          "validated_mime_type": {
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Validated Mime Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "grievance_id",
+          "original_display_filename",
+          "validated_mime_type",
+          "media_kind",
+          "size_bytes",
+          "sha256_checksum",
+          "storage_reference_id",
+          "uploaded_by_actor_id",
+          "uploaded_by_name",
+          "uploaded_at"
+        ],
+        "title": "EvidenceMetadataResponse",
+        "type": "object"
+      },
+      "EvidenceOcrResponse": {
+        "additionalProperties": false,
+        "description": "Untrusted OCR extraction output isolated from verified facts and original bytes.",
+        "properties": {
+          "confidence_calibration": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "CALIBRATED",
+              "UNCALIBRATED",
+              "UNAVAILABLE"
+            ],
+            "title": "Confidence Calibration",
+            "type": "string"
+          },
+          "confidence_score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence Score"
+          },
+          "data_provenance": {
+            "default": "NONE",
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "extracted_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extracted Text"
+          },
+          "extraction_mode": {
+            "enum": [
+              "NATIVE_PDF_TEXT",
+              "SCANNED_DOCUMENT_OCR",
+              "IMAGE_OCR",
+              "UNSUPPORTED_MEDIA"
+            ],
+            "title": "Extraction Mode",
+            "type": "string"
+          },
+          "extraction_version": {
+            "default": 1,
+            "title": "Extraction Version",
+            "type": "integer"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "is_untrusted_text": {
+            "const": true,
+            "default": true,
+            "title": "Is Untrusted Text",
+            "type": "boolean"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "ocr_record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ocr Record Id"
+          },
+          "ocr_status": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "UNAVAILABLE",
+              "PENDING",
+              "COMPLETED",
+              "FAILED",
+              "UNSUPPORTED"
+            ],
+            "title": "Ocr Status",
+            "type": "string"
+          },
+          "officer_verified_status": {
+            "default": "UNVERIFIED",
+            "enum": [
+              "UNVERIFIED",
+              "OFFICER_VERIFIED"
+            ],
+            "title": "Officer Verified Status",
+            "type": "string"
+          },
+          "page_limit_applied": {
+            "default": false,
+            "title": "Page Limit Applied",
+            "type": "boolean"
+          },
+          "pages_processed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages Processed"
+          },
+          "processed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processed At"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id"
+          },
+          "provider_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Version"
+          },
+          "source_sha256_checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Sha256 Checksum"
+          },
+          "truncated_output": {
+            "default": false,
+            "title": "Truncated Output",
+            "type": "boolean"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "grievance_id",
+          "extraction_mode"
+        ],
+        "title": "EvidenceOcrResponse",
+        "type": "object"
+      },
+      "EvidenceRescanResponse": {
+        "additionalProperties": false,
+        "description": "Response returned after explicit authorized malware rescan operation.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceMetadataResponse"
+          }
+        },
+        "required": [
+          "evidence",
+          "audit_event_id"
+        ],
+        "title": "EvidenceRescanResponse",
+        "type": "object"
+      },
+      "EvidenceUploadResponse": {
+        "additionalProperties": false,
+        "description": "Response returned after bounded multipart upload, signature check & quarantine.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "deduplicated": {
+            "default": false,
+            "title": "Deduplicated",
+            "type": "boolean"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceMetadataResponse"
+          },
+          "evidence_count": {
+            "title": "Evidence Count",
+            "type": "integer"
+          },
+          "grievance_version": {
+            "title": "Grievance Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "evidence",
+          "audit_event_id",
+          "grievance_version",
+          "evidence_count"
+        ],
+        "title": "EvidenceUploadResponse",
         "type": "object"
       },
       "ExistsCondition": {
@@ -4993,6 +5782,524 @@
         "summary": "Update validated domain-specific dynamic fields (excludes protected attributes)",
         "tags": [
           "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/evidence": {
+      "get": {
+        "operationId": "get_evidence_inventory_api_v1_grievances__grievance_id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceInventoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "List authorized evidence metadata and scan/playback availability for a grievance",
+        "tags": [
+          "Shared Evidence"
+        ]
+      },
+      "post": {
+        "operationId": "upload_evidence_api_v1_grievances__grievance_id__evidence_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceUploadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Upload bounded multipart evidence into quarantine with signature check and scan",
+        "tags": [
+          "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/access-history": {
+      "get": {
+        "operationId": "get_evidence_access_history_api_v1_grievances__grievance_id__evidence__evidence_id__access_history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceAccessHistoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve authorized access and security audit trail for an evidence item",
+        "tags": [
+          "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/content": {
+      "get": {
+        "operationId": "get_evidence_content_api_v1_grievances__grievance_id__evidence__evidence_id__content_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "disposition",
+            "required": false,
+            "schema": {
+              "default": "attachment",
+              "enum": [
+                "attachment",
+                "inline"
+              ],
+              "title": "Disposition",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Range",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Range"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Download or inspect sandboxed preview of CLEAN released evidence",
+        "tags": [
+          "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/ocr": {
+      "get": {
+        "operationId": "get_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceOcrResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve existing untrusted OCR state/output without initiating inference",
+        "tags": [
+          "Shared Evidence"
+        ]
+      },
+      "post": {
+        "operationId": "run_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceOcrResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Run bounded native PDF extraction and local GLM-OCR on a clean attachment",
+        "tags": [
+          "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/rescan": {
+      "post": {
+        "operationId": "rescan_evidence_api_v1_grievances__grievance_id__evidence__evidence_id__rescan_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceRescanResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Explicitly re-run malware scanner against a quarantined evidence attachment",
+        "tags": [
+          "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/stream": {
+      "get": {
+        "operationId": "stream_evidence_media_api_v1_grievances__grievance_id__evidence__evidence_id__stream_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Range",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Range"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Stream CLEAN released audio/video evidence with HTTP Range (206) support",
+        "tags": [
+          "Shared Evidence"
         ]
       }
     },

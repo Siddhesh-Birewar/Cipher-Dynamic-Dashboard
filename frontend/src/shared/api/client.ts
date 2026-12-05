@@ -166,6 +166,122 @@ export async function fetchReadiness(
   return { httpStatus: response.status, data };
 }
 
+export function resolveApiAssetUrl(path: string): string {
+  const baseUrl = getApiBaseUrl();
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${baseUrl}${normalizedPath}`;
+}
+
+export interface MultipartUploadOptions {
+  onProgress?: (percent: number) => void;
+  signal?: AbortSignal;
+}
+
+export function uploadMultipartWithProgress<T>(
+  path: string,
+  formData: FormData,
+  options: MultipartUploadOptions = {},
+): Promise<T> {
+  const url = resolveApiAssetUrl(path);
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.withCredentials = true;
+    xhr.setRequestHeader('Accept', 'application/json');
+    const csrf = getCsrfToken();
+    if (csrf) {
+      xhr.setRequestHeader('X-CSRF-Token', csrf);
+    }
+
+    const handleAbort = () => {
+      xhr.abort();
+    };
+    if (options.signal) {
+      if (options.signal.aborted) {
+        reject(
+          new ApiClientError({
+            message: 'Upload request was cancelled.',
+            status: 0,
+            code: 'REQUEST_ABORTED',
+            isAborted: true,
+          }),
+        );
+        return;
+      }
+      options.signal.addEventListener('abort', handleAbort, { once: true });
+    }
+
+    xhr.upload.onprogress = (evt) => {
+      if (evt.lengthComputable && evt.total > 0 && options.onProgress) {
+        const pct = Math.min(99, Math.max(1, Math.round((evt.loaded / evt.total) * 100)));
+        options.onProgress(pct);
+      }
+    };
+
+    xhr.onerror = () => {
+      options.signal?.removeEventListener('abort', handleAbort);
+      reject(
+        new ApiClientError({
+          message: 'Unable to reach CIPHER backend during upload.',
+          status: 0,
+          code: 'NETWORK_UNAVAILABLE',
+          isNetworkError: true,
+        }),
+      );
+    };
+
+    xhr.onabort = () => {
+      options.signal?.removeEventListener('abort', handleAbort);
+      reject(
+        new ApiClientError({
+          message: 'Upload request was cancelled.',
+          status: 0,
+          code: 'REQUEST_ABORTED',
+          isAborted: true,
+        }),
+      );
+    };
+
+    xhr.onload = () => {
+      options.signal?.removeEventListener('abort', handleAbort);
+      let parsed: unknown = null;
+      try {
+        if (xhr.responseText) {
+          parsed = JSON.parse(xhr.responseText);
+        }
+      } catch {
+        parsed = null;
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        options.onProgress?.(100);
+        resolve(parsed as T);
+        return;
+      }
+      const errPayload = parsed as ApiErrorPayload | null;
+      reject(
+        new ApiClientError({
+          message:
+            errPayload?.error?.message ??
+            errPayload?.detail ??
+            `Upload failed with HTTP ${String(xhr.status)}.`,
+          status: xhr.status,
+          code: errPayload?.error?.code ?? `HTTP_${String(xhr.status)}`,
+          requestId:
+            errPayload?.error?.request_id ??
+            xhr.getResponseHeader('X-Request-ID') ??
+            undefined,
+          details: errPayload?.error?.details,
+        }),
+      );
+    };
+
+    xhr.send(formData);
+  });
+}
+
 export function fetchSystemInfo(signal?: AbortSignal): Promise<SystemInfoResponse> {
   return apiRequest<SystemInfoResponse>('/api/v1/system/info', { signal });
 }

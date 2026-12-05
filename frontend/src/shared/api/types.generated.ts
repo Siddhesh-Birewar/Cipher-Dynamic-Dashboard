@@ -208,6 +208,110 @@ export interface paths {
     patch: operations['update_grievance_dynamic_fields_api_v1_grievances__grievance_id__dynamic_fields_patch'];
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/evidence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List authorized evidence metadata and scan/playback availability for a grievance */
+    get: operations['get_evidence_inventory_api_v1_grievances__grievance_id__evidence_get'];
+    put?: never;
+    /** Upload bounded multipart evidence into quarantine with signature check and scan */
+    post: operations['upload_evidence_api_v1_grievances__grievance_id__evidence_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/access-history': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve authorized access and security audit trail for an evidence item */
+    get: operations['get_evidence_access_history_api_v1_grievances__grievance_id__evidence__evidence_id__access_history_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/content': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Download or inspect sandboxed preview of CLEAN released evidence */
+    get: operations['get_evidence_content_api_v1_grievances__grievance_id__evidence__evidence_id__content_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/ocr': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve existing untrusted OCR state/output without initiating inference */
+    get: operations['get_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_get'];
+    put?: never;
+    /** Run bounded native PDF extraction and local GLM-OCR on a clean attachment */
+    post: operations['run_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/rescan': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Explicitly re-run malware scanner against a quarantined evidence attachment */
+    post: operations['rescan_evidence_api_v1_grievances__grievance_id__evidence__evidence_id__rescan_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/stream': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Stream CLEAN released audio/video evidence with HTTP Range (206) support */
+    get: operations['stream_evidence_media_api_v1_grievances__grievance_id__evidence__evidence_id__stream_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/intake': {
     parameters: {
       query?: never;
@@ -683,6 +787,21 @@ export interface components {
       sequence: number;
       /** Stage Id */
       stage_id: string;
+    };
+    /** Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post */
+    Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post: {
+      /**
+       * File
+       * Format: binary
+       * @description Bounded evidence file upload
+       */
+      file: string;
+      /**
+       * Sensitivity Level
+       * @description Optional sensitivity tier; restricted cases force safeguarding
+       */
+      sensitivity_level?:
+        ('STANDARD' | 'SENSITIVE_PII' | 'RESTRICTED_SAFEGUARDING') | null;
     };
     /**
      * CaseAiIntelligenceResponse
@@ -1220,6 +1339,334 @@ export interface components {
        * Format: date-time
        */
       timestamp: string;
+    };
+    /**
+     * EvidenceAccessEventItem
+     * @description Sanitized access audit projection omitting raw bytes and OCR text.
+     */
+    EvidenceAccessEventItem: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action:
+        | 'UPLOADED'
+        | 'SCAN_UPDATED'
+        | 'PREVIEWED'
+        | 'DOWNLOADED'
+        | 'STREAMED'
+        | 'OCR_ACCESSED'
+        | 'OCR_EXECUTED'
+        | 'DENIED';
+      /** Actor Id */
+      actor_id?: string | null;
+      /** Actor Label */
+      actor_label: string;
+      /** Audit Id */
+      audit_id: string;
+      /** Evidence Id */
+      evidence_id: string;
+      /**
+       * Occurred At
+       * Format: date-time
+       */
+      occurred_at: string;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: 'SUCCESS' | 'DENIED';
+      /** Reason Code */
+      reason_code: string;
+    };
+    /**
+     * EvidenceAccessHistoryResponse
+     * @description Chronological access audit list for a single authorized evidence item.
+     */
+    EvidenceAccessHistoryResponse: {
+      /** Evidence Id */
+      evidence_id: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Items */
+      items?: components['schemas']['EvidenceAccessEventItem'][];
+    };
+    /**
+     * EvidenceInventoryResponse
+     * @description Authorized evidence list response keeping metadata distinct from raw binaries.
+     */
+    EvidenceInventoryResponse: {
+      /**
+       * Availability Status
+       * @default AVAILABLE
+       * @enum {string}
+       */
+      availability_status: 'AVAILABLE' | 'UNAVAILABLE' | 'RESTRICTED_REDACTION';
+      /**
+       * Can Upload Evidence
+       * @default false
+       */
+      can_upload_evidence: boolean;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Items */
+      items?: components['schemas']['EvidenceMetadataResponse'][];
+      /** Original Voice Evidence Id */
+      original_voice_evidence_id?: string | null;
+      /** Original Voice Status Note */
+      original_voice_status_note?: string | null;
+      /** Scanner Id */
+      scanner_id?: string | null;
+      /** Scanner Status Note */
+      scanner_status_note: string;
+      /** Scanner Version */
+      scanner_version?: string | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+    };
+    /**
+     * EvidenceMetadataResponse
+     * @description Canonical immutable evidence attachment metadata separate from raw bytes/OCR.
+     */
+    EvidenceMetadataResponse: {
+      /**
+       * Availability Status
+       * @default PENDING_SCAN
+       * @enum {string}
+       */
+      availability_status:
+        | 'AVAILABLE'
+        | 'PENDING_SCAN'
+        | 'SCAN_BLOCKED'
+        | 'UNAVAILABLE'
+        | 'MISSING_STORAGE_OBJECT'
+        | 'RESTRICTED_REDACTION';
+      /**
+       * Data Provenance
+       * @default VERIFIED_REAL
+       * @enum {string}
+       */
+      data_provenance: 'NONE' | 'DEMONSTRATION' | 'SYNTHETIC' | 'VERIFIED_REAL';
+      /** Download Url */
+      download_url?: string | null;
+      /** Evidence Id */
+      evidence_id: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Demo
+       * @default true
+       */
+      is_demo: boolean;
+      /**
+       * Is Derived Artifact
+       * @default false
+       */
+      is_derived_artifact: boolean;
+      /**
+       * Is Original Citizen Media
+       * @default false
+       */
+      is_original_citizen_media: boolean;
+      /**
+       * Legal Hold Active
+       * @default false
+       */
+      legal_hold_active: boolean;
+      /**
+       * Media Kind
+       * @enum {string}
+       */
+      media_kind: 'document' | 'image' | 'audio' | 'video';
+      /**
+       * Ocr Allowed
+       * @default false
+       */
+      ocr_allowed: boolean;
+      /** Original Display Filename */
+      original_display_filename: string;
+      /** Preview Url */
+      preview_url?: string | null;
+      /**
+       * Quarantine State
+       * @default QUARANTINED
+       * @enum {string}
+       */
+      quarantine_state: 'QUARANTINED' | 'RELEASED' | 'REJECTED';
+      /**
+       * Rescan Allowed
+       * @default false
+       */
+      rescan_allowed: boolean;
+      /** Retention Policy Code */
+      retention_policy_code?: string | null;
+      /**
+       * Scan Status
+       * @default SCAN_UNAVAILABLE
+       * @enum {string}
+       */
+      scan_status:
+        'PENDING_SCAN' | 'SCAN_UNAVAILABLE' | 'CLEAN' | 'INFECTED' | 'SCAN_FAILED';
+      /** Scanned At */
+      scanned_at?: string | null;
+      /** Scanner Definitions Info */
+      scanner_definitions_info?: string | null;
+      /** Scanner Id */
+      scanner_id?: string | null;
+      /** Scanner Version */
+      scanner_version?: string | null;
+      /**
+       * Sensitivity Level
+       * @default STANDARD
+       * @enum {string}
+       */
+      sensitivity_level: 'STANDARD' | 'SENSITIVE_PII' | 'RESTRICTED_SAFEGUARDING';
+      /** Sha256 Checksum */
+      sha256_checksum: string;
+      /** Size Bytes */
+      size_bytes: number;
+      /** Storage Reference Id */
+      storage_reference_id: string;
+      /** Stream Url */
+      stream_url?: string | null;
+      /**
+       * Supports Inline Preview
+       * @default false
+       */
+      supports_inline_preview: boolean;
+      /**
+       * Supports Media Streaming
+       * @default false
+       */
+      supports_media_streaming: boolean;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      /**
+       * Uploaded At
+       * Format: date-time
+       */
+      uploaded_at: string;
+      /** Uploaded By Actor Id */
+      uploaded_by_actor_id: string;
+      /** Uploaded By Name */
+      uploaded_by_name: string;
+      /** Validated Mime Type */
+      validated_mime_type: string;
+    };
+    /**
+     * EvidenceOcrResponse
+     * @description Untrusted OCR extraction output isolated from verified facts and original bytes.
+     */
+    EvidenceOcrResponse: {
+      /**
+       * Confidence Calibration
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      confidence_calibration: 'CALIBRATED' | 'UNCALIBRATED' | 'UNAVAILABLE';
+      /** Confidence Score */
+      confidence_score?: number | null;
+      /**
+       * Data Provenance
+       * @default NONE
+       * @enum {string}
+       */
+      data_provenance: 'NONE' | 'DEMONSTRATION' | 'SYNTHETIC' | 'VERIFIED_REAL';
+      /** Evidence Id */
+      evidence_id: string;
+      /** Extracted Text */
+      extracted_text?: string | null;
+      /**
+       * Extraction Mode
+       * @enum {string}
+       */
+      extraction_mode:
+        'NATIVE_PDF_TEXT' | 'SCANNED_DOCUMENT_OCR' | 'IMAGE_OCR' | 'UNSUPPORTED_MEDIA';
+      /**
+       * Extraction Version
+       * @default 1
+       */
+      extraction_version: number;
+      /** Failure Reason */
+      failure_reason?: string | null;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Demo
+       * @default true
+       */
+      is_demo: boolean;
+      /**
+       * Is Untrusted Text
+       * @default true
+       * @constant
+       */
+      is_untrusted_text: true;
+      /** Model Name */
+      model_name?: string | null;
+      /** Ocr Record Id */
+      ocr_record_id?: string | null;
+      /**
+       * Ocr Status
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      ocr_status: 'UNAVAILABLE' | 'PENDING' | 'COMPLETED' | 'FAILED' | 'UNSUPPORTED';
+      /**
+       * Officer Verified Status
+       * @default UNVERIFIED
+       * @enum {string}
+       */
+      officer_verified_status: 'UNVERIFIED' | 'OFFICER_VERIFIED';
+      /**
+       * Page Limit Applied
+       * @default false
+       */
+      page_limit_applied: boolean;
+      /** Pages Processed */
+      pages_processed?: number | null;
+      /** Processed At */
+      processed_at?: string | null;
+      /** Provider Id */
+      provider_id?: string | null;
+      /** Provider Version */
+      provider_version?: string | null;
+      /** Source Sha256 Checksum */
+      source_sha256_checksum?: string | null;
+      /**
+       * Truncated Output
+       * @default false
+       */
+      truncated_output: boolean;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+    };
+    /**
+     * EvidenceRescanResponse
+     * @description Response returned after explicit authorized malware rescan operation.
+     */
+    EvidenceRescanResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      evidence: components['schemas']['EvidenceMetadataResponse'];
+    };
+    /**
+     * EvidenceUploadResponse
+     * @description Response returned after bounded multipart upload, signature check & quarantine.
+     */
+    EvidenceUploadResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      /**
+       * Deduplicated
+       * @default false
+       */
+      deduplicated: boolean;
+      evidence: components['schemas']['EvidenceMetadataResponse'];
+      /** Evidence Count */
+      evidence_count: number;
+      /** Grievance Version */
+      grievance_version: number;
     };
     /** ExistsCondition */
     ExistsCondition: {
@@ -2642,6 +3089,342 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['GrievanceDetail'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_evidence_inventory_api_v1_grievances__grievance_id__evidence_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceInventoryResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  upload_evidence_api_v1_grievances__grievance_id__evidence_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceUploadResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_evidence_access_history_api_v1_grievances__grievance_id__evidence__evidence_id__access_history_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceAccessHistoryResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_evidence_content_api_v1_grievances__grievance_id__evidence__evidence_id__content_get: {
+    parameters: {
+      query?: {
+        disposition?: 'attachment' | 'inline';
+      };
+      header?: {
+        Range?: string | null;
+      };
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceOcrResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  run_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceOcrResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  rescan_evidence_api_v1_grievances__grievance_id__evidence__evidence_id__rescan_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceRescanResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  stream_evidence_media_api_v1_grievances__grievance_id__evidence__evidence_id__stream_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        Range?: string | null;
+      };
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
         };
       };
       /** @description Validation Error */

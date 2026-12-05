@@ -254,9 +254,8 @@ describe('B03 Evidence Management, Security Controls, Media Playback & OCR UI', 
     expect(
       screen.getByText(/Authenticated Audio Playback \(HTTP Range Stream\)/i),
     ).toBeInTheDocument();
-    expect(container.querySelector('audio')).toHaveAttribute(
-      'src',
-      '/api/v1/grievances/CIP-DEMO-2026-0042/evidence/evd_audio_clean/stream',
+    expect(container.querySelector('audio')?.getAttribute('src')).toMatch(
+      /\/api\/v1\/grievances\/CIP-DEMO-2026-0042\/evidence\/evd_audio_clean\/stream$/,
     );
 
     // Switch to pending scan item -> preview & download MUST stay blocked!
@@ -504,5 +503,346 @@ describe('B03 Evidence Management, Security Controls, Media Playback & OCR UI', 
     ).toBeInTheDocument();
     expect(screen.getByText(/Location & Jurisdiction Context/i)).toBeInTheDocument();
     expect(screen.getByText(/Deferred to B04 \(PostGIS\)/i)).toBeInTheDocument();
+  });
+
+  it('connects CaseDetailPage lazily to /evidence, runs rescan & local OCR, plays CLEAN audio, and clears on logout', async () => {
+    const user = userEvent.setup();
+    const json = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+    let evidenceCalls = 0;
+    let currentStatus: 'QUARANTINED' | 'RELEASED' = 'QUARANTINED';
+    let currentOcrRan = false;
+    const baseDetail = buildDetail({ evidence_count: 1 });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url =
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.toString()
+              : input.url;
+        const method = init?.method ?? 'GET';
+
+        if (url.endsWith('/health/live')) return Promise.resolve(json({ status: 'ok' }));
+        if (url.endsWith('/health/ready')) {
+          return Promise.resolve(
+            json({
+              status: 'ready',
+              dependencies: {
+                database: { status: 'ok', detail: 'ok' },
+                frozen_configs: { status: 'ok', detail: 'ok' },
+              },
+            }),
+          );
+        }
+        if (url.endsWith('/api/v1/system/info')) {
+          return Promise.resolve(json({ taxonomy_version: '1.0.0-frozen' }));
+        }
+        if (url.endsWith('/api/v1/auth/me')) {
+          return Promise.resolve(
+            json({
+              authenticated: true,
+              auth_mode: 'development',
+              session_expires_at: '2026-12-06T00:00:00Z',
+              csrf_token: 'csrf_b03_live',
+              user: {
+                actor_id: 'actor_fin',
+                persona_id: 'DEV_FIN_FRAUD_OFFICER',
+                display_name: 'M. Joshi',
+                role_label: 'Investigator',
+                roles: ['ROLE_FINANCIAL_CELL'],
+                department_id: 'DEPT-CYBER-FIN-FRAUD',
+                department_name: 'Fraud Unit',
+                workspace_ids: ['CYBERCRIME_WORKSPACE'],
+                allowed_domains: ['CYBERCRIME'],
+                allowed_categories: ['CYBER_FINANCIAL_FRAUD'],
+                jurisdiction_scopes: ['DIST-01'],
+                sensitive_clearance: false,
+                is_active: true,
+                permissions: {
+                  can_view_cases: true,
+                  can_update_status: true,
+                  can_assign_cases: false,
+                  can_escalate_cases: true,
+                  can_view_sensitive_fields: false,
+                  can_export_masked: false,
+                },
+              },
+            }),
+          );
+        }
+        if (url.endsWith('/api/v1/auth/logout') && method === 'POST') {
+          return Promise.resolve(json({ authenticated: false }));
+        }
+        if (url.endsWith('/api/v1/auth/personas')) {
+          return Promise.resolve(json({ personas: [] }));
+        }
+        if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042/intake')) {
+          return Promise.resolve(
+            json({
+              grievance_id: 'CIP-DEMO-2026-0042',
+              complainant_reference: 'Citizen-Demo-0042',
+              original_narrative: 'Intake narrative.',
+              field_visibility: {
+                complainant_identity: 'VISIBLE',
+                contact_details: 'MASKED',
+                precise_location: 'MASKED',
+                original_narrative: 'VISIBLE',
+                translation: 'UNAVAILABLE',
+                voice_transcript: 'UNAVAILABLE',
+                media_reference: 'UNAVAILABLE',
+              },
+              data_provenance: 'DEMONSTRATION',
+              is_demo: true,
+              submitted_at: '2026-12-01T09:00:00Z',
+            }),
+          );
+        }
+        if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042/dashboard-definition')) {
+          return Promise.resolve(
+            json({
+              config_id: 'DEFAULT_GENERIC_CASE',
+              config_version: '1.1.0',
+              is_fallback: true,
+              fallback_reason: 'Fallback',
+              provenance: {
+                config_id: 'DEFAULT_GENERIC_CASE',
+                schema_version: '1.1.0',
+                source_file: 'default.json',
+                content_hash: 'abc123',
+                loaded_at: '2026-12-05T00:00:00Z',
+                is_fallback: true,
+              },
+              sections: [],
+              widgets: [],
+              workflow: { stages: [], current_stage_id: 'STAGE_INTAKE' },
+              feature_availability: [],
+              sensitivity_restrictions: [],
+            }),
+          );
+        }
+        if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042/resolution-prediction')) {
+          return Promise.resolve(
+            json({
+              grievance_id: 'CIP-DEMO-2026-0042',
+              availability_status: 'UNAVAILABLE',
+              prediction_source: 'NONE',
+              supported_domain: false,
+              prediction_timestamp: '2026-12-05T00:00:00Z',
+              unavailable_reason: 'Off',
+              is_demo: true,
+            }),
+          );
+        }
+        if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042/evidence')) {
+          evidenceCalls += 1;
+          const isClean = currentStatus === 'RELEASED';
+          return Promise.resolve(
+            json({
+              grievance_id: 'CIP-DEMO-2026-0042',
+              availability_status: 'AVAILABLE',
+              can_upload_evidence: true,
+              scanner_status_note: 'ClamAV daemon active: ClamAV 1.5.5.',
+              scanner_id: 'CLAMAV_CLAMD',
+              scanner_version: 'ClamAV 1.5.5',
+              original_voice_status_note: 'Deferred — no citizen audio.',
+              items: [
+                {
+                  evidence_id: 'evd_pdf_1',
+                  grievance_id: 'CIP-DEMO-2026-0042',
+                  original_display_filename: 'psp_receipt.pdf',
+                  validated_mime_type: 'application/pdf',
+                  media_kind: 'document',
+                  size_bytes: 2048,
+                  sha256_checksum: 'c'.repeat(64),
+                  storage_reference_id: 'evd_pdf_1',
+                  uploaded_by_actor_id: 'actor_fin',
+                  uploaded_by_name: 'M. Joshi',
+                  uploaded_at: '2026-12-05T10:00:00Z',
+                  data_provenance: 'DEMONSTRATION',
+                  is_demo: true,
+                  is_original_citizen_media: false,
+                  is_derived_artifact: false,
+                  quarantine_state: currentStatus,
+                  scan_status: isClean ? 'CLEAN' : 'SCAN_UNAVAILABLE',
+                  scanner_id: isClean ? 'CLAMAV_CLAMD' : null,
+                  scanner_version: isClean ? 'ClamAV 1.5.5' : null,
+                  sensitivity_level: 'STANDARD',
+                  availability_status: isClean ? 'AVAILABLE' : 'PENDING_SCAN',
+                  supports_inline_preview: isClean,
+                  supports_media_streaming: false,
+                  preview_url: isClean
+                    ? '/api/v1/grievances/CIP-DEMO-2026-0042/evidence/evd_pdf_1/content?disposition=inline'
+                    : null,
+                  download_url: isClean
+                    ? '/api/v1/grievances/CIP-DEMO-2026-0042/evidence/evd_pdf_1/content'
+                    : null,
+                  rescan_allowed: !isClean,
+                  ocr_allowed: isClean,
+                },
+              ],
+            }),
+          );
+        }
+        if (
+          url.endsWith(
+            '/api/v1/grievances/CIP-DEMO-2026-0042/evidence/evd_pdf_1/rescan',
+          ) &&
+          method === 'POST'
+        ) {
+          currentStatus = 'RELEASED';
+          return Promise.resolve(
+            json({
+              audit_event_id: 'aud_rescan_1',
+              evidence: {
+                evidence_id: 'evd_pdf_1',
+                grievance_id: 'CIP-DEMO-2026-0042',
+                original_display_filename: 'psp_receipt.pdf',
+                validated_mime_type: 'application/pdf',
+                media_kind: 'document',
+                size_bytes: 2048,
+                sha256_checksum: 'c'.repeat(64),
+                storage_reference_id: 'evd_pdf_1',
+                uploaded_by_actor_id: 'actor_fin',
+                uploaded_by_name: 'M. Joshi',
+                uploaded_at: '2026-12-05T10:00:00Z',
+                data_provenance: 'DEMONSTRATION',
+                is_demo: true,
+                quarantine_state: 'RELEASED',
+                scan_status: 'CLEAN',
+                scanner_id: 'CLAMAV_CLAMD',
+                scanner_version: 'ClamAV 1.5.5',
+                sensitivity_level: 'STANDARD',
+                availability_status: 'AVAILABLE',
+                supports_inline_preview: true,
+                supports_media_streaming: false,
+                rescan_allowed: false,
+                ocr_allowed: true,
+              },
+            }),
+          );
+        }
+        if (
+          url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042/evidence/evd_pdf_1/ocr')
+        ) {
+          if (method === 'POST') {
+            currentOcrRan = true;
+          }
+          return Promise.resolve(
+            json(
+              currentOcrRan
+                ? {
+                    ocr_record_id: 'ocr_1',
+                    evidence_id: 'evd_pdf_1',
+                    grievance_id: 'CIP-DEMO-2026-0042',
+                    extraction_mode: 'NATIVE_PDF_TEXT',
+                    ocr_status: 'COMPLETED',
+                    provider_id: 'PYPDF_NATIVE',
+                    extraction_version: 1,
+                    pages_processed: 1,
+                    extracted_text: 'PSP HOLD REF DEMO-9081 EXTRACTED',
+                    confidence_score: null,
+                    confidence_calibration: 'UNAVAILABLE',
+                    data_provenance: 'DEMONSTRATION',
+                    is_demo: true,
+                    is_untrusted_text: true,
+                    officer_verified_status: 'UNVERIFIED',
+                  }
+                : {
+                    ocr_record_id: null,
+                    evidence_id: 'evd_pdf_1',
+                    grievance_id: 'CIP-DEMO-2026-0042',
+                    extraction_mode: 'NATIVE_PDF_TEXT',
+                    ocr_status: 'UNAVAILABLE',
+                    unavailable_reason: 'Not executed yet.',
+                    confidence_score: null,
+                    confidence_calibration: 'UNAVAILABLE',
+                    data_provenance: 'NONE',
+                    is_demo: true,
+                    is_untrusted_text: true,
+                    officer_verified_status: 'UNVERIFIED',
+                  },
+            ),
+          );
+        }
+        if (
+          url.endsWith(
+            '/api/v1/grievances/CIP-DEMO-2026-0042/evidence/evd_pdf_1/access-history',
+          )
+        ) {
+          return Promise.resolve(
+            json({
+              grievance_id: 'CIP-DEMO-2026-0042',
+              evidence_id: 'evd_pdf_1',
+              items: [
+                {
+                  audit_id: 'aud_1',
+                  evidence_id: 'evd_pdf_1',
+                  action: 'UPLOADED',
+                  actor_id: 'actor_fin',
+                  actor_label: 'DEV_FIN_FRAUD_OFFICER',
+                  outcome: 'SUCCESS',
+                  reason_code: 'UPLOAD_SCAN_CLEAN',
+                  occurred_at: '2026-12-05T10:00:00Z',
+                },
+              ],
+            }),
+          );
+        }
+        if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042')) {
+          return Promise.resolve(json(baseDetail));
+        }
+        return Promise.resolve(json({}));
+      }),
+    );
+
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={['/dashboard/cases/CIP-DEMO-2026-0042']}>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    // Wait for overview tab — evidence endpoint MUST stay lazy (0 calls yet).
+    expect(
+      await screen.findByText(/Complainant & Jurisdiction Information/i),
+    ).toBeInTheDocument();
+    expect(evidenceCalls).toBe(0);
+
+    // Switch to Evidence & Location tab -> fetches evidence lazily.
+    await user.click(screen.getByRole('tab', { name: /Evidence & Location/i }));
+    expect(await screen.findByText('psp_receipt.pdf')).toBeInTheDocument();
+    expect(evidenceCalls).toBeGreaterThanOrEqual(1);
+
+    // Quarantined initially -> Re-run Malware Scan button is shown and releases item cleanly.
+    await user.click(screen.getByRole('button', { name: /Re-run Malware Scan/i }));
+    expect(
+      await screen.findByRole('button', { name: /Run PDF \/ Local OCR/i }),
+    ).toBeInTheDocument();
+
+    // Run OCR -> untrusted extracted text appears cleanly.
+    await user.click(screen.getByRole('button', { name: /Run PDF \/ Local OCR/i }));
+    expect(
+      await screen.findByText(/PSP HOLD REF DEMO-9081 EXTRACTED/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Untrusted OCR Output/i)).toBeInTheDocument();
+    expect(screen.getByText(/UPLOAD_SCAN_CLEAN/i)).toBeInTheDocument();
+
+    // Sign out redirects cleanly and clears protected grievance & evidence caches.
+    await user.click(screen.getByRole('button', { name: /Sign Out/i }));
+    expect(
+      await screen.findByRole('heading', { name: /CIPHER Development Sign-In/i }),
+    ).toBeInTheDocument();
+    expect(qc.getQueryCache().findAll({ queryKey: ['grievances'] })).toHaveLength(0);
   });
 });

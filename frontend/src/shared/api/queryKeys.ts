@@ -34,4 +34,10 @@ export const cipherQueryKeys = {
     ['grievances', 'resolution-prediction', grievanceId] as const,
   grievanceLifecycle: (grievanceId: string) =>
     ['grievances', 'lifecycle', grievanceId] as const,
+  grievanceEvidence: (grievanceId: string) =>
+    ['grievances', 'evidence', grievanceId] as const,
+  evidenceOcr: (grievanceId: string, evidenceId: string) =>
+    ['grievances', 'evidence-ocr', grievanceId, evidenceId] as const,
+  evidenceAccessHistory: (grievanceId: string, evidenceId: string) =>
+    ['grievances', 'evidence-history', grievanceId, evidenceId] as const,
 };

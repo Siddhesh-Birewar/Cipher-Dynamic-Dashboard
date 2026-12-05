@@ -13,6 +13,18 @@ from app.schemas.case_intelligence import (
     PriorityOverrideRecord,
 )
 from app.schemas.config_engine import GrievanceLifecycleEventRecord
+from app.schemas.evidence import (
+    EvidenceAvailabilityStatusLiteral,
+    EvidenceMediaKindLiteral,
+    EvidenceOcrResponse,
+    EvidenceProvenanceLiteral,
+    EvidenceQuarantineStateLiteral,
+    EvidenceScanStatusLiteral,
+    EvidenceSensitivityLiteral,
+    OcrCalibrationLiteral,
+    OcrModeLiteral,
+    OcrStatusLiteral,
+)
 from app.schemas.grievance import (
     CaseTimelineEvent,
     KnownStatusLiteral,
@@ -21,6 +33,78 @@ from app.schemas.grievance import (
     SeverityLiteral,
     SlaStateLiteral,
 )
+
+
+@dataclass(slots=True)
+class StoredEvidenceRecord:
+    """Persistent evidence metadata separated from private storage paths and OCR text."""
+
+    evidence_id: str
+    grievance_id: str
+    original_display_filename: str
+    declared_mime_type: str
+    validated_mime_type: str
+    media_kind: EvidenceMediaKindLiteral
+    size_bytes: int
+    sha256_checksum: str
+    storage_provider_id: str
+    opaque_quarantine_id: str | None
+    opaque_storage_key: str | None
+    quarantine_state: EvidenceQuarantineStateLiteral
+    scan_status: EvidenceScanStatusLiteral
+    scanner_id: str | None
+    scanner_version: str | None
+    scanner_definitions_info: str | None
+    scan_detail: str | None
+    scanned_at: datetime | None
+    availability_status: EvidenceAvailabilityStatusLiteral
+    unavailable_reason: str | None
+    sensitivity_level: EvidenceSensitivityLiteral
+    is_original_citizen_media: bool
+    is_derived_artifact: bool
+    supports_inline_preview: bool
+    supports_media_streaming: bool
+    data_provenance: EvidenceProvenanceLiteral
+    is_demo: bool
+    uploaded_by_actor_id: str
+    uploaded_by_name: str
+    uploaded_at: datetime
+    retention_policy_code: str | None
+    retention_hold_until: datetime | None
+    legal_hold_active: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+@dataclass(slots=True)
+class StoredEvidenceOcrRecord:
+    """Versioned untrusted OCR output isolated from original immutable evidence bytes."""
+
+    ocr_record_id: str
+    evidence_id: str
+    grievance_id: str
+    extraction_version: int
+    is_active: bool
+    source_sha256_checksum: str
+    extraction_mode: OcrModeLiteral
+    ocr_status: OcrStatusLiteral
+    provider_id: str | None
+    provider_version: str | None
+    model_name: str | None
+    extracted_text: str | None
+    pages_processed: int | None
+    page_limit_applied: bool
+    truncated_output: bool
+    confidence_score: float | None
+    confidence_calibration: OcrCalibrationLiteral
+    is_untrusted_text: bool
+    officer_verified_status: Literal["UNVERIFIED", "OFFICER_VERIFIED"]
+    data_provenance: EvidenceProvenanceLiteral
+    is_demo: bool
+    unavailable_reason: str | None
+    failure_reason: str | None
+    processed_at: datetime | None
+    created_at: datetime
 
 
 @dataclass(slots=True)
@@ -215,6 +299,77 @@ class GrievanceRepository(Protocol):
         assessment_id: str | None = None,
     ) -> tuple[StoredGrievance, PriorityOverrideRecord]: ...
 
+    def list_evidence_attachments(self, grievance_id: str) -> list[StoredEvidenceRecord]: ...
+
+    def get_evidence_attachment(
+        self, grievance_id: str, evidence_id: str
+    ) -> StoredEvidenceRecord | None: ...
+
+    def find_active_evidence_by_sha256(
+        self, grievance_id: str, sha256_checksum: str
+    ) -> StoredEvidenceRecord | None: ...
+
+    def create_evidence_attachment(
+        self,
+        *,
+        record: StoredEvidenceRecord,
+        event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> tuple[StoredEvidenceRecord, StoredGrievance]: ...
+
+    def update_evidence_scan_state(
+        self,
+        *,
+        grievance_id: str,
+        evidence_id: str,
+        quarantine_state: EvidenceQuarantineStateLiteral,
+        scan_status: EvidenceScanStatusLiteral,
+        scanner_id: str | None,
+        scanner_version: str | None,
+        scanner_definitions_info: str | None,
+        scan_detail: str | None,
+        scanned_at: datetime | None,
+        opaque_storage_key: str | None,
+        opaque_quarantine_id: str | None,
+        availability_status: EvidenceAvailabilityStatusLiteral,
+        unavailable_reason: str | None,
+        updated_at: datetime,
+        event: CaseTimelineEvent | None,
+        audit_record: AuditEventRecord,
+    ) -> StoredEvidenceRecord: ...
+
+    def mark_evidence_storage_issue(
+        self,
+        *,
+        grievance_id: str,
+        evidence_id: str,
+        availability_status: EvidenceAvailabilityStatusLiteral,
+        unavailable_reason: str,
+        updated_at: datetime,
+        audit_record: AuditEventRecord,
+    ) -> StoredEvidenceRecord: ...
+
+    def get_active_evidence_ocr(
+        self, grievance_id: str, evidence_id: str
+    ) -> StoredEvidenceOcrRecord | None: ...
+
+    def create_evidence_ocr_version(
+        self,
+        *,
+        grievance_id: str,
+        evidence_id: str,
+        source_sha256_checksum: str,
+        ocr_output: EvidenceOcrResponse,
+        audit_record: AuditEventRecord,
+        created_at: datetime | None = None,
+    ) -> StoredEvidenceOcrRecord: ...
+
+    def list_evidence_access_history(
+        self, grievance_id: str, evidence_id: str
+    ) -> list[AuditEventRecord]: ...
+
+    def list_referenced_quarantine_ids(self) -> set[str]: ...
+
 
 def _build_seed_grievances() -> list[StoredGrievance]:
     """Deterministic fictional demo fixtures covering all frozen domains and edge cases."""
@@ -281,7 +436,7 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             citizen_contact_masked="Citizen-Demo-0042 (+91-XXXX-XX4201)",
             incident_location_label="District-01 · Sector 7 (Approximate)",
             intake_channel="Web Portal",
-            evidence_count=3,
+            evidence_count=0,
             assigned_officer_id="actor_dev_fin_fraud_officer",
             assigned_officer_name="M. Joshi",
             sla_state="AT_RISK",
@@ -350,7 +505,7 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             citizen_contact_masked="Citizen-Demo-0043 (+91-XXXX-XX4308)",
             incident_location_label="District-01 · Ward 12",
             intake_channel="Helpline 1930",
-            evidence_count=1,
+            evidence_count=0,
             assigned_officer_id=None,
             assigned_officer_name=None,
             sla_state="ON_TRACK",
@@ -401,7 +556,7 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             citizen_contact_masked="Citizen-Demo-0051 (+91-XXXX-XX5112)",
             incident_location_label="District-01 · Civic Zone",
             intake_channel="Web Portal",
-            evidence_count=2,
+            evidence_count=0,
             assigned_officer_id="actor_dev_cyber_admin",
             assigned_officer_name="R. Kulkarni",
             sla_state="ON_TRACK",
@@ -454,7 +609,7 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             citizen_contact_masked="Clinic-Admin-Demo-0060 (+91-XXXX-XX6015)",
             incident_location_label="District-01 · Central Hub",
             intake_channel="CERT Escalation",
-            evidence_count=4,
+            evidence_count=0,
             assigned_officer_id="actor_dev_cyber_admin",
             assigned_officer_name="R. Kulkarni",
             sla_state="BREACHED",
@@ -518,7 +673,7 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             citizen_contact_masked="Citizen-Demo-0065 (+91-XXXX-XX6590)",
             incident_location_label="District-01 · South Market",
             intake_channel="Web Portal",
-            evidence_count=2,
+            evidence_count=0,
             assigned_officer_id=None,
             assigned_officer_name=None,
             sla_state="AT_RISK",
@@ -568,7 +723,7 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             citizen_contact_masked="Citizen-Demo-0071 (+91-XXXX-XX7104)",
             incident_location_label="District-01 · West Extension",
             intake_channel="Web Portal",
-            evidence_count=1,
+            evidence_count=0,
             assigned_officer_id="actor_dev_cyber_admin",
             assigned_officer_name="R. Kulkarni",
             sla_state="ON_TRACK",
@@ -629,7 +784,7 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             citizen_contact_masked="Citizen-Demo-0078 (+91-XXXX-XX7811)",
             incident_location_label="District-02 · Station Road",
             intake_channel="Helpline 1930",
-            evidence_count=2,
+            evidence_count=0,
             assigned_officer_id="actor_dev_fin_fraud_officer",
             assigned_officer_name="M. Joshi",
             sla_state="ON_TRACK",
@@ -679,7 +834,7 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             citizen_contact_masked="Protected-Survivor-0084 (Masked)",
             incident_location_label="District-01 · Redacted Special Cell",
             intake_channel="Special Cell Helpline",
-            evidence_count=3,
+            evidence_count=0,
             assigned_officer_id="actor_dev_women_safety_officer",
             assigned_officer_name="S. Nair",
             sla_state="AT_RISK",
@@ -779,7 +934,7 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             citizen_contact_masked="Protected-Reporter-0099 (Masked)",
             incident_location_label="District-02 · Redacted Specialist Queue",
             intake_channel="Special Cell Intake",
-            evidence_count=2,
+            evidence_count=0,
             assigned_officer_id="actor_dev_sensitive_reviewer",
             assigned_officer_name="N. Iyer",
             sla_state="ON_TRACK",
@@ -828,7 +983,7 @@ def _build_seed_grievances() -> list[StoredGrievance]:
             citizen_contact_masked="Citizen-Demo-0110 (+91-XXXX-XX1105)",
             incident_location_label="District-01 · Transit Terminal 2",
             intake_channel="Walk-In Counter",
-            evidence_count=1,
+            evidence_count=0,
             assigned_officer_id="actor_dev_general_admin",
             assigned_officer_name="P. Gokhale",
             sla_state="ON_TRACK",
@@ -1231,6 +1386,9 @@ class InMemoryMockGrievanceRepository:
         self._ai_assessments: dict[str, list[CaseAiIntelligenceResponse]] = {}
         self._priority_assessments: dict[str, list[CasePriorityAssessmentResponse]] = {}
         self._priority_overrides: dict[str, list[PriorityOverrideRecord]] = {}
+        self._evidence_attachments: dict[str, list[StoredEvidenceRecord]] = {}
+        self._evidence_ocr_records: dict[str, list[StoredEvidenceOcrRecord]] = {}
+        self._evidence_audit_events: dict[str, list[AuditEventRecord]] = {}
 
     def list_all(self) -> list[StoredGrievance]:
         return list(self._items.values())
@@ -1633,6 +1791,184 @@ class InMemoryMockGrievanceRepository:
         _ = audit_record
         return item, override_entry
 
+    def list_evidence_attachments(self, grievance_id: str) -> list[StoredEvidenceRecord]:
+        return list(self._evidence_attachments.get(grievance_id, []))
+
+    def get_evidence_attachment(
+        self, grievance_id: str, evidence_id: str
+    ) -> StoredEvidenceRecord | None:
+        for row in self._evidence_attachments.get(grievance_id, []):
+            if row.evidence_id == evidence_id:
+                return row
+        return None
+
+    def find_active_evidence_by_sha256(
+        self, grievance_id: str, sha256_checksum: str
+    ) -> StoredEvidenceRecord | None:
+        for row in self._evidence_attachments.get(grievance_id, []):
+            if row.sha256_checksum == sha256_checksum and row.quarantine_state != "REJECTED":
+                return row
+        return None
+
+    def _reconcile_mock_evidence_count(self, grievance_id: str) -> int:
+        count = sum(
+            1
+            for row in self._evidence_attachments.get(grievance_id, [])
+            if row.quarantine_state != "REJECTED"
+        )
+        self._items[grievance_id].evidence_count = count
+        return count
+
+    def create_evidence_attachment(
+        self,
+        *,
+        record: StoredEvidenceRecord,
+        event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> tuple[StoredEvidenceRecord, StoredGrievance]:
+        item = self._items[record.grievance_id]
+        self._evidence_attachments.setdefault(record.grievance_id, []).insert(0, record)
+        self._reconcile_mock_evidence_count(record.grievance_id)
+        item.updated_at = record.updated_at
+        item.timeline.append(event)
+        self._evidence_audit_events.setdefault(record.evidence_id, []).insert(0, audit_record)
+        return record, item
+
+    def update_evidence_scan_state(
+        self,
+        *,
+        grievance_id: str,
+        evidence_id: str,
+        quarantine_state: EvidenceQuarantineStateLiteral,
+        scan_status: EvidenceScanStatusLiteral,
+        scanner_id: str | None,
+        scanner_version: str | None,
+        scanner_definitions_info: str | None,
+        scan_detail: str | None,
+        scanned_at: datetime | None,
+        opaque_storage_key: str | None,
+        opaque_quarantine_id: str | None,
+        availability_status: EvidenceAvailabilityStatusLiteral,
+        unavailable_reason: str | None,
+        updated_at: datetime,
+        event: CaseTimelineEvent | None,
+        audit_record: AuditEventRecord,
+    ) -> StoredEvidenceRecord:
+        target = self.get_evidence_attachment(grievance_id, evidence_id)
+        if target is None:
+            raise KeyError(evidence_id)
+        target.quarantine_state = quarantine_state
+        target.scan_status = scan_status
+        target.scanner_id = scanner_id
+        target.scanner_version = scanner_version
+        target.scanner_definitions_info = scanner_definitions_info
+        target.scan_detail = scan_detail
+        target.scanned_at = scanned_at
+        target.opaque_storage_key = opaque_storage_key
+        target.opaque_quarantine_id = opaque_quarantine_id
+        target.availability_status = availability_status
+        target.unavailable_reason = unavailable_reason
+        target.updated_at = updated_at
+        self._reconcile_mock_evidence_count(grievance_id)
+        if event is not None:
+            self._items[grievance_id].timeline.append(event)
+        self._evidence_audit_events.setdefault(evidence_id, []).insert(0, audit_record)
+        return target
+
+    def mark_evidence_storage_issue(
+        self,
+        *,
+        grievance_id: str,
+        evidence_id: str,
+        availability_status: EvidenceAvailabilityStatusLiteral,
+        unavailable_reason: str,
+        updated_at: datetime,
+        audit_record: AuditEventRecord,
+    ) -> StoredEvidenceRecord:
+        target = self.get_evidence_attachment(grievance_id, evidence_id)
+        if target is None:
+            raise KeyError(evidence_id)
+        target.availability_status = availability_status
+        target.unavailable_reason = unavailable_reason
+        target.updated_at = updated_at
+        self._evidence_audit_events.setdefault(evidence_id, []).insert(0, audit_record)
+        return target
+
+    def get_active_evidence_ocr(
+        self, grievance_id: str, evidence_id: str
+    ) -> StoredEvidenceOcrRecord | None:
+        for row in self._evidence_ocr_records.get(evidence_id, []):
+            if row.grievance_id == grievance_id and row.is_active:
+                return row
+        return None
+
+    def create_evidence_ocr_version(
+        self,
+        *,
+        grievance_id: str,
+        evidence_id: str,
+        source_sha256_checksum: str,
+        ocr_output: EvidenceOcrResponse,
+        audit_record: AuditEventRecord,
+        created_at: datetime | None = None,
+    ) -> StoredEvidenceOcrRecord:
+        target = self.get_evidence_attachment(grievance_id, evidence_id)
+        if target is None:
+            raise KeyError(evidence_id)
+        existing = self._evidence_ocr_records.setdefault(evidence_id, [])
+        for row in existing:
+            row.is_active = False
+        next_ver = (max((r.extraction_version for r in existing), default=0)) + 1
+        ts = created_at or datetime.now(UTC)
+        rec = StoredEvidenceOcrRecord(
+            ocr_record_id=build_evidence_ocr_id(),
+            evidence_id=evidence_id,
+            grievance_id=grievance_id,
+            extraction_version=next_ver,
+            is_active=True,
+            source_sha256_checksum=source_sha256_checksum,
+            extraction_mode=ocr_output.extraction_mode,
+            ocr_status=ocr_output.ocr_status,
+            provider_id=ocr_output.provider_id,
+            provider_version=ocr_output.provider_version,
+            model_name=ocr_output.model_name,
+            extracted_text=ocr_output.extracted_text,
+            pages_processed=ocr_output.pages_processed,
+            page_limit_applied=ocr_output.page_limit_applied,
+            truncated_output=ocr_output.truncated_output,
+            confidence_score=ocr_output.confidence_score,
+            confidence_calibration=ocr_output.confidence_calibration,
+            is_untrusted_text=True,
+            officer_verified_status="UNVERIFIED",
+            data_provenance=ocr_output.data_provenance,
+            is_demo=ocr_output.is_demo,
+            unavailable_reason=ocr_output.unavailable_reason,
+            failure_reason=ocr_output.failure_reason,
+            processed_at=ocr_output.processed_at,
+            created_at=ts,
+        )
+        existing.append(rec)
+        self._evidence_audit_events.setdefault(evidence_id, []).insert(0, audit_record)
+        return rec
+
+    def list_evidence_access_history(
+        self, grievance_id: str, evidence_id: str
+    ) -> list[AuditEventRecord]:
+        target = f"grievance:{grievance_id}:evidence:{evidence_id}"
+        return [
+            evt
+            for evt in self._evidence_audit_events.get(evidence_id, [])
+            if evt.target_resource == target
+        ]
+
+    def list_referenced_quarantine_ids(self) -> set[str]:
+        return {
+            row.opaque_quarantine_id
+            for rows in self._evidence_attachments.values()
+            for row in rows
+            if row.opaque_quarantine_id and row.quarantine_state == "QUARANTINED"
+        }
+
 
 def build_timeline_event_id() -> str:
     return f"evt_{uuid.uuid4().hex[:14]}"
@@ -1656,3 +1992,11 @@ def build_priority_assessment_id() -> str:
 
 def build_priority_override_id() -> str:
     return f"pri_ovr_{uuid.uuid4().hex[:14]}"
+
+
+def build_evidence_id() -> str:
+    return f"evd_{uuid.uuid4().hex[:14]}"
+
+
+def build_evidence_ocr_id() -> str:
+    return f"ocr_{uuid.uuid4().hex[:14]}"
