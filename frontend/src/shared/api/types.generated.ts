@@ -346,6 +346,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/location': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve privacy-aware incident location, nearby cases, and recurrence analysis */
+    get: operations['get_grievance_location_api_v1_grievances__grievance_id__location_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Authorized officer update of verified incident location and coordinates */
+    patch: operations['update_grievance_location_api_v1_grievances__grievance_id__location_patch'];
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/location/recurrence-review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm or dismiss an observed recurring-location pattern with human review */
+    post: operations['review_grievance_location_recurrence_api_v1_grievances__grievance_id__location_recurrence_review_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/priority': {
     parameters: {
       query?: never;
@@ -1052,6 +1087,161 @@ export interface components {
       voice_transcript_language?: string | null;
       /** Voice Transcript Text */
       voice_transcript_text?: string | null;
+    };
+    /**
+     * CaseLocationIntelligenceResponse
+     * @description Complete B04 M08 privacy-aware location intelligence projection.
+     */
+    CaseLocationIntelligenceResponse: {
+      /**
+       * Availability Status
+       * @enum {string}
+       */
+      availability_status: 'AVAILABLE' | 'UNAVAILABLE' | 'REDACTED' | 'PROVIDER_ERROR';
+      /**
+       * Can Current User Edit Location
+       * @default false
+       */
+      can_current_user_edit_location: boolean;
+      /**
+       * Can Current User Review Recurrence
+       * @default false
+       */
+      can_current_user_review_recurrence: boolean;
+      coordinates: components['schemas']['IncidentCoordinateInfoModel'];
+      /**
+       * Data Provenance
+       * @enum {string}
+       */
+      data_provenance: 'NONE' | 'DEMONSTRATION' | 'SYNTHETIC' | 'VERIFIED_REAL';
+      /**
+       * External Geocoding Enabled
+       * @default false
+       */
+      external_geocoding_enabled: boolean;
+      /**
+       * External Map Tiles Enabled
+       * @default false
+       */
+      external_map_tiles_enabled: boolean;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Is Demo */
+      is_demo: boolean;
+      location_summary: components['schemas']['IncidentLocationSummaryModel'];
+      nearby_incidents: components['schemas']['NearbyIncidentsSummaryModel'];
+      /** Record Version */
+      record_version: number;
+      /** Recorded At */
+      recorded_at?: string | null;
+      recurrence: components['schemas']['LocationRecurrenceAssessmentModel'];
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      /** Updated At */
+      updated_at?: string | null;
+    };
+    /**
+     * CaseLocationUpdateRequest
+     * @description Authorized officer update for verified incident location or coordinates.
+     */
+    CaseLocationUpdateRequest: {
+      /** Accuracy Radius Meters */
+      accuracy_radius_meters?: number | null;
+      /** City Or Tehsil */
+      city_or_tehsil?: string | null;
+      /** Complainant Location Note */
+      complainant_location_note?: string | null;
+      /**
+       * Coordinate Precision
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      coordinate_precision:
+        | 'EXACT_POINT'
+        | 'APPROXIMATE_LOCALITY'
+        | 'COARSE_GRID'
+        | 'JURISDICTION_CENTROID'
+        | 'UNAVAILABLE';
+      /**
+       * Coordinate Source
+       * @default NONE
+       * @enum {string}
+       */
+      coordinate_source:
+        | 'CITIZEN_REPORTED'
+        | 'INTAKE_PARSED'
+        | 'GEOCODER_VERIFIED'
+        | 'OFFICER_VERIFIED'
+        | 'NONE';
+      /** Cross Jurisdiction Note */
+      cross_jurisdiction_note?: string | null;
+      /** Expected Version */
+      expected_version: number;
+      /** Incident Occurred At */
+      incident_occurred_at?: string | null;
+      /**
+       * Is Online Only
+       * @default false
+       */
+      is_online_only: boolean;
+      /** Is Same As Incident Location */
+      is_same_as_incident_location?: boolean | null;
+      /** Jurisdiction Id */
+      jurisdiction_id?: string | null;
+      /** Jurisdiction Label */
+      jurisdiction_label?: string | null;
+      /**
+       * Jurisdiction Resolution Status
+       * @default MATCHED
+       * @enum {string}
+       */
+      jurisdiction_resolution_status:
+        'MATCHED' | 'AMBIGUOUS' | 'CROSS_JURISDICTION' | 'UNRESOLVED';
+      /** Latitude */
+      latitude?: number | null;
+      /** Locality Or Ward */
+      locality_or_ward?: string | null;
+      /**
+       * Location Source
+       * @default OFFICER_VERIFIED
+       * @enum {string}
+       */
+      location_source:
+        | 'CITIZEN_REPORTED'
+        | 'INTAKE_PARSED'
+        | 'GEOCODER_VERIFIED'
+        | 'OFFICER_VERIFIED'
+        | 'NONE';
+      /** Longitude */
+      longitude?: number | null;
+      /** Postal Code */
+      postal_code?: string | null;
+      /** Precise Location Label */
+      precise_location_label?: string | null;
+      /** Reason */
+      reason: string;
+      /** Reported Location Label */
+      reported_location_label: string;
+      /** Station Or Unit Name */
+      station_or_unit_name?: string | null;
+      /**
+       * Verification Status
+       * @default UNVERIFIED
+       * @enum {string}
+       */
+      verification_status:
+        'UNVERIFIED' | 'GEOCODER_SUGGESTED' | 'OFFICER_VERIFIED' | 'DISPUTED';
+    };
+    /**
+     * CaseLocationUpdateResponse
+     * @description Response wrapper after authorized location update with timeline & audit trace.
+     */
+    CaseLocationUpdateResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      location: components['schemas']['CaseLocationIntelligenceResponse'];
+      /** Timeline Event Id */
+      timeline_event_id: string;
     };
     /**
      * CasePriorityAssessmentResponse
@@ -2091,6 +2281,125 @@ export interface components {
       values: (string | number | boolean)[];
     };
     /**
+     * IncidentCoordinateInfoModel
+     * @description Validated WGS84 coordinates, uncertainty radius, and redaction posture.
+     */
+    IncidentCoordinateInfoModel: {
+      /** Accuracy Radius Meters */
+      accuracy_radius_meters?: number | null;
+      /**
+       * Coordinate Source
+       * @enum {string}
+       */
+      coordinate_source:
+        | 'CITIZEN_REPORTED'
+        | 'INTAKE_PARSED'
+        | 'GEOCODER_VERIFIED'
+        | 'OFFICER_VERIFIED'
+        | 'NONE';
+      /**
+       * Coordinates Visibility
+       * @enum {string}
+       */
+      coordinates_visibility: 'VISIBLE' | 'COARSE_ONLY' | 'REDACTED' | 'UNAVAILABLE';
+      /** Latitude */
+      latitude?: number | null;
+      /** Longitude */
+      longitude?: number | null;
+      /**
+       * Map Eligible
+       * @default false
+       */
+      map_eligible: boolean;
+      /**
+       * Precision
+       * @enum {string}
+       */
+      precision:
+        | 'EXACT_POINT'
+        | 'APPROXIMATE_LOCALITY'
+        | 'COARSE_GRID'
+        | 'JURISDICTION_CENTROID'
+        | 'UNAVAILABLE';
+      /** Srid */
+      srid?: number | null;
+      /**
+       * Verification Status
+       * @enum {string}
+       */
+      verification_status:
+        'UNVERIFIED' | 'GEOCODER_SUGGESTED' | 'OFFICER_VERIFIED' | 'DISPUTED';
+    };
+    /**
+     * IncidentLocationSummaryModel
+     * @description Reported and jurisdiction-resolved incident location separated from complainant info.
+     */
+    IncidentLocationSummaryModel: {
+      /** City Or Tehsil */
+      city_or_tehsil?: string | null;
+      /** Complainant Location Note */
+      complainant_location_note?: string | null;
+      /** Cross Jurisdiction Note */
+      cross_jurisdiction_note?: string | null;
+      /** Incident Occurred At */
+      incident_occurred_at?: string | null;
+      /**
+       * Is Online Only
+       * @default false
+       */
+      is_online_only: boolean;
+      /** Is Same As Incident Location */
+      is_same_as_incident_location?: boolean | null;
+      /** Jurisdiction Id */
+      jurisdiction_id: string;
+      /** Jurisdiction Label */
+      jurisdiction_label: string;
+      /**
+       * Jurisdiction Resolution Status
+       * @enum {string}
+       */
+      jurisdiction_resolution_status:
+        'MATCHED' | 'AMBIGUOUS' | 'CROSS_JURISDICTION' | 'UNRESOLVED';
+      /** Jurisdiction Type */
+      jurisdiction_type?: string | null;
+      /** Locality Or Ward */
+      locality_or_ward?: string | null;
+      /**
+       * Location Source
+       * @enum {string}
+       */
+      location_source:
+        | 'CITIZEN_REPORTED'
+        | 'INTAKE_PARSED'
+        | 'GEOCODER_VERIFIED'
+        | 'OFFICER_VERIFIED'
+        | 'NONE';
+      /**
+       * Location Visibility
+       * @enum {string}
+       */
+      location_visibility: 'VISIBLE' | 'COARSE_ONLY' | 'REDACTED' | 'UNAVAILABLE';
+      /** Postal Code */
+      postal_code?: string | null;
+      /** Precise Location Label */
+      precise_location_label?: string | null;
+      /**
+       * Registered At
+       * Format: date-time
+       */
+      registered_at: string;
+      /** Reported Location Label */
+      reported_location_label: string;
+      /** Station Or Unit Name */
+      station_or_unit_name?: string | null;
+      /**
+       * Verification Status
+       * @enum {string}
+       */
+      verification_status:
+        'UNVERIFIED' | 'GEOCODER_SUGGESTED' | 'OFFICER_VERIFIED' | 'DISPUTED';
+    };
+    /**
      * IntakeFieldVisibility
      * @description Per-field server-side projection policy evaluated for the active caller.
      */
@@ -2151,6 +2460,175 @@ export interface components {
       timestamp: string;
     };
     /**
+     * LocationRecurrenceAssessmentModel
+     * @description Deterministic descriptive recurrence pattern analysis requiring human review.
+     */
+    LocationRecurrenceAssessmentModel: {
+      /** Assessment Fingerprint */
+      assessment_fingerprint: string;
+      /** Assessment Id */
+      assessment_id: string;
+      /** Category Filter */
+      category_filter?: string | null;
+      /** Dominant Category Label */
+      dominant_category_label?: string | null;
+      latest_review?: components['schemas']['LocationRecurrenceReviewRecordModel'] | null;
+      /** Limitations */
+      limitations?: string[];
+      /** Matched Incident Count */
+      matched_incident_count?: number | null;
+      /** Min Required Count */
+      min_required_count: number;
+      /**
+       * Never Auto Escalates
+       * @default true
+       * @constant
+       */
+      never_auto_escalates: true;
+      /**
+       * Officer Review Status
+       * @default NOT_REVIEWED
+       * @enum {string}
+       */
+      officer_review_status:
+        'NOT_REVIEWED' | 'CONFIRMED_HOTSPOT' | 'DISMISSED_COINCIDENCE';
+      /** Pattern Label */
+      pattern_label?: string | null;
+      /** Policy Basis Note */
+      policy_basis_note: string;
+      /** Radius Meters */
+      radius_meters: number;
+      /** Recurrence Basis */
+      recurrence_basis?: string | null;
+      /**
+       * Requires Human Confirmation
+       * @default true
+       * @constant
+       */
+      requires_human_confirmation: true;
+      /** Stale Reason */
+      stale_reason?: string | null;
+      /**
+       * Stale Review
+       * @default false
+       */
+      stale_review: boolean;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | 'NONE_DETECTED'
+        | 'RECURRENT_LOCATION_PATTERN'
+        | 'CONFIRMED_HOTSPOT'
+        | 'INSUFFICIENT_DATA'
+        | 'UNAVAILABLE';
+      /**
+       * Time Basis
+       * @enum {string}
+       */
+      time_basis: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+      /** Time Window Days */
+      time_window_days: number;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      /**
+       * Uncertain Matches Included
+       * @default 0
+       */
+      uncertain_matches_included: number;
+    };
+    /**
+     * LocationRecurrenceReviewRecordModel
+     * @description Recorded officer confirmation/dismissal anchored to an exact assessment fingerprint.
+     */
+    LocationRecurrenceReviewRecordModel: {
+      /** Actor Id */
+      actor_id: string;
+      /** Actor Name */
+      actor_name: string;
+      /** Actor Role */
+      actor_role: string;
+      /** Assessment Fingerprint */
+      assessment_fingerprint: string;
+      /** Assessment Id */
+      assessment_id: string;
+      /** Category Filter */
+      category_filter?: string | null;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'CONFIRMED_HOTSPOT' | 'DISMISSED_COINCIDENCE';
+      /** Grievance Id */
+      grievance_id: string;
+      /** Matched Incident Count */
+      matched_incident_count: number;
+      /** Radius Meters */
+      radius_meters: number;
+      /** Reason */
+      reason: string;
+      /** Review Id */
+      review_id: string;
+      /**
+       * Reviewed At
+       * Format: date-time
+       */
+      reviewed_at: string;
+      /** Source Location Version */
+      source_location_version: number;
+      /**
+       * Time Basis
+       * @enum {string}
+       */
+      time_basis: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+      /** Time Window Days */
+      time_window_days: number;
+    };
+    /**
+     * LocationRecurrenceReviewRequest
+     * @description Explicit officer confirmation or dismissal linked to an exact assessment version.
+     */
+    LocationRecurrenceReviewRequest: {
+      /** Assessment Fingerprint */
+      assessment_fingerprint: string;
+      /** Assessment Id */
+      assessment_id: string;
+      /** Category Filter */
+      category_filter?: string | null;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'CONFIRMED_HOTSPOT' | 'DISMISSED_COINCIDENCE';
+      /** Radius Meters */
+      radius_meters: number;
+      /** Reason */
+      reason: string;
+      /** Source Location Version */
+      source_location_version: number;
+      /**
+       * Time Basis
+       * @default INCIDENT_OCCURRED_AT
+       * @enum {string}
+       */
+      time_basis: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+      /** Time Window Days */
+      time_window_days: number;
+    };
+    /**
+     * LocationRecurrenceReviewResponse
+     * @description Response after recording an officer recurrence review.
+     */
+    LocationRecurrenceReviewResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      location: components['schemas']['CaseLocationIntelligenceResponse'];
+      review: components['schemas']['LocationRecurrenceReviewRecordModel'];
+      /** Timeline Event Id */
+      timeline_event_id: string;
+    };
+    /**
      * LoginRequest
      * @description Explicit development persona sign-in payload (zero client-supplied roles).
      */
@@ -2188,6 +2666,101 @@ export interface components {
       missing_item: string;
       /** Policy Basis */
       policy_basis?: string | null;
+    };
+    /**
+     * NearbyIncidentItemModel
+     * @description Authorized nearby accessible grievance summary without restricted leakage.
+     */
+    NearbyIncidentItemModel: {
+      /**
+       * Can Open Detail
+       * @default true
+       */
+      can_open_detail: boolean;
+      /** Case Reference */
+      case_reference: string;
+      /** Category Id */
+      category_id: string;
+      /** Category Label */
+      category_label: string;
+      /** Coarse Location Label */
+      coarse_location_label: string;
+      /**
+       * Coordinate Precision
+       * @enum {string}
+       */
+      coordinate_precision:
+        | 'EXACT_POINT'
+        | 'APPROXIMATE_LOCALITY'
+        | 'COARSE_GRID'
+        | 'JURISDICTION_CENTROID'
+        | 'UNAVAILABLE';
+      /** Distance Meters */
+      distance_meters: number;
+      /** Domain Label */
+      domain_label: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Incident Occurred At */
+      incident_occurred_at?: string | null;
+      /**
+       * Is Uncertain Distance Match
+       * @default false
+       */
+      is_uncertain_distance_match: boolean;
+      /** Latitude */
+      latitude?: number | null;
+      /** Longitude */
+      longitude?: number | null;
+      /**
+       * Match Basis
+       * @enum {string}
+       */
+      match_basis: 'SPATIAL_RADIUS' | 'SPATIAL_AND_CATEGORY';
+      /** Priority */
+      priority: string;
+      /**
+       * Registered At
+       * Format: date-time
+       */
+      registered_at: string;
+      /** Status */
+      status: string;
+      /** Uncertainty Note */
+      uncertainty_note?: string | null;
+    };
+    /**
+     * NearbyIncidentsSummaryModel
+     * @description Authorized spatial neighborhood query output (zero hidden restricted counts).
+     */
+    NearbyIncidentsSummaryModel: {
+      /**
+       * Access Status
+       * @enum {string}
+       */
+      access_status:
+        'AUTHORIZED' | 'UNAUTHORIZED' | 'RESTRICTED_REDACTION' | 'UNAVAILABLE';
+      /** Category Filter */
+      category_filter?: string | null;
+      /**
+       * Excluded Missing Timestamp Count
+       * @default 0
+       */
+      excluded_missing_timestamp_count: number;
+      /** Items */
+      items?: components['schemas']['NearbyIncidentItemModel'][];
+      /** Search Radius Meters */
+      search_radius_meters?: number | null;
+      /**
+       * Time Basis
+       * @default INCIDENT_OCCURRED_AT
+       * @enum {string}
+       */
+      time_basis: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+      /** Time Window Days */
+      time_window_days?: number | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
     };
     /** NeqCondition */
     NeqCondition: {
@@ -2322,10 +2895,20 @@ export interface components {
     PermissionSummary: {
       /** Can Assign Cases */
       can_assign_cases: boolean;
+      /**
+       * Can Edit Location
+       * @default false
+       */
+      can_edit_location: boolean;
       /** Can Escalate Cases */
       can_escalate_cases: boolean;
       /** Can Export Masked */
       can_export_masked: boolean;
+      /**
+       * Can Review Location Recurrence
+       * @default false
+       */
+      can_review_location_recurrence: boolean;
       /** Can Update Status */
       can_update_status: boolean;
       /** Can View Cases */
@@ -3505,6 +4088,139 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['GrievanceLifecycleResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_location_api_v1_grievances__grievance_id__location_get: {
+    parameters: {
+      query?: {
+        radius_meters?: number | null;
+        time_window_days?: number | null;
+        time_basis?: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+        category_filter?: string | null;
+      };
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseLocationIntelligenceResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  update_grievance_location_api_v1_grievances__grievance_id__location_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CaseLocationUpdateRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseLocationUpdateResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  review_grievance_location_recurrence_api_v1_grievances__grievance_id__location_recurrence_review_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LocationRecurrenceReviewRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LocationRecurrenceReviewResponse'];
         };
       };
       /** @description Validation Error */

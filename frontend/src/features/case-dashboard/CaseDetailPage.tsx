@@ -12,13 +12,16 @@ import {
   fetchGrievanceDetail,
   fetchGrievanceEvidence,
   fetchGrievanceIntake,
+  fetchGrievanceLocation,
   fetchGrievancePriorityAssessment,
   fetchResolutionPrediction,
   overrideGrievancePriority,
   rescanGrievanceEvidence,
+  reviewLocationRecurrence,
   runEvidenceOcr,
   submitOfficerAiReview,
   updateGrievanceDynamicFields,
+  updateGrievanceLocation,
   updateGrievanceStatus,
   uploadGrievanceEvidence,
   type KnownGrievanceStatusApi,
@@ -43,6 +46,11 @@ import type {
   EvidenceAccessEventItem,
   UploadProgressState,
 } from './components/evidenceContracts';
+import type {
+  CaseLocationUpdatePayload,
+  LocationIntelligenceFilterState,
+  LocationRecurrenceReviewPayload,
+} from './components/locationContracts';
 
 function extractBackToQueueTarget(state: unknown): string {
   if (typeof state === 'object' && state !== null && 'returnTo' in state) {
@@ -121,6 +129,74 @@ export function CaseDetailPage() {
   });
 
   const evidenceScopeKey = `${grievanceId}:${user?.actor_id ?? 'anon'}`;
+
+  const [locationFiltersState, setLocationFiltersState] = useState<{
+    scope: string;
+    filters: LocationIntelligenceFilterState;
+  }>({
+    scope: evidenceScopeKey,
+    filters: {
+      radius_meters: 5000,
+      time_window_days: 30,
+      time_basis: 'INCIDENT_OCCURRED_AT',
+      category_filter: null,
+    },
+  });
+  const locationFilters: LocationIntelligenceFilterState =
+    locationFiltersState.scope === evidenceScopeKey
+      ? locationFiltersState.filters
+      : {
+          radius_meters: 5000,
+          time_window_days: 30,
+          time_basis: 'INCIDENT_OCCURRED_AT',
+          category_filter: null,
+        };
+
+  function setLocationFilters(next: LocationIntelligenceFilterState) {
+    setLocationFiltersState({ scope: evidenceScopeKey, filters: next });
+  }
+
+  const locationQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceLocation(grievanceId, locationFilters),
+    queryFn: ({ signal }) => fetchGrievanceLocation(grievanceId, locationFilters, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'evidence',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const [locationUpdateFeedbackState, setLocationUpdateFeedbackState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+  const [locationUpdateErrorState, setLocationUpdateErrorState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+  const [locationReviewFeedbackState, setLocationReviewFeedbackState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+  const [locationReviewErrorState, setLocationReviewErrorState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+
+  const locationUpdateFeedback =
+    locationUpdateFeedbackState.scope === evidenceScopeKey
+      ? locationUpdateFeedbackState.value
+      : null;
+  const locationUpdateError =
+    locationUpdateErrorState.scope === evidenceScopeKey
+      ? locationUpdateErrorState.value
+      : null;
+  const locationRecurrenceFeedback =
+    locationReviewFeedbackState.scope === evidenceScopeKey
+      ? locationReviewFeedbackState.value
+      : null;
+  const locationRecurrenceError =
+    locationReviewErrorState.scope === evidenceScopeKey
+      ? locationReviewErrorState.value
+      : null;
   const [selectedEvidenceState, setSelectedEvidenceState] = useState<{
     scope: string;
     id: string | null;
@@ -236,7 +312,8 @@ export function CaseDetailPage() {
       intakeQuery.error ??
       aiIntelligenceQuery.error ??
       priorityAssessmentQuery.error ??
-      evidenceQuery.error;
+      evidenceQuery.error ??
+      locationQuery.error;
     if (err instanceof ApiClientError && err.status === 401) {
       void refreshSession();
     }
@@ -246,6 +323,7 @@ export function CaseDetailPage() {
     detailQuery.error,
     evidenceQuery.error,
     intakeQuery.error,
+    locationQuery.error,
     priorityAssessmentQuery.error,
     refreshSession,
   ]);
@@ -560,6 +638,80 @@ export function CaseDetailPage() {
     },
   });
 
+  const locationUpdateMutation = useMutation({
+    mutationFn: (payload: CaseLocationUpdatePayload) =>
+      updateGrievanceLocation(grievanceId, payload),
+    onSuccess: (response) => {
+      setLocationUpdateErrorState({ scope: evidenceScopeKey, value: null });
+      setLocationUpdateFeedbackState({
+        scope: evidenceScopeKey,
+        value: `Incident location updated to v${String(response.location.record_version)} (Audit ${response.audit_event_id}).`,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceLocationRoot(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceLists,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
+      });
+    },
+    onError: (err) => {
+      setLocationUpdateFeedbackState({ scope: evidenceScopeKey, value: null });
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setLocationUpdateErrorState({ scope: evidenceScopeKey, value: err.message });
+      } else {
+        setLocationUpdateErrorState({
+          scope: evidenceScopeKey,
+          value: 'Unable to update incident location.',
+        });
+      }
+    },
+  });
+
+  const locationReviewMutation = useMutation({
+    mutationFn: (payload: LocationRecurrenceReviewPayload) =>
+      reviewLocationRecurrence(grievanceId, payload),
+    onSuccess: (response) => {
+      setLocationReviewErrorState({ scope: evidenceScopeKey, value: null });
+      setLocationReviewFeedbackState({
+        scope: evidenceScopeKey,
+        value: `Recurrence review recorded: ${response.review.decision} (Audit ${response.audit_event_id}).`,
+      });
+      queryClient.setQueryData(
+        cipherQueryKeys.grievanceLocation(grievanceId, locationFilters),
+        response.location,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceLocationRoot(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
+      });
+    },
+    onError: (err) => {
+      setLocationReviewFeedbackState({ scope: evidenceScopeKey, value: null });
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setLocationReviewErrorState({ scope: evidenceScopeKey, value: err.message });
+      } else {
+        setLocationReviewErrorState({
+          scope: evidenceScopeKey,
+          value: 'Unable to record recurrence review.',
+        });
+      }
+    },
+  });
+
   if (detailQuery.isPending) {
     return (
       <PageContainer>
@@ -711,6 +863,13 @@ export function CaseDetailPage() {
         ? 'Unable to retrieve case evidence vault inventory.'
         : null;
 
+  const locationErrorMessage =
+    locationQuery.error instanceof ApiClientError
+      ? locationQuery.error.message
+      : locationQuery.isError
+        ? 'Unable to retrieve location intelligence record.'
+        : null;
+
   const evidenceOcrById: Record<string, unknown> =
     effectiveSelectedEvidenceId && evidenceOcrQuery.data
       ? { [effectiveSelectedEvidenceId]: evidenceOcrQuery.data }
@@ -795,6 +954,28 @@ export function CaseDetailPage() {
         isRunningEvidenceOcr={evidenceOcrMutation.isPending}
         evidenceActionFeedback={evidenceActionFeedback}
         evidenceActionError={evidenceActionError}
+        locationIntelligence={locationQuery.data ?? null}
+        locationLoading={locationQuery.isPending}
+        locationErrorMessage={locationErrorMessage}
+        locationFilters={locationFilters}
+        onChangeLocationFilters={(nextFilters) => {
+          setLocationFilters(nextFilters);
+        }}
+        onRetryLocation={() => {
+          void locationQuery.refetch();
+        }}
+        onReviewLocationRecurrence={(reviewPayload) => {
+          locationReviewMutation.mutate(reviewPayload);
+        }}
+        isReviewingLocationRecurrence={locationReviewMutation.isPending}
+        locationRecurrenceFeedback={locationRecurrenceFeedback}
+        locationRecurrenceError={locationRecurrenceError}
+        onUpdateLocation={(locPayload) => {
+          locationUpdateMutation.mutate(locPayload);
+        }}
+        isUpdatingLocation={locationUpdateMutation.isPending}
+        locationUpdateFeedback={locationUpdateFeedback}
+        locationUpdateError={locationUpdateError}
         definition={resolvedDefinition}
         definitionLoading={definitionQuery.isPending}
         definitionErrorMessage={definitionErrorMessage}

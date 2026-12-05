@@ -1445,6 +1445,411 @@
         "title": "CaseIntakeResponse",
         "type": "object"
       },
+      "CaseLocationIntelligenceResponse": {
+        "additionalProperties": false,
+        "description": "Complete B04 M08 privacy-aware location intelligence projection.",
+        "properties": {
+          "availability_status": {
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "REDACTED",
+              "PROVIDER_ERROR"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "can_current_user_edit_location": {
+            "default": false,
+            "title": "Can Current User Edit Location",
+            "type": "boolean"
+          },
+          "can_current_user_review_recurrence": {
+            "default": false,
+            "title": "Can Current User Review Recurrence",
+            "type": "boolean"
+          },
+          "coordinates": {
+            "$ref": "#/components/schemas/IncidentCoordinateInfoModel"
+          },
+          "data_provenance": {
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "external_geocoding_enabled": {
+            "default": false,
+            "title": "External Geocoding Enabled",
+            "type": "boolean"
+          },
+          "external_map_tiles_enabled": {
+            "default": false,
+            "title": "External Map Tiles Enabled",
+            "type": "boolean"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "location_summary": {
+            "$ref": "#/components/schemas/IncidentLocationSummaryModel"
+          },
+          "nearby_incidents": {
+            "$ref": "#/components/schemas/NearbyIncidentsSummaryModel"
+          },
+          "record_version": {
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "recorded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded At"
+          },
+          "recurrence": {
+            "$ref": "#/components/schemas/LocationRecurrenceAssessmentModel"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "availability_status",
+          "data_provenance",
+          "is_demo",
+          "record_version",
+          "location_summary",
+          "coordinates",
+          "nearby_incidents",
+          "recurrence"
+        ],
+        "title": "CaseLocationIntelligenceResponse",
+        "type": "object"
+      },
+      "CaseLocationUpdateRequest": {
+        "additionalProperties": false,
+        "description": "Authorized officer update for verified incident location or coordinates.",
+        "properties": {
+          "accuracy_radius_meters": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy Radius Meters"
+          },
+          "city_or_tehsil": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Or Tehsil"
+          },
+          "complainant_location_note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complainant Location Note"
+          },
+          "coordinate_precision": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "EXACT_POINT",
+              "APPROXIMATE_LOCALITY",
+              "COARSE_GRID",
+              "JURISDICTION_CENTROID",
+              "UNAVAILABLE"
+            ],
+            "title": "Coordinate Precision",
+            "type": "string"
+          },
+          "coordinate_source": {
+            "default": "NONE",
+            "enum": [
+              "CITIZEN_REPORTED",
+              "INTAKE_PARSED",
+              "GEOCODER_VERIFIED",
+              "OFFICER_VERIFIED",
+              "NONE"
+            ],
+            "title": "Coordinate Source",
+            "type": "string"
+          },
+          "cross_jurisdiction_note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cross Jurisdiction Note"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "incident_occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Occurred At"
+          },
+          "is_online_only": {
+            "default": false,
+            "title": "Is Online Only",
+            "type": "boolean"
+          },
+          "is_same_as_incident_location": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Same As Incident Location"
+          },
+          "jurisdiction_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Id"
+          },
+          "jurisdiction_label": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Label"
+          },
+          "jurisdiction_resolution_status": {
+            "default": "MATCHED",
+            "enum": [
+              "MATCHED",
+              "AMBIGUOUS",
+              "CROSS_JURISDICTION",
+              "UNRESOLVED"
+            ],
+            "title": "Jurisdiction Resolution Status",
+            "type": "string"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "locality_or_ward": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Or Ward"
+          },
+          "location_source": {
+            "default": "OFFICER_VERIFIED",
+            "enum": [
+              "CITIZEN_REPORTED",
+              "INTAKE_PARSED",
+              "GEOCODER_VERIFIED",
+              "OFFICER_VERIFIED",
+              "NONE"
+            ],
+            "title": "Location Source",
+            "type": "string"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "postal_code": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Code"
+          },
+          "precise_location_label": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precise Location Label"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "reported_location_label": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Reported Location Label",
+            "type": "string"
+          },
+          "station_or_unit_name": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Or Unit Name"
+          },
+          "verification_status": {
+            "default": "UNVERIFIED",
+            "enum": [
+              "UNVERIFIED",
+              "GEOCODER_SUGGESTED",
+              "OFFICER_VERIFIED",
+              "DISPUTED"
+            ],
+            "title": "Verification Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reported_location_label",
+          "reason",
+          "expected_version"
+        ],
+        "title": "CaseLocationUpdateRequest",
+        "type": "object"
+      },
+      "CaseLocationUpdateResponse": {
+        "additionalProperties": false,
+        "description": "Response wrapper after authorized location update with timeline & audit trace.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/CaseLocationIntelligenceResponse"
+          },
+          "timeline_event_id": {
+            "title": "Timeline Event Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location",
+          "audit_event_id",
+          "timeline_event_id"
+        ],
+        "title": "CaseLocationUpdateResponse",
+        "type": "object"
+      },
       "CasePriorityAssessmentResponse": {
         "additionalProperties": false,
         "description": "Priority & severity assessment keeping operational state separate from advisory.",
@@ -3844,6 +4249,308 @@
         "title": "InCondition",
         "type": "object"
       },
+      "IncidentCoordinateInfoModel": {
+        "additionalProperties": false,
+        "description": "Validated WGS84 coordinates, uncertainty radius, and redaction posture.",
+        "properties": {
+          "accuracy_radius_meters": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy Radius Meters"
+          },
+          "coordinate_source": {
+            "enum": [
+              "CITIZEN_REPORTED",
+              "INTAKE_PARSED",
+              "GEOCODER_VERIFIED",
+              "OFFICER_VERIFIED",
+              "NONE"
+            ],
+            "title": "Coordinate Source",
+            "type": "string"
+          },
+          "coordinates_visibility": {
+            "enum": [
+              "VISIBLE",
+              "COARSE_ONLY",
+              "REDACTED",
+              "UNAVAILABLE"
+            ],
+            "title": "Coordinates Visibility",
+            "type": "string"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "map_eligible": {
+            "default": false,
+            "title": "Map Eligible",
+            "type": "boolean"
+          },
+          "precision": {
+            "enum": [
+              "EXACT_POINT",
+              "APPROXIMATE_LOCALITY",
+              "COARSE_GRID",
+              "JURISDICTION_CENTROID",
+              "UNAVAILABLE"
+            ],
+            "title": "Precision",
+            "type": "string"
+          },
+          "srid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Srid"
+          },
+          "verification_status": {
+            "enum": [
+              "UNVERIFIED",
+              "GEOCODER_SUGGESTED",
+              "OFFICER_VERIFIED",
+              "DISPUTED"
+            ],
+            "title": "Verification Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "precision",
+          "coordinates_visibility",
+          "coordinate_source",
+          "verification_status"
+        ],
+        "title": "IncidentCoordinateInfoModel",
+        "type": "object"
+      },
+      "IncidentLocationSummaryModel": {
+        "additionalProperties": false,
+        "description": "Reported and jurisdiction-resolved incident location separated from complainant info.",
+        "properties": {
+          "city_or_tehsil": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Or Tehsil"
+          },
+          "complainant_location_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complainant Location Note"
+          },
+          "cross_jurisdiction_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cross Jurisdiction Note"
+          },
+          "incident_occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Occurred At"
+          },
+          "is_online_only": {
+            "default": false,
+            "title": "Is Online Only",
+            "type": "boolean"
+          },
+          "is_same_as_incident_location": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Same As Incident Location"
+          },
+          "jurisdiction_id": {
+            "title": "Jurisdiction Id",
+            "type": "string"
+          },
+          "jurisdiction_label": {
+            "title": "Jurisdiction Label",
+            "type": "string"
+          },
+          "jurisdiction_resolution_status": {
+            "enum": [
+              "MATCHED",
+              "AMBIGUOUS",
+              "CROSS_JURISDICTION",
+              "UNRESOLVED"
+            ],
+            "title": "Jurisdiction Resolution Status",
+            "type": "string"
+          },
+          "jurisdiction_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Type"
+          },
+          "locality_or_ward": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Or Ward"
+          },
+          "location_source": {
+            "enum": [
+              "CITIZEN_REPORTED",
+              "INTAKE_PARSED",
+              "GEOCODER_VERIFIED",
+              "OFFICER_VERIFIED",
+              "NONE"
+            ],
+            "title": "Location Source",
+            "type": "string"
+          },
+          "location_visibility": {
+            "enum": [
+              "VISIBLE",
+              "COARSE_ONLY",
+              "REDACTED",
+              "UNAVAILABLE"
+            ],
+            "title": "Location Visibility",
+            "type": "string"
+          },
+          "postal_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Code"
+          },
+          "precise_location_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precise Location Label"
+          },
+          "registered_at": {
+            "format": "date-time",
+            "title": "Registered At",
+            "type": "string"
+          },
+          "reported_location_label": {
+            "title": "Reported Location Label",
+            "type": "string"
+          },
+          "station_or_unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Or Unit Name"
+          },
+          "verification_status": {
+            "enum": [
+              "UNVERIFIED",
+              "GEOCODER_SUGGESTED",
+              "OFFICER_VERIFIED",
+              "DISPUTED"
+            ],
+            "title": "Verification Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reported_location_label",
+          "location_visibility",
+          "location_source",
+          "verification_status",
+          "jurisdiction_id",
+          "jurisdiction_label",
+          "jurisdiction_resolution_status",
+          "registered_at"
+        ],
+        "title": "IncidentLocationSummaryModel",
+        "type": "object"
+      },
       "IntakeFieldVisibility": {
         "description": "Per-field server-side projection policy evaluated for the active caller.",
         "properties": {
@@ -3963,6 +4670,411 @@
         "title": "LivenessResponse",
         "type": "object"
       },
+      "LocationRecurrenceAssessmentModel": {
+        "additionalProperties": false,
+        "description": "Deterministic descriptive recurrence pattern analysis requiring human review.",
+        "properties": {
+          "assessment_fingerprint": {
+            "title": "Assessment Fingerprint",
+            "type": "string"
+          },
+          "assessment_id": {
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "category_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Filter"
+          },
+          "dominant_category_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dominant Category Label"
+          },
+          "latest_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocationRecurrenceReviewRecordModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "matched_incident_count": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Incident Count"
+          },
+          "min_required_count": {
+            "minimum": 2.0,
+            "title": "Min Required Count",
+            "type": "integer"
+          },
+          "never_auto_escalates": {
+            "const": true,
+            "default": true,
+            "title": "Never Auto Escalates",
+            "type": "boolean"
+          },
+          "officer_review_status": {
+            "default": "NOT_REVIEWED",
+            "enum": [
+              "NOT_REVIEWED",
+              "CONFIRMED_HOTSPOT",
+              "DISMISSED_COINCIDENCE"
+            ],
+            "title": "Officer Review Status",
+            "type": "string"
+          },
+          "pattern_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pattern Label"
+          },
+          "policy_basis_note": {
+            "title": "Policy Basis Note",
+            "type": "string"
+          },
+          "radius_meters": {
+            "minimum": 100.0,
+            "title": "Radius Meters",
+            "type": "integer"
+          },
+          "recurrence_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recurrence Basis"
+          },
+          "requires_human_confirmation": {
+            "const": true,
+            "default": true,
+            "title": "Requires Human Confirmation",
+            "type": "boolean"
+          },
+          "stale_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale Reason"
+          },
+          "stale_review": {
+            "default": false,
+            "title": "Stale Review",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "NONE_DETECTED",
+              "RECURRENT_LOCATION_PATTERN",
+              "CONFIRMED_HOTSPOT",
+              "INSUFFICIENT_DATA",
+              "UNAVAILABLE"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time_basis": {
+            "enum": [
+              "INCIDENT_OCCURRED_AT",
+              "REGISTERED_AT"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "time_window_days": {
+            "minimum": 1.0,
+            "title": "Time Window Days",
+            "type": "integer"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "uncertain_matches_included": {
+            "default": 0,
+            "title": "Uncertain Matches Included",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assessment_id",
+          "assessment_fingerprint",
+          "status",
+          "min_required_count",
+          "time_window_days",
+          "time_basis",
+          "radius_meters",
+          "policy_basis_note"
+        ],
+        "title": "LocationRecurrenceAssessmentModel",
+        "type": "object"
+      },
+      "LocationRecurrenceReviewRecordModel": {
+        "additionalProperties": false,
+        "description": "Recorded officer confirmation/dismissal anchored to an exact assessment fingerprint.",
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "actor_role": {
+            "title": "Actor Role",
+            "type": "string"
+          },
+          "assessment_fingerprint": {
+            "title": "Assessment Fingerprint",
+            "type": "string"
+          },
+          "assessment_id": {
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "category_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Filter"
+          },
+          "decision": {
+            "enum": [
+              "CONFIRMED_HOTSPOT",
+              "DISMISSED_COINCIDENCE"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "matched_incident_count": {
+            "title": "Matched Incident Count",
+            "type": "integer"
+          },
+          "radius_meters": {
+            "title": "Radius Meters",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "review_id": {
+            "title": "Review Id",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "source_location_version": {
+            "title": "Source Location Version",
+            "type": "integer"
+          },
+          "time_basis": {
+            "enum": [
+              "INCIDENT_OCCURRED_AT",
+              "REGISTERED_AT"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "time_window_days": {
+            "title": "Time Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "review_id",
+          "grievance_id",
+          "assessment_id",
+          "assessment_fingerprint",
+          "decision",
+          "radius_meters",
+          "time_window_days",
+          "time_basis",
+          "source_location_version",
+          "matched_incident_count",
+          "reason",
+          "actor_id",
+          "actor_name",
+          "actor_role",
+          "reviewed_at"
+        ],
+        "title": "LocationRecurrenceReviewRecordModel",
+        "type": "object"
+      },
+      "LocationRecurrenceReviewRequest": {
+        "additionalProperties": false,
+        "description": "Explicit officer confirmation or dismissal linked to an exact assessment version.",
+        "properties": {
+          "assessment_fingerprint": {
+            "maxLength": 64,
+            "minLength": 16,
+            "title": "Assessment Fingerprint",
+            "type": "string"
+          },
+          "assessment_id": {
+            "maxLength": 80,
+            "minLength": 8,
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "category_filter": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Filter"
+          },
+          "decision": {
+            "enum": [
+              "CONFIRMED_HOTSPOT",
+              "DISMISSED_COINCIDENCE"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "radius_meters": {
+            "maximum": 25000.0,
+            "minimum": 500.0,
+            "title": "Radius Meters",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_location_version": {
+            "minimum": 1.0,
+            "title": "Source Location Version",
+            "type": "integer"
+          },
+          "time_basis": {
+            "default": "INCIDENT_OCCURRED_AT",
+            "enum": [
+              "INCIDENT_OCCURRED_AT",
+              "REGISTERED_AT"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "time_window_days": {
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Time Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "decision",
+          "assessment_id",
+          "assessment_fingerprint",
+          "source_location_version",
+          "radius_meters",
+          "time_window_days",
+          "reason"
+        ],
+        "title": "LocationRecurrenceReviewRequest",
+        "type": "object"
+      },
+      "LocationRecurrenceReviewResponse": {
+        "additionalProperties": false,
+        "description": "Response after recording an officer recurrence review.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/CaseLocationIntelligenceResponse"
+          },
+          "review": {
+            "$ref": "#/components/schemas/LocationRecurrenceReviewRecordModel"
+          },
+          "timeline_event_id": {
+            "title": "Timeline Event Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review",
+          "location",
+          "audit_event_id",
+          "timeline_event_id"
+        ],
+        "title": "LocationRecurrenceReviewResponse",
+        "type": "object"
+      },
       "LoginRequest": {
         "description": "Explicit development persona sign-in payload (zero client-supplied roles).",
         "properties": {
@@ -4043,6 +5155,234 @@
           "missing_item"
         ],
         "title": "MissingInfoItem",
+        "type": "object"
+      },
+      "NearbyIncidentItemModel": {
+        "additionalProperties": false,
+        "description": "Authorized nearby accessible grievance summary without restricted leakage.",
+        "properties": {
+          "can_open_detail": {
+            "default": true,
+            "title": "Can Open Detail",
+            "type": "boolean"
+          },
+          "case_reference": {
+            "title": "Case Reference",
+            "type": "string"
+          },
+          "category_id": {
+            "title": "Category Id",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "coarse_location_label": {
+            "title": "Coarse Location Label",
+            "type": "string"
+          },
+          "coordinate_precision": {
+            "enum": [
+              "EXACT_POINT",
+              "APPROXIMATE_LOCALITY",
+              "COARSE_GRID",
+              "JURISDICTION_CENTROID",
+              "UNAVAILABLE"
+            ],
+            "title": "Coordinate Precision",
+            "type": "string"
+          },
+          "distance_meters": {
+            "minimum": 0.0,
+            "title": "Distance Meters",
+            "type": "number"
+          },
+          "domain_label": {
+            "title": "Domain Label",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "incident_occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Occurred At"
+          },
+          "is_uncertain_distance_match": {
+            "default": false,
+            "title": "Is Uncertain Distance Match",
+            "type": "boolean"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "match_basis": {
+            "enum": [
+              "SPATIAL_RADIUS",
+              "SPATIAL_AND_CATEGORY"
+            ],
+            "title": "Match Basis",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "string"
+          },
+          "registered_at": {
+            "format": "date-time",
+            "title": "Registered At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "uncertainty_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uncertainty Note"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "case_reference",
+          "domain_label",
+          "category_id",
+          "category_label",
+          "status",
+          "priority",
+          "distance_meters",
+          "coarse_location_label",
+          "coordinate_precision",
+          "registered_at",
+          "match_basis"
+        ],
+        "title": "NearbyIncidentItemModel",
+        "type": "object"
+      },
+      "NearbyIncidentsSummaryModel": {
+        "additionalProperties": false,
+        "description": "Authorized spatial neighborhood query output (zero hidden restricted counts).",
+        "properties": {
+          "access_status": {
+            "enum": [
+              "AUTHORIZED",
+              "UNAUTHORIZED",
+              "RESTRICTED_REDACTION",
+              "UNAVAILABLE"
+            ],
+            "title": "Access Status",
+            "type": "string"
+          },
+          "category_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Filter"
+          },
+          "excluded_missing_timestamp_count": {
+            "default": 0,
+            "title": "Excluded Missing Timestamp Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NearbyIncidentItemModel"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "search_radius_meters": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Radius Meters"
+          },
+          "time_basis": {
+            "default": "INCIDENT_OCCURRED_AT",
+            "enum": [
+              "INCIDENT_OCCURRED_AT",
+              "REGISTERED_AT"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "time_window_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Window Days"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "access_status"
+        ],
+        "title": "NearbyIncidentsSummaryModel",
         "type": "object"
       },
       "NeqCondition": {
@@ -4412,12 +5752,22 @@
             "title": "Can Assign Cases",
             "type": "boolean"
           },
+          "can_edit_location": {
+            "default": false,
+            "title": "Can Edit Location",
+            "type": "boolean"
+          },
           "can_escalate_cases": {
             "title": "Can Escalate Cases",
             "type": "boolean"
           },
           "can_export_masked": {
             "title": "Can Export Masked",
+            "type": "boolean"
+          },
+          "can_review_location_recurrence": {
+            "default": false,
+            "title": "Can Review Location Recurrence",
             "type": "boolean"
           },
           "can_update_status": {
@@ -6404,6 +7754,247 @@
         "summary": "Retrieve point-in-time lifecycle observation history for a grievance",
         "tags": [
           "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/location": {
+      "get": {
+        "operationId": "get_grievance_location_api_v1_grievances__grievance_id__location_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radius_meters",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 25000,
+                  "minimum": 500,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Radius Meters"
+            }
+          },
+          {
+            "in": "query",
+            "name": "time_window_days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Time Window Days"
+            }
+          },
+          {
+            "in": "query",
+            "name": "time_basis",
+            "required": false,
+            "schema": {
+              "default": "INCIDENT_OCCURRED_AT",
+              "enum": [
+                "INCIDENT_OCCURRED_AT",
+                "REGISTERED_AT"
+              ],
+              "title": "Time Basis",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category_filter",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category Filter"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseLocationIntelligenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve privacy-aware incident location, nearby cases, and recurrence analysis",
+        "tags": [
+          "Location Intelligence"
+        ]
+      },
+      "patch": {
+        "operationId": "update_grievance_location_api_v1_grievances__grievance_id__location_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseLocationUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseLocationUpdateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Authorized officer update of verified incident location and coordinates",
+        "tags": [
+          "Location Intelligence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/location/recurrence-review": {
+      "post": {
+        "operationId": "review_grievance_location_recurrence_api_v1_grievances__grievance_id__location_recurrence_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationRecurrenceReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationRecurrenceReviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Confirm or dismiss an observed recurring-location pattern with human review",
+        "tags": [
+          "Location Intelligence"
         ]
       }
     },

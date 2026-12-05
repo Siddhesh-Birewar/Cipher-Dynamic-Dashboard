@@ -255,3 +255,70 @@ def authorize_priority_override(
                 "override authorization beyond generic case status updates."
             ),
         )
+
+
+def authorize_location_mutation(
+    *,
+    actor: AdministratorIdentity,
+    grievance: GrievanceAccessSubject,
+    audit_log: InMemoryAuditLog,
+    request_id: str,
+) -> None:
+    """Enforce explicit location-edit permission separate from generic case mutation."""
+    authorize_case_mutation(
+        actor=actor,
+        grievance=grievance,
+        audit_log=audit_log,
+        request_id=request_id,
+    )
+    if not actor.permissions.can_edit_location:
+        audit_log.record(
+            event_type="ACCESS_DENIED",
+            actor_id=actor.actor_id,
+            persona_id=actor.persona_id,
+            target_resource=f"grievance:{grievance.grievance_id}:location",
+            outcome="DENIED",
+            reason_code="LOCATION_EDIT_PERMISSION_REQUIRED",
+            request_id=request_id,
+        )
+        raise AppError(
+            status_code=403,
+            code="FORBIDDEN_LOCATION_MUTATION",
+            title="Location Edit Permission Required",
+            message=(
+                "Updating incident location or geographic coordinates requires explicit "
+                "location-edit authorization beyond generic case mutation privileges."
+            ),
+        )
+
+
+def authorize_location_recurrence_review(
+    *,
+    actor: AdministratorIdentity,
+    grievance: GrievanceAccessSubject,
+    audit_log: InMemoryAuditLog,
+    request_id: str,
+) -> None:
+    """Enforce explicit permission for confirming or dismissing recurring location patterns."""
+    authorize_case_mutation(
+        actor=actor,
+        grievance=grievance,
+        audit_log=audit_log,
+        request_id=request_id,
+    )
+    if not actor.permissions.can_review_location_recurrence:
+        audit_log.record(
+            event_type="ACCESS_DENIED",
+            actor_id=actor.actor_id,
+            persona_id=actor.persona_id,
+            target_resource=f"grievance:{grievance.grievance_id}:location:recurrence-review",
+            outcome="DENIED",
+            reason_code="LOCATION_RECURRENCE_REVIEW_PERMISSION_REQUIRED",
+            request_id=request_id,
+        )
+        raise AppError(
+            status_code=403,
+            code="FORBIDDEN_LOCATION_REVIEW",
+            title="Recurrence Review Permission Required",
+            message=("Reviewing recurring-location patterns requires explicit authorization."),
+        )

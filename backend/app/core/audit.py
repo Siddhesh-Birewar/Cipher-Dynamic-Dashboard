@@ -28,6 +28,9 @@ AuditEventType = Literal[
     "STREAMED",
     "OCR_ACCESSED",
     "OCR_EXECUTED",
+    "LOCATION_ACCESSED",
+    "LOCATION_UPDATED",
+    "LOCATION_RECURRENCE_REVIEWED",
     "DENIED",
     "ACCESS_DENIED",
 ]

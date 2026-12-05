@@ -8,6 +8,13 @@ export interface GrievanceQueryFilters {
   page_size?: number;
 }
 
+export interface LocationQueryFilters {
+  radius_meters?: number;
+  time_window_days?: number;
+  time_basis?: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+  category_filter?: string | null;
+}
+
 export const cipherQueryKeys = {
   authMe: ['auth', 'me'] as const,
   devPersonas: ['auth', 'personas'] as const,
@@ -40,4 +47,8 @@ export const cipherQueryKeys = {
     ['grievances', 'evidence-ocr', grievanceId, evidenceId] as const,
   evidenceAccessHistory: (grievanceId: string, evidenceId: string) =>
     ['grievances', 'evidence-history', grievanceId, evidenceId] as const,
+  grievanceLocationRoot: (grievanceId: string) =>
+    ['grievances', 'location', grievanceId] as const,
+  grievanceLocation: (grievanceId: string, filters: LocationQueryFilters = {}) =>
+    ['grievances', 'location', grievanceId, filters] as const,
 };

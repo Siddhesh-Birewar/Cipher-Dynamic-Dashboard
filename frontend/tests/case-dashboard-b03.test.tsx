@@ -503,7 +503,7 @@ describe('B03 Evidence Management, Security Controls, Media Playback & OCR UI', 
     ).toBeInTheDocument();
     expect(screen.getByText(/Location & Jurisdiction Context/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/Coordinates & GIS index await B04 shared backend contract/i),
+      screen.getByText(/physical coordinates not recorded for this case/i),
     ).toBeInTheDocument();
   });
 

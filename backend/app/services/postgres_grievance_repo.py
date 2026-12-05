@@ -10,12 +10,14 @@ from app.models.grievance import (
     AiIntelligenceRecordModel,
     AiReviewEventModel,
     AuditLogModel,
+    CaseLocationRecordModel,
     CaseTimelineEventModel,
     EvidenceAttachmentModel,
     EvidenceOcrRecordModel,
     GrievanceIntakeRecordModel,
     GrievanceLifecycleEventModel,
     GrievanceModel,
+    LocationRecurrenceReviewModel,
     PriorityAssessmentModel,
     PriorityOverrideLogModel,
 )
@@ -55,11 +57,22 @@ from app.schemas.grievance import (
     SeverityLiteral,
     SlaStateLiteral,
 )
+from app.schemas.location import (
+    CoordinatePrecisionLiteral,
+    JurisdictionResolutionStatusLiteral,
+    LocationDataProvenanceLiteral,
+    LocationSourceLiteral,
+    LocationTimeBasisLiteral,
+    LocationVerificationStatusLiteral,
+    RecurrenceReviewDecisionLiteral,
+)
 from app.services.grievance_repo import (
+    StoredCaseLocationRecord,
     StoredEvidenceOcrRecord,
     StoredEvidenceRecord,
     StoredGrievance,
     StoredIntakeRecord,
+    StoredLocationRecurrenceReview,
     VersionConflictError,
     build_ai_assessment_id,
     build_ai_review_event_id,
@@ -1629,3 +1642,329 @@ class PostgresGrievanceRepository:
                 )
             ).all()
             return {r for r in rows if r}
+
+    @staticmethod
+    def _row_to_location(row: CaseLocationRecordModel) -> StoredCaseLocationRecord:
+        return StoredCaseLocationRecord(
+            grievance_id=row.grievance_id,
+            reported_location_label=row.reported_location_label,
+            precise_location_label=row.precise_location_label,
+            complainant_location_note=row.complainant_location_note,
+            is_same_as_incident_location=row.is_same_as_incident_location,
+            locality_or_ward=row.locality_or_ward,
+            city_or_tehsil=row.city_or_tehsil,
+            postal_code=row.postal_code,
+            is_online_only=row.is_online_only,
+            jurisdiction_id=row.jurisdiction_id,
+            jurisdiction_label=row.jurisdiction_label,
+            jurisdiction_type=row.jurisdiction_type,
+            station_or_unit_name=row.station_or_unit_name,
+            jurisdiction_resolution_status=cast(
+                JurisdictionResolutionStatusLiteral, row.jurisdiction_resolution_status
+            ),
+            cross_jurisdiction_note=row.cross_jurisdiction_note,
+            latitude=row.latitude,
+            longitude=row.longitude,
+            srid=row.srid,
+            coordinate_precision=cast(CoordinatePrecisionLiteral, row.coordinate_precision),
+            accuracy_radius_meters=row.accuracy_radius_meters,
+            location_source=cast(LocationSourceLiteral, row.location_source),
+            coordinate_source=cast(LocationSourceLiteral, row.coordinate_source),
+            verification_status=cast(
+                LocationVerificationStatusLiteral, row.verification_status
+            ),
+            incident_occurred_at=row.incident_occurred_at,
+            data_provenance=cast(LocationDataProvenanceLiteral, row.data_provenance),
+            is_demo=row.is_demo,
+            updated_by_actor_id=row.updated_by_actor_id,
+            updated_by_name=row.updated_by_name,
+            last_change_reason=row.last_change_reason,
+            recorded_at=row.recorded_at,
+            updated_at=row.updated_at,
+            record_version=row.record_version,
+        )
+
+    @staticmethod
+    def _row_to_recurrence_review(
+        row: LocationRecurrenceReviewModel,
+    ) -> StoredLocationRecurrenceReview:
+        return StoredLocationRecurrenceReview(
+            review_id=row.review_id,
+            grievance_id=row.grievance_id,
+            assessment_id=row.assessment_id,
+            assessment_fingerprint=row.assessment_fingerprint,
+            decision=cast(RecurrenceReviewDecisionLiteral, row.decision),
+            radius_meters=row.radius_meters,
+            time_window_days=row.time_window_days,
+            time_basis=cast(LocationTimeBasisLiteral, row.time_basis),
+            category_filter=row.category_filter,
+            source_location_version=row.source_location_version,
+            matched_incident_count=row.matched_incident_count,
+            reason=row.reason,
+            actor_id=row.actor_id,
+            actor_name=row.actor_name,
+            actor_role=row.actor_role,
+            reviewed_at=row.reviewed_at,
+            created_at=row.created_at,
+        )
+
+    def get_location_record(self, grievance_id: str) -> StoredCaseLocationRecord | None:
+        with self._db_manager.session_factory() as session:
+            row = session.get(CaseLocationRecordModel, grievance_id)
+            if row is None:
+                return None
+            return self._row_to_location(row)
+
+    def list_location_candidates_in_bbox(
+        self,
+        *,
+        min_lat: float,
+        max_lat: float,
+        lon_ranges: list[tuple[float, float]],
+        exclude_grievance_id: str,
+    ) -> list[tuple[StoredGrievance, StoredCaseLocationRecord]]:
+        with self._db_manager.session_factory() as session:
+            lon_clauses = [
+                and_(
+                    CaseLocationRecordModel.longitude >= lo,
+                    CaseLocationRecordModel.longitude <= hi,
+                )
+                for lo, hi in lon_ranges
+            ]
+            rows = session.execute(
+                select(GrievanceModel, CaseLocationRecordModel)
+                .join(
+                    CaseLocationRecordModel,
+                    CaseLocationRecordModel.grievance_id == GrievanceModel.grievance_id,
+                )
+                .where(
+                    CaseLocationRecordModel.grievance_id != exclude_grievance_id,
+                    CaseLocationRecordModel.is_online_only.is_(False),
+                    CaseLocationRecordModel.latitude.is_not(None),
+                    CaseLocationRecordModel.longitude.is_not(None),
+                    CaseLocationRecordModel.latitude >= min_lat,
+                    CaseLocationRecordModel.latitude <= max_lat,
+                    or_(*lon_clauses),
+                )
+            ).all()
+            return [
+                (_model_to_stored(g_row, []), self._row_to_location(loc_row))
+                for g_row, loc_row in rows
+            ]
+
+    def upsert_or_update_location_record(
+        self,
+        *,
+        record: StoredCaseLocationRecord,
+        expected_version: int | None,
+        grievance_location_label: str,
+        updated_at: datetime,
+        timeline_event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> StoredCaseLocationRecord:
+        with self._db_manager.session_factory() as session:
+            g_row = session.scalar(
+                select(GrievanceModel)
+                .where(GrievanceModel.grievance_id == record.grievance_id)
+                .with_for_update()
+            )
+            if g_row is None:
+                raise KeyError(record.grievance_id)
+
+            loc_row = session.scalar(
+                select(CaseLocationRecordModel)
+                .where(CaseLocationRecordModel.grievance_id == record.grievance_id)
+                .with_for_update()
+            )
+            if loc_row is None:
+                loc_row = CaseLocationRecordModel(
+                    grievance_id=record.grievance_id,
+                    reported_location_label=record.reported_location_label,
+                    precise_location_label=record.precise_location_label,
+                    complainant_location_note=record.complainant_location_note,
+                    is_same_as_incident_location=record.is_same_as_incident_location,
+                    locality_or_ward=record.locality_or_ward,
+                    city_or_tehsil=record.city_or_tehsil,
+                    postal_code=record.postal_code,
+                    is_online_only=record.is_online_only,
+                    jurisdiction_id=record.jurisdiction_id,
+                    jurisdiction_label=record.jurisdiction_label,
+                    jurisdiction_type=record.jurisdiction_type,
+                    station_or_unit_name=record.station_or_unit_name,
+                    jurisdiction_resolution_status=record.jurisdiction_resolution_status,
+                    cross_jurisdiction_note=record.cross_jurisdiction_note,
+                    latitude=record.latitude,
+                    longitude=record.longitude,
+                    srid=record.srid,
+                    coordinate_precision=record.coordinate_precision,
+                    accuracy_radius_meters=record.accuracy_radius_meters,
+                    location_source=record.location_source,
+                    coordinate_source=record.coordinate_source,
+                    verification_status=record.verification_status,
+                    incident_occurred_at=record.incident_occurred_at,
+                    data_provenance=record.data_provenance,
+                    is_demo=record.is_demo,
+                    updated_by_actor_id=record.updated_by_actor_id,
+                    updated_by_name=record.updated_by_name,
+                    last_change_reason=record.last_change_reason,
+                    recorded_at=record.recorded_at,
+                    updated_at=updated_at,
+                    record_version=1,
+                )
+                session.add(loc_row)
+            else:
+                if expected_version is not None and loc_row.record_version != expected_version:
+                    raise VersionConflictError(
+                        f"Location record version conflict: expected {expected_version}, "
+                        f"found {loc_row.record_version}."
+                    )
+                loc_row.reported_location_label = record.reported_location_label
+                loc_row.precise_location_label = record.precise_location_label
+                loc_row.complainant_location_note = record.complainant_location_note
+                loc_row.is_same_as_incident_location = record.is_same_as_incident_location
+                loc_row.locality_or_ward = record.locality_or_ward
+                loc_row.city_or_tehsil = record.city_or_tehsil
+                loc_row.postal_code = record.postal_code
+                loc_row.is_online_only = record.is_online_only
+                loc_row.jurisdiction_id = record.jurisdiction_id
+                loc_row.jurisdiction_label = record.jurisdiction_label
+                loc_row.jurisdiction_type = record.jurisdiction_type
+                loc_row.station_or_unit_name = record.station_or_unit_name
+                loc_row.jurisdiction_resolution_status = record.jurisdiction_resolution_status
+                loc_row.cross_jurisdiction_note = record.cross_jurisdiction_note
+                loc_row.latitude = record.latitude
+                loc_row.longitude = record.longitude
+                loc_row.srid = record.srid
+                loc_row.coordinate_precision = record.coordinate_precision
+                loc_row.accuracy_radius_meters = record.accuracy_radius_meters
+                loc_row.location_source = record.location_source
+                loc_row.coordinate_source = record.coordinate_source
+                loc_row.verification_status = record.verification_status
+                loc_row.incident_occurred_at = record.incident_occurred_at
+                loc_row.data_provenance = record.data_provenance
+                loc_row.is_demo = record.is_demo
+                loc_row.updated_by_actor_id = record.updated_by_actor_id
+                loc_row.updated_by_name = record.updated_by_name
+                loc_row.last_change_reason = record.last_change_reason
+                loc_row.updated_at = updated_at
+                loc_row.record_version += 1
+
+            g_row.incident_location_label = grievance_location_label
+            g_row.updated_at = updated_at
+            session.add(
+                CaseTimelineEventModel(
+                    event_id=timeline_event.event_id,
+                    grievance_id=timeline_event.grievance_id,
+                    event_type=timeline_event.event_type,
+                    title=timeline_event.title,
+                    description=timeline_event.description,
+                    actor_id=timeline_event.actor_id,
+                    actor_name=timeline_event.actor_name,
+                    actor_role=timeline_event.actor_role,
+                    metadata_json=dict(timeline_event.metadata),
+                    created_at=timeline_event.created_at,
+                )
+            )
+            session.add(
+                AuditLogModel(
+                    audit_id=audit_record.audit_id,
+                    event_type=audit_record.event_type,
+                    actor_id=audit_record.actor_id,
+                    persona_id=audit_record.persona_id,
+                    target_resource=audit_record.target_resource,
+                    outcome=audit_record.outcome,
+                    reason_code=audit_record.reason_code,
+                    request_id=audit_record.request_id,
+                    details_json={
+                        "grievance_id": record.grievance_id,
+                        "record_version": loc_row.record_version,
+                        "coordinate_precision": loc_row.coordinate_precision,
+                        "verification_status": loc_row.verification_status,
+                    },
+                    created_at=audit_record.created_at,
+                )
+            )
+            session.commit()
+            session.refresh(loc_row)
+            return self._row_to_location(loc_row)
+
+    def get_latest_recurrence_review(
+        self, grievance_id: str
+    ) -> StoredLocationRecurrenceReview | None:
+        with self._db_manager.session_factory() as session:
+            row = session.scalar(
+                select(LocationRecurrenceReviewModel)
+                .where(LocationRecurrenceReviewModel.grievance_id == grievance_id)
+                .order_by(
+                    LocationRecurrenceReviewModel.reviewed_at.desc(),
+                    LocationRecurrenceReviewModel.created_at.desc(),
+                )
+                .limit(1)
+            )
+            if row is None:
+                return None
+            return self._row_to_recurrence_review(row)
+
+    def create_recurrence_review(
+        self,
+        *,
+        review: StoredLocationRecurrenceReview,
+        timeline_event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> StoredLocationRecurrenceReview:
+        with self._db_manager.session_factory() as session:
+            model = LocationRecurrenceReviewModel(
+                review_id=review.review_id,
+                grievance_id=review.grievance_id,
+                assessment_id=review.assessment_id,
+                assessment_fingerprint=review.assessment_fingerprint,
+                decision=review.decision,
+                radius_meters=review.radius_meters,
+                time_window_days=review.time_window_days,
+                time_basis=review.time_basis,
+                category_filter=review.category_filter,
+                source_location_version=review.source_location_version,
+                matched_incident_count=review.matched_incident_count,
+                reason=review.reason,
+                actor_id=review.actor_id,
+                actor_name=review.actor_name,
+                actor_role=review.actor_role,
+                reviewed_at=review.reviewed_at,
+                created_at=review.created_at,
+            )
+            session.add(model)
+            session.add(
+                CaseTimelineEventModel(
+                    event_id=timeline_event.event_id,
+                    grievance_id=timeline_event.grievance_id,
+                    event_type=timeline_event.event_type,
+                    title=timeline_event.title,
+                    description=timeline_event.description,
+                    actor_id=timeline_event.actor_id,
+                    actor_name=timeline_event.actor_name,
+                    actor_role=timeline_event.actor_role,
+                    metadata_json=dict(timeline_event.metadata),
+                    created_at=timeline_event.created_at,
+                )
+            )
+            session.add(
+                AuditLogModel(
+                    audit_id=audit_record.audit_id,
+                    event_type=audit_record.event_type,
+                    actor_id=audit_record.actor_id,
+                    persona_id=audit_record.persona_id,
+                    target_resource=audit_record.target_resource,
+                    outcome=audit_record.outcome,
+                    reason_code=audit_record.reason_code,
+                    request_id=audit_record.request_id,
+                    details_json={
+                        "review_id": review.review_id,
+                        "assessment_id": review.assessment_id,
+                        "decision": review.decision,
+                    },
+                    created_at=audit_record.created_at,
+                )
+            )
+            session.commit()
+            session.refresh(model)
+            return self._row_to_recurrence_review(model)

@@ -33,6 +33,7 @@ from app.services.evidence_service import EvidenceService
 from app.services.evidence_storage import LocalPrivateEvidenceStorageProvider
 from app.services.grievance_repo import InMemoryMockGrievanceRepository
 from app.services.grievance_service import GrievanceService
+from app.services.location_service import LocationService
 from app.services.ocr_provider import resolve_ocr_provider
 from app.services.postgres_grievance_repo import PostgresGrievanceRepository
 
@@ -103,6 +104,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             settings=resolved_settings,
         )
         app.state.evidence_service.reconcile_orphan_quarantine()
+        app.state.location_service = LocationService(
+            repo=app.state.grievance_repo,
+            audit_log=app.state.audit_log,
+            settings=resolved_settings,
+        )
         logger.info(
             "CIPHER backend foundation initialized (env=%s, auth_mode=%s, persistence=%s)",
             resolved_settings.env,

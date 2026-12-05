@@ -1,7 +1,7 @@
 # B04 Shared Contract Coordination Proposal (`M08 — Location Intelligence`)
 
-**Track / Branch:** `feature/case-dashboard` (Checkpoint awaiting shared-contract approval; built on verified `B03` commit `eeb3a98ead005eb8b546f21cbd3a9706b2304ebe`)
-**Approval Checkpoint Status:** **PENDING REVIEW** *(Backend routes, `shared/openapi/openapi.json` (`28` paths), and PostgreSQL schema (`13` application tables / Alembic `0005_evidence_media_and_ocr`) remain unmodified until authorized.)*
+**Track / Branch:** `feature/case-dashboard` (Approved from `3776d3fa255dad3ae60ada517f5cc56691eefdbe` / CI Run `#17` `success`)
+**Approval Checkpoint Status:** **AUTHORIZED & IMPLEMENTED (With B04 Corrections)** *(Implemented Alembic `0006_case_location_intelligence`, `15` PostgreSQL tables adding `case_location_records` + justified `location_recurrence_reviews`, `30` OpenAPI paths (`+3` operations across `2` unique `/location` paths), `can_edit_location` separation, Haversine + SQL bbox prefilter, zero `suppressed_restricted_count`, coarse grid projection, and live browser + E2E integration.)*
 
 ---
 

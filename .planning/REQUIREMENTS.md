@@ -77,12 +77,12 @@
 - [x] **CASE-M07-07**: Enforce access restrictions and track evidence history
 
 ### M08 — Location Intelligence (6 features)
-- [ ] **CASE-M08-01**: Display incident location
-- [ ] **CASE-M08-02**: Display geographic coordinates when available
-- [ ] **CASE-M08-03**: Display jurisdiction identification
-- [ ] **CASE-M08-04**: Render interactive map when applicable
-- [ ] **CASE-M08-05**: Display nearby related incidents when authorized
-- [ ] **CASE-M08-06**: Support location-based recurring incident detection
+- [x] **CASE-M08-01**: Display incident location
+- [x] **CASE-M08-02**: Display geographic coordinates when available
+- [x] **CASE-M08-03**: Display jurisdiction identification
+- [x] **CASE-M08-04**: Render interactive map when applicable
+- [x] **CASE-M08-05**: Display nearby related incidents when authorized
+- [x] **CASE-M08-06**: Support location-based recurring incident detection
 
 ### M09 — Historical Case Memory (7 features)
 - [ ] **CASE-M09-01**: Retrieve similar historical grievances

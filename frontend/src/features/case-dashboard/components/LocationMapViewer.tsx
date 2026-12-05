@@ -29,6 +29,7 @@ interface ProjectedMarker {
   latitude: number;
   longitude: number;
   distanceLabel: string;
+  uncertaintyNote?: string | null;
   priority?: string;
   status?: string;
 }
@@ -134,6 +135,9 @@ export function LocationMapViewer({
           latitude: item.latitude,
           longitude: item.longitude,
           distanceLabel: formatDistanceMeters(item.distance_meters),
+          uncertaintyNote: item.is_uncertain_distance_match
+            ? item.uncertainty_note
+            : null,
           priority: item.priority,
           status: item.status,
         };
@@ -184,11 +188,11 @@ export function LocationMapViewer({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-xs font-semibold text-[var(--cipher-text-primary)]">
-            Authorized Spatial Coordinate &amp; Radius Viewport (M08-04)
+            Coordinate &amp; Radius Visualization Plot (M08-04)
           </p>
           <p className="text-[11px] text-[var(--cipher-text-secondary)]">
-            WGS84 / EPSG:4326 tangent-plane plot · Zero external third-party tile leakage
-            · Precision: {precision}
+            Relative WGS84 / EPSG:4326 plot only (not a street-level basemap) · External
+            map tiles disabled · Precision: {precision}
           </p>
         </div>
 
@@ -337,6 +341,7 @@ export function LocationMapViewer({
             <span className="font-mono">
               {selectedMarker.latitude.toFixed(5)}, {selectedMarker.longitude.toFixed(5)}
             </span>
+            {selectedMarker.uncertaintyNote ? ` · ${selectedMarker.uncertaintyNote}` : ''}
           </p>
         </div>
 

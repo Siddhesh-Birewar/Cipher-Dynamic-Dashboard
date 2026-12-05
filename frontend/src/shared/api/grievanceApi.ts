@@ -1,5 +1,5 @@
 import type { components } from './types.generated';
-import type { GrievanceQueryFilters } from './queryKeys';
+import type { GrievanceQueryFilters, LocationQueryFilters } from './queryKeys';
 import { apiRequest, uploadMultipartWithProgress } from './client';
 
 export type GrievanceListItem = components['schemas']['GrievanceListItem'];
@@ -42,6 +42,17 @@ export type EvidenceRescanApiResponse = components['schemas']['EvidenceRescanRes
 export type EvidenceOcrApiResponse = components['schemas']['EvidenceOcrResponse'];
 export type EvidenceAccessHistoryApiResponse =
   components['schemas']['EvidenceAccessHistoryResponse'];
+export type CaseLocationIntelligenceApiResponse =
+  components['schemas']['CaseLocationIntelligenceResponse'];
+export type NearbyIncidentApiItem = components['schemas']['NearbyIncidentItemModel'];
+export type CaseLocationUpdateRequestApi =
+  components['schemas']['CaseLocationUpdateRequest'];
+export type CaseLocationUpdateApiResponse =
+  components['schemas']['CaseLocationUpdateResponse'];
+export type LocationRecurrenceReviewRequestApi =
+  components['schemas']['LocationRecurrenceReviewRequest'];
+export type LocationRecurrenceReviewApiResponse =
+  components['schemas']['LocationRecurrenceReviewResponse'];
 
 export function fetchDashboardOverview(
   signal?: AbortSignal,
@@ -301,5 +312,57 @@ export function fetchEvidenceAccessHistory(
   return apiRequest<EvidenceAccessHistoryApiResponse>(
     `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence/${encodeURIComponent(evidenceId)}/access-history`,
     { signal },
+  );
+}
+
+export function fetchGrievanceLocation(
+  grievanceId: string,
+  filters: LocationQueryFilters = {},
+  signal?: AbortSignal,
+): Promise<CaseLocationIntelligenceApiResponse> {
+  const params = new URLSearchParams();
+  if (typeof filters.radius_meters === 'number') {
+    params.set('radius_meters', String(filters.radius_meters));
+  }
+  if (typeof filters.time_window_days === 'number') {
+    params.set('time_window_days', String(filters.time_window_days));
+  }
+  if (filters.time_basis) {
+    params.set('time_basis', filters.time_basis);
+  }
+  if (filters.category_filter && filters.category_filter !== 'ALL') {
+    params.set('category_filter', filters.category_filter);
+  }
+  const query = params.toString();
+  const suffix = query ? `?${query}` : '';
+  return apiRequest<CaseLocationIntelligenceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/location${suffix}`,
+    { signal },
+  );
+}
+
+export function updateGrievanceLocation(
+  grievanceId: string,
+  payload: CaseLocationUpdateRequestApi,
+): Promise<CaseLocationUpdateApiResponse> {
+  return apiRequest<CaseLocationUpdateApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/location`,
+    {
+      method: 'PATCH',
+      body: payload,
+    },
+  );
+}
+
+export function reviewLocationRecurrence(
+  grievanceId: string,
+  payload: LocationRecurrenceReviewRequestApi,
+): Promise<LocationRecurrenceReviewApiResponse> {
+  return apiRequest<LocationRecurrenceReviewApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/location/recurrence-review`,
+    {
+      method: 'POST',
+      body: payload,
+    },
   );
 }

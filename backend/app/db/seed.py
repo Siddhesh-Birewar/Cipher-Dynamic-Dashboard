@@ -7,6 +7,7 @@ from app.core.config import Settings, get_settings
 from app.core.config_registry import BackendConfigRegistry
 from app.core.database import DatabaseManager, create_database_manager
 from app.models.grievance import (
+    CaseLocationRecordModel,
     CaseTimelineEventModel,
     ConfigurationReferenceModel,
     DepartmentModel,
@@ -15,7 +16,11 @@ from app.models.grievance import (
     GrievanceLifecycleEventModel,
     GrievanceModel,
 )
-from app.services.grievance_repo import _build_seed_grievances, _build_seed_intake_records
+from app.services.grievance_repo import (
+    _build_seed_grievances,
+    _build_seed_intake_records,
+    _build_seed_location_records,
+)
 
 DEMO_DEPARTMENTS = [
     ("DEPT-DISTRICT-COMMAND", "District Grievance Command (DIST-01)", "CYBERCRIME", False),
@@ -201,6 +206,46 @@ def seed_development_data(
             )
             if inserted_intake_id is not None:
                 inserted_intake_records += 1
+
+        for loc in _build_seed_location_records().values():
+            session.execute(
+                pg_insert(CaseLocationRecordModel)
+                .values(
+                    grievance_id=loc.grievance_id,
+                    reported_location_label=loc.reported_location_label,
+                    precise_location_label=loc.precise_location_label,
+                    complainant_location_note=loc.complainant_location_note,
+                    is_same_as_incident_location=loc.is_same_as_incident_location,
+                    locality_or_ward=loc.locality_or_ward,
+                    city_or_tehsil=loc.city_or_tehsil,
+                    postal_code=loc.postal_code,
+                    is_online_only=loc.is_online_only,
+                    jurisdiction_id=loc.jurisdiction_id,
+                    jurisdiction_label=loc.jurisdiction_label,
+                    jurisdiction_type=loc.jurisdiction_type,
+                    station_or_unit_name=loc.station_or_unit_name,
+                    jurisdiction_resolution_status=loc.jurisdiction_resolution_status,
+                    cross_jurisdiction_note=loc.cross_jurisdiction_note,
+                    latitude=loc.latitude,
+                    longitude=loc.longitude,
+                    srid=loc.srid,
+                    coordinate_precision=loc.coordinate_precision,
+                    accuracy_radius_meters=loc.accuracy_radius_meters,
+                    location_source=loc.location_source,
+                    coordinate_source=loc.coordinate_source,
+                    verification_status=loc.verification_status,
+                    incident_occurred_at=loc.incident_occurred_at,
+                    data_provenance=loc.data_provenance,
+                    is_demo=loc.is_demo,
+                    updated_by_actor_id=loc.updated_by_actor_id,
+                    updated_by_name=loc.updated_by_name,
+                    last_change_reason=loc.last_change_reason,
+                    recorded_at=loc.recorded_at,
+                    updated_at=loc.updated_at,
+                    record_version=loc.record_version,
+                )
+                .on_conflict_do_nothing(index_elements=["grievance_id"])
+            )
 
         # Reconcile demo evidence_count to match actual non-rejected persisted attachments.
         for g_row in session.scalars(

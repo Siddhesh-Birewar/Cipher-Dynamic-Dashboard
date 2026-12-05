@@ -8,11 +8,12 @@
 - **B02 Integrated Commit:** `2fa856e10891695f61852514c1a63689b2d72f6b` (CI Run #14 `47492092384` `success`)
 - **B03 Checkpoint Commit:** `a75b9fb5c5ca7462856d864cd0664c805d2c80e3` (CI Run #15 `47501320290` `success`)
 - **B03 Integrated Commit:** `eeb3a98ead005eb8b546f21cbd3a9706b2304ebe` (CI Run #16 `47514731902` `success`)
-- **Current Milestone:** `B04 — Location Intelligence` (`M08-01..06` Checkpoint)
-- **Status:** **Shared-Contract Approval Checkpoint (Frontend UI, Interactive Coordinate/Radius Viewport, Runtime Contracts & A11y Tests Ready; Backend Unmodified at `28` OpenAPI Paths & `13` Application Tables)** — Preserves coarse reported location & jurisdiction identification (`M08-01,03`), renders honest `Awaiting Contract (B04)` / `Unavailable` states until backend persistence is authorized, enforces defense-in-depth redaction + fail-closed validation, and proposes Alembic `0006_case_location_intelligence` + `+3` `/location` paths.
+- **B04 Checkpoint Commit:** `3776d3fa255dad3ae60ada517f5cc56691eefdbe` (CI Run #17 `47522564006` `success`)
+- **Current Milestone:** `B04 — Persistent Privacy-Aware Location Intelligence` (`M08-01..06`)
+- **Status:** **Complete (Persistent PostgreSQL `0006_case_location_intelligence` (`15` tables), `30` OpenAPI Paths (`3` new ops across `2` unique paths), SQL BBox + Haversine Distance, Privacy Coarsening, Descriptive `RECURRENT_LOCATION_PATTERN`, and Officer Review Active)** — Enforces explicit `can_edit_location` permission separation, removes hidden `suppressed_restricted_count`, preserves `incident_occurred_at` vs `registered_at`, accounts for approximate uncertainty, keeps external map tiles/geocoding disabled, and renders interactive WGS84 coordinate/radius visualization cleanly across desktop & mobile.
 - **Admin Dashboard Files Touched:** None (`frontend/src/features/admin-dashboard/` unmodified)
-- **Verified Regression Baseline + B04 UI Suite:** `74` backend Pytest + `47` frontend Vitest (`12` files) = `121` total tests
-- **Authoritative Inventory Totals (`142` Approved Requirements):** `44` Implemented, `30` Partial (`M08-01,03`, `M03-03`, `M04`, `M06`, etc.), `11` Foundation Available (`M08-02,04..06`, `M11-01..05`), `7` Placeholder (`M09`: `7`), `50` Not Implemented (`B05`–`B10`)
+- **Verified Regression Baseline + B04 Suite:** `80` backend Pytest + `48` frontend Vitest (`12` files) = `128` total tests
+- **Authoritative Inventory Totals (`142` Approved Requirements):** `50` Implemented (`M08-01..06` complete), `28` Partial (`M03-03`, `M04`, `M06`, etc.), `7` Foundation Available (`M11`, etc.), `7` Placeholder (`M09`), `50` Not Implemented (`B05`–`B10`)
 - **Planning Artifacts:**
   - `CASE_TRACK_RULES.md`
   - `PROPOSED_ROOT_AGENTS_AMENDMENT.md`
@@ -26,6 +27,6 @@
   - `B02-SUMMARY.md`
   - `B03-SHARED-CONTRACT-PROPOSAL.md` *(Authorized & implemented with `POST /rescan`, `POST /ocr`, and `ON DELETE RESTRICT`)*
   - `B03-SUMMARY.md`
-  - `B04-SHARED-CONTRACT-PROPOSAL.md` *(Pending shared-contract approval)*
+  - `B04-SHARED-CONTRACT-PROPOSAL.md` *(Authorized & implemented with B04 corrections)*
   - `B04-SUMMARY.md`
-- **Next Authorized Step:** Await approval of `B04-SHARED-CONTRACT-PROPOSAL.md` before `B04 Completion` backend work; do **not** begin `B05` (`Historical Cases & Duplicate Detection`) without explicit authorization.
+- **Next Authorized Milestone:** `B05 — Historical Cases & Duplicate Detection` (`M09` + `M10`; do **not** begin without explicit authorization)

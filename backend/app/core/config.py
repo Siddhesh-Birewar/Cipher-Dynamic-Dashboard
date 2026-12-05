@@ -66,6 +66,15 @@ class Settings(BaseSettings):
     ocr_max_output_chars: int = Field(default=24_000, ge=500, le=200_000)
     ocr_max_concurrent_jobs: int = Field(default=2, ge=1, le=8)
 
+    location_default_radius_meters: int = Field(default=5000, ge=500, le=25_000)
+    location_min_radius_meters: int = Field(default=500, ge=100, le=5000)
+    location_max_radius_meters: int = Field(default=25_000, ge=1000, le=50_000)
+    location_default_time_window_days: int = Field(default=30, ge=1, le=365)
+    location_max_time_window_days: int = Field(default=365, ge=7, le=1825)
+    location_recurrence_min_count: int = Field(default=3, ge=2, le=25)
+    external_geocoding_enabled: bool = False
+    external_map_tiles_enabled: bool = False
+
     session_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
     session_cookie_name: str = "cipher_dev_session"
     csrf_cookie_name: str = "cipher_csrf_token"

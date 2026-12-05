@@ -33,6 +33,15 @@ from app.schemas.grievance import (
     SeverityLiteral,
     SlaStateLiteral,
 )
+from app.schemas.location import (
+    CoordinatePrecisionLiteral,
+    JurisdictionResolutionStatusLiteral,
+    LocationDataProvenanceLiteral,
+    LocationSourceLiteral,
+    LocationTimeBasisLiteral,
+    LocationVerificationStatusLiteral,
+    RecurrenceReviewDecisionLiteral,
+)
 
 
 @dataclass(slots=True)
@@ -133,6 +142,67 @@ class StoredIntakeRecord:
     submitted_at: datetime
     created_at: datetime
     data_provenance: str = "CIPHER_B01_DEV_FIXTURE"
+
+
+@dataclass(slots=True)
+class StoredCaseLocationRecord:
+    """Persistent normalized incident location separated from citizen intake identity."""
+
+    grievance_id: str
+    reported_location_label: str
+    precise_location_label: str | None
+    complainant_location_note: str | None
+    is_same_as_incident_location: bool | None
+    locality_or_ward: str | None
+    city_or_tehsil: str | None
+    postal_code: str | None
+    is_online_only: bool
+    jurisdiction_id: str
+    jurisdiction_label: str
+    jurisdiction_type: str | None
+    station_or_unit_name: str | None
+    jurisdiction_resolution_status: JurisdictionResolutionStatusLiteral
+    cross_jurisdiction_note: str | None
+    latitude: float | None
+    longitude: float | None
+    srid: int
+    coordinate_precision: CoordinatePrecisionLiteral
+    accuracy_radius_meters: float | None
+    location_source: LocationSourceLiteral
+    coordinate_source: LocationSourceLiteral
+    verification_status: LocationVerificationStatusLiteral
+    incident_occurred_at: datetime | None
+    data_provenance: LocationDataProvenanceLiteral
+    is_demo: bool
+    updated_by_actor_id: str | None
+    updated_by_name: str | None
+    last_change_reason: str | None
+    recorded_at: datetime
+    updated_at: datetime
+    record_version: int = 1
+
+
+@dataclass(slots=True)
+class StoredLocationRecurrenceReview:
+    """Officer recurrence pattern review anchored to exact spatial query fingerprint."""
+
+    review_id: str
+    grievance_id: str
+    assessment_id: str
+    assessment_fingerprint: str
+    decision: RecurrenceReviewDecisionLiteral
+    radius_meters: int
+    time_window_days: int
+    time_basis: LocationTimeBasisLiteral
+    category_filter: str | None
+    source_location_version: int
+    matched_incident_count: int
+    reason: str
+    actor_id: str
+    actor_name: str
+    actor_role: str
+    reviewed_at: datetime
+    created_at: datetime
 
 
 @dataclass(slots=True)
@@ -369,6 +439,40 @@ class GrievanceRepository(Protocol):
     ) -> list[AuditEventRecord]: ...
 
     def list_referenced_quarantine_ids(self) -> set[str]: ...
+
+    def get_location_record(self, grievance_id: str) -> StoredCaseLocationRecord | None: ...
+
+    def list_location_candidates_in_bbox(
+        self,
+        *,
+        min_lat: float,
+        max_lat: float,
+        lon_ranges: list[tuple[float, float]],
+        exclude_grievance_id: str,
+    ) -> list[tuple[StoredGrievance, StoredCaseLocationRecord]]: ...
+
+    def upsert_or_update_location_record(
+        self,
+        *,
+        record: StoredCaseLocationRecord,
+        expected_version: int | None,
+        grievance_location_label: str,
+        updated_at: datetime,
+        timeline_event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> StoredCaseLocationRecord: ...
+
+    def get_latest_recurrence_review(
+        self, grievance_id: str
+    ) -> StoredLocationRecurrenceReview | None: ...
+
+    def create_recurrence_review(
+        self,
+        *,
+        review: StoredLocationRecurrenceReview,
+        timeline_event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> StoredLocationRecurrenceReview: ...
 
 
 def _build_seed_grievances() -> list[StoredGrievance]:
@@ -1366,6 +1470,310 @@ def _build_seed_intake_records() -> dict[str, StoredIntakeRecord]:
     return {item.grievance_id: item for item in records}
 
 
+def _build_seed_location_records() -> dict[str, StoredCaseLocationRecord]:
+    """Build explicit fictional geospatial & jurisdiction fixtures across all 10 demo cases."""
+    base = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
+
+    def loc(
+        gid: str,
+        reported: str,
+        jurisdiction_id: str,
+        jurisdiction_label: str,
+        *,
+        precise: str | None = None,
+        complainant_note: str | None = None,
+        same_as_incident: bool | None = None,
+        locality: str | None = None,
+        city: str | None = "Metro North (Demo)",
+        postal: str | None = None,
+        online_only: bool = False,
+        j_type: str = "POLICE_DISTRICT",
+        station: str | None = None,
+        j_status: JurisdictionResolutionStatusLiteral = "MATCHED",
+        cross_note: str | None = None,
+        lat: float | None = None,
+        lng: float | None = None,
+        precision: CoordinatePrecisionLiteral = "UNAVAILABLE",
+        accuracy: float | None = None,
+        loc_src: LocationSourceLiteral = "CITIZEN_REPORTED",
+        coord_src: LocationSourceLiteral = "NONE",
+        verif: LocationVerificationStatusLiteral = "UNVERIFIED",
+        occurred_offset_hours: float | None = 0.0,
+    ) -> StoredCaseLocationRecord:
+        occurred = (
+            base + timedelta(hours=occurred_offset_hours)
+            if occurred_offset_hours is not None
+            else None
+        )
+        return StoredCaseLocationRecord(
+            grievance_id=gid,
+            reported_location_label=reported,
+            precise_location_label=precise,
+            complainant_location_note=complainant_note,
+            is_same_as_incident_location=same_as_incident,
+            locality_or_ward=locality,
+            city_or_tehsil=city,
+            postal_code=postal,
+            is_online_only=online_only,
+            jurisdiction_id=jurisdiction_id,
+            jurisdiction_label=jurisdiction_label,
+            jurisdiction_type=j_type,
+            station_or_unit_name=station,
+            jurisdiction_resolution_status=j_status,
+            cross_jurisdiction_note=cross_note,
+            latitude=lat,
+            longitude=lng,
+            srid=4326,
+            coordinate_precision=precision,
+            accuracy_radius_meters=accuracy,
+            location_source=loc_src,
+            coordinate_source=coord_src,
+            verification_status=verif,
+            incident_occurred_at=occurred,
+            data_provenance="DEMONSTRATION",
+            is_demo=True,
+            updated_by_actor_id="system_seed",
+            updated_by_name="CIPHER Demo Seed",
+            last_change_reason="Initial fictional B04 location seed fixture.",
+            recorded_at=base,
+            updated_at=base,
+            record_version=1,
+        )
+
+    rows = [
+        # 1. Exact coordinates in DIST-01 (financial fraud cluster center)
+        loc(
+            "CIP-DEMO-2026-0042",
+            "District-01 · Sector 7 (Approximate)",
+            "DIST-01",
+            "District-01 Metro North",
+            precise="ATM Kiosk #4, Sector 7 Shopping Arcade, DIST-01 (Fictional)",
+            complainant_note="Complainant resides in Ward 9 (distinct from kiosk site).",
+            same_as_incident=False,
+            locality="Sector 7 / Ward 14",
+            postal="400001",
+            station="Metro North Financial Cyber Desk",
+            lat=19.07602,
+            lng=72.87771,
+            precision="EXACT_POINT",
+            accuracy=45.0,
+            loc_src="OFFICER_VERIFIED",
+            coord_src="OFFICER_VERIFIED",
+            verif="OFFICER_VERIFIED",
+            occurred_offset_hours=-3.0,
+        ),
+        # 2. Approximate coordinates in DIST-01 (~1.01 km from 0042, same category)
+        loc(
+            "CIP-DEMO-2026-0043",
+            "District-01 · Ward 12",
+            "DIST-01",
+            "District-01 Metro North",
+            precise="Parcel Courier Hub 12, Eastern Link Road, DIST-01 (Fictional)",
+            complainant_note="Reported via citizen mobile helpline.",
+            same_as_incident=True,
+            locality="Ward 12",
+            postal="400012",
+            station="Metro North Financial Cyber Desk",
+            lat=19.08420,
+            lng=72.88190,
+            precision="APPROXIMATE_LOCALITY",
+            accuracy=650.0,
+            loc_src="CITIZEN_REPORTED",
+            coord_src="CITIZEN_REPORTED",
+            verif="UNVERIFIED",
+            occurred_offset_hours=-1.0,
+        ),
+        # 3. Geocoder-suggested locality in DIST-01 (~0.60 km from 0042)
+        loc(
+            "CIP-DEMO-2026-0051",
+            "District-01 · Civic Zone",
+            "DIST-01",
+            "District-01 Metro North",
+            precise="Civic Auditorium Block C, Civic Zone, DIST-01 (Fictional)",
+            complainant_note="Office location separate from complainant residence.",
+            same_as_incident=False,
+            locality="Civic Zone",
+            postal="400003",
+            station="Cybercrime Investigation Cell (DIST-01)",
+            lat=19.07180,
+            lng=72.87420,
+            precision="APPROXIMATE_LOCALITY",
+            accuracy=500.0,
+            loc_src="INTAKE_PARSED",
+            coord_src="GEOCODER_VERIFIED",
+            verif="GEOCODER_SUGGESTED",
+            occurred_offset_hours=2.0,
+        ),
+        # 4. Exact point in DIST-01 (~0.66 km from 0042)
+        loc(
+            "CIP-DEMO-2026-0060",
+            "District-01 · Central Hub",
+            "DIST-01",
+            "District-01 Metro North",
+            precise="Municipal Clinic Gate 2, Central Hub, DIST-01 (Fictional)",
+            locality="Central Hub",
+            postal="400004",
+            station="Cybercrime Investigation Cell (DIST-01)",
+            lat=19.08110,
+            lng=72.88090,
+            precision="EXACT_POINT",
+            accuracy=60.0,
+            loc_src="OFFICER_VERIFIED",
+            coord_src="OFFICER_VERIFIED",
+            verif="OFFICER_VERIFIED",
+            occurred_offset_hours=-48.0,
+        ),
+        # 5. Online-only incident (explicit non-physical incident -> no coordinates)
+        loc(
+            "CIP-DEMO-2026-0065",
+            "District-01 · South Market (Online Channels)",
+            "DIST-01",
+            "District-01 Metro North",
+            online_only=True,
+            locality="South Market",
+            station="Cybercrime Investigation Cell (DIST-01)",
+            lat=None,
+            lng=None,
+            precision="UNAVAILABLE",
+            accuracy=None,
+            loc_src="CITIZEN_REPORTED",
+            coord_src="NONE",
+            verif="UNVERIFIED",
+            occurred_offset_hours=0.0,
+        ),
+        # 6. Older historical incident outside 7d/30d window (-45 days)
+        loc(
+            "CIP-DEMO-2026-0071",
+            "District-01 · West Extension",
+            "DIST-01",
+            "District-01 Metro North",
+            locality="West Extension",
+            station="Cybercrime Investigation Cell (DIST-01)",
+            lat=19.07850,
+            lng=72.87910,
+            precision="APPROXIMATE_LOCALITY",
+            accuracy=400.0,
+            loc_src="CITIZEN_REPORTED",
+            coord_src="INTAKE_PARSED",
+            verif="UNVERIFIED",
+            occurred_offset_hours=-(45 * 24.0),
+        ),
+        # 7. Cross-jurisdiction DIST-02 (~19 km away)
+        loc(
+            "CIP-DEMO-2026-0078",
+            "District-02 · Station Road",
+            "DIST-02",
+            "District-02 Riverfront",
+            precise="Riverfront Station ATM Concourse, DIST-02 (Fictional)",
+            locality="Station Road",
+            city="Riverfront (Demo)",
+            postal="400201",
+            station="District-02 Riverfront Station",
+            j_status="CROSS_JURISDICTION",
+            cross_note="Wallet transfer traced across DIST-01/DIST-02 boundary.",
+            lat=19.21830,
+            lng=72.97810,
+            precision="APPROXIMATE_LOCALITY",
+            accuracy=500.0,
+            loc_src="OFFICER_VERIFIED",
+            coord_src="GEOCODER_VERIFIED",
+            verif="GEOCODER_SUGGESTED",
+            occurred_offset_hours=5.0,
+        ),
+        # 8. Restricted Women Safety location (near DIST-01; strictly isolated)
+        loc(
+            "CIP-DEMO-2026-0084",
+            "District-01 · Redacted Special Cell",
+            "DIST-01",
+            "District-01 Metro North",
+            precise="Restricted Survivor Residence Block W-4, DIST-01 (Demo Cleared Only)",
+            complainant_note="Survivor home address redacted outside Women Safety Cell.",
+            same_as_incident=True,
+            locality="Protected Zone DIST-01",
+            station="Women Safety Special Cell",
+            lat=19.07720,
+            lng=72.87840,
+            precision="EXACT_POINT",
+            accuracy=35.0,
+            loc_src="OFFICER_VERIFIED",
+            coord_src="OFFICER_VERIFIED",
+            verif="OFFICER_VERIFIED",
+            occurred_offset_hours=3.0,
+        ),
+        # 9. Restricted Child Protection location without physical coordinates
+        loc(
+            "CIP-DEMO-2026-0092",
+            "District-01 · Redacted Safeguarding Cell",
+            "DIST-01",
+            "District-01 Metro North",
+            station="Child Safeguarding Unit",
+            lat=None,
+            lng=None,
+            precision="UNAVAILABLE",
+            accuracy=None,
+            loc_src="INTAKE_PARSED",
+            coord_src="NONE",
+            verif="UNVERIFIED",
+            occurred_offset_hours=10.0,
+        ),
+        # 10. Restricted Sensitive Content Review online-only case (DIST-02)
+        loc(
+            "CIP-DEMO-2026-0099",
+            "District-02 · Redacted Specialist Queue",
+            "DIST-02",
+            "District-02 Riverfront",
+            city="Riverfront (Demo)",
+            online_only=True,
+            station="Sensitive Content Review Cell",
+            lat=None,
+            lng=None,
+            precision="UNAVAILABLE",
+            accuracy=None,
+            loc_src="INTAKE_PARSED",
+            coord_src="NONE",
+            verif="UNVERIFIED",
+            occurred_offset_hours=12.0,
+        ),
+        # 11. Property theft physical hub location in DIST-01
+        loc(
+            "CIP-DEMO-2026-0110",
+            "District-01 · Transit Terminal 2",
+            "DIST-01",
+            "District-01 Metro North",
+            precise="Commuter Concourse Locker Bank B-14, Terminal 2, DIST-01 (Fictional)",
+            locality="Transit Terminal 2",
+            postal="400019",
+            station="General Intake & Triage Desk",
+            lat=19.06950,
+            lng=72.86620,
+            precision="EXACT_POINT",
+            accuracy=30.0,
+            loc_src="OFFICER_VERIFIED",
+            coord_src="OFFICER_VERIFIED",
+            verif="OFFICER_VERIFIED",
+            occurred_offset_hours=-120.0,
+        ),
+        # 12. Ambiguous intake with missing coordinates AND missing occurrence timestamp
+        loc(
+            "CIP-DEMO-2026-0115",
+            "District-01 · Unspecified",
+            "DIST-01",
+            "District-01 Metro North",
+            j_status="UNRESOLVED",
+            station="General Intake & Triage Desk",
+            lat=None,
+            lng=None,
+            precision="UNAVAILABLE",
+            accuracy=None,
+            loc_src="NONE",
+            coord_src="NONE",
+            verif="UNVERIFIED",
+            occurred_offset_hours=None,
+        ),
+    ]
+    return {row.grievance_id: row for row in rows}
+
+
 def _format_stale_reason(
     grievance_version: int, assessment_version: int, source_version: int
 ) -> str:
@@ -1389,6 +1797,10 @@ class InMemoryMockGrievanceRepository:
         self._evidence_attachments: dict[str, list[StoredEvidenceRecord]] = {}
         self._evidence_ocr_records: dict[str, list[StoredEvidenceOcrRecord]] = {}
         self._evidence_audit_events: dict[str, list[AuditEventRecord]] = {}
+        self._location_records: dict[str, StoredCaseLocationRecord] = (
+            _build_seed_location_records()
+        )
+        self._location_recurrence_reviews: dict[str, list[StoredLocationRecurrenceReview]] = {}
 
     def list_all(self) -> list[StoredGrievance]:
         return list(self._items.values())
@@ -1969,6 +2381,119 @@ class InMemoryMockGrievanceRepository:
             if row.opaque_quarantine_id and row.quarantine_state == "QUARANTINED"
         }
 
+    def get_location_record(self, grievance_id: str) -> StoredCaseLocationRecord | None:
+        return self._location_records.get(grievance_id)
+
+    def list_location_candidates_in_bbox(
+        self,
+        *,
+        min_lat: float,
+        max_lat: float,
+        lon_ranges: list[tuple[float, float]],
+        exclude_grievance_id: str,
+    ) -> list[tuple[StoredGrievance, StoredCaseLocationRecord]]:
+        candidates: list[tuple[StoredGrievance, StoredCaseLocationRecord]] = []
+        for gid, loc in self._location_records.items():
+            if gid == exclude_grievance_id:
+                continue
+            if loc.latitude is None or loc.longitude is None or loc.is_online_only:
+                continue
+            if not (min_lat <= loc.latitude <= max_lat):
+                continue
+            if not any(lo <= loc.longitude <= hi for lo, hi in lon_ranges):
+                continue
+            grievance = self._items.get(gid)
+            if grievance is None:
+                continue
+            candidates.append((grievance, loc))
+        return candidates
+
+    def upsert_or_update_location_record(
+        self,
+        *,
+        record: StoredCaseLocationRecord,
+        expected_version: int | None,
+        grievance_location_label: str,
+        updated_at: datetime,
+        timeline_event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> StoredCaseLocationRecord:
+        existing = self._location_records.get(record.grievance_id)
+        if (
+            existing is not None
+            and expected_version is not None
+            and existing.record_version != expected_version
+        ):
+            raise VersionConflictError(
+                f"Location record version conflict: expected {expected_version}, "
+                f"found {existing.record_version}."
+            )
+        next_version = (existing.record_version + 1) if existing is not None else 1
+        updated = StoredCaseLocationRecord(
+            grievance_id=record.grievance_id,
+            reported_location_label=record.reported_location_label,
+            precise_location_label=record.precise_location_label,
+            complainant_location_note=record.complainant_location_note,
+            is_same_as_incident_location=record.is_same_as_incident_location,
+            locality_or_ward=record.locality_or_ward,
+            city_or_tehsil=record.city_or_tehsil,
+            postal_code=record.postal_code,
+            is_online_only=record.is_online_only,
+            jurisdiction_id=record.jurisdiction_id,
+            jurisdiction_label=record.jurisdiction_label,
+            jurisdiction_type=record.jurisdiction_type,
+            station_or_unit_name=record.station_or_unit_name,
+            jurisdiction_resolution_status=record.jurisdiction_resolution_status,
+            cross_jurisdiction_note=record.cross_jurisdiction_note,
+            latitude=record.latitude,
+            longitude=record.longitude,
+            srid=record.srid,
+            coordinate_precision=record.coordinate_precision,
+            accuracy_radius_meters=record.accuracy_radius_meters,
+            location_source=record.location_source,
+            coordinate_source=record.coordinate_source,
+            verification_status=record.verification_status,
+            incident_occurred_at=record.incident_occurred_at,
+            data_provenance=record.data_provenance,
+            is_demo=record.is_demo,
+            updated_by_actor_id=record.updated_by_actor_id,
+            updated_by_name=record.updated_by_name,
+            last_change_reason=record.last_change_reason,
+            recorded_at=existing.recorded_at if existing is not None else record.recorded_at,
+            updated_at=updated_at,
+            record_version=next_version,
+        )
+        self._location_records[record.grievance_id] = updated
+        grievance = self._items.get(record.grievance_id)
+        if grievance is not None:
+            grievance.incident_location_label = grievance_location_label
+            grievance.updated_at = updated_at
+            grievance.timeline.append(timeline_event)
+        _ = audit_record
+        return updated
+
+    def get_latest_recurrence_review(
+        self, grievance_id: str
+    ) -> StoredLocationRecurrenceReview | None:
+        reviews = self._location_recurrence_reviews.get(grievance_id, [])
+        if not reviews:
+            return None
+        return reviews[-1]
+
+    def create_recurrence_review(
+        self,
+        *,
+        review: StoredLocationRecurrenceReview,
+        timeline_event: CaseTimelineEvent,
+        audit_record: AuditEventRecord,
+    ) -> StoredLocationRecurrenceReview:
+        self._location_recurrence_reviews.setdefault(review.grievance_id, []).append(review)
+        grievance = self._items.get(review.grievance_id)
+        if grievance is not None:
+            grievance.timeline.append(timeline_event)
+        _ = audit_record
+        return review
+
 
 def build_timeline_event_id() -> str:
     return f"evt_{uuid.uuid4().hex[:14]}"
@@ -2000,3 +2525,7 @@ def build_evidence_id() -> str:
 
 def build_evidence_ocr_id() -> str:
     return f"ocr_{uuid.uuid4().hex[:14]}"
+
+
+def build_location_review_id() -> str:
+    return f"lrev_{uuid.uuid4().hex[:14]}"

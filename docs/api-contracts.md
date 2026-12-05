@@ -78,6 +78,14 @@ Every grievance endpoint shares a canonical core payload plus a schema-validated
 | `POST` | `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/ocr` | Cookie session + `X-CSRF-Token` + `authorize_case_mutation` + `authorize_evidence_access` | `no-store, private` | Execute bounded native PDF (`pypdf`) or scanned PDF/image (`pypdfium2` + `Pillow` + local Ollama GLM-OCR) extraction, persisting immutable versioned `UNVERIFIED` untrusted OCR rows |
 | `GET` | `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/access-history` | Cookie session + `authorize_case_read` + sensitive clearance gate | `no-store, private` | Retrieve filtered `audit_logs` security events for the attachment (excludes raw bytes and OCR text) |
 
+### B04 Implemented Location Intelligence & Recurrence Review Endpoints (`2` Unique Paths / `3` Operations)
+
+| Method | Path | Protection | Cache Policy | Purpose |
+|---|---|---|---|---|
+| `GET` | `/api/v1/grievances/{grievance_id}/location` | Cookie session + `authorize_case_read` + SQL RBAC/ABAC neighborhood filter + sensitive coordinate/address redaction | `no-store, private` | Return `CaseLocationIntelligenceResponse` (`M08-01..06`) supporting `radius_meters`, `time_window_days`, `time_basis` (`INCIDENT_OCCURRED_AT` vs `REGISTERED_AT`), and `category_filter`; omits restricted records & hidden counts cleanly |
+| `PATCH` | `/api/v1/grievances/{grievance_id}/location` | Cookie session + `X-CSRF-Token` + explicit `authorize_location_mutation` (`can_edit_location=True`, rejects generic `can_update_status` alone) | `no-store, private` | Update verified location/WGS84 coordinates (`expected_version` optimistic lock -> `409 LOCATION_VERSION_CONFLICT`) with mandatory audit reason while keeping `grievance_intake_records.original_complaint_text` immutable |
+| `POST` | `/api/v1/grievances/{grievance_id}/location/recurrence-review` | Cookie session + `X-CSRF-Token` + `authorize_location_recurrence_review` | `no-store, private` | Confirm or dismiss an observed `RECURRENT_LOCATION_PATTERN` referencing exact `assessment_id`, `assessment_fingerprint`, filter config, and `source_location_version` (`409 STALE_RECURRENCE_ASSESSMENT` on staleness); never auto-escalates |
+
 ## 3. Proposed Endpoint Catalog (`D07`–`D08`, Not Yet Active)
 
 All endpoints below are **Proposed**:
@@ -112,12 +120,13 @@ All endpoints below are **Proposed**:
 
 ## 5. Foundation v0.1.0 & Case Track Additive Compatibility Policy
 
-- **Implemented Endpoints (`28` Active Paths in `shared/openapi/openapi.json`)**:
+- **Implemented Endpoints (`30` Active Paths / `33` Operations in `shared/openapi/openapi.json`)**:
   - Health & System (`3`): `/health/live`, `/health/ready`, `/api/v1/system/info`
   - Dev Auth (`4`, dev/test only): `/api/v1/auth/personas`, `/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/me`
   - Shared Workspace & Queue (`2`): `/api/v1/dashboard/overview`, `/api/v1/dashboard/workspace-definition`
   - Grievances, Dynamic Engine, Intake, Prediction & B02 Intelligence (`13`): `/api/v1/grievances`, `/api/v1/grievances/{grievance_id}`, `/api/v1/grievances/{grievance_id}/intake`, `/api/v1/grievances/{grievance_id}/ai-intelligence`, `/api/v1/grievances/{grievance_id}/ai-intelligence/review`, `/api/v1/grievances/{grievance_id}/priority-assessment`, `/api/v1/grievances/{grievance_id}/priority`, `/api/v1/grievances/{grievance_id}/timeline`, `/api/v1/grievances/{grievance_id}/status`, `/api/v1/grievances/{grievance_id}/dashboard-definition`, `/api/v1/grievances/{grievance_id}/dynamic-fields`, `/api/v1/grievances/{grievance_id}/resolution-prediction`, `/api/v1/grievances/{grievance_id}/lifecycle`
   - Evidence Management, Media Streaming & Local OCR (`6` unique paths / `8` operations): `/api/v1/grievances/{grievance_id}/evidence`, `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/rescan`, `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/content`, `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/stream`, `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/ocr`, `/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/access-history`
+  - Location Intelligence & Recurrence Review (`2` unique paths / `3` operations): `/api/v1/grievances/{grievance_id}/location`, `/api/v1/grievances/{grievance_id}/location/recurrence-review`
 - **All Other Catalog Entries in Section 3 Remain Proposed (`D07`–`D08`)**: Frontend callers must only depend on generated schemas in `types.generated.ts` and must handle optional/nullable fields (`estimated_remaining_duration_hours: null`, `assigned_officer_name: null`, etc.) cleanly.
 - **Auth & Mutation Headers**: Mutating requests (`POST /api/v1/auth/logout`, `PATCH /api/v1/grievances/{id}/status`, `PATCH /api/v1/grievances/{id}/dynamic-fields`) require both the `HttpOnly` session cookie (`credentials: 'include'`) and matching `X-CSRF-Token` header, returning standardized `ApiProblemResponse` payloads (`400`, `401`, `403`, `404`, `409 VERSION_CONFLICT`, `422`, `500`, `503`).
 - **Post-Release Contract Change Rule**: Neither `feature/admin-dashboard` nor `feature/case-dashboard` may modify any existing `/api/v1/` shared endpoint path, status enum, or `ApiProblemResponse` contract without a coordinated PR reviewed by both owners and updated OpenAPI/TS types.

@@ -30,6 +30,11 @@ import { CASE_TABS, type CaseTabId } from './caseTabsMeta';
 import { OriginalGrievance } from './OriginalGrievance';
 import { PriorityAssessmentPanel } from './PriorityAssessmentPanel';
 import { LocationIntelligencePanel } from './LocationIntelligencePanel';
+import type {
+  CaseLocationUpdatePayload,
+  LocationIntelligenceFilterState,
+  LocationRecurrenceReviewPayload,
+} from './locationContracts';
 import type { EvidenceAccessEventItem, UploadProgressState } from './evidenceContracts';
 
 export interface CaseTabPanelsProps {
@@ -78,7 +83,17 @@ export interface CaseTabPanelsProps {
   locationIntelligence?: unknown;
   locationLoading?: boolean;
   locationErrorMessage?: string | null;
+  locationFilters?: LocationIntelligenceFilterState;
+  onChangeLocationFilters?: (next: LocationIntelligenceFilterState) => void;
   onRetryLocation?: () => void;
+  onReviewLocationRecurrence?: (payload: LocationRecurrenceReviewPayload) => void;
+  isReviewingLocationRecurrence?: boolean;
+  locationRecurrenceFeedback?: string | null;
+  locationRecurrenceError?: string | null;
+  onUpdateLocation?: (payload: CaseLocationUpdatePayload) => void;
+  isUpdatingLocation?: boolean;
+  locationUpdateFeedback?: string | null;
+  locationUpdateError?: string | null;
   definition?: CaseDashboardDefinition;
   definitionLoading: boolean;
   definitionErrorMessage?: string | null;
@@ -152,7 +167,17 @@ export function CaseTabPanels({
   locationIntelligence = null,
   locationLoading = false,
   locationErrorMessage = null,
+  locationFilters,
+  onChangeLocationFilters,
   onRetryLocation,
+  onReviewLocationRecurrence,
+  isReviewingLocationRecurrence = false,
+  locationRecurrenceFeedback = null,
+  locationRecurrenceError = null,
+  onUpdateLocation,
+  isUpdatingLocation = false,
+  locationUpdateFeedback = null,
+  locationUpdateError = null,
   definition,
   definitionLoading,
   definitionErrorMessage,
@@ -437,7 +462,17 @@ export function CaseTabPanels({
             rawLocationIntelligence={locationIntelligence}
             isLoading={locationLoading}
             errorMessage={locationErrorMessage}
+            filters={locationFilters}
+            onChangeFilters={onChangeLocationFilters}
             onRetry={onRetryLocation}
+            onReviewRecurrence={onReviewLocationRecurrence}
+            isReviewingRecurrence={isReviewingLocationRecurrence}
+            recurrenceFeedback={locationRecurrenceFeedback}
+            recurrenceError={locationRecurrenceError}
+            onUpdateLocation={onUpdateLocation}
+            isUpdatingLocation={isUpdatingLocation}
+            locationUpdateFeedback={locationUpdateFeedback}
+            locationUpdateError={locationUpdateError}
           />
         </div>
       </TabsContent>

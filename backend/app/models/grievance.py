@@ -674,3 +674,150 @@ class EvidenceOcrRecordModel(Base):
         DateTime(timezone=True), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseLocationRecordModel(Base):
+    """Persistent normalized incident location, coords, and jurisdiction metadata."""
+
+    __tablename__ = "case_location_records"
+    __table_args__ = (
+        CheckConstraint(
+            "(latitude IS NULL AND longitude IS NULL) OR "
+            "(latitude IS NOT NULL AND longitude IS NOT NULL AND "
+            "latitude >= -90.0 AND latitude <= 90.0 AND "
+            "longitude >= -180.0 AND longitude <= 180.0)",
+            name="valid_location_lat_lng_pair",
+        ),
+        CheckConstraint(
+            "accuracy_radius_meters IS NULL OR accuracy_radius_meters >= 0.0",
+            name="valid_location_accuracy_nonnegative",
+        ),
+        CheckConstraint(
+            "coordinate_precision IN ('EXACT_POINT','APPROXIMATE_LOCALITY',"
+            "'COARSE_GRID','JURISDICTION_CENTROID','UNAVAILABLE')",
+            name="valid_location_coordinate_precision",
+        ),
+        CheckConstraint(
+            "location_source IN ('CITIZEN_REPORTED','INTAKE_PARSED',"
+            "'GEOCODER_VERIFIED','OFFICER_VERIFIED','NONE')",
+            name="valid_location_source",
+        ),
+        CheckConstraint(
+            "coordinate_source IN ('CITIZEN_REPORTED','INTAKE_PARSED',"
+            "'GEOCODER_VERIFIED','OFFICER_VERIFIED','NONE')",
+            name="valid_coordinate_source",
+        ),
+        CheckConstraint(
+            "verification_status IN ('UNVERIFIED','GEOCODER_SUGGESTED',"
+            "'OFFICER_VERIFIED','DISPUTED')",
+            name="valid_location_verification_status",
+        ),
+        CheckConstraint(
+            "jurisdiction_resolution_status IN ('MATCHED','AMBIGUOUS',"
+            "'CROSS_JURISDICTION','UNRESOLVED')",
+            name="valid_location_jurisdiction_status",
+        ),
+        CheckConstraint(
+            "data_provenance IN ('NONE','DEMONSTRATION','SYNTHETIC','VERIFIED_REAL')",
+            name="valid_location_data_provenance",
+        ),
+        Index("ix_case_location_lat_lng", "latitude", "longitude"),
+        Index("ix_case_location_jurisdiction", "jurisdiction_id", "is_online_only"),
+    )
+
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        primary_key=True,
+    )
+    reported_location_label: Mapped[str] = mapped_column(String(200), nullable=False)
+    precise_location_label: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    complainant_location_note: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    is_same_as_incident_location: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    locality_or_ward: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    city_or_tehsil: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    postal_code: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    is_online_only: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    jurisdiction_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    jurisdiction_label: Mapped[str] = mapped_column(String(160), nullable=False)
+    jurisdiction_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    station_or_unit_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    jurisdiction_resolution_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="MATCHED"
+    )
+    cross_jurisdiction_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    srid: Mapped[int] = mapped_column(Integer, nullable=False, default=4326)
+    coordinate_precision: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="UNAVAILABLE"
+    )
+    accuracy_radius_meters: Mapped[float | None] = mapped_column(Float, nullable=True)
+    location_source: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="CITIZEN_REPORTED"
+    )
+    coordinate_source: Mapped[str] = mapped_column(String(32), nullable=False, default="NONE")
+    verification_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="UNVERIFIED"
+    )
+    incident_occurred_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    data_provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="NONE")
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    updated_by_actor_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    updated_by_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    last_change_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+
+class LocationRecurrenceReviewModel(Base):
+    """Append-only officer review trail linked to exact assessment fingerprints."""
+
+    __tablename__ = "location_recurrence_reviews"
+    __table_args__ = (
+        CheckConstraint(
+            "decision IN ('CONFIRMED_HOTSPOT','DISMISSED_COINCIDENCE')",
+            name="valid_recurrence_review_decision",
+        ),
+        CheckConstraint(
+            "time_basis IN ('INCIDENT_OCCURRED_AT','REGISTERED_AT')",
+            name="valid_recurrence_time_basis",
+        ),
+        CheckConstraint("radius_meters > 0", name="valid_recurrence_radius_positive"),
+        CheckConstraint("time_window_days > 0", name="valid_recurrence_window_positive"),
+        Index(
+            "ix_location_recurrence_grievance_reviewed",
+            "grievance_id",
+            "reviewed_at",
+        ),
+        Index(
+            "ix_location_recurrence_assessment_id",
+            "grievance_id",
+            "assessment_id",
+        ),
+    )
+
+    review_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    assessment_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    assessment_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    decision: Mapped[str] = mapped_column(String(32), nullable=False)
+    radius_meters: Mapped[int] = mapped_column(Integer, nullable=False)
+    time_window_days: Mapped[int] = mapped_column(Integer, nullable=False)
+    time_basis: Mapped[str] = mapped_column(String(32), nullable=False)
+    category_filter: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    source_location_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    matched_incident_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    actor_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    actor_role: Mapped[str] = mapped_column(String(80), nullable=False)
+    reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
