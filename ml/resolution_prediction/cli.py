@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from ml.resolution_prediction.applicability import run_t11_applicability_audit
 from ml.resolution_prediction.baselines import run_t06_baselines
 from ml.resolution_prediction.calibration import run_t10_calibration
 from ml.resolution_prediction.comparison import run_t09_unified_comparison
@@ -208,6 +209,20 @@ def main() -> None:
     cal_cmd.add_argument("--output-dir", type=Path, default=_v2_1_default / "t10_calibration")
     cal_cmd.add_argument("--quick", action="store_true")
 
+    app_cmd = sub.add_parser(
+        "applicability",
+        help="Run T11 domain applicability policy freeze & VAL/CAL honest abstention audit",
+    )
+    app_cmd.add_argument("--features-dir", type=Path, default=_v2_1_default / "features")
+    app_cmd.add_argument("--baselines-dir", type=Path, default=_v2_1_default / "baselines")
+    app_cmd.add_argument("--t08-dir", type=Path, default=_v2_1_default / "t08_survival_models")
+    app_cmd.add_argument(
+        "--calibration-dir", type=Path, default=_v2_1_default / "t10_calibration"
+    )
+    app_cmd.add_argument(
+        "--output-dir", type=Path, default=_v2_1_default / "t11_applicability"
+    )
+
     args = parser.parse_args()
     if args.command == "generate":
         res = run_v2_generation(
@@ -355,6 +370,27 @@ def main() -> None:
                     "test_remained_sealed": cal_rep["test_remained_sealed"],
                     "operational_status": cal_rep["operational_status"],
                     "conditional_vs_dedicated": cal_rep["conditional_vs_dedicated_decision"],
+                },
+                indent=2,
+            )
+        )
+    elif args.command == "applicability":
+        app_rep = run_t11_applicability_audit(
+            features_dir=args.features_dir,
+            baselines_dir=args.baselines_dir,
+            t08_dir=args.t08_dir,
+            calibration_dir=args.calibration_dir,
+            output_dir=args.output_dir,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "OK",
+                    "policy_version": app_rep["policy_version"],
+                    "splits_audited": app_rep["splits_audited"],
+                    "preserved_untouched_splits": app_rep["preserved_untouched_splits"],
+                    "test_remained_sealed": app_rep["test_remained_sealed"],
+                    "operational_status": app_rep["operational_status"],
                 },
                 indent=2,
             )

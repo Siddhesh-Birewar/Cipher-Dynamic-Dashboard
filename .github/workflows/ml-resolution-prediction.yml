@@ -96,4 +96,10 @@ jobs:
             --baseline-cases /tmp/cipher_v2_1_ci_cohort/baseline/baseline_cases.parquet \
             --output-dir /tmp/cipher_v2_1_ci_cohort/t10_calibration \
             --quick
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli applicability \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --baselines-dir /tmp/cipher_v2_1_ci_cohort/baselines \
+            --t08-dir /tmp/cipher_v2_1_ci_cohort/t08_survival_models \
+            --calibration-dir /tmp/cipher_v2_1_ci_cohort/t10_calibration \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/t11_applicability
           rm -rf /tmp/cipher_v2_1_ci_cohort
