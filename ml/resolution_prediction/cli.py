@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from ml.resolution_prediction.eda import run_full_eda_and_audit
+from ml.resolution_prediction.features import build_and_export_feature_matrices
 from ml.resolution_prediction.generator import generate_v2_cohort
 from ml.resolution_prediction.preprocessing import (
     export_v2_artifacts,
@@ -110,6 +111,19 @@ def main() -> None:
         ),
     )
 
+    feat_cmd = sub.add_parser("features", help="Build T05 train/inference feature matrices")
+    feat_cmd.add_argument(
+        "--v2-1-dir",
+        type=Path,
+        default=(
+            Path(__file__).resolve().parents[1]
+            / "artifacts"
+            / "resolution_prediction"
+            / "v2_1"
+        ),
+    )
+    feat_cmd.add_argument("--output-dir", type=Path, default=None)
+
     args = parser.parse_args()
     if args.command == "generate":
         res = run_v2_generation(
@@ -131,6 +145,22 @@ def main() -> None:
                     "status": "OK",
                     "t04_dataset_id": rep["t04_after_audit"]["dataset_id"],
                     "plots": rep["plots_generated"],
+                },
+                indent=2,
+            )
+        )
+    elif args.command == "features":
+        fman = build_and_export_feature_matrices(
+            v2_1_root_dir=args.v2_1_dir,
+            output_dir=args.output_dir,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "OK",
+                    "transformer_version": fman["transformer_version"],
+                    "shapes": fman["shapes"],
+                    "parity": fman["parity_checks"],
                 },
                 indent=2,
             )
