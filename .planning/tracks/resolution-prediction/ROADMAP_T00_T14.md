@@ -7,7 +7,7 @@
 | Phase | Title | Scope & Gate Criteria | Status |
 |---|---|---|---|
 | **T00** | Existing Lifecycle Dataset & Model Audit | Audit V1 pipeline, artifacts, runtime compatibility, 14 scientific validity questions, and author V2 design proposal | **Complete** |
-| **T01** | Empirical & Prior Discovery + Benchmark Cleanup | Reconcile NCRB police vs court vs recovery tables cleanly, normalize city/state keys, catalog real/empirical open civic/public lifecycle candidates and internal CIPHER `grievance_lifecycle_events` (`T00–T14`) telemetry requirements (`T01-PLAN.md`) | Ready (Awaiting Approval) |
+| **T01** | Empirical & Prior Discovery + Benchmark Cleanup | Reconcile NCRB police vs court vs recovery tables cleanly, normalize city/state keys, reproduce V1 metrics in isolated matching env, catalog genuine lifecycle datasets (`T01_DATASET_DISCOVERY.md`, `T01_BENCHMARK_TAXONOMY_AND_TELEMETRY_SPEC.md`, `T01_V2_SIMULATOR_SPEC.md`) | **Complete** |
 | **T02** | Dataset Licensing, Provenance & Schema Audit | Verify provenance, licensing, right-censoring semantics, and taxonomy v1.0.0 alignment (`PROPERTY_THEFT`, `CYBERCRIME_WORKSPACE`, `SENIOR_CITIZENS` mapping) | Pending |
 | **T03** | Decoupled Target & Censoring Preprocessing | Implement clean intake ($t=0$) vs checkpoint ($t>0$) cohort views, separate milestone vs closure targets, independent $T_i$, $C_i$, $\Delta_i$, and IPCW censoring-aware binary breach labels | Pending |
 | **T04** | Stratified & Bias-Audited Exploratory Analysis | Verify Kaplan-Meier curves, Nelson-Aalen hazards, subgroup balance, zero leakage assertions, and non-circularity diagnostics | Pending |

@@ -2,26 +2,16 @@
 
 - **Base Source Branch & Commit:** `origin/cipher-data-and-lifecycle` at `8cec4991828104ae927b84d942c6cc86f49671b1` *(Merge of subtree split commit `14829bec1817753147ca976c6e06b149d65ca561` from upstream source `af38ca07ff2dfc94db4717517f314bab463c5304` into `data-and-lifecycle/` onto `v0.1.0-foundation` `02f4cf7bd2097b56ff6ad4197e7895c1ceb72877`)*.
 - **Active Research Branch & Worktree:** `feature/resolution-prediction-v2` (isolated git worktree; leaves `main`, `feature/case-dashboard`, `feature/admin-dashboard`, `feature/resolution-prediction`, and `cipher-data-and-lifecycle` untouched).
-- **Current Milestone:** **T00 — Existing Lifecycle Dataset and Prediction Model Audit** (`Complete`)
-- **V1 Dataset Status:** `data-and-lifecycle/datasets/` is gitignored and absent locally (not present under `~/Downloads/CIPHER/datasets/` either; team handoff bundle hosted on Google Drive `handoff_packages/`). Complete V1 code, config, report, and artifact inspection performed without downloading unrelated master data.
-- **V1 Execution Reproduction Status:**
-  - `pytest data-and-lifecycle/models/lifecycle/test_api.py -v` on host Python 3.13 (`/opt/anaconda3/bin/python3`): **`8 failed, 1 passed`** (`test_invalid_domain_returns_422` passed; `/health` and `/predict*` returned HTTP `503`: `Models not loaded: No module named 'lifelines'`).
-  - Direct `sla_breach_model.joblib` unpickling raised `InconsistentVersionWarning` (`1.9.1` -> host `1.7.2`) and `SimpleImputer` transform failed (`dtype('O') cannot be cast to dtype('float64')`).
-  - `_resolve_priors` execution confirmed silent training-vs-inference SLA mismatches (`24h` vs `1440h`), `"Mumbai"` vs `"Mumbai (Maharashtra)"` fallback miss, `"CYBERCRIME_CORE"` workspace mismatch, and dirty `"Manipur *"` prior key.
-- **Critical Scientific Audit Blockers Identified (`14` Points):**
-  1. Right-censored open cases with `elapsed_hours <= statutory_sla_hours` deterministically mislabeled `sla_breached = False`.
-  2. NCRB cross-sectional pendency misused as Bernoulli censoring probability `p_open`, plus `~1.82x` artificial censoring dependence violating AFT non-informative censoring.
-  3. Police disposal vs court disposal (`CHILD_PROTECTION` `STATE_UT` `91.1%`) conflated under one scalar `pendency_rate_prior`.
-  4. Intermediate triage/takedown SLAs (`24h` CFCFRMS / MeitY NCII / CWC production) conflated with end-to-end case resolution deadlines.
-  5. Synthetic `lognormal` duration generator hardcodes linear dependence on `pendency_rate_prior` and `sla_hours`, causing `98%+` permutation-importance shortcutting and `3.5x–4.6x` median survival overprediction (`1707h` vs `488h` in `CHILD_PROTECTION`).
-  6. Isotonic calibration fit & selected on the same `val` split (`test` log-loss degraded `0.5670 -> 0.6044`).
-  7. Missing lifecycle timestamps (`registered_at`, `observation_at`, `C_i`), missing conditional mid-case survival ($t > 0$), and incompatible schema/taxonomy (`PROPERTY_CRIME` vs `PROPERTY_THEFT`, `CYBERCRIME_CORE` vs `CYBERCRIME_WORKSPACE`, custom payload vs [`ResolutionPredictionContract`](../../../backend/app/schemas/config_engine.py#L267-L281)).
+- **T00 Audit Commit:** `569bcdc13247e1450fec65fd879b7ade01295974`
+- **Current Milestone:** **T01 — Dataset Discovery, V1 Reproduction, Benchmark/Taxonomy Reconciliation & V2 Simulator Spec** (`Complete`)
+- **V1 Handoff & Reproduction Status:**
+  - Google Drive handoff (`1NX-uI_fzvH3tH4_z0T7gMwGTIoMetSkp`) requires `Google Drive: Sign-in`; remote binary checksum stays pending authenticated fetch.
+  - Isolated matching environment (`/tmp/cipher_v1_repro_venv`, Python `3.12.16`, `scikit-learn==1.9.1`, `lifelines==0.30.3`) executed **`pytest models/lifecycle/test_api.py -v` -> `9 passed, 5 warnings in 18.34s`**.
+  - In-memory deterministic `seed=42` reproduction reproduced V1 test metrics (`ROC-AUC=0.7478`, `PR-AUC=0.6447`, `Brier=0.1999`, `LogLoss=0.6044`, `C-index=0.8573`, `Resolved MAE=607.85 hrs`) and quantified **`4,177` early-censored false non-breach rows (`16.71%` total, `34.05%` of censored cases)** plus **`0` `METRO_CITY` rows** in `SENIOR_CITIZENS`.
+  - Live `LifecyclePredictor` tests confirmed `CYBERCRIME LOW` `306.27h` vs `HIGH` `174.92h`, `"Mumbai"` vs `"Mumbai (Maharashtra)"` `87.97h (MEDIUM)` -> `177.38h (HIGH)`, and `WOMEN_SAFETY LOW` `48.13` pp Step 2 vs Step 3 discrepancy (`0.4554` vs `0.9367`).
+- **Genuine Lifecycle Dataset Audit Complete:** Documented licensing, schemas, and `T11` domain transfer barriers for `grievance_lifecycle_events` (authoritative operational target), `NYC 311` (Public Domain, structural benchmark only), `CFPB` (Public Domain, 15-day response milestone benchmark only), and `CPGRAMS` (`GODL`, aggregate summaries only).
 - **Planning Track Deliverables (`.planning/tracks/resolution-prediction/`):**
-  - `STATE.md`
-  - `ROADMAP_T00_T14.md`
-  - `T00_EXISTING_MODEL_AUDIT.md`
-  - `V1_DATASET_CARD.md`
-  - `V1_MODEL_CARD.md`
-  - `V2_DATASET_DESIGN_PROPOSAL.md`
-  - `T01-PLAN.md`
-- **Next Authorized Milestone:** **`T01`** — View C Dataset Discovery, Independent Schema Audit & Target/Calibration Specification Review (do **not** begin T01 or retrain models until approved).
+  - `STATE.md`, `ROADMAP_T00_T14.md`
+  - `T00_EXISTING_MODEL_AUDIT.md`, `V1_DATASET_CARD.md`, `V1_MODEL_CARD.md`, `V2_DATASET_DESIGN_PROPOSAL.md`, `T01-PLAN.md`
+  - `T01_DATASET_DISCOVERY.md`, `T01_BENCHMARK_TAXONOMY_AND_TELEMETRY_SPEC.md`, `T01_V2_SIMULATOR_SPEC.md`, `T01-SUMMARY.md`
+- **Next Authorized Milestone:** **`T02`** — Benchmark/Simulator Config Implementation, Public Structural Benchmark Schema & Taxonomy Validation Contracts (do **not** generate V2 data or retrain models until approved).
