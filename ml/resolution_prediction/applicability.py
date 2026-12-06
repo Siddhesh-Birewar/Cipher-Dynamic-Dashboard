@@ -5,25 +5,25 @@ import json
 import math
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
-import pyarrow.parquet as pq
-from ml.resolution_prediction.baselines import (
-    verify_and_load_feature_artifacts,
-)
-from ml.resolution_prediction.calibration import verify_and_load_calibrator_bundle
-from ml.resolution_prediction.features import (
+from ml.resolution_prediction.leakage import LeakageViolationError
+from ml.resolution_prediction.runtime_transforms import (
     SELECTED_CHECKPOINT_INPUT_FIELDS,
     SELECTED_INTAKE_INPUT_FIELDS,
-    LifecycleFeatureTransformer,
     PredictionModeLiteral,
+    RuntimeFeatureTransformer,
     TransformDiagnostics,
-    _sha256_file,
 )
-from ml.resolution_prediction.leakage import LeakageViolationError
+from ml.resolution_prediction.runtime_transforms import (
+    sha256_file as _sha256_file,
+)
 from ml.resolution_prediction.taxonomy import TaxonomyMappingError, map_canonical_taxonomy
 from pydantic import BaseModel, ConfigDict, Field
+
+if TYPE_CHECKING:
+    from ml.resolution_prediction.features import LifecycleFeatureTransformer
 
 T11_VERSION = "2.1.0-t11"
 T11_ALLOWED_AUDIT_SPLITS: tuple[str, ...] = ("VAL", "CAL")
@@ -177,6 +177,9 @@ class ApplicabilityInput(BaseModel):
     clarifications_requested_by_t0: int | None = None
     case_status: str | None = None
     is_terminal: bool = False
+    record_provenance: Literal["OPERATIONAL", "SYNTHETIC_DEMO", "RESEARCH_EVALUATION"] = (
+        "OPERATIONAL"
+    )
 
 
 class HorizonEligibility(BaseModel):
@@ -324,7 +327,7 @@ def _abstain_decision(
 def evaluate_applicability(
     payload: ApplicabilityInput | dict[str, Any],
     *,
-    transformer: LifecycleFeatureTransformer,
+    transformer: RuntimeFeatureTransformer | LifecycleFeatureTransformer,
     calibrator_bundle: dict[str, Any] | None = None,
     operational_predictions_enabled: bool = DEFAULT_OPERATIONAL_PREDICTIONS_ENABLED,
 ) -> ApplicabilityDecision:
@@ -712,6 +715,8 @@ def _audit_split_applicability(
     calibrator_bundle: dict[str, Any],
 ) -> dict[str, Any]:
     """Run deterministic T11 applicability gate audit over CAL or VAL (never TEST)."""
+    import pyarrow.parquet as pq
+
     sp_low = split_name.lower()
     feat_path = features_dir / f"{mode}_{sp_low}_features.parquet"
     targ_path = features_dir / f"{mode}_{sp_low}_targets.parquet"
@@ -861,6 +866,9 @@ def run_t11_applicability_audit(
     output_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Verify frozen artifacts, export T11 policy spec, and audit gates on VAL & CAL."""
+    from ml.resolution_prediction.baselines import verify_and_load_feature_artifacts
+    from ml.resolution_prediction.calibration import verify_and_load_calibrator_bundle
+
     feat_man, in_tf, cp_tf = verify_and_load_feature_artifacts(features_dir)
     cal_bundle = verify_and_load_calibrator_bundle(
         calibration_dir,
@@ -980,6 +988,8 @@ def verify_and_load_applicability_policy(
     calibration_dir: Path,
 ) -> dict[str, Any]:
     """Verify SHA-256 integrity and compatibility of T11 applicability policy bundle."""
+    from ml.resolution_prediction.baselines import verify_and_load_feature_artifacts
+
     man_path = applicability_dir / "t11_applicability_manifest.json"
     if not man_path.exists():
         raise ApplicabilityArtifactError(f"Missing T11 manifest: {man_path}")

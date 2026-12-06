@@ -1,48 +1,69 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import math
+import os
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
-import pyarrow.parquet as pq
 from ml.resolution_prediction.applicability import (
     DEFAULT_OPERATIONAL_PREDICTIONS_ENABLED,
     ApplicabilityDecision,
     ApplicabilityInput,
     evaluate_applicability,
-    verify_and_load_applicability_policy,
 )
-from ml.resolution_prediction.baselines import (
-    StratumCurveRecord,
-    load_baseline_bundle_json,
-    lookup_stratum_curve,
-    verify_and_load_feature_artifacts,
-)
-from ml.resolution_prediction.calibration import (
-    apply_survival_calibrator,
-    verify_and_load_calibrator_bundle,
-)
-from ml.resolution_prediction.features import (
+from ml.resolution_prediction.runtime_transforms import (
+    CAUSE_CODE_TO_NAME,
     SELECTED_INTAKE_INPUT_FIELDS,
-    LifecycleFeatureTransformer,
     PredictionModeLiteral,
+    RuntimeFeatureTransformer,
     SerializedTransformerMetadata,
-    _sha256_file,
+    StratumCurveRecord,
+    lookup_stratum_curve,
 )
-from ml.resolution_prediction.survival import CAUSE_CODE_TO_NAME
+from ml.resolution_prediction.runtime_transforms import (
+    sha256_file as _sha256_file,
+)
 from pydantic import BaseModel, ConfigDict, Field
-from scipy.special import log_ndtr
-from scipy.stats import norm
+
+if TYPE_CHECKING:
+    from ml.resolution_prediction.features import LifecycleFeatureTransformer
 
 T12_VERSION = "2.1.0-t12"
+T13_RUNTIME_SECURITY_VERSION = "2.1.1-t13-sec"
 T12_ALLOWED_VERIFY_SPLITS: tuple[str, ...] = ("VAL", "CAL")
 T12_PRESERVED_UNTOUCHED_SPLITS: tuple[str, ...] = ("TEST",)
+
+FORBIDDEN_RUNTIME_ARTIFACT_SUFFIXES: frozenset[str] = frozenset(
+    {".pkl", ".pickle", ".joblib", ".dill", ".cbm", ".parquet"}
+)
+FORBIDDEN_RUNTIME_MODULES_DURING_LOAD: tuple[str, ...] = (
+    "joblib",
+    "dill",
+    "cloudpickle",
+    "xgboost",
+    "scipy",
+    "sklearn",
+    "pyarrow",
+)
+
+_NORM_PPF_EXACT: dict[float, float] = {
+    0.10: -1.2815515655446004,
+    0.25: -0.6744897501960817,
+    0.50: 0.0,
+    0.75: 0.6744897501960817,
+    0.90: 1.2815515655446004,
+}
+_SQRT2 = math.sqrt(2.0)
+_HALF_LOG_2PI = 0.5 * math.log(2.0 * math.pi)
+_DEFAULT_DEV_RESEARCH_HMAC_KEY = b"cipher-dev-research-preview-server-only-key-v2_1"
 
 SYNTHETIC_PROVENANCE_TAG: dict[str, Any] = {
     "source_id": "CIPHER_SYNTHETIC_V2",
@@ -61,11 +82,82 @@ DOMAIN_FOLLOWUP_CEILING_HOURS: dict[str, float] = {
 
 
 class RuntimeBundleError(ValueError):
-    """Raised on checksum tamper, schema mismatch, or unsafe deserialization."""
+    """Raised on checksum tamper, malformed/duplicate JSON, unsafe path, or schema mismatch."""
 
 
 class OperationalAuthorizationError(PermissionError):
-    """Raised if caller attempts to bypass operational UNAVAILABLE authorization."""
+    """Raised on unauthorized research requests or attempts to bypass UNAVAILABLE."""
+
+
+class ResearchPreviewAuthorization(BaseModel):
+    """Server-minted HMAC-signed context for non-operational research outputs."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    server_authorized: Literal[True] = True
+    environment: Literal["dev", "test", "research_sandbox"]
+    issued_by: str
+    issued_at_utc: str
+    verified_synthetic_demo_only: Literal[True] = True
+    signature_hmac_sha256: str
+
+
+def _resolve_server_hmac_key(secret_override: bytes | None = None) -> bytes:
+    if secret_override is not None:
+        return secret_override
+    env_key = os.environ.get("CIPHER_RESEARCH_PREVIEW_HMAC_SECRET", "").strip()
+    return env_key.encode("utf-8") if env_key else _DEFAULT_DEV_RESEARCH_HMAC_KEY
+
+
+def _auth_signing_message(environment: str, issued_by: str, issued_at_utc: str) -> bytes:
+    payload = f"{environment}|{issued_by}|{issued_at_utc}|SYNTHETIC_ONLY|T13_SEC"
+    return payload.encode("utf-8")
+
+
+def mint_server_research_authorization(
+    *,
+    environment: Literal["dev", "test", "research_sandbox"],
+    issued_by: str = "cipher.server.research_gate",
+    secret_override: bytes | None = None,
+) -> ResearchPreviewAuthorization:
+    """Mint a trusted server-side research preview token (never derived from client flags)."""
+    issued_at = datetime.now(UTC).isoformat()
+    key = _resolve_server_hmac_key(secret_override)
+    sig = hmac.new(
+        key,
+        _auth_signing_message(environment, issued_by, issued_at),
+        hashlib.sha256,
+    ).hexdigest()
+    return ResearchPreviewAuthorization(
+        environment=environment,
+        issued_by=issued_by,
+        issued_at_utc=issued_at,
+        signature_hmac_sha256=sig,
+    )
+
+
+def verify_server_research_authorization(
+    token: ResearchPreviewAuthorization | None,
+    *,
+    secret_override: bytes | None = None,
+) -> None:
+    """Verify trusted HMAC signature & server-side synthetic-only scope."""
+    if not isinstance(token, ResearchPreviewAuthorization):
+        raise OperationalAuthorizationError(
+            "Research diagnostics require server-minted ResearchPreviewAuthorization."
+        )
+    if token.environment == "prod":  # type: ignore[comparison-overlap]
+        raise OperationalAuthorizationError("Research diagnostics forbidden in prod.")
+    key = _resolve_server_hmac_key(secret_override)
+    expected = hmac.new(
+        key,
+        _auth_signing_message(token.environment, token.issued_by, token.issued_at_utc),
+        hashlib.sha256,
+    ).hexdigest()
+    if not hmac.compare_digest(token.signature_hmac_sha256, expected):
+        raise OperationalAuthorizationError(
+            "Invalid server research preview authorization signature."
+        )
 
 
 class QuantileIntervalResult(BaseModel):
@@ -100,7 +192,7 @@ class FallbackProvenanceSpec(BaseModel):
 
 
 class ResearchInferencePayload(BaseModel):
-    """Non-operational estimand-separated outputs exposed only in research_diagnostics."""
+    """Non-operational estimand-separated outputs exposed only under trusted server auth."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -145,11 +237,25 @@ class HybridPredictionResult(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    runtime_version: str = T12_VERSION
+    runtime_version: str = T13_RUNTIME_SECURITY_VERSION
     mode: PredictionModeLiteral
     applicability: ApplicabilityDecision
     operational_contract: OperationalContractOutput
     research_diagnostics: ResearchInferencePayload | None = None
+
+
+def sanitize_operational_log_record(result: HybridPredictionResult) -> dict[str, Any]:
+    """Build zero-PII, zero-research log metadata safe for operational HTTP/audit logs."""
+    oc = result.operational_contract
+    return {
+        "grievance_id": oc.grievance_id,
+        "mode": result.mode,
+        "availability_status": oc.availability_status,
+        "prediction_source": oc.prediction_source,
+        "supported_domain": oc.supported_domain,
+        "model_version": oc.model_version,
+        "unavailable_reason": oc.unavailable_reason,
+    }
 
 
 def _assert_not_test_path(path: Path) -> None:
@@ -158,8 +264,124 @@ def _assert_not_test_path(path: Path) -> None:
         raise RuntimeBundleError(f"Blocked forbidden TEST split access: {path}")
 
 
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in obj:
+            raise RuntimeBundleError(f"Malformed JSON: duplicate key '{k}'")
+        obj[k] = v
+    return obj
+
+
+def _reject_non_finite_constant(token: str) -> Any:
+    raise RuntimeBundleError(f"Malformed JSON: non-finite constant '{token}' forbidden")
+
+
+def _strict_json_loads(raw_text: str) -> Any:
+    """Parse JSON strictly rejecting malformed syntax, duplicate keys, and NaN/Infinity."""
+    try:
+        return json.loads(
+            raw_text,
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_non_finite_constant,
+        )
+    except RuntimeBundleError:
+        raise
+    except json.JSONDecodeError as exc:
+        raise RuntimeBundleError(f"Malformed JSON payload: {exc}") from exc
+
+
 def _json_dumps_strict(obj: Any) -> str:
     return json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + "\n"
+
+
+def _validate_safe_path(path: Path, *, allowed_root: Path | None = None) -> Path:
+    if ".." in path.parts:
+        raise RuntimeBundleError(f"Unsafe path traversal component rejected: {path}")
+    resolved = path.resolve()
+    if allowed_root is not None:
+        root_res = allowed_root.resolve()
+        if not resolved.is_relative_to(root_res):
+            raise RuntimeBundleError(
+                f"Unsafe path escapes allowed root '{root_res}': {resolved}"
+            )
+    _assert_not_test_path(resolved)
+    return resolved
+
+
+def _validate_safe_bundle_dir(bundle_dir: Path, *, allowed_root: Path | None = None) -> Path:
+    resolved = _validate_safe_path(bundle_dir, allowed_root=allowed_root)
+    if not resolved.exists() or not resolved.is_dir():
+        raise RuntimeBundleError(f"Missing or non-directory bundle path: {resolved}")
+    for entry in resolved.iterdir():
+        if entry.suffix.lower() in FORBIDDEN_RUNTIME_ARTIFACT_SUFFIXES:
+            raise RuntimeBundleError(
+                f"Unsafe artifact extension forbidden in runtime bundle dir: {entry.name}"
+            )
+    return resolved
+
+
+def assert_safe_runtime_imports(
+    disallow_loaded_modules: tuple[str, ...] = FORBIDDEN_RUNTIME_MODULES_DURING_LOAD,
+) -> None:
+    """Confirm hazardous deserializers/offline deps are not loaded when disallowed."""
+    # Note: standard json/math/pydantic are safe; joblib/dill/cloudpickle/xgboost are flagged.
+    found = [m for m in disallow_loaded_modules if m in sys.modules]
+    if found:
+        raise RuntimeBundleError(
+            f"Unsafe or heavy offline modules loaded in runtime scope: {found}"
+        )
+
+
+def _norm_ppf_scalar(q: float) -> float:
+    if q in _NORM_PPF_EXACT:
+        return _NORM_PPF_EXACT[q]
+    raise RuntimeBundleError(f"Unsupported quantile '{q}' in pure-JSON runtime")
+
+
+def _ndtr_array(z: np.ndarray) -> np.ndarray:
+    """Compute Phi(z) without scipy using math.erfc elementwise/vectorized safely."""
+    out = np.empty_like(z, dtype=np.float64)
+    it = np.nditer(z, flags=["multi_index"])
+    for val in it:
+        zv = float(val)
+        if zv < -25.0:
+            # Asymptotic tail: exp(-z^2/2) / (-z * sqrt(2*pi))
+            log_p = -0.5 * zv * zv - math.log(-zv) - _HALF_LOG_2PI
+            out[it.multi_index] = math.exp(max(log_p, -740.0))
+        else:
+            out[it.multi_index] = 0.5 * math.erfc(-zv / _SQRT2)
+    return out
+
+
+def _apply_survival_calibrator_safe(
+    raw_surv: np.ndarray,
+    cal_params: dict[str, Any],
+) -> np.ndarray:
+    """Pure-numpy coherent monotone survival calibrator (zero scipy/sklearn dependency)."""
+    method = cal_params["method"]
+    s_clip = np.clip(raw_surv, 1e-9, 1.0 - 1e-9)
+    if method == "identity":
+        return np.where(raw_surv >= 1.0 - 1e-12, 1.0, s_clip)
+    if method == "power_cumulative_hazard":
+        alpha = float(cal_params["alpha"])
+        gamma = float(cal_params["gamma"])
+        h_raw = -np.log(s_clip)
+        h_cal = math.exp(alpha) * np.power(np.maximum(h_raw, 1e-12), gamma)
+        s_cal = np.exp(-np.clip(h_cal, 0.0, 40.0))
+        return np.where(raw_surv >= 1.0 - 1e-12, 1.0, np.clip(s_cal, 1e-7, 1.0 - 1e-7))
+    if method == "shared_logit_shift_scale":
+        a = float(cal_params["intercept"])
+        b = float(cal_params["slope"])
+        lp = np.log(s_clip / (1.0 - s_clip))
+        s_cal = 1.0 / (1.0 + np.exp(-np.clip(a + b * lp, -30.0, 30.0)))
+        return np.where(raw_surv >= 1.0 - 1e-12, 1.0, np.clip(s_cal, 1e-7, 1.0 - 1e-7))
+    if method == "monotone_pav_curve":
+        knots_x = np.asarray(cal_params["knots_x"], dtype=np.float64)
+        knots_y = np.asarray(cal_params["knots_y"], dtype=np.float64)
+        s_cal = np.interp(s_clip, knots_x, knots_y)
+        return np.where(raw_surv >= 1.0 - 1e-12, 1.0, np.clip(s_cal, 1e-7, 1.0 - 1e-7))
+    raise RuntimeBundleError(f"Unknown survival calibrator method: {method}")
 
 
 def _strip_competing_for_runtime(cr: dict[str, Any]) -> dict[str, Any]:
@@ -183,6 +405,39 @@ def _strip_aft_for_runtime(mod: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def export_trusted_release_metadata(
+    bundle_dir: Path,
+    *,
+    output_release_path: Path,
+) -> dict[str, Any]:
+    """Export signed external release metadata stored strictly OUTSIDE bundle_dir."""
+    b_dir_res = bundle_dir.resolve()
+    out_res = output_release_path.resolve()
+    if out_res.is_relative_to(b_dir_res):
+        raise RuntimeBundleError(
+            "Trusted release metadata MUST live strictly outside runtime bundle_dir."
+        )
+    man_path = b_dir_res / "t12_runtime_manifest.json"
+    b_path = b_dir_res / "runtime_bundle_v2_1_t12.json"
+    man = _strict_json_loads(man_path.read_text(encoding="utf-8"))
+    bundle = _strict_json_loads(b_path.read_text(encoding="utf-8"))
+    rel_doc: dict[str, Any] = {
+        "release_schema_version": T13_RUNTIME_SECURITY_VERSION,
+        "runtime_version": str(man["runtime_version"]),
+        "bundle_file_sha256": _sha256_file(b_path),
+        "bundle_sha256": str(bundle["bundle_sha256"]),
+        "manifest_sha256": str(man["manifest_sha256"]),
+        "operational_predictions_enabled": False,
+        "operational_status": "UNAVAILABLE",
+        "allow_pickle_or_joblib": False,
+    }
+    raw_r = json.dumps(rel_doc, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    rel_doc["release_metadata_sha256"] = hashlib.sha256(raw_r.encode("utf-8")).hexdigest()
+    out_res.parent.mkdir(parents=True, exist_ok=True)
+    out_res.write_text(_json_dumps_strict(rel_doc), encoding="utf-8")
+    return rel_doc
+
+
 def package_t12_runtime_bundle(
     *,
     features_dir: Path,
@@ -192,15 +447,22 @@ def package_t12_runtime_bundle(
     applicability_dir: Path,
     output_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Assemble minimal, 100% pure-JSON tamper-locked T12 runtime bundle."""
+    """Assemble minimal, 100% pure-JSON tamper-locked T12 runtime bundle (offline tool)."""
+    from ml.resolution_prediction.applicability import verify_and_load_applicability_policy
+    from ml.resolution_prediction.baselines import (
+        load_baseline_bundle_json,
+        verify_and_load_feature_artifacts,
+    )
+    from ml.resolution_prediction.calibration import verify_and_load_calibrator_bundle
+
     feat_man, in_tf, cp_tf = verify_and_load_feature_artifacts(features_dir)
     t06_in = load_baseline_bundle_json(baselines_dir / "intake_baselines_v2_1_t06.json")
     t06_cp = load_baseline_bundle_json(baselines_dir / "checkpoint_baselines_v2_1_t06.json")
 
     t08_in_path = t08_dir / "intake_survival_v2_1_t08.json"
     t08_cp_path = t08_dir / "checkpoint_survival_v2_1_t08.json"
-    t08_in = json.loads(t08_in_path.read_text(encoding="utf-8"))
-    t08_cp = json.loads(t08_cp_path.read_text(encoding="utf-8"))
+    t08_in = _strict_json_loads(t08_in_path.read_text(encoding="utf-8"))
+    t08_cp = _strict_json_loads(t08_cp_path.read_text(encoding="utf-8"))
 
     cal_bundle = verify_and_load_calibrator_bundle(
         calibration_dir,
@@ -375,7 +637,7 @@ def _fast_aft_survival(comp: dict[str, Any], x: np.ndarray, times: np.ndarray) -
     )
     fam = comp["family"]
     if fam == "lognormal":
-        return np.exp(log_ndtr(-z))
+        return np.clip(_ndtr_array(-z), 0.0, 1.0)
     if fam == "weibull":
         return np.exp(-np.exp(np.clip(z, -40.0, 20.0)))
     return 1.0 / (1.0 + np.exp(np.clip(z, -40.0, 40.0)))
@@ -390,7 +652,7 @@ def _fast_aft_quantiles(
     out: dict[float, np.ndarray] = {}
     for q in qs:
         if fam == "lognormal":
-            zq = float(norm.ppf(q))
+            zq = _norm_ppf_scalar(q)
         elif fam == "weibull":
             zq = math.log(-math.log(1.0 - q))
         else:
@@ -488,19 +750,23 @@ def _apply_cqr_interval_single(
 
 
 class HybridResolutionEngine:
-    """Thread-safe, pure-JSON T12 hybrid inference orchestrator with hard operational gate."""
+    """Thread-safe, pure-JSON T12/T13-hardened inference orchestrator."""
 
     def __init__(self, bundle: dict[str, Any]) -> None:
+        if not isinstance(bundle, dict):
+            raise RuntimeBundleError("Runtime bundle must be a JSON object")
         if bundle.get("runtime_version") != T12_VERSION:
             raise RuntimeBundleError(
                 f"Incompatible runtime version: {bundle.get('runtime_version')}"
             )
-        sec = bundle.get("runtime_security_policy", {})
+        sec = bundle.get("runtime_security_policy")
+        if not isinstance(sec, dict):
+            raise RuntimeBundleError("Missing runtime_security_policy in bundle")
         if sec.get("allow_pickle_or_joblib") is not False:
-            raise RuntimeBundleError("Unsafe bundle: pickle/joblib forbidden in T12")
+            raise RuntimeBundleError("Unsafe bundle: pickle/joblib forbidden in runtime")
         if sec.get("operational_predictions_enabled") is not False:
             raise OperationalAuthorizationError(
-                "Bypass rejected: operational predictions cannot be enabled in T12 bundle"
+                "Bypass rejected: operational predictions cannot be enabled in runtime bundle"
             )
         check_copy = dict(bundle)
         exp_sha = check_copy.pop("bundle_sha256", "")
@@ -513,9 +779,10 @@ class HybridResolutionEngine:
             raise RuntimeBundleError("Runtime bundle internal SHA-256 tamper check failed")
 
         self.bundle = bundle
-        self.runtime_version = str(bundle["runtime_version"])
-        self.transformers: dict[str, LifecycleFeatureTransformer] = {
-            m: LifecycleFeatureTransformer(
+        self.runtime_version = T13_RUNTIME_SECURITY_VERSION
+        self.bundle_runtime_version = str(bundle["runtime_version"])
+        self.transformers: dict[str, RuntimeFeatureTransformer] = {
+            m: RuntimeFeatureTransformer(
                 SerializedTransformerMetadata(**bundle["transformers"][m])
             )
             for m in ("intake", "checkpoint")
@@ -527,7 +794,7 @@ class HybridResolutionEngine:
             or self.transformers["checkpoint"].metadata.metadata_sha256
             != up["checkpoint_transformer_sha256"]
         ):
-            raise RuntimeBundleError("Transformer SHA-256 mismatch inside T12 bundle")
+            raise RuntimeBundleError("Transformer SHA-256 mismatch inside runtime bundle")
 
         self.strata: dict[str, dict[str, StratumCurveRecord]] = {
             m: {k: StratumCurveRecord(**v) for k, v in bundle["empirical_strata"][m].items()}
@@ -554,18 +821,56 @@ class HybridResolutionEngine:
         self._h_eval.setflags(write=False)
 
     @classmethod
-    def from_bundle_dir(cls, bundle_dir: Path) -> HybridResolutionEngine:
-        """Verify t12_runtime_manifest.json checksums and construct frozen engine."""
-        man_path = bundle_dir / "t12_runtime_manifest.json"
-        b_path = bundle_dir / "runtime_bundle_v2_1_t12.json"
+    def from_bundle_dir(
+        cls,
+        bundle_dir: Path,
+        *,
+        trusted_release_path: Path | None = None,
+        require_trusted_release: bool = False,
+        allowed_root: Path | None = None,
+    ) -> HybridResolutionEngine:
+        """Verify path safety, external trusted release metadata (if supplied), & checksums."""
+        safe_dir = _validate_safe_bundle_dir(bundle_dir, allowed_root=allowed_root)
+        man_path = safe_dir / "t12_runtime_manifest.json"
+        b_path = safe_dir / "runtime_bundle_v2_1_t12.json"
         if not man_path.exists() or not b_path.exists():
-            raise RuntimeBundleError(f"Missing T12 runtime manifest or bundle in {bundle_dir}")
-        man = json.loads(man_path.read_text(encoding="utf-8"))
-        if _sha256_file(b_path) != man.get("bundle_file_sha256"):
-            raise RuntimeBundleError("T12 runtime bundle file SHA-256 mismatch")
-        bundle = json.loads(b_path.read_text(encoding="utf-8"))
+            raise RuntimeBundleError(f"Missing runtime manifest or bundle in {safe_dir}")
+
+        man = _strict_json_loads(man_path.read_text(encoding="utf-8"))
+        b_file_sha = _sha256_file(b_path)
+        if b_file_sha != man.get("bundle_file_sha256"):
+            raise RuntimeBundleError("Runtime bundle file SHA-256 mismatch")
+
+        bundle = _strict_json_loads(b_path.read_text(encoding="utf-8"))
         if bundle.get("bundle_sha256") != man.get("bundle_sha256"):
-            raise RuntimeBundleError("T12 manifest vs bundle internal hash mismatch")
+            raise RuntimeBundleError("Manifest vs bundle internal SHA-256 mismatch")
+
+        if require_trusted_release and trusted_release_path is None:
+            raise RuntimeBundleError(
+                "External trusted release metadata path required for verified loading"
+            )
+        if trusted_release_path is not None:
+            rel_res = _validate_safe_path(trusted_release_path, allowed_root=allowed_root)
+            if rel_res.is_relative_to(safe_dir):
+                raise RuntimeBundleError(
+                    "Trusted release metadata cannot reside inside bundle_dir itself"
+                )
+            if not rel_res.exists():
+                raise RuntimeBundleError(f"Missing trusted release metadata: {rel_res}")
+            rel = _strict_json_loads(rel_res.read_text(encoding="utf-8"))
+            if rel.get("operational_predictions_enabled") is not False:
+                raise OperationalAuthorizationError(
+                    "External trusted release metadata cannot enable operational mode here"
+                )
+            if (
+                rel.get("bundle_file_sha256") != b_file_sha
+                or rel.get("bundle_sha256") != bundle.get("bundle_sha256")
+                or rel.get("runtime_version") != bundle.get("runtime_version")
+            ):
+                raise RuntimeBundleError(
+                    "Runtime bundle failed verification against external trusted release"
+                )
+
         return cls(bundle)
 
     def _build_operational_contract(
@@ -575,6 +880,11 @@ class HybridResolutionEngine:
         dec: ApplicabilityDecision,
         model_ver: str,
     ) -> OperationalContractOutput:
+        reason_tail = (
+            "SAFEGUARDING_DOMAIN_EXCLUDED"
+            if dec.safeguarding_blocked
+            else dec.primary_reason_code
+        )
         return OperationalContractOutput(
             grievance_id=grievance_id,
             supported_domain=dec.supported_domain,
@@ -587,7 +897,7 @@ class HybridResolutionEngine:
             ),
             unavailable_reason=(
                 "OPERATIONAL_PREDICTIONS_DISABLED_PENDING_EMPIRICAL_VALIDATION|"
-                f"GATE_{dec.gate_decision_status}:{dec.primary_reason_code}"
+                f"GATE_{dec.gate_decision_status}:{reason_tail}"
             ),
         )
 
@@ -608,10 +918,12 @@ class HybridResolutionEngine:
         self,
         payloads: list[ApplicabilityInput | dict[str, Any]],
         *,
-        include_research_diagnostics: bool = True,
+        include_research_diagnostics: bool = False,
+        research_authorization: ResearchPreviewAuthorization | None = None,
+        research_hmac_secret: bytes | None = None,
         allow_operational_override: bool = False,
     ) -> list[HybridPredictionResult]:
-        """Run deterministic applicability-gated batch inference (bit-exact vs single)."""
+        """Run applicability-gated batch inference (research diagnostics OFF by default)."""
         if allow_operational_override:
             raise OperationalAuthorizationError(
                 "Operational predictions cannot be authorized without verified T14 sign-off"
@@ -626,6 +938,17 @@ class HybridResolutionEngine:
         modes = {p.mode for p in inputs}
         if len(modes) != 1:
             raise RuntimeBundleError("predict_batch requires uniform mode across batch items")
+
+        if include_research_diagnostics:
+            verify_server_research_authorization(
+                research_authorization, secret_override=research_hmac_secret
+            )
+            for p in inputs:
+                if p.record_provenance == "OPERATIONAL":
+                    raise OperationalAuthorizationError(
+                        "Synthetic research diagnostics forbidden for OPERATIONAL cases"
+                    )
+
         mode: PredictionModeLiteral = next(iter(modes))
         tf = self.transformers[mode]
         in_tf = self.transformers["intake"]
@@ -656,7 +979,7 @@ class HybridResolutionEngine:
                 )
             return [r for r in results if r is not None]
 
-        # Partition indices by path: abstained, empirical fallback, or covariate survival
+        # Authorized non-operational research diagnostics path
         surv_idxs: list[int] = []
         static_cond_idxs: list[int] = []
         ab_feat_records: dict[int, dict[str, Any]] = {}
@@ -729,7 +1052,6 @@ class HybridResolutionEngine:
                 )
                 continue
 
-            # Validated covariate model path
             surv_idxs.append(idx)
             ab_feat_records[idx] = {
                 k: getattr(inp, k) for k in tf.metadata.selected_raw_fields
@@ -747,13 +1069,11 @@ class HybridResolutionEngine:
             )
             x_ab = x_full[:, f_idx]
 
-            # Competing-risk Cox integrated CIF (exact across 24, 72, 168, 720)
             cr_out = _fast_competing_predict(self._cr[mode], x_ab)
 
-            # Main survival + intervals
             if mode == "intake":
                 s_raw = _fast_aft_survival(self._aft["intake_lognormal"], x_ab, self._h_eval)
-                s_cal = apply_survival_calibrator(
+                s_cal = _apply_survival_calibrator_safe(
                     s_raw, self._calibrators["survival_calibrators"]["intake__lognormal"]
                 )
                 qs = _fast_aft_quantiles(
@@ -769,7 +1089,7 @@ class HybridResolutionEngine:
                 s_raw = _fast_aft_survival(
                     self._aft["checkpoint_loglogistic"], x_ab, self._h_eval
                 )
-                s_cal = apply_survival_calibrator(
+                s_cal = _apply_survival_calibrator_safe(
                     s_raw, self._calibrators["survival_calibrators"]["checkpoint__loglogistic"]
                 )
                 qs = _fast_aft_quantiles(
@@ -782,7 +1102,6 @@ class HybridResolutionEngine:
                     "checkpoint__loglogistic__p10_p90"
                 ]
 
-            # Static conditional survival derivation for landmarks <= 252h
             static_cond_map: dict[int, np.ndarray] = {}
             if static_cond_idxs:
                 x_in_f, _ = in_tf.transform_batch(
@@ -800,7 +1119,7 @@ class HybridResolutionEngine:
                 s_in_raw = _fast_aft_survival(
                     self._aft["intake_loglogistic"], x_in_ab, times_mat
                 )
-                s_in_cal = apply_survival_calibrator(
+                s_in_cal = _apply_survival_calibrator_safe(
                     s_in_raw,
                     self._calibrators["survival_calibrators"][
                         "checkpoint__static_conditional_loglogistic"
@@ -897,13 +1216,17 @@ class HybridResolutionEngine:
         self,
         payload: ApplicabilityInput | dict[str, Any],
         *,
-        include_research_diagnostics: bool = True,
+        include_research_diagnostics: bool = False,
+        research_authorization: ResearchPreviewAuthorization | None = None,
+        research_hmac_secret: bytes | None = None,
         allow_operational_override: bool = False,
     ) -> HybridPredictionResult:
-        """Execute deterministic single-record runtime inference with gate enforcement."""
+        """Execute deterministic single-record runtime inference (diagnostics OFF default)."""
         return self.predict_batch(
             [payload],
             include_research_diagnostics=include_research_diagnostics,
+            research_authorization=research_authorization,
+            research_hmac_secret=research_hmac_secret,
             allow_operational_override=allow_operational_override,
         )[0]
 
@@ -913,9 +1236,14 @@ def _extract_payloads_from_split(
     *,
     split_name: Literal["VAL", "CAL"],
     mode: PredictionModeLiteral,
-    transformer: LifecycleFeatureTransformer,
+    transformer: RuntimeFeatureTransformer | LifecycleFeatureTransformer,
     limit: int | None = None,
+    record_provenance: Literal["OPERATIONAL", "SYNTHETIC_DEMO", "RESEARCH_EVALUATION"] = (
+        "RESEARCH_EVALUATION"
+    ),
 ) -> list[ApplicabilityInput]:
+    import pyarrow.parquet as pq
+
     sp_low = split_name.lower()
     feat_path = features_dir / f"{mode}_{sp_low}_features.parquet"
     targ_path = features_dir / f"{mode}_{sp_low}_targets.parquet"
@@ -1005,6 +1333,7 @@ def _extract_payloads_from_split(
                 stage_count_at_observation=2 if mode == "checkpoint" else None,
                 evidence_supplemented_by_t0=False if mode == "checkpoint" else None,
                 clarifications_requested_by_t0=0 if mode == "checkpoint" else None,
+                record_provenance=record_provenance,
             )
         )
     return out
@@ -1020,7 +1349,7 @@ def run_t12_runtime_packaging_and_benchmark(
     output_dir: Path | None = None,
     quick: bool = False,
 ) -> dict[str, Any]:
-    """Package portable T12 JSON bundle, verify VAL parity & concurrency, & benchmark."""
+    """Package JSON bundle, export external release metadata, & benchmark both paths."""
     out_dir = output_dir or (features_dir.parent / "t12_runtime_bundle")
     manifest = package_t12_runtime_bundle(
         features_dir=features_dir,
@@ -1030,9 +1359,15 @@ def run_t12_runtime_packaging_and_benchmark(
         applicability_dir=applicability_dir,
         output_dir=out_dir,
     )
+    release_path = out_dir.parent / "t13_release" / "trusted_release_v2_1_t13.json"
+    rel_doc = export_trusted_release_metadata(out_dir, output_release_path=release_path)
 
     t_load0 = time.perf_counter()
-    engine = HybridResolutionEngine.from_bundle_dir(out_dir)
+    engine = HybridResolutionEngine.from_bundle_dir(
+        out_dir,
+        trusted_release_path=release_path,
+        require_trusted_release=True,
+    )
     cold_load_ms = round((time.perf_counter() - t_load0) * 1000.0, 3)
 
     bench_limit = 60 if quick else 200
@@ -1042,6 +1377,7 @@ def run_t12_runtime_packaging_and_benchmark(
         mode="intake",
         transformer=engine.transformers["intake"],
         limit=bench_limit,
+        record_provenance="RESEARCH_EVALUATION",
     )
     val_cp = _extract_payloads_from_split(
         features_dir,
@@ -1049,17 +1385,26 @@ def run_t12_runtime_packaging_and_benchmark(
         mode="checkpoint",
         transformer=engine.transformers["checkpoint"],
         limit=bench_limit,
+        record_provenance="RESEARCH_EVALUATION",
     )
+    srv_auth = mint_server_research_authorization(environment="research_sandbox")
 
-    # Single vs Batch parity + Competing conservation verification
+    # Single vs Batch parity + Competing conservation verification (research path)
     max_s_diff = 0.0
     max_cons_err = 0.0
     parity_samples = min(30, len(val_intake), len(val_cp))
-    for mode_s, recs in (("intake", val_intake), ("checkpoint", val_cp)):
-        _ = mode_s
-        batch_res = engine.predict_batch(recs[:parity_samples])
+    for _mode_s, recs in (("intake", val_intake), ("checkpoint", val_cp)):
+        batch_res = engine.predict_batch(
+            recs[:parity_samples],
+            include_research_diagnostics=True,
+            research_authorization=srv_auth,
+        )
         for i in range(parity_samples):
-            single_r = engine.predict_single(recs[i])
+            single_r = engine.predict_single(
+                recs[i],
+                include_research_diagnostics=True,
+                research_authorization=srv_auth,
+            )
             if batch_res[i].operational_contract.availability_status != "UNAVAILABLE":
                 raise RuntimeBundleError("Operational availability breach in parity check")
             assert single_r.applicability.gate_decision_status == (
@@ -1080,24 +1425,73 @@ def run_t12_runtime_packaging_and_benchmark(
                         )
                         max_cons_err = max(max_cons_err, abs(s_all + sum_f - 1.0))
 
-    # Latency benchmark (operational UNAVAILABLE path & research-enabled path)
-    bench_in_single: list[float] = []
-    bench_cp_single: list[float] = []
+    # 1. Benchmark Operational Early-Abstention Path (include_research_diagnostics=False)
+    op_in_ms: list[float] = []
+    op_cp_ms: list[float] = []
     for r in val_intake:
         t0 = time.perf_counter()
-        _ = engine.predict_single(r)
-        bench_in_single.append((time.perf_counter() - t0) * 1000.0)
+        _ = engine.predict_single(r, include_research_diagnostics=False)
+        op_in_ms.append((time.perf_counter() - t0) * 1000.0)
     for r in val_cp:
         t0 = time.perf_counter()
-        _ = engine.predict_single(r)
-        bench_cp_single.append((time.perf_counter() - t0) * 1000.0)
+        _ = engine.predict_single(r, include_research_diagnostics=False)
+        op_cp_ms.append((time.perf_counter() - t0) * 1000.0)
+
+    # 2. Benchmark Authorized Synthetic Full Inference Path (end-to-end + subcomponents)
+    res_in_ms: list[float] = []
+    res_cp_ms: list[float] = []
+    ser_in_ms: list[float] = []
+    for r in val_intake:
+        t0 = time.perf_counter()
+        out_r = engine.predict_single(
+            r,
+            include_research_diagnostics=True,
+            research_authorization=srv_auth,
+        )
+        t1 = time.perf_counter()
+        _ = out_r.model_dump_json()
+        t2 = time.perf_counter()
+        res_in_ms.append((t1 - t0) * 1000.0)
+        ser_in_ms.append((t2 - t1) * 1000.0)
+    for r in val_cp:
+        t0 = time.perf_counter()
+        _ = engine.predict_single(
+            r,
+            include_research_diagnostics=True,
+            research_authorization=srv_auth,
+        )
+        res_cp_ms.append((time.perf_counter() - t0) * 1000.0)
+
+    # Subcomponent timing (transform & competing risk on eligible intake rows)
+    elig_in = [
+        {k: getattr(r, k) for k in engine.transformers["intake"].metadata.selected_raw_fields}
+        for r in val_intake[:50]
+    ]
+    tf_ms: list[float] = []
+    cr_ms: list[float] = []
+    for rec in elig_in:
+        t0 = time.perf_counter()
+        x_row, _ = engine.transformers["intake"].transform_batch([rec], strict_input_only=True)
+        t1 = time.perf_counter()
+        _ = _fast_competing_predict(engine._cr["intake"], x_row[:, engine._feat_idx["intake"]])
+        t2 = time.perf_counter()
+        tf_ms.append((t1 - t0) * 1000.0)
+        cr_ms.append((t2 - t1) * 1000.0)
 
     t0_bi = time.perf_counter()
-    _ = engine.predict_batch(val_intake)
+    _ = engine.predict_batch(
+        val_intake,
+        include_research_diagnostics=True,
+        research_authorization=srv_auth,
+    )
     batch_in_ms = (time.perf_counter() - t0_bi) * 1000.0
 
     t0_bc = time.perf_counter()
-    _ = engine.predict_batch(val_cp)
+    _ = engine.predict_batch(
+        val_cp,
+        include_research_diagnostics=True,
+        research_authorization=srv_auth,
+    )
     batch_cp_ms = (time.perf_counter() - t0_bc) * 1000.0
 
     # Concurrent multi-thread deterministic inference check
@@ -1116,8 +1510,10 @@ def run_t12_runtime_packaging_and_benchmark(
         raise RuntimeBundleError("Concurrent inference produced non-deterministic states")
 
     bench_report: dict[str, Any] = {
-        "runtime_version": T12_VERSION,
+        "runtime_version": T13_RUNTIME_SECURITY_VERSION,
+        "bundle_runtime_version": T12_VERSION,
         "bundle_sha256": manifest["bundle_sha256"],
+        "release_metadata_sha256": rel_doc["release_metadata_sha256"],
         "bundle_size_bytes": manifest["bundle_size_bytes"],
         "upstream_raw_total_bytes": manifest["upstream_raw_total_bytes"],
         "size_reduction_ratio": manifest["size_reduction_ratio"],
@@ -1132,15 +1528,30 @@ def run_t12_runtime_packaging_and_benchmark(
             "concurrency_4_workers_exact_match": True,
         },
         "latency_benchmarks_ms": {
-            "intake_single_mean_ms": round(float(np.mean(bench_in_single)), 4),
-            "intake_single_p95_ms": round(float(np.percentile(bench_in_single, 95)), 4),
-            "checkpoint_single_mean_ms": round(float(np.mean(bench_cp_single)), 4),
-            "checkpoint_single_p95_ms": round(float(np.percentile(bench_cp_single, 95)), 4),
-            "intake_batch_total_ms": round(batch_in_ms, 3),
-            "intake_batch_per_row_ms": round(batch_in_ms / max(len(val_intake), 1), 4),
-            "checkpoint_batch_total_ms": round(batch_cp_ms, 3),
-            "checkpoint_batch_per_row_ms": round(batch_cp_ms / max(len(val_cp), 1), 4),
-            "batch_n_rows_per_mode": len(val_intake),
+            "operational_early_abstention": {
+                "intake_p50_ms": round(float(np.percentile(op_in_ms, 50)), 4),
+                "intake_p95_ms": round(float(np.percentile(op_in_ms, 95)), 4),
+                "checkpoint_p50_ms": round(float(np.percentile(op_cp_ms, 50)), 4),
+                "checkpoint_p95_ms": round(float(np.percentile(op_cp_ms, 95)), 4),
+            },
+            "authorized_synthetic_full_inference": {
+                "intake_p50_ms": round(float(np.percentile(res_in_ms, 50)), 4),
+                "intake_p95_ms": round(float(np.percentile(res_in_ms, 95)), 4),
+                "checkpoint_p50_ms": round(float(np.percentile(res_cp_ms, 50)), 4),
+                "checkpoint_p95_ms": round(float(np.percentile(res_cp_ms, 95)), 4),
+                "intake_single_mean_ms": round(float(np.mean(res_in_ms)), 4),
+                "checkpoint_single_mean_ms": round(float(np.mean(res_cp_ms)), 4),
+                "intake_batch_total_ms": round(batch_in_ms, 3),
+                "intake_batch_per_row_ms": round(batch_in_ms / max(len(val_intake), 1), 4),
+                "checkpoint_batch_total_ms": round(batch_cp_ms, 3),
+                "checkpoint_batch_per_row_ms": round(batch_cp_ms / max(len(val_cp), 1), 4),
+                "batch_n_rows_per_mode": len(val_intake),
+            },
+            "subcomponent_breakdown": {
+                "feature_transform_p50_ms": round(float(np.percentile(tf_ms, 50)), 4),
+                "competing_risk_p50_ms": round(float(np.percentile(cr_ms, 50)), 4),
+                "serialization_p50_ms": round(float(np.percentile(ser_in_ms, 50)), 4),
+            },
         },
     }
     (out_dir / "t12_benchmark_report.json").write_text(

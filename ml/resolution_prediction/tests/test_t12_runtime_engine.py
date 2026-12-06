@@ -17,6 +17,7 @@ from ml.resolution_prediction.runtime_engine import (
     OperationalAuthorizationError,
     RuntimeBundleError,
     _assert_not_test_path,
+    mint_server_research_authorization,
     run_t12_runtime_packaging_and_benchmark,
 )
 from ml.resolution_prediction.survival import run_t08_survival_experiments
@@ -38,6 +39,7 @@ def _sample_intake(**overrides: object) -> dict[str, object]:
         "has_initial_evidence": True,
         "police_pendency_prior_pct": 31.0,
         "recovery_rate_prior_pct": 42.0,
+        "record_provenance": "RESEARCH_EVALUATION",
     }
     base.update(overrides)
     return base
@@ -125,7 +127,13 @@ def test_t12_end_to_end_bundle_parity_bypass_prevention_and_provenance(
     assert bench["size_reduction_ratio"] > 1.0
     assert not any(rtdir.glob("*.pkl")) and not any(rtdir.glob("*.joblib"))
 
-    engine = HybridResolutionEngine.from_bundle_dir(rtdir)
+    rel_path = cohort_dir / "t13_release" / "trusted_release_v2_1_t13.json"
+    engine = HybridResolutionEngine.from_bundle_dir(
+        rtdir,
+        trusted_release_path=rel_path,
+        require_trusted_release=True,
+    )
+    srv_auth = mint_server_research_authorization(environment="test")
 
     # 1. Operational authorization bypass must be impossible
     with pytest.raises(OperationalAuthorizationError):
@@ -134,30 +142,33 @@ def test_t12_end_to_end_bundle_parity_bypass_prevention_and_provenance(
         engine.predict_batch([_sample_intake()], allow_operational_override=True)
 
     # 2. Primary PROPERTY_THEFT intake: operational UNAVAILABLE + research diagnostics exact
+    batch_inputs = [
+        _sample_intake(),
+        _sample_intake(
+            grievance_id="GRV-CYBER-1",
+            domain_id="CYBERCRIME",
+            workspace_id="CYBERCRIME_WORKSPACE",
+            category_id="CYBER_FINANCIAL_FRAUD",
+        ),
+        _sample_intake(
+            grievance_id="GRV-FALLBACK-1",
+            prior_resolution_basis="MISSING",
+            police_pendency_prior_pct=None,
+        ),
+        _sample_intake(
+            grievance_id="GRV-SG-1",
+            domain_id="CHILD_PROTECTION",
+            workspace_id="CHILD_PROTECTION",
+            category_id="RESTRICTED_CSAM",
+            prior_resolution_basis="MISSING",
+            police_pendency_prior_pct=None,
+            recovery_rate_prior_pct=None,
+        ),
+    ]
     in_batch = engine.predict_batch(
-        [
-            _sample_intake(),
-            _sample_intake(
-                grievance_id="GRV-CYBER-1",
-                domain_id="CYBERCRIME",
-                workspace_id="CYBERCRIME_WORKSPACE",
-                category_id="CYBER_FINANCIAL_FRAUD",
-            ),
-            _sample_intake(
-                grievance_id="GRV-FALLBACK-1",
-                prior_resolution_basis="MISSING",
-                police_pendency_prior_pct=None,
-            ),
-            _sample_intake(
-                grievance_id="GRV-SG-1",
-                domain_id="CHILD_PROTECTION",
-                workspace_id="CHILD_PROTECTION",
-                category_id="RESTRICTED_CSAM",
-                prior_resolution_basis="MISSING",
-                police_pendency_prior_pct=None,
-                recovery_rate_prior_pct=None,
-            ),
-        ]
+        batch_inputs,
+        include_research_diagnostics=True,
+        research_authorization=srv_auth,
     )
     for i, rec_res in enumerate(in_batch):
         assert rec_res.operational_contract.availability_status == "UNAVAILABLE"
@@ -166,29 +177,9 @@ def test_t12_end_to_end_bundle_parity_bypass_prevention_and_provenance(
         assert rec_res.operational_contract.is_demo is False
         assert rec_res.operational_contract.is_synthetic_bundle is True
         single = engine.predict_single(
-            [
-                _sample_intake(),
-                _sample_intake(
-                    grievance_id="GRV-CYBER-1",
-                    domain_id="CYBERCRIME",
-                    workspace_id="CYBERCRIME_WORKSPACE",
-                    category_id="CYBER_FINANCIAL_FRAUD",
-                ),
-                _sample_intake(
-                    grievance_id="GRV-FALLBACK-1",
-                    prior_resolution_basis="MISSING",
-                    police_pendency_prior_pct=None,
-                ),
-                _sample_intake(
-                    grievance_id="GRV-SG-1",
-                    domain_id="CHILD_PROTECTION",
-                    workspace_id="CHILD_PROTECTION",
-                    category_id="RESTRICTED_CSAM",
-                    prior_resolution_basis="MISSING",
-                    police_pendency_prior_pct=None,
-                    recovery_rate_prior_pct=None,
-                ),
-            ][i]
+            batch_inputs[i],
+            include_research_diagnostics=True,
+            research_authorization=srv_auth,
         )
         assert single.applicability.gate_decision_status == (
             rec_res.applicability.gate_decision_status
@@ -226,7 +217,11 @@ def test_t12_end_to_end_bundle_parity_bypass_prevention_and_provenance(
     assert r_sg.research_diagnostics is None
 
     # 3. Checkpoint landmark ownership & cybercrime remaining followup horizon cap
-    r_cp_168 = engine.predict_single(_sample_checkpoint(elapsed_at_observation_hours=168.0))
+    r_cp_168 = engine.predict_single(
+        _sample_checkpoint(elapsed_at_observation_hours=168.0),
+        include_research_diagnostics=True,
+        research_authorization=srv_auth,
+    )
     assert (
         r_cp_168.applicability.ownership.survival_curve_owner
         == "t08_static_conditional_loglogistic"
@@ -241,7 +236,9 @@ def test_t12_end_to_end_bundle_parity_bypass_prevention_and_provenance(
             workspace_id="CYBERCRIME_WORKSPACE",
             category_id="CYBER_HARASSMENT_SOCIAL",
             elapsed_at_observation_hours=336.0,
-        )
+        ),
+        include_research_diagnostics=True,
+        research_authorization=srv_auth,
     )
     assert (
         r_cp_336_cy.applicability.ownership.survival_curve_owner
@@ -251,11 +248,12 @@ def test_t12_end_to_end_bundle_parity_bypass_prevention_and_provenance(
     assert r_cp_336_cy.research_diagnostics.cause_specific_survival_probs["720"] is None
     assert r_cp_336_cy.research_diagnostics.uncertainty_intervals["p25-p75"].available is False
 
-    # 4. Concurrent multi-thread deterministic inference
+    # 4. Concurrent multi-thread deterministic inference (default operational-safe path)
     payloads = [_sample_intake(grievance_id=f"CONC-{k}") for k in range(16)]
     with ThreadPoolExecutor(max_workers=4) as ex:
         res_t = list(ex.map(engine.predict_single, payloads))
     assert all(r.operational_contract.availability_status == "UNAVAILABLE" for r in res_t)
+    assert all(r.research_diagnostics is None for r in res_t)
 
     # 5. Tamper & security rejection checks on loaded bundle
     bad_sec = json.loads((rtdir / "runtime_bundle_v2_1_t12.json").read_text(encoding="utf-8"))
@@ -275,19 +273,27 @@ def test_t12_end_to_end_bundle_parity_bypass_prevention_and_provenance(
 
 
 def test_t12_local_v2_1_runtime_bundle_integrity_and_parity() -> None:
-    rtdir = (
-        Path(__file__).resolve().parents[2]
-        / "artifacts"
-        / "resolution_prediction"
-        / "v2_1"
-        / "t12_runtime_bundle"
-    )
-    if not (rtdir / "runtime_bundle_v2_1_t12.json").exists():
-        pytest.skip("Local full v2_1 T12 bundle not present on CI runner")
+    root = Path(__file__).resolve().parents[2] / "artifacts" / "resolution_prediction" / "v2_1"
+    rtdir = root / "t12_runtime_bundle"
+    reldir = root / "t13_release" / "trusted_release_v2_1_t13.json"
+    if not (rtdir / "runtime_bundle_v2_1_t12.json").exists() or not reldir.exists():
+        pytest.skip("Local full v2_1 T12/T13 artifacts not present on CI runner")
 
-    engine = HybridResolutionEngine.from_bundle_dir(rtdir)
-    res = engine.predict_single(_sample_intake())
-    assert res.operational_contract.availability_status == "UNAVAILABLE"
+    engine = HybridResolutionEngine.from_bundle_dir(
+        rtdir,
+        trusted_release_path=reldir,
+        require_trusted_release=True,
+    )
+    srv_auth = mint_server_research_authorization(environment="test")
+    res_default = engine.predict_single(_sample_intake())
+    assert res_default.operational_contract.availability_status == "UNAVAILABLE"
+    assert res_default.research_diagnostics is None
+
+    res = engine.predict_single(
+        _sample_intake(),
+        include_research_diagnostics=True,
+        research_authorization=srv_auth,
+    )
     assert res.research_diagnostics is not None
     for hk in ("24", "72", "168", "720"):
         s_all = res.research_diagnostics.competing_risk_overall_survival[hk]
