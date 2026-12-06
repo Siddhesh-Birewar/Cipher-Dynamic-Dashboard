@@ -8,6 +8,7 @@ from ml.resolution_prediction.baselines import run_t06_baselines
 from ml.resolution_prediction.eda import run_full_eda_and_audit
 from ml.resolution_prediction.features import build_and_export_feature_matrices
 from ml.resolution_prediction.generator import generate_v2_cohort
+from ml.resolution_prediction.nonlinear import run_t07_experiments
 from ml.resolution_prediction.preprocessing import (
     export_v2_artifacts,
     inspect_bounded_nyc311_structural_sample,
@@ -139,6 +140,23 @@ def main() -> None:
     )
     base_cmd.add_argument("--output-dir", type=Path, default=None)
 
+    nl_cmd = sub.add_parser(
+        "nonlinear", help="Run T07 GBDT, RF, XGBoost & Quantile experiments"
+    )
+    _v2_1_default = (
+        Path(__file__).resolve().parents[1] / "artifacts" / "resolution_prediction" / "v2_1"
+    )
+    nl_cmd.add_argument("--features-dir", type=Path, default=_v2_1_default / "features")
+    nl_cmd.add_argument("--baselines-dir", type=Path, default=_v2_1_default / "baselines")
+    nl_cmd.add_argument(
+        "--baseline-cases",
+        type=Path,
+        default=_v2_1_default / "baseline" / "baseline_cases.parquet",
+    )
+    nl_cmd.add_argument("--stress-dir", type=Path, default=_v2_1_default / "stress")
+    nl_cmd.add_argument("--output-dir", type=Path, default=_v2_1_default / "t07_models")
+    nl_cmd.add_argument("--quick", action="store_true")
+
     args = parser.parse_args()
     if args.command == "generate":
         res = run_v2_generation(
@@ -192,6 +210,28 @@ def main() -> None:
                     "model_version": brep["model_version"],
                     "splits_loaded": brep["splits_loaded"],
                     "preserved_untouched_splits": brep["preserved_untouched_splits"],
+                },
+                indent=2,
+            )
+        )
+    elif args.command == "nonlinear":
+        nrep = run_t07_experiments(
+            features_dir=args.features_dir,
+            baselines_dir=args.baselines_dir,
+            baseline_cases_path=args.baseline_cases,
+            stress_dir=args.stress_dir,
+            output_dir=args.output_dir,
+            quick=args.quick,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "OK",
+                    "model_version": nrep["model_version"],
+                    "artifact_count": nrep["artifact_count"],
+                    "total_artifact_bytes": nrep["total_artifact_bytes"],
+                    "splits_loaded": nrep["splits_loaded"],
+                    "preserved_untouched_splits": nrep["preserved_untouched_splits"],
                 },
                 indent=2,
             )

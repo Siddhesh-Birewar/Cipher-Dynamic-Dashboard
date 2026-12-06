@@ -8,10 +8,11 @@
 - **T03 Generation Commit:** `a274784327009d98055ca1677e34c64ab2a8e5fc` (ML CI Run `47634887835 — SUCCESS`)
 - **T04 Audit Commit:** `731c149975b99e65d1635ebb06f86401a8ffcbba` (ML CI Run `47635927288 — SUCCESS`)
 - **T05 Feature Commit:** `1d77cd82a44a7f0b13adcaab41d7f70a8f85af6c` (ML CI Run `47637521429 — SUCCESS`)
-- **Current Milestone:** **T06 — Empirical & Statistical Baseline Models** (`Complete`)
+- **T06 Baseline Commit:** `2f7dafe953d9eb490821194a4d4af2c07fd965a8` (ML CI Run `47640017915 — SUCCESS`)
+- **Current Milestone:** **T07 — Nonlinear ML, Gradient Boosting and Censor-Aware Regression Experiments** (`Complete`)
 - **Isolated V2 Package & CI Status:**
-  - `ml/resolution_prediction/` (`uv`, Python `3.12`, `numpy==2.5.5`, `pyarrow==20.0.0`, `pydantic==2.14.4`, dev `pytest`, `ruff`, `15` locked packages in `uv.lock`; zero `pickle`, pure NumPy T06 baselines).
-  - Verified `uv lock --check`, `uv run ruff check .`, `uv run ruff format --check .`, and **`uv run pytest -v` (`33 passed in 2.85s`)**.
+  - `ml/resolution_prediction/` (`uv`, Python `3.12`, `numpy==2.5.5`, `pyarrow==20.0.0`, `pydantic==2.14.4`, `scikit-learn==1.7.2`, `xgboost==3.0.5`, `scipy==1.18.1`, `joblib==1.6.0`, dev `pytest`, `ruff`, `22` locked packages in `uv.lock`).
+  - Verified `uv lock --check`, `uv run ruff check .`, `uv run ruff format --check .`, and **`uv run pytest -v` (`36 passed in 29.20s`)**.
 - **T04 Audit Findings & Versioned V2.1 (`v2_1`, `2.1.0-t04`) Resolution Summary:**
   - **Audited Preserved T03 (`v2`):** Detected outcome-bounded checkpoint sampling (`corr(t0, Y) = 0.77199`), clamped `OFFICER_ASSIGNED` latency, `3,646` cases whose outcomes extended past next split registration cutoffs (`1,285` TRAIN, `1,227` CAL, `1,134` VAL), and unflagged `0.05` clipping at `2160h`.
   - **Corrected Versioned `v2_1` (`a23e0f2e78c2115c18f4abf4b7bbdd1270ace54e33205ab57cd9187106668de7`):** Prospective landmark checkpoints (`{6, 24, 72, 168, 336}h`, `16,949` open checkpoints), non-overlapping ascertainment cutoffs (`0` outcome/event leaks across `25,000` cases & `113,622` events), true tie-aware left-limit $\hat{G}_{\text{TRAIN}}(t^- \mid d_i)$, and explicit unsupported horizon gates (`2160h` unsupported everywhere, `720h` unsupported in `CYBERCRIME`).
@@ -26,8 +27,11 @@
   - `V2_EDA_REPORT.md`, `DATA_QUALITY_REPORT.md`, `T04-SUMMARY.md`, `T05-PLAN.md`
   - `FEATURE_ENGINEERING_REPORT.md`, `FEATURE_INTEGRATION_CONTRACT.md`, `T05-SUMMARY.md`, `T06-PLAN.md`
   - `T06_BASELINE_REPORT.md`, `T06-SUMMARY.md`, `T07-PLAN.md`
+  - `T07_GBDT_REPORT.md`, `T07_MODEL_COMPARISON.md`, `T07-SUMMARY.md`, `T08-PLAN.md`
 - **T05 Feature Engineering Summary (`2.1.0-t05`, `v2_1/features/`):**
   - Audited `21` candidate columns (`16` included: `12` intake+checkpoint + `4` checkpoint-only; `5` excluded metadata/governance/incompatible fields); capped `resolved_state` to `TRAIN` top-`12` + `__OTHER_STATE__`/`__MISSING__`/`__UNKNOWN__`; produced `intake` (`72` dims) and `checkpoint` (`77` dims) vectors with explicit missingness & ablation indices (`full`, `no_geography`, `no_severity`, `no_pendency_priors`, `minimal_taxonomy_only`), conditional landmark residual IPCW ratios (`CONDITIONAL_LANDMARK_RESIDUAL_G_RATIO`), JSON-only tamper-checked serialization, and `0.0` batch/single/JSON-reload parity error.
 - **T06 Empirical & Statistical Baselines (`2.1.0-t06`, `v2_1/baselines/`):**
   - Fitted hierarchical KM + Aalen-Johansen curves (`12` intake strata, `59` checkpoint landmark strata) and IPCW Ridge / damped Newton-IRLS L2 Logistic Regression across all `5` ablations strictly on `TRAIN` (`5`-fold `case_group_id`-grouped CV); evaluated strictly on `VAL` (`CAL`/`TEST` untouched), improving `intake` Uno C `0.6241 -> 0.7030` (`168h` AUROC `0.6387 -> 0.7406`) and `checkpoint` Uno C `0.6059 -> 0.6659` (`24h` AUROC `0.7028 -> 0.8019`), while enforcing `0`-leakage `UNAVAILABLE` abstention on `648` (`intake`) + `440` (`checkpoint`) safeguarding rows.
-- **Next Authorized Milestone:** **`T07`** — Gradient Boosted & Censored Regression Experiments (`T07-PLAN.md`; pending authorization — do **not** begin T07 until approved).
+- **T07 Nonlinear & Gradient-Boosted Experiments (`2.1.0-t07`, `v2_1/t07_models/`):**
+  - Trained IPCW `RandomForest`, `HistGradientBoosting` (`early_stopping=False`), `XGBoost` (`hist`, native JSON), and uncalibrated `QuantileHGB` (`p25,p50,p75`) strictly on `TRAIN` (`5`-fold grouped CV + causal forward-chaining temporal check) across staged ablations (`132` artifacts, `39.06 MB`); evaluated strictly on `VAL` + `4` independent stress scenarios. `XGBoost` matched/edged linear ranking (`0.7050` intake / `0.6685` checkpoint Uno C, `0.0%` horizon monotonicity violations, `~2 ms` inference), while `200`-cluster bootstrap 95% CIs straddled zero vs T06; retained `XGBoost` (native JSON) + `QuantileHGB` alongside `T06` linear models into `T08` unified survival modeling.
+- **Next Authorized Milestone:** **`T08`** — Parametric & Semi-Parametric Survival Modeling (`T08-PLAN.md`; pending authorization — do **not** begin T08 until approved).
