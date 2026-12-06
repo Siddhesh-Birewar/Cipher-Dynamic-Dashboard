@@ -1,0 +1,99 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from ml.resolution_prediction.generator import generate_v2_cohort
+from ml.resolution_prediction.preprocessing import (
+    export_v2_artifacts,
+    inspect_bounded_nyc311_structural_sample,
+    verify_artifact_manifest,
+)
+from ml.resolution_prediction.simulator_config import build_default_v2_simulator_config
+
+
+def run_v2_generation(
+    *,
+    output_dir: Path,
+    baseline_cases: int | None = None,
+    stress_cases: int = 500,
+    check_nyc311: bool = False,
+) -> dict[str, object]:
+    """Generate baseline (25k default) + 4 stress cohorts and optionally inspect NYC 311."""
+    cfg = build_default_v2_simulator_config()
+    n_base = baseline_cases if baseline_cases is not None else cfg.total_rows_planned
+    baseline_dir = output_dir / "baseline"
+    repro_cmd = (
+        f"uv run python -m ml.resolution_prediction.cli generate --output-dir {output_dir}"
+    )
+
+    baseline_bundle = generate_v2_cohort(cfg, num_cases=n_base)
+    baseline_manifest_path = export_v2_artifacts(
+        baseline_bundle, output_dir=baseline_dir, repro_command=repro_cmd
+    )
+    verified_baseline = verify_artifact_manifest(baseline_dir)
+
+    stress_summaries: dict[str, object] = {}
+    for scen in cfg.stress_scenarios:
+        s_dir = output_dir / "stress" / scen.scenario_id.lower()
+        s_bundle = generate_v2_cohort(
+            cfg,
+            num_cases=stress_cases,
+            scenario=scen,
+        )
+        export_v2_artifacts(
+            s_bundle,
+            output_dir=s_dir,
+            repro_command=f"{repro_cmd} --stress-cases {stress_cases}",
+        )
+        s_manifest = verify_artifact_manifest(s_dir)
+        stress_summaries[scen.scenario_id] = {
+            "manifest_path": str(s_dir / "dataset_manifest.json"),
+            "counts": s_manifest["counts"],
+            "hazard_family": s_manifest["hazard_family"],
+        }
+
+    result: dict[str, object] = {
+        "baseline_manifest": str(baseline_manifest_path),
+        "baseline_summary": verified_baseline,
+        "stress_scenarios": stress_summaries,
+    }
+    if check_nyc311:
+        nyc_report = inspect_bounded_nyc311_structural_sample(limit=100)
+        nyc_path = output_dir / "nyc311_structural_benchmark_check.json"
+        nyc_path.write_text(json.dumps(nyc_report, indent=2) + "\n", encoding="utf-8")
+        result["nyc311_structural_check"] = nyc_report
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="CIPHER V2 Lifecycle Generator (T03)")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    gen = sub.add_parser("generate", help="Generate baseline + stress V2 datasets")
+    gen.add_argument(
+        "--output-dir",
+        type=Path,
+        default=(
+            Path(__file__).resolve().parents[1] / "artifacts" / "resolution_prediction" / "v2"
+        ),
+    )
+    gen.add_argument("--baseline-cases", type=int, default=None)
+    gen.add_argument("--stress-cases", type=int, default=500)
+    gen.add_argument("--check-nyc311", action="store_true")
+
+    args = parser.parse_args()
+    if args.command == "generate":
+        res = run_v2_generation(
+            output_dir=args.output_dir,
+            baseline_cases=args.baseline_cases,
+            stress_cases=args.stress_cases,
+            check_nyc311=args.check_nyc311,
+        )
+        summary = {"status": "OK", "baseline_manifest": res["baseline_manifest"]}
+        print(json.dumps(summary, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -385,7 +385,14 @@ def resolve_location_and_priors(
             ),
         )
 
-    if allow_tier_aggregate_fallback and pri.police_pendency_all_india_pct is not None:
+    if allow_tier_aggregate_fallback and (
+        pri.police_pendency_all_india_pct is not None
+        or pri.court_pendency_all_india_pct is not None
+    ):
+        has_pol = pri.police_pendency_all_india_pct is not None
+        basis: PriorResolutionBasisLiteral = (
+            "TIER_AGGREGATE_FALLBACK" if has_pol else "MISSING"
+        )
         return ResolvedLocationPriors(
             normalized_location_key=cleaned_input,
             resolved_state=cleaned_input,
@@ -393,7 +400,7 @@ def resolve_location_and_priors(
             police_pendency_prior_pct=pri.police_pendency_all_india_pct,
             court_pendency_prior_pct=pri.court_pendency_all_india_pct,
             recovery_rate_prior_pct=pri.recovery_rate_all_india_pct,
-            prior_resolution_basis="TIER_AGGREGATE_FALLBACK",
+            prior_resolution_basis=basis,
             explicit_missingness_note=(
                 f"Fallback to national aggregate for unknown state '{cleaned_input}'."
             ),

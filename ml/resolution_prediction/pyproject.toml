@@ -4,6 +4,8 @@ version = "0.2.0"
 description = "CIPHER View C V2 Resolution Prediction — Isolated Schemas, Benchmarks, Provenance & Leakage Validation"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "numpy>=2.0,<3.0",
+    "pyarrow>=18.0,<21.0",
     "pydantic>=2.10,<3.0",
 ]
 

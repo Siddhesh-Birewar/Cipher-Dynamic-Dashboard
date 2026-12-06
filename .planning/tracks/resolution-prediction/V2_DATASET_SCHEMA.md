@@ -1,7 +1,7 @@
 # CIPHER View C V2 — Lifecycle Dataset Schema Contract
 
-**Version:** `2.0.0-t02`  
-**Implementation:** [`ml/resolution_prediction/schemas.py`](../../../ml/resolution_prediction/schemas.py), [`ml/resolution_prediction/sla_targets.py`](../../../ml/resolution_prediction/sla_targets.py), [`ml/resolution_prediction/leakage.py`](../../../ml/resolution_prediction/leakage.py), [`ml/resolution_prediction/taxonomy.py`](../../../ml/resolution_prediction/taxonomy.py)
+**Version:** `2.0.0-t03`  
+**Implementation:** [`ml/resolution_prediction/schemas.py`](../../../ml/resolution_prediction/schemas.py), [`ml/resolution_prediction/sla_targets.py`](../../../ml/resolution_prediction/sla_targets.py), [`ml/resolution_prediction/leakage.py`](../../../ml/resolution_prediction/leakage.py), [`ml/resolution_prediction/taxonomy.py`](../../../ml/resolution_prediction/taxonomy.py), [`ml/resolution_prediction/generator.py`](../../../ml/resolution_prediction/generator.py), [`ml/resolution_prediction/preprocessing.py`](../../../ml/resolution_prediction/preprocessing.py)
 
 ---
 
@@ -30,7 +30,7 @@ Every row in V2 training, calibration, validation, test, and operational shadow 
 | `intake_covariates` | [`IntakeTimeCovariates`](../../../ml/resolution_prediction/schemas.py#L86-L99) | Strict $t=0$ features: `jurisdiction_tier`, disambiguated `normalized_location_key`, `resolved_state`, `severity_tier`, `intake_channel`, `has_initial_evidence`, and separated priors (`police_pendency_prior_pct`, `court_pendency_prior_pct`, `recovery_rate_prior_pct`). |
 | `window` | [`ObservationTimestampWindow`](../../../ml/resolution_prediction/schemas.py#L102-L122) | Timezone-aware UTC `registered_at <= observation_at`, finite non-negative `elapsed_at_observation_hours`, `snapshot_index`. |
 | `closure` | [`ClosureEventRecord`](../../../ml/resolution_prediction/schemas.py#L125-L178) | Distinguishes `SUBSTANTIVE_VERIFIED_RESOLUTION` from competing closures (`DUPLICATE_CLOSURE`, `CITIZEN_WITHDRAWAL`, `JURISDICTION_TRANSFER`, `ADMINISTRATIVE_DISPOSAL`), `REOPENED_AFTER_CLOSURE` (requires `reopened_at`), and `UNRESOLVED_OBSERVATION` (must not set `event_at`). |
-| `milestones` | [`MilestoneEventRecord`](../../../ml/resolution_prediction/schemas.py#L181-L206) | Independent milestone records with `state` in `TRIGGERED_MET \| TRIGGERED_BREACHED \| PENDING_WITHIN_DEADLINE \| CANCELLED_BY_COMPETING_EVENT \| NOT_APPLICABLE`. |
+| `milestones` | [`MilestoneEventRecord`](../../../ml/resolution_prediction/schemas.py#L181-L210) | Independent milestone records with `state` in `TRIGGERED_MET \| TRIGGERED_BREACHED \| MISSED_PAST_DEADLINE \| PENDING_WITHIN_DEADLINE \| CANCELLED_BY_COMPETING_EVENT \| NOT_APPLICABLE`. |
 | `censoring` | [`CensoringRecord`](../../../ml/resolution_prediction/schemas.py#L209-L237) | Explicit `censor_time_hours`, `observed_duration_hours`, `event_observed`, and `censoring_mechanism` (`NON_INFORMATIVE_ADMINISTRATIVE_CUTOFF`, `INFORMATIVE_COMPETING_RISK`, `NOT_CENSORED_EVENT_OBSERVED`). |
 | `provenance` | [`DataProvenanceDescriptor`](../../../ml/resolution_prediction/schemas.py#L240-L274) | `source_id`, `source_type` (`OPERATIONAL \| SYNTHETIC_V2 \| EXTERNAL_BENCHMARK \| DEMO_FIXTURE`), `is_demo`, `is_training_eligible_operational`. Demo/synthetic rows cannot set `is_training_eligible_operational=True`. |
 | `split_assignment` | [`DatasetSplitAssignment`](../../../ml/resolution_prediction/schemas.py#L277-L292) | `TRAIN \| CAL \| VAL \| TEST`, `split_cohort_label`, `is_reserved_final_eval` (`True` required when `split == "TEST"`). |
@@ -69,4 +69,16 @@ Validated in [`ml/resolution_prediction/taxonomy.py`](../../../ml/resolution_pre
 - `CYBERCRIME` (`CYBERCRIME_CORE` -> `CYBERCRIME_WORKSPACE`) accepts only platform cybercrime categories and blocks restricted categories.
 - `WOMEN_SAFETY` / `CHILD_PROTECTION` permit only matching restricted categories (`RESTRICTED_CSAM` -> `CHILD_PROTECTION`, online women abuse/NCII -> `SENSITIVE_CONTENT_REVIEW`, etc.).
 - `SENIOR_CITIZENS` maps canonically to `domain_id="GENERAL_GRIEVANCES"`, `workspace_id="GENERAL_GRIEVANCES"`, `category_id="SENIOR_CITIZENS"`, `sub_cohort_tag="SENIOR_CITIZENS"`.
-- Bare ambiguous cities (`Aurangabad`, `Bilaspur`, `Hamirpur`, `Pratapgarh`, `Raipur`) raise `AmbiguousGeographyError` without explicit `state_hint`.
+## 6. Generated Parquet Dataset Tables (`T03`, `ml/artifacts/resolution_prediction/v2/baseline/`)
+
+| File | Grain & Primary Role | Security / Leakage Boundary |
+|---|---|---|
+| `baseline_cases.parquet` | `25,000` unique synthetic cases (`case_id`), intake covariates, observed exit time $Y_i$, $C_i$, `outcome_type`, provenance flags | Zero latent times; operational eligibility strictly `False`. |
+| `intake_snapshots.parquet` | `25,000` $t_0=0$ causal snapshots matching `INTAKE_FEATURE_COLUMNS` | Strictly causal registration covariates (`stage_count_at_observation=1`). |
+| `checkpoint_snapshots.parquet` | `18,707` $t_0 > 0$ causal mid-lifecycle snapshots (`0 < t_0 < Y_i`) | Masks all events/milestones/closures after `t_0`. |
+| `milestone_targets.parquet` | `50,000` intermediate policy milestone evaluations (`2` per case) | Preserves `UNKNOWN` (`None`) on early censoring & completed milestones pre-interruption; separates `POLICY_UNKNOWN` vs `POLICY_NOT_APPLICABLE`. |
+| `censor_aware_targets.parquet` | `25,000` closure targets across `24h, 72h, 168h, 720h, 2160h` with `TRAIN`-only KM IPCW weights $\hat{G}_{\text{TRAIN}}(t)$ | Competing exit indicators preserved; `VAL`/`TEST` never used to fit $\hat{G}_{\text{TRAIN}}$. |
+| `lifecycle_events.parquet` | `113,547` chronological progression & outcome events (`event_at`, `elapsed_hours`) | Synthesized observable event log strictly bounded by `Y_i`. |
+| `diagnostic_latent_truth.parquet` | `25,000` isolated simulation truth (`latent_substantive_hours`, `latent_competing_hours`, `latent_censor_hours`, $\eta_i$) | Diagnostic audit only — never joined into model feature tables. |
+| `schema_and_columns.json` / `dataset_manifest.json` | Schema inventory, `config_hash`, dependency versions, split/domain/outcome counts & SHA-256 digests | Tamper-checked by `verify_artifact_manifest()`. |
+

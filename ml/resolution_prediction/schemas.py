@@ -18,6 +18,7 @@ CompetingOutcomeLiteral = Literal[
 MilestoneStateLiteral = Literal[
     "TRIGGERED_MET",
     "TRIGGERED_BREACHED",
+    "MISSED_PAST_DEADLINE",
     "PENDING_WITHIN_DEADLINE",
     "CANCELLED_BY_COMPETING_EVENT",
     "NOT_APPLICABLE",
@@ -86,7 +87,7 @@ class CanonicalTaxonomyDescriptor(BaseModel):
 class IntakeTimeCovariates(BaseModel):
     """Intake-time covariates available strictly at t=0 registration."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     jurisdiction_tier: Literal["STATE_UT", "METRO_CITY"]
     normalized_location_key: str = Field(min_length=2, max_length=120)
@@ -102,7 +103,7 @@ class IntakeTimeCovariates(BaseModel):
 class ObservationTimestampWindow(BaseModel):
     """UTC observation window ensuring causality (registered_at <= observation_at)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     registered_at: datetime
     observation_at: datetime
@@ -125,7 +126,7 @@ class ObservationTimestampWindow(BaseModel):
 class ClosureEventRecord(BaseModel):
     """Substantive closure vs competing closure vs unresolved observation."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     outcome_type: CompetingOutcomeLiteral
     event_at: datetime | None = None
@@ -181,7 +182,7 @@ class ClosureEventRecord(BaseModel):
 class MilestoneEventRecord(BaseModel):
     """Independent intermediate statutory or operational SLA milestone trajectory."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     milestone_id: str = Field(min_length=2, max_length=64)
     benchmark_id: str = Field(min_length=2, max_length=80)
@@ -209,7 +210,7 @@ class MilestoneEventRecord(BaseModel):
 class CensoringRecord(BaseModel):
     """Explicit survival time, censoring horizon, and mechanism representation."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     censor_time_hours: float = Field(ge=0.0)
     observed_duration_hours: float = Field(ge=0.0)
@@ -360,7 +361,29 @@ class LifecycleSnapshotRecord(BaseModel):
             raise ValueError(
                 "Future-event leakage: closure.event_at exceeds observation_at cutoff."
             )
+        if (
+            self.closure.event_elapsed_hours is not None
+            and self.closure.event_elapsed_hours
+            > self.window.elapsed_at_observation_hours + 1e-6
+        ):
+            raise ValueError(
+                "Future-event leakage: closure.event_elapsed_hours exceeds observation cutoff."
+            )
+        if (
+            self.censoring.observed_duration_hours
+            > self.window.elapsed_at_observation_hours + 1e-6
+        ):
+            raise ValueError(
+                "observed_duration_hours cannot exceed elapsed_at_observation_hours."
+            )
         for m in self.milestones:
+            if (
+                m.occurred_elapsed_hours is not None
+                and m.occurred_elapsed_hours > self.window.elapsed_at_observation_hours + 1e-6
+            ):
+                raise ValueError(
+                    f"Future-event leakage: '{m.milestone_id}' elapsed hours exceed cutoff."
+                )
             if m.occurred_at is not None:
                 if m.occurred_at < self.window.registered_at:
                     raise ValueError(
@@ -370,5 +393,9 @@ class LifecycleSnapshotRecord(BaseModel):
                     raise ValueError(
                         f"Future-event leakage: '{m.milestone_id}' occurred "
                         "after observation_at."
+                    )
+                if self.closure.event_at is not None and m.occurred_at > self.closure.event_at:
+                    raise ValueError(
+                        f"Milestone '{m.milestone_id}' cannot occur after closure.event_at."
                     )
         return self

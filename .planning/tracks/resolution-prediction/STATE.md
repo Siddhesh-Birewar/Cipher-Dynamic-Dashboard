@@ -4,17 +4,21 @@
 - **Active Research Branch & Worktree:** `feature/resolution-prediction-v2` (isolated git worktree; leaves `main`, `feature/case-dashboard`, `feature/admin-dashboard`, `feature/resolution-prediction`, and `cipher-data-and-lifecycle` untouched).
 - **T00 Audit Commit:** `569bcdc13247e1450fec65fd879b7ade01295974`
 - **T01 Planning Commit:** `d9dd8c3d863684de288de4100dd2f9318179f84f`
-- **Current Milestone:** **T02 — Dataset Provenance, Licensing, Schema and Configuration Validation** (`Complete`)
+- **T02 Validation Commit:** `8ec139b6973811f5d55953b8835f174c5b1a3828` (ML CI Run `47633739230 — SUCCESS`)
+- **Current Milestone:** **T03 — Decoupled V2 Simulator Generation and Censoring Preprocessing** (`Complete`)
 - **Isolated V2 Package & CI Status:**
-  - Established isolated `uv` workspace at `ml/resolution_prediction/` (Python `3.12`, `pydantic>=2.10,<3.0`, dev `pytest`, `ruff`, `13` locked packages in `uv.lock`, zero heavy training deps, zero edits to Conda/dashboard envs or `ci.yml`).
-  - Added branch/path-scoped ML CI workflow `.github/workflows/ml-resolution-prediction.yml` verifying `uv lock --check`, `uv run ruff check .`, `uv run ruff format --check .`, and `uv run pytest`.
-  - Validated `5 passed in 0.08s` (`tests/test_t02_validation.py`) with zero lint or format errors (`ruff`).
-- **T02 Contracts & Provenance Established:**
-  - Typed `14`-entry `VersionedBenchmarkRegistry` & separated `DomainPriorTables` (`POLICE_INVESTIGATION_PENDENCY` vs `COURT_DISPOSAL_PENDENCY` vs `RECOVERY_RATE`), confirming authoritative POCSO Sec. 19(6), IT Rules 2021 Rule 3(2)(b), MWPSC Sec. 5(4), RBI Circular `DBR.No.Leg.BC.78/09.07.005/2017-18`, and BNSS Sec. 193(3)(ii), while quarantine-labeling unverified SOP PDFs/V1 heuristics.
-  - Enforced canonical mapping against frozen `CIPHER_V1_TAXONOMY.json` (`1.0.0-frozen`), geography alias resolution, multi-state `AmbiguousGeographyError` guards, `7`-source dataset eligibility isolation, full `LifecycleSnapshotRecord` causal/competing-risk invariants, `UNKNOWN` early-censoring SLA semantics, cross-split `case_id`/`case_group_id` leakage blocking, and reproducible `V2SimulatorConfig` (`seed=20261206`).
+  - `ml/resolution_prediction/` (`uv`, Python `3.12`, `numpy==2.5.5`, `pyarrow==20.0.0`, `pydantic==2.14.4`, dev `pytest`, `ruff`, `15` locked packages in `uv.lock`; zero training libraries installed).
+  - Verified `uv lock --check`, `uv run ruff check .`, `uv run ruff format --check .`, and **`uv run pytest -v` (`18 passed in 0.74s`)**.
+- **Generated V2 Artifacts Summary (`ml/artifacts/resolution_prediction/v2/`, gitignored):**
+  - Config Hash: `286aa6753115e6a28ee2f29fcc53cb56451edab92ddc513f18f9aa63e0710c8b` (`seed=20261206`, `generator_version=2.0.0-t03`).
+  - Baseline cohort: **`25,000` unique cases** (`TRAIN=15,000`, `CAL=3,750`, `VAL=2,500`, `TEST=3,750`), **`43,707` causal snapshots** (`25,000` intake + `18,707` checkpoint), **`50,000` milestone targets**, **`113,547` lifecycle events**, plus `diagnostic_latent_truth.parquet` and signed `dataset_manifest.json`.
+  - Baseline outcomes: `17,372` (`69.49%`) substantive, `5,194` (`20.78%`) admin censored, `2,434` (`9.74%`) competing closures (`1,289` duplicate, `728` transfer, `417` withdrawal); `16,551` milestone `UNKNOWN` labels with zero false negatives.
+  - Stress verification cohorts (`500` cases each): `BASELINE_NON_INFORMATIVE`, `HEAVY_TAIL_MIXTURE`, `MISSING_PRIORS_STRESS`, `SURGE_CENSORING_SHIFT` all verified via `verify_artifact_manifest()`.
+  - Bounded NYC 311 public benchmark sample check degraded gracefully due to local SSL CA error (`CERTIFICATE_VERIFY_FAILED`, `0` rows).
 - **Planning Track Deliverables (`.planning/tracks/resolution-prediction/`):**
   - `STATE.md`, `ROADMAP_T00_T14.md`
   - `T00_EXISTING_MODEL_AUDIT.md`, `V1_DATASET_CARD.md`, `V1_MODEL_CARD.md`, `V2_DATASET_DESIGN_PROPOSAL.md`, `T01-PLAN.md`
   - `T01_DATASET_DISCOVERY.md`, `T01_BENCHMARK_TAXONOMY_AND_TELEMETRY_SPEC.md`, `T01_V2_SIMULATOR_SPEC.md`, `T01-SUMMARY.md`
   - `V2_DATASET_SCHEMA.md`, `BENCHMARK_SOURCE_REGISTRY.md`, `DATASET_ELIGIBILITY.md`, `T02-SUMMARY.md`, `T03-PLAN.md`
-- **Next Authorized Milestone:** **`T03`** — Decoupled Simulator Generation, Optional Structural Benchmark Slice & Censoring Preprocessing (`T03-PLAN.md`; pending authorization — do **not** generate full V2 dataset or train models until approved).
+  - `V2_DATASET_CARD.md`, `V2_GENERATION_REPRODUCTION.md`, `T03-SUMMARY.md`, `T04-PLAN.md`
+- **Next Authorized Milestone:** **`T04`** — Stratified & Bias-Audited Exploratory Analysis (`T04-PLAN.md`; pending authorization — do **not** run T04 or train prediction models until approved).

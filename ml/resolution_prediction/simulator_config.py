@@ -1,4 +1,5 @@
 import hashlib
+import json
 import math
 from typing import Literal
 
@@ -11,12 +12,27 @@ HazardFamilyLiteral = Literal[
     "PIECEWISE_EXPONENTIAL",
     "MIXTURE_LOGNORMAL",
 ]
+REQUIRED_CANONICAL_DOMAINS: frozenset[CanonicalDomainLiteral] = frozenset(
+    {
+        "CYBERCRIME",
+        "WOMEN_SAFETY",
+        "PROPERTY_THEFT",
+        "CHILD_PROTECTION",
+        "GENERAL_GRIEVANCES",
+    }
+)
+REQUIRED_SPLITS: frozenset[Literal["TRAIN", "CAL", "VAL", "TEST"]] = frozenset(
+    {"TRAIN", "CAL", "VAL", "TEST"}
+)
+REQUIRED_SEVERITIES: frozenset[Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]] = frozenset(
+    {"LOW", "MEDIUM", "HIGH", "CRITICAL"}
+)
 
 
 class SeverityDistributionAssumption(BaseModel):
     """Explicitly labeled synthetic severity proportions (not empirical truth)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     LOW: float = Field(ge=0.0, le=1.0)
     MEDIUM: float = Field(ge=0.0, le=1.0)
@@ -36,20 +52,37 @@ class SeverityDistributionAssumption(BaseModel):
 class BaselineEventDistributionSpec(BaseModel):
     """Domain baseline closure & milestone timing distribution detached from policy SLAs."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     closure_median_hours: float = Field(gt=0.0)
     closure_log_sigma: float = Field(gt=0.05, le=2.5)
     weibull_shape_k: float = Field(default=1.15, gt=0.1, le=5.0)
+    mixture_tail_prob: float = Field(default=0.18, ge=0.0, le=0.5)
+    mixture_tail_multiplier: float = Field(default=4.5, ge=1.0, le=20.0)
+    mixture_tail_log_sigma: float = Field(default=1.10, gt=0.05, le=3.0)
+    piecewise_breakpoints_hours: tuple[float, float] = (72.0, 720.0)
+    piecewise_hazard_multipliers: tuple[float, float, float] = (1.35, 1.0, 0.45)
     milestone_median_hours: float = Field(gt=0.0)
+    milestone_log_sigma: float = Field(default=0.70, gt=0.05, le=2.5)
     derived_from_statutory_sla: Literal[False] = False
     is_simulation_assumption: Literal[True] = True
+
+    @model_validator(mode="after")
+    def validate_family_params(self) -> "BaselineEventDistributionSpec":
+        b1, b2 = self.piecewise_breakpoints_hours
+        if not (0.0 < b1 < b2):
+            raise ValueError(
+                "piecewise_breakpoints_hours must be positive & increasing (0 < b1 < b2)."
+            )
+        if any(m <= 0.0 for m in self.piecewise_hazard_multipliers):
+            raise ValueError("piecewise_hazard_multipliers must all be strictly positive.")
+        return self
 
 
 class ObservationWindowSpec(BaseModel):
     """Independent administrative follow-up cutoff C_i range (C_min, C_max)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     censor_min_hours: float = Field(gt=0.0)
     censor_max_hours: float = Field(gt=0.0)
@@ -62,50 +95,80 @@ class ObservationWindowSpec(BaseModel):
 
 
 class GeographySamplingSpec(BaseModel):
-    """Controls METRO_CITY vs STATE_UT and population vs uniform territorial weights."""
+    """Controls METRO_CITY vs STATE_UT and synthetic territorial sampling assumption."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     metro_city_probability: float = Field(ge=0.0, le=1.0)
-    territory_weighting: Literal["POPULATION_WEIGHTED_ASSUMPTION", "UNIFORM_SENSITIVITY"]
+    territory_weighting: Literal["SYNTHETIC_WEIGHTED_ASSUMPTION", "UNIFORM_SENSITIVITY"]
     require_state_disambiguation: Literal[True] = True
 
 
 class CovariateEffectSpec(BaseModel):
-    """Log-time additive effects across structural covariates."""
+    """Finite log-time additive effects across structural covariates."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     severity_log_shifts: dict[Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"], float]
-    police_pendency_slope_per_pct: float
-    metro_tier_log_shift: float
-    has_evidence_log_shift: float
-    helpline_channel_log_shift: float
+    police_pendency_slope_per_pct: float = Field(ge=-1.0, le=1.0)
+    metro_tier_log_shift: float = Field(ge=-5.0, le=5.0)
+    has_evidence_log_shift: float = Field(ge=-5.0, le=5.0)
+    helpline_channel_log_shift: float = Field(ge=-5.0, le=5.0)
+
+    @model_validator(mode="after")
+    def validate_effects(self) -> "CovariateEffectSpec":
+        if set(self.severity_log_shifts.keys()) != REQUIRED_SEVERITIES:
+            raise ValueError(
+                "severity_log_shifts must specify all 4 levels: LOW, MEDIUM, HIGH, CRITICAL."
+            )
+        for sev, val in self.severity_log_shifts.items():
+            if not math.isfinite(val) or abs(val) > 5.0:
+                raise ValueError(f"Severity shift for '{sev}' out of finite bounds [-5, 5].")
+        return self
 
 
 class MissingDataScenarioSpec(BaseModel):
     """Controlled missingness perturbation probabilities for robustness testing."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     drop_optional_prior_prob: float = Field(default=0.0, ge=0.0, le=0.5)
     unmapped_city_alias_prob: float = Field(default=0.0, ge=0.0, le=0.5)
 
 
 class CompetingRiskRatesSpec(BaseModel):
-    """Base hazards for non-substantive competing closure modes."""
+    """Competing-risk cause-specific base probabilities over total synthetic intake.
 
-    model_config = ConfigDict(extra="forbid")
+    Total competing probability sum must stay strictly <= 0.75 so that at least 25% of latent
+    trajectories follow the substantive investigation/closure pathway cleanly.
+    """
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     duplicate_closure_prob: float = Field(ge=0.0, le=0.5)
     citizen_withdrawal_prob: float = Field(ge=0.0, le=0.5)
     jurisdiction_transfer_prob: float = Field(ge=0.0, le=0.5)
+    administrative_disposal_prob: float = Field(default=0.0, ge=0.0, le=0.5)
+
+    @model_validator(mode="after")
+    def validate_combined_rate(self) -> "CompetingRiskRatesSpec":
+        total = (
+            self.duplicate_closure_prob
+            + self.citizen_withdrawal_prob
+            + self.jurisdiction_transfer_prob
+            + self.administrative_disposal_prob
+        )
+        if total > 0.75:
+            raise ValueError(
+                f"Combined competing-risk probability ({total:.3f}) exceeds 0.75 cap."
+            )
+        return self
 
 
 class StressTestScenarioSpec(BaseModel):
     """Named stress scenario overriding hazard family, censoring, or missingness cleanly."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     scenario_id: str = Field(min_length=3, max_length=64)
     description: str = Field(min_length=10, max_length=320)
@@ -115,11 +178,11 @@ class StressTestScenarioSpec(BaseModel):
 
 
 class V2SimulatorConfig(BaseModel):
-    """Complete typed V2 simulation specification without executing generation."""
+    """Complete typed V2 simulation specification (V2 generator contract)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
-    config_version: str = Field(default="2.0.0-t02")
+    config_version: str = Field(default="2.0.0-t03")
     reproducible_seed: int = Field(default=20261206, ge=0)
     total_rows_planned: int = Field(default=25000, ge=100, le=500000)
     hazard_family: HazardFamilyLiteral = "LOGNORMAL"
@@ -137,12 +200,28 @@ class V2SimulatorConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_proportions_and_domains(self) -> "V2SimulatorConfig":
+        if set(self.domain_proportions.keys()) != REQUIRED_CANONICAL_DOMAINS:
+            raise ValueError("domain_proportions must contain all 5 canonical CIPHER domains.")
+        for dom, weight in self.domain_proportions.items():
+            if not math.isfinite(weight) or weight <= 0.0 or weight >= 1.0:
+                raise ValueError(
+                    f"Domain weight for '{dom}' must lie strictly in (0, 1) (got {weight})."
+                )
         dom_sum = sum(self.domain_proportions.values())
         if not math.isclose(dom_sum, 1.0, abs_tol=1e-4):
             raise ValueError(f"domain_proportions must sum to 1.0 (got {dom_sum}).")
+
+        if set(self.split_ratios.keys()) != REQUIRED_SPLITS:
+            raise ValueError("split_ratios must contain all 4 splits: TRAIN, CAL, VAL, TEST.")
+        for sp, ratio in self.split_ratios.items():
+            if not math.isfinite(ratio) or ratio <= 0.0 or ratio >= 1.0:
+                raise ValueError(
+                    f"Split ratio for '{sp}' must lie strictly in (0, 1) (got {ratio})."
+                )
         split_sum = sum(self.split_ratios.values())
         if not math.isclose(split_sum, 1.0, abs_tol=1e-4):
             raise ValueError(f"split_ratios must sum to 1.0 (got {split_sum}).")
+
         expected_domains = set(self.domain_proportions.keys())
         for field_name, mapping in (
             ("severity_distributions", self.severity_distributions),
@@ -152,11 +231,16 @@ class V2SimulatorConfig(BaseModel):
         ):
             if set(mapping.keys()) != expected_domains:
                 raise ValueError(f"{field_name} keys must match domain_proportions exactly.")
+
+        scenario_ids = [s.scenario_id for s in self.stress_scenarios]
+        if len(set(scenario_ids)) != len(scenario_ids):
+            raise ValueError("stress_scenarios must have unique scenario_id values.")
         return self
 
     def config_hash(self) -> str:
-        """Return deterministic SHA-256 digest of normalized JSON config."""
-        canonical = self.model_dump_json()
+        """Return canonical SHA-256 digest invariant to dictionary key insertion order."""
+        payload = self.model_dump(mode="json")
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
@@ -222,23 +306,23 @@ def build_default_v2_simulator_config() -> V2SimulatorConfig:
         geography={
             "CYBERCRIME": GeographySamplingSpec(
                 metro_city_probability=0.45,
-                territory_weighting="POPULATION_WEIGHTED_ASSUMPTION",
+                territory_weighting="SYNTHETIC_WEIGHTED_ASSUMPTION",
             ),
             "WOMEN_SAFETY": GeographySamplingSpec(
                 metro_city_probability=0.40,
-                territory_weighting="POPULATION_WEIGHTED_ASSUMPTION",
+                territory_weighting="SYNTHETIC_WEIGHTED_ASSUMPTION",
             ),
             "PROPERTY_THEFT": GeographySamplingSpec(
                 metro_city_probability=0.35,
-                territory_weighting="POPULATION_WEIGHTED_ASSUMPTION",
+                territory_weighting="SYNTHETIC_WEIGHTED_ASSUMPTION",
             ),
             "GENERAL_GRIEVANCES": GeographySamplingSpec(
                 metro_city_probability=0.30,
-                territory_weighting="POPULATION_WEIGHTED_ASSUMPTION",
+                territory_weighting="SYNTHETIC_WEIGHTED_ASSUMPTION",
             ),
             "CHILD_PROTECTION": GeographySamplingSpec(
                 metro_city_probability=0.35,
-                territory_weighting="POPULATION_WEIGHTED_ASSUMPTION",
+                territory_weighting="SYNTHETIC_WEIGHTED_ASSUMPTION",
             ),
         },
         baseline_event_distributions={

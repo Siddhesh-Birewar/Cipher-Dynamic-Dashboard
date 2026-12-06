@@ -23,7 +23,7 @@ VerificationStatusLiteral = Literal[
 class BenchmarkEntry(BaseModel):
     """Versioned legal, operational, or statistical benchmark with explicit provenance."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     benchmark_id: str = Field(min_length=3, max_length=80)
     source_document: str = Field(min_length=3, max_length=240)
@@ -69,7 +69,7 @@ class BenchmarkEntry(BaseModel):
 class DomainPriorTables(BaseModel):
     """Separated police pendency, court pendency, and recovery priors for one domain."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     domain_id: str
     police_pendency_all_india_pct: float | None = Field(default=None, ge=0.0, le=100.0)
