@@ -1,0 +1,137 @@
+from collections.abc import Iterable
+from datetime import datetime
+from typing import Literal
+
+from ml.resolution_prediction.schemas import LifecycleSnapshotRecord, SplitLiteral
+from pydantic import BaseModel, ConfigDict
+
+FORBIDDEN_TRAINING_FEATURE_NAMES: frozenset[str] = frozenset(
+    {
+        "case_id",
+        "case_group_id",
+        "snapshot_id",
+        "observed_duration_hours",
+        "censor_time_hours",
+        "event_observed",
+        "latent_true_duration_hours",
+        "resolution_hours",
+        "elapsed_hours",
+        "verified_resolved_at",
+        "sla_breached",
+        "sla_status",
+        "binary_breach_label",
+        "split",
+        "source_type",
+    }
+)
+
+
+class LeakageViolationError(ValueError):
+    """Raised whenever feature, temporal, or cross-split case isolation fails."""
+
+
+class TemporalSplitBoundaries(BaseModel):
+    """Ordered UTC cutoff boundaries separating Train, Calibration, Validation, and Test."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    train_end_utc: datetime
+    cal_end_utc: datetime
+    val_end_utc: datetime
+    test_end_utc: datetime
+
+    def validate_order(self) -> None:
+        if not (self.train_end_utc < self.cal_end_utc < self.val_end_utc < self.test_end_utc):
+            raise LeakageViolationError(
+                "Temporal split boundaries must strictly satisfy "
+                "train_end < cal_end < val_end < test_end."
+            )
+
+
+class CensorAwareUncertaintyPlan(BaseModel):
+    """Formal V2 uncertainty strategy rejecting naive unweighted conformal claims."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    ordinary_conformal_valid_under_censoring: Literal[False] = False
+    rationale: str = (
+        "Standard split conformal intervals on uncensored cases alone suffer selection bias "
+        "(missing long-horizon censored T > C) and fail finite-sample coverage guarantees."
+    )
+    planned_calibration_split: Literal["CAL"] = "CAL"
+    planned_methods: tuple[str, ...] = (
+        "IPCW-Weighted Conformalized Survival Prediction (Candès et al. / Gui et al.)",
+        "Doubly-Robust Survival Calibration checked via Integrated Brier Score & Uno C-index",
+    )
+    required_diagnostics: tuple[str, ...] = (
+        "Per-domain IPCW empirical coverage vs nominal (50%, 80%)",
+        "Subgroup coverage across STATE_UT vs METRO_CITY",
+        "Abstention on failed T11 coverage gates (availability_status='UNAVAILABLE')",
+    )
+
+
+def assert_clean_feature_columns(feature_names: Iterable[str]) -> None:
+    """Block post-observation, target, or latent simulated columns from entering features."""
+    bad = sorted(set(feature_names).intersection(FORBIDDEN_TRAINING_FEATURE_NAMES))
+    if bad:
+        raise LeakageViolationError(
+            f"Forbidden target/latent/future feature columns detected: {bad}"
+        )
+
+
+def validate_snapshot_partition_isolation(
+    snapshots: Iterable[LifecycleSnapshotRecord],
+    *,
+    boundaries: TemporalSplitBoundaries | None = None,
+) -> dict[SplitLiteral, int]:
+    """Verify causal boundaries and zero cross-split case_id or case_group_id leakage."""
+    case_splits: dict[str, SplitLiteral] = {}
+    group_splits: dict[str, SplitLiteral] = {}
+    counts: dict[SplitLiteral, int] = {"TRAIN": 0, "CAL": 0, "VAL": 0, "TEST": 0}
+
+    if boundaries is not None:
+        boundaries.validate_order()
+
+    for snap in snapshots:
+        split = snap.split_assignment.split
+        counts[split] += 1
+
+        cid = snap.identity.case_id
+        gid = snap.identity.case_group_id
+        if cid in case_splits and case_splits[cid] != split:
+            raise LeakageViolationError(
+                f"Multi-snapshot leakage: case_id '{cid}' appears in both "
+                f"'{case_splits[cid]}' and '{split}'."
+            )
+        if gid in group_splits and group_splits[gid] != split:
+            raise LeakageViolationError(
+                f"Duplicate/cluster leakage: case_group_id '{gid}' spans both "
+                f"'{group_splits[gid]}' and '{split}'."
+            )
+        case_splits[cid] = split
+        group_splits[gid] = split
+
+        if boundaries is not None:
+            reg = snap.window.registered_at
+            if split == "TRAIN" and reg > boundaries.train_end_utc:
+                raise LeakageViolationError(
+                    f"TRAIN record '{cid}' registered after train_end_utc."
+                )
+            if split == "CAL" and not (
+                boundaries.train_end_utc < reg <= boundaries.cal_end_utc
+            ):
+                raise LeakageViolationError(
+                    f"CAL record '{cid}' falls outside (train_end_utc, cal_end_utc]."
+                )
+            if split == "VAL" and not (boundaries.cal_end_utc < reg <= boundaries.val_end_utc):
+                raise LeakageViolationError(
+                    f"VAL record '{cid}' falls outside (cal_end_utc, val_end_utc]."
+                )
+            if split == "TEST" and not (
+                boundaries.val_end_utc < reg <= boundaries.test_end_utc
+            ):
+                raise LeakageViolationError(
+                    f"TEST record '{cid}' falls outside (val_end_utc, test_end_utc]."
+                )
+
+    return counts

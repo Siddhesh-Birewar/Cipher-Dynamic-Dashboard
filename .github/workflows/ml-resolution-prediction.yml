@@ -1,0 +1,51 @@
+name: CIPHER ML Resolution Prediction V2
+
+on:
+  pull_request:
+    branches:
+      - feature/resolution-prediction
+      - feature/resolution-prediction-v2
+    paths:
+      - "ml/resolution_prediction/**"
+      - ".github/workflows/ml-resolution-prediction.yml"
+  push:
+    branches:
+      - feature/resolution-prediction
+      - feature/resolution-prediction-v2
+    paths:
+      - "ml/resolution_prediction/**"
+      - ".github/workflows/ml-resolution-prediction.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ml-validation:
+    name: V2 Resolution Prediction Schemas & Tests (Python 3.12)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml/resolution_prediction
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv & Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: ml/resolution_prediction/uv.lock
+
+      - name: Verify locked environment
+        run: |
+          uv lock --check
+          uv sync --frozen --dev
+
+      - name: Ruff lint & format check
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Run isolated T02+ validation tests
+        run: uv run pytest
