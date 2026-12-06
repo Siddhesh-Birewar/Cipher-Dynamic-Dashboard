@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from ml.resolution_prediction.baselines import run_t06_baselines
+from ml.resolution_prediction.comparison import run_t09_unified_comparison
 from ml.resolution_prediction.eda import run_full_eda_and_audit
 from ml.resolution_prediction.features import build_and_export_feature_matrices
 from ml.resolution_prediction.generator import generate_v2_cohort
@@ -172,6 +173,24 @@ def main() -> None:
     )
     surv_cmd.add_argument("--quick", action="store_true")
 
+    comp_cmd = sub.add_parser(
+        "compare", help="Run T09 unified model comparison and Pareto selection"
+    )
+    comp_cmd.add_argument("--features-dir", type=Path, default=_v2_1_default / "features")
+    comp_cmd.add_argument("--baselines-dir", type=Path, default=_v2_1_default / "baselines")
+    comp_cmd.add_argument("--t07-dir", type=Path, default=_v2_1_default / "t07_models")
+    comp_cmd.add_argument(
+        "--t08-dir", type=Path, default=_v2_1_default / "t08_survival_models"
+    )
+    comp_cmd.add_argument(
+        "--baseline-cases",
+        type=Path,
+        default=_v2_1_default / "baseline" / "baseline_cases.parquet",
+    )
+    comp_cmd.add_argument("--stress-dir", type=Path, default=_v2_1_default / "stress")
+    comp_cmd.add_argument("--output-dir", type=Path, default=_v2_1_default / "t09_comparison")
+    comp_cmd.add_argument("--quick", action="store_true")
+
     args = parser.parse_args()
     if args.command == "generate":
         res = run_v2_generation(
@@ -269,6 +288,32 @@ def main() -> None:
                     "total_artifact_bytes": srep["total_artifact_bytes"],
                     "splits_loaded": srep["splits_loaded"],
                     "preserved_untouched_splits": srep["preserved_untouched_splits"],
+                },
+                indent=2,
+            )
+        )
+    elif args.command == "compare":
+        crep = run_t09_unified_comparison(
+            features_dir=args.features_dir,
+            baselines_dir=args.baselines_dir,
+            t07_dir=args.t07_dir,
+            t08_dir=args.t08_dir,
+            baseline_cases_path=args.baseline_cases,
+            stress_dir=args.stress_dir,
+            output_dir=args.output_dir,
+            quick=args.quick,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "OK",
+                    "comparison_version": crep["comparison_version"],
+                    "splits_loaded": crep["splits_loaded"],
+                    "preserved_untouched_splits": crep["preserved_untouched_splits"],
+                    "cal_and_test_untouched": crep["cal_and_test_untouched"],
+                    "t10_shortlist": crep["pareto_selection"][
+                        "t10_calibration_frozen_shortlist"
+                    ],
                 },
                 indent=2,
             )
