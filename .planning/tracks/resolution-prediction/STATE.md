@@ -7,10 +7,11 @@
 - **T02 Validation Commit:** `8ec139b6973811f5d55953b8835f174c5b1a3828` (ML CI Run `47633739230 — SUCCESS`)
 - **T03 Generation Commit:** `a274784327009d98055ca1677e34c64ab2a8e5fc` (ML CI Run `47634887835 — SUCCESS`)
 - **T04 Audit Commit:** `731c149975b99e65d1635ebb06f86401a8ffcbba` (ML CI Run `47635927288 — SUCCESS`)
-- **Current Milestone:** **T05 — Consistent Train/Inference Feature Engineering** (`Complete`)
+- **T05 Feature Commit:** `1d77cd82a44a7f0b13adcaab41d7f70a8f85af6c` (ML CI Run `47637521429 — SUCCESS`)
+- **Current Milestone:** **T06 — Empirical & Statistical Baseline Models** (`Complete`)
 - **Isolated V2 Package & CI Status:**
-  - `ml/resolution_prediction/` (`uv`, Python `3.12`, `numpy==2.5.5`, `pyarrow==20.0.0`, `pydantic==2.14.4`, dev `pytest`, `ruff`, `15` locked packages in `uv.lock`; zero training libraries installed).
-  - Verified `uv lock --check`, `uv run ruff check .`, `uv run ruff format --check .`, and **`uv run pytest -v` (`29 passed in 2.76s`)**.
+  - `ml/resolution_prediction/` (`uv`, Python `3.12`, `numpy==2.5.5`, `pyarrow==20.0.0`, `pydantic==2.14.4`, dev `pytest`, `ruff`, `15` locked packages in `uv.lock`; zero `pickle`, pure NumPy T06 baselines).
+  - Verified `uv lock --check`, `uv run ruff check .`, `uv run ruff format --check .`, and **`uv run pytest -v` (`33 passed in 2.85s`)**.
 - **T04 Audit Findings & Versioned V2.1 (`v2_1`, `2.1.0-t04`) Resolution Summary:**
   - **Audited Preserved T03 (`v2`):** Detected outcome-bounded checkpoint sampling (`corr(t0, Y) = 0.77199`), clamped `OFFICER_ASSIGNED` latency, `3,646` cases whose outcomes extended past next split registration cutoffs (`1,285` TRAIN, `1,227` CAL, `1,134` VAL), and unflagged `0.05` clipping at `2160h`.
   - **Corrected Versioned `v2_1` (`a23e0f2e78c2115c18f4abf4b7bbdd1270ace54e33205ab57cd9187106668de7`):** Prospective landmark checkpoints (`{6, 24, 72, 168, 336}h`, `16,949` open checkpoints), non-overlapping ascertainment cutoffs (`0` outcome/event leaks across `25,000` cases & `113,622` events), true tie-aware left-limit $\hat{G}_{\text{TRAIN}}(t^- \mid d_i)$, and explicit unsupported horizon gates (`2160h` unsupported everywhere, `720h` unsupported in `CYBERCRIME`).
@@ -24,6 +25,9 @@
   - `V2_DATASET_CARD.md`, `V2_GENERATION_REPRODUCTION.md`, `T03-SUMMARY.md`, `T04-PLAN.md`
   - `V2_EDA_REPORT.md`, `DATA_QUALITY_REPORT.md`, `T04-SUMMARY.md`, `T05-PLAN.md`
   - `FEATURE_ENGINEERING_REPORT.md`, `FEATURE_INTEGRATION_CONTRACT.md`, `T05-SUMMARY.md`, `T06-PLAN.md`
+  - `T06_BASELINE_REPORT.md`, `T06-SUMMARY.md`, `T07-PLAN.md`
 - **T05 Feature Engineering Summary (`2.1.0-t05`, `v2_1/features/`):**
   - Audited `21` candidate columns (`16` included: `12` intake+checkpoint + `4` checkpoint-only; `5` excluded metadata/governance/incompatible fields); capped `resolved_state` to `TRAIN` top-`12` + `__OTHER_STATE__`/`__MISSING__`/`__UNKNOWN__`; produced `intake` (`72` dims) and `checkpoint` (`77` dims) vectors with explicit missingness & ablation indices (`full`, `no_geography`, `no_severity`, `no_pendency_priors`, `minimal_taxonomy_only`), conditional landmark residual IPCW ratios (`CONDITIONAL_LANDMARK_RESIDUAL_G_RATIO`), JSON-only tamper-checked serialization, and `0.0` batch/single/JSON-reload parity error.
-- **Next Authorized Milestone:** **`T06`** — Empirical & Statistical Baseline Models (`T06-PLAN.md`; pending authorization — do **not** train models until approved).
+- **T06 Empirical & Statistical Baselines (`2.1.0-t06`, `v2_1/baselines/`):**
+  - Fitted hierarchical KM + Aalen-Johansen curves (`12` intake strata, `59` checkpoint landmark strata) and IPCW Ridge / damped Newton-IRLS L2 Logistic Regression across all `5` ablations strictly on `TRAIN` (`5`-fold `case_group_id`-grouped CV); evaluated strictly on `VAL` (`CAL`/`TEST` untouched), improving `intake` Uno C `0.6241 -> 0.7030` (`168h` AUROC `0.6387 -> 0.7406`) and `checkpoint` Uno C `0.6059 -> 0.6659` (`24h` AUROC `0.7028 -> 0.8019`), while enforcing `0`-leakage `UNAVAILABLE` abstention on `648` (`intake`) + `440` (`checkpoint`) safeguarding rows.
+- **Next Authorized Milestone:** **`T07`** — Gradient Boosted & Censored Regression Experiments (`T07-PLAN.md`; pending authorization — do **not** begin T07 until approved).

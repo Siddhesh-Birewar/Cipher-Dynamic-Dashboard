@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from ml.resolution_prediction.baselines import run_t06_baselines
 from ml.resolution_prediction.eda import run_full_eda_and_audit
 from ml.resolution_prediction.features import build_and_export_feature_matrices
 from ml.resolution_prediction.generator import generate_v2_cohort
@@ -124,6 +125,20 @@ def main() -> None:
     )
     feat_cmd.add_argument("--output-dir", type=Path, default=None)
 
+    base_cmd = sub.add_parser("baselines", help="Run T06 empirical and linear baseline models")
+    base_cmd.add_argument(
+        "--features-dir",
+        type=Path,
+        default=(
+            Path(__file__).resolve().parents[1]
+            / "artifacts"
+            / "resolution_prediction"
+            / "v2_1"
+            / "features"
+        ),
+    )
+    base_cmd.add_argument("--output-dir", type=Path, default=None)
+
     args = parser.parse_args()
     if args.command == "generate":
         res = run_v2_generation(
@@ -161,6 +176,22 @@ def main() -> None:
                     "transformer_version": fman["transformer_version"],
                     "shapes": fman["shapes"],
                     "parity": fman["parity_checks"],
+                },
+                indent=2,
+            )
+        )
+    elif args.command == "baselines":
+        brep = run_t06_baselines(
+            features_dir=args.features_dir,
+            output_dir=args.output_dir,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "OK",
+                    "model_version": brep["model_version"],
+                    "splits_loaded": brep["splits_loaded"],
+                    "preserved_untouched_splits": brep["preserved_untouched_splits"],
                 },
                 indent=2,
             )

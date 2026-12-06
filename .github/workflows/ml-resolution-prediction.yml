@@ -62,4 +62,7 @@ jobs:
           PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli features \
             --v2-1-dir /tmp/cipher_v2_1_ci_cohort \
             --output-dir /tmp/cipher_v2_1_ci_cohort/features
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli baselines \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/baselines
           rm -rf /tmp/cipher_v2_1_ci_cohort
