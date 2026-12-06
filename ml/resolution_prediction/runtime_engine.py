@@ -1236,14 +1236,10 @@ class HybridResolutionEngine:
                     hk = str(h_int)
                     ok = h_ok[h_int] and dec.horizons[hk].status != "UNSUPPORTED"
                     cs_surv[hk] = float(s_row[j_h]) if ok else None
-                    cr_all[hk] = (
-                        float(cr_out["s_overall"][local_i, j_h]) if ok else None
-                    )
+                    cr_all[hk] = float(cr_out["s_overall"][local_i, j_h]) if ok else None
                     for cname in self._cr[mode]["causes"]:
                         cr_cifs[cname][hk] = (
-                            float(cr_out["cif_by_cause"][cname][local_i, j_h])
-                            if ok
-                            else None
+                            float(cr_out["cif_by_cause"][cname][local_i, j_h]) if ok else None
                         )
 
                 supp_r = (

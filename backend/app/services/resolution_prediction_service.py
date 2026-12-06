@@ -913,11 +913,7 @@ class ResolutionPredictionService:
 
         def _hmap(src: dict[str, float | None] | None) -> dict[str, float | None]:
             return {
-                str(h): (
-                    None
-                    if h in unsup_h or src is None
-                    else src.get(str(h))
-                )
+                str(h): (None if h in unsup_h or src is None else src.get(str(h)))
                 for h in ALL_PREVIEW_HORIZONS_HOURS
             }
 
@@ -940,9 +936,7 @@ class ResolutionPredictionService:
         }
         iqr = intervals_out.get("p25-p75")
         i80 = intervals_out.get("p10-p90")
-        q_avail = bool(
-            (iqr and iqr.available) or (i80 and i80.available)
-        )
+        q_avail = bool((iqr and iqr.available) or (i80 and i80.available))
         cs_quantiles = ResearchDurationDistribution(
             available=q_avail,
             distribution_owner=dec.ownership.interval_owner,
@@ -1020,9 +1014,7 @@ class ResolutionPredictionService:
             ),
             cause_specific_survival_probs=_hmap(rd.cause_specific_survival_probs),
             overall_event_free_survival=_hmap(rd.competing_risk_overall_survival),
-            substantive_resolution_cif=_hmap(
-                cifs.get("SUBSTANTIVE_VERIFIED_RESOLUTION")
-            ),
+            substantive_resolution_cif=_hmap(cifs.get("SUBSTANTIVE_VERIFIED_RESOLUTION")),
             duplicate_closure_cif=_hmap(cifs.get("DUPLICATE_CLOSURE")),
             withdrawal_cif=_hmap(cifs.get("CITIZEN_WITHDRAWAL")),
             transfer_cif=_hmap(cifs.get("JURISDICTION_TRANSFER")),
