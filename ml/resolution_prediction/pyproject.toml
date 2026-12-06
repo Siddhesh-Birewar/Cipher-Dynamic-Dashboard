@@ -1,0 +1,30 @@
+[project]
+name = "cipher-resolution-prediction"
+version = "0.2.0"
+description = "CIPHER View C V2 Resolution Prediction — Isolated Schemas, Benchmarks, Provenance & Leakage Validation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2.0,<3.0",
+    "pyarrow>=18.0,<21.0",
+    "pydantic>=2.10,<3.0",
+    "scikit-learn>=1.6,<1.8",
+    "xgboost>=2.1,<3.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<10.0",
+    "ruff>=0.11,<1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["../.."]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 95
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

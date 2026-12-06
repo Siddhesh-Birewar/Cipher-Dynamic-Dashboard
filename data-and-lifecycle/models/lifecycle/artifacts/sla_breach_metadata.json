@@ -1,0 +1,54 @@
+{
+  "model_name": "LogisticRegression (isotonic)",
+  "base_model": "LogisticRegression",
+  "calibration_method": "isotonic",
+  "categorical_features": [
+    "domain_id",
+    "workspace_id",
+    "jurisdiction_tier",
+    "state_or_city",
+    "severity_tier"
+  ],
+  "numeric_features": [
+    "statutory_sla_hours",
+    "pendency_rate_prior",
+    "recovery_rate_prior"
+  ],
+  "forbidden_features_excluded": [
+    "case_id",
+    "elapsed_hours",
+    "is_right_censored",
+    "resolution_hours",
+    "source_type",
+    "split"
+  ],
+  "risk_tier_thresholds": {
+    "LOW": "< 0.25",
+    "MEDIUM": "0.25 - 0.50",
+    "HIGH": "0.50 - 0.75",
+    "CRITICAL": ">= 0.75"
+  },
+  "val_metrics_final": {
+    "roc_auc": 0.7678,
+    "pr_auc": 0.6759,
+    "brier_score": 0.1919,
+    "log_loss": 0.567,
+    "f1": 0.6457,
+    "accuracy": 0.712
+  },
+  "test_metrics": {
+    "roc_auc": 0.7478,
+    "pr_auc": 0.6445,
+    "brier_score": 0.1999,
+    "log_loss": 0.6044,
+    "f1": 0.6337,
+    "accuracy": 0.7016
+  },
+  "test_risk_tier_distribution": {
+    "LOW": 904,
+    "MEDIUM": 1382,
+    "HIGH": 1213,
+    "CRITICAL": 251
+  },
+  "sklearn_version": "1.9.1"
+}

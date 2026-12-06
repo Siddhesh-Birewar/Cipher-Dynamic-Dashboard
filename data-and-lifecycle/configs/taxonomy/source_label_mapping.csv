@@ -1,0 +1,47 @@
+source_dataset,raw_category,raw_sub_category,record_count,domain_id,group_id,subgroup_id,workspace_id,v1_supervised_eligible,mapping_notes
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Cyber Attack/ Dependent Crimes,Data Breach/Theft,655,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,DATA_BREACH,,True,Exact match
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Cyber Attack/ Dependent Crimes,Denial of Service (DoS)/Distributed Denial of Service (DDOS) attacks,691,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,DOS_DDOS_ATTACK,,True,Exact match
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Cyber Attack/ Dependent Crimes,Hacking/Defacement,740,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,HACKING_DEFACEMENT,,True,Exact match
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Cyber Attack/ Dependent Crimes,Malware Attack,691,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,MALWARE_ATTACK,,True,Exact match
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Cyber Attack/ Dependent Crimes,Ransomware Attack,720,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,RANSOMWARE_ATTACK,,True,Exact match
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Cyber Attack/ Dependent Crimes,SQL Injection,675,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,,,True,Unmapped in V1 subgroups; flagged for review
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Cyber Attack/ Dependent Crimes,Tampering with computer source documents,697,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,SOURCE_TAMPERING,,True,Exact match
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Hacking  Damage to computercomputer system etc,Damage to computer computer systems etc,137,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,,,True,Unmapped in V1 subgroups; flagged for review
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Hacking  Damage to computercomputer system etc,Email Hacking,464,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,,,True,Unmapped in V1 subgroups; flagged for review
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Hacking  Damage to computercomputer system etc,Tampering with computer source documents,64,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,SOURCE_TAMPERING,,True,Exact match
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Hacking  Damage to computercomputer system etc,Unauthorised AccessData Breach,1438,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,,,True,Combined raw label (UNAUTHORIZED_ACCESS + DATA_BREACH); mapped to null for review
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Hacking  Damage to computercomputer system etc,Website DefacementHacking,126,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,HACKING_DEFACEMENT,,True,Exact match
+cipher_cybercrime_clean_all.csv,Cybersecurity and Account Attacks | Ransomware,Ransomware,74,CYBERCRIME,CYBERSECURITY_ACCOUNT_ATTACKS,RANSOMWARE_ATTACK,,True,Merged into RANSOMWARE_ATTACK
+cipher_cybercrime_clean_all.csv,Identity Theft and Impersonation | Online and Social Media Related Crime,Cheating by Impersonation,2610,CYBERCRIME,IDENTITY_THEFT_IMPERSONATION,IMPERSONATION_FRAUD,,True,Exact match
+cipher_cybercrime_clean_all.csv,Identity Theft and Impersonation | Online and Social Media Related Crime,EMail Phishing,205,CYBERCRIME,IDENTITY_THEFT_IMPERSONATION,,,True,Unmapped in V1 subgroups; flagged for review
+cipher_cybercrime_clean_all.csv,Identity Theft and Impersonation | Online and Social Media Related Crime,FakeImpersonating Profile,2953,CYBERCRIME,IDENTITY_THEFT_IMPERSONATION,FAKE_PROFILE,,True,Exact match
+cipher_cybercrime_clean_all.csv,Identity Theft and Impersonation | Online and Social Media Related Crime,Impersonating Email,56,CYBERCRIME,IDENTITY_THEFT_IMPERSONATION,IMPERSONATION_FRAUD,,True,Merged into IMPERSONATION_FRAUD
+cipher_cybercrime_clean_all.csv,Identity Theft and Impersonation | Online and Social Media Related Crime,Profile Hacking Identity Theft,2714,CYBERCRIME,IDENTITY_THEFT_IMPERSONATION,PROFILE_IDENTITY_THEFT,,True,Exact match
+cipher_cybercrime_clean_all.csv,Online Financial Fraud | Cryptocurrency Crime,Cryptocurrency Fraud,619,CYBERCRIME,ONLINE_FINANCIAL_FRAUD,CRYPTO_FRAUD,,True,Exact match
+cipher_cybercrime_clean_all.csv,Online Financial Fraud | Online Financial Fraud,Business Email CompromiseEmail Takeover,369,CYBERCRIME,ONLINE_FINANCIAL_FRAUD,,,True,Unmapped in V1 subgroups; flagged for review
+cipher_cybercrime_clean_all.csv,Online Financial Fraud | Online Financial Fraud,DebitCredit Card FraudSim Swap Fraud,11643,CYBERCRIME,ONLINE_FINANCIAL_FRAUD,CARD_SIM_FRAUD,,True,Exact match
+cipher_cybercrime_clean_all.csv,Online Financial Fraud | Online Financial Fraud,DematDepository Fraud,922,CYBERCRIME,ONLINE_FINANCIAL_FRAUD,,,True,Unmapped in V1 subgroups; flagged for review
+cipher_cybercrime_clean_all.csv,Online Financial Fraud | Online Financial Fraud,EWallet Related Fraud,5097,CYBERCRIME,ONLINE_FINANCIAL_FRAUD,WALLET_FRAUD,,True,Exact match
+cipher_cybercrime_clean_all.csv,Online Financial Fraud | Online Financial Fraud,Fraud CallVishing,7379,CYBERCRIME,ONLINE_FINANCIAL_FRAUD,VISHING,,True,Exact match
+cipher_cybercrime_clean_all.csv,Online Financial Fraud | Online Financial Fraud,Internet Banking Related Fraud,9606,CYBERCRIME,ONLINE_FINANCIAL_FRAUD,BANKING_FRAUD,,True,Exact match
+cipher_cybercrime_clean_all.csv,Online Financial Fraud | Online Financial Fraud,UPI Related Frauds,25684,CYBERCRIME,ONLINE_FINANCIAL_FRAUD,UPI_FRAUD,,True,Exact match
+cipher_cybercrime_clean_all.csv,Online Financial Fraud | Online and Social Media Related Crime,Online Job Fraud,1177,CYBERCRIME,ONLINE_FINANCIAL_FRAUD,JOB_FRAUD,,True,Exact match
+cipher_cybercrime_clean_all.csv,Online Financial Fraud | Online and Social Media Related Crime,Online Matrimonial Fraud,161,CYBERCRIME,ONLINE_FINANCIAL_FRAUD,MATRIMONIAL_FRAUD,,True,Exact match
+cipher_cybercrime_clean_all.csv,Online Harassment and Social Media Crime | Crime Against Women & Children,Cyber Blackmailing & Threatening,1,CYBERCRIME,ONLINE_HARASSMENT_SOCIAL_MEDIA,SOCIAL_MEDIA_OTHER,,True,Mapped to SOCIAL_MEDIA_OTHER
+cipher_cybercrime_clean_all.csv,Online Harassment and Social Media Crime | Online and Social Media Related Crime,Cyber Bullying  Stalking  Sexting,5203,CYBERCRIME,ONLINE_HARASSMENT_SOCIAL_MEDIA,CYBER_HARASSMENT_COMBINED,,True,Preserved as combined label per V1 spec
+cipher_cybercrime_clean_all.csv,Online Harassment and Social Media Crime | Online and Social Media Related Crime,Intimidating Email,40,CYBERCRIME,ONLINE_HARASSMENT_SOCIAL_MEDIA,SOCIAL_MEDIA_OTHER,,True,Mapped to SOCIAL_MEDIA_OTHER
+cipher_cybercrime_clean_all.csv,Online Harassment and Social Media Crime | Online and Social Media Related Crime,Provocative Speech for unlawful acts,507,CYBERCRIME,ONLINE_HARASSMENT_SOCIAL_MEDIA,SOCIAL_MEDIA_OTHER,,True,Mapped to SOCIAL_MEDIA_OTHER
+cipher_cybercrime_clean_all.csv,Other Cybercrime | Any Other Cyber Crime,Other,14101,CYBERCRIME,OTHER_CYBERCRIME,OTHER_CYBER_OFFENCES,,False,Mapped to OTHER_CYBER_OFFENCES
+cipher_cybercrime_clean_all.csv,Other Cybercrime | Cyber Terrorism,Cyber Terrorism,211,CYBERCRIME,OTHER_CYBERCRIME,OTHER_CYBER_OFFENCES,,False,Mapped to OTHER_CYBER_OFFENCES
+cipher_cybercrime_clean_all.csv,Other Cybercrime | Online Cyber Trafficking,Online Trafficking,236,CYBERCRIME,OTHER_CYBERCRIME,OTHER_CYBER_OFFENCES,,False,Mapped to OTHER_CYBER_OFFENCES
+cipher_cybercrime_clean_all.csv,Other Cybercrime | Online Gambling  Betting,Online Gambling  Betting,563,CYBERCRIME,OTHER_CYBERCRIME,ONLINE_GAMBLING,,False,Exact match
+cipher_cybercrime_clean_all.csv,Other Cybercrime | Report Unlawful Content,Against Interest of sovereignty or integrity of India,1,CYBERCRIME,OTHER_CYBERCRIME,OTHER_CYBER_OFFENCES,,False,Mapped to OTHER_CYBER_OFFENCES
+Indian_Cyber_Scam_Hinglish_Dataset.csv,label=0,none,5000,CYBERCRIME,,,,False,"Synthetic auxiliary dataset; CASE_MEMORY only, excluded from V1 supervised splits"
+Indian_Cyber_Scam_Hinglish_Dataset.csv,label=1,aadhaar,260,CYBERCRIME,,,,False,"Synthetic auxiliary dataset; CASE_MEMORY only, excluded from V1 supervised splits"
+Indian_Cyber_Scam_Hinglish_Dataset.csv,label=1,amazon,273,CYBERCRIME,,,,False,"Synthetic auxiliary dataset; CASE_MEMORY only, excluded from V1 supervised splits"
+Indian_Cyber_Scam_Hinglish_Dataset.csv,label=1,bank_kyc,718,CYBERCRIME,,,,False,"Synthetic auxiliary dataset; CASE_MEMORY only, excluded from V1 supervised splits"
+Indian_Cyber_Scam_Hinglish_Dataset.csv,label=1,lottery,259,CYBERCRIME,,,,False,"Synthetic auxiliary dataset; CASE_MEMORY only, excluded from V1 supervised splits"
+Indian_Cyber_Scam_Hinglish_Dataset.csv,label=1,police_blackmail,1460,CYBERCRIME,,,,False,"Synthetic auxiliary dataset; CASE_MEMORY only, excluded from V1 supervised splits"
+Indian_Cyber_Scam_Hinglish_Dataset.csv,label=1,police_digital_arrest,1776,CYBERCRIME,,,,False,"Synthetic auxiliary dataset; CASE_MEMORY only, excluded from V1 supervised splits"
+Indian_Cyber_Scam_Hinglish_Dataset.csv,label=1,relative,254,CYBERCRIME,,,,False,"Synthetic auxiliary dataset; CASE_MEMORY only, excluded from V1 supervised splits"
+"safecity/{train,dev,test}.csv",multi_label_harassment,Commenting | Ogling/Facial Expressions/Staring | Touching /Groping,9892,,,,WOMEN_SAFETY,False,"Crowdsourced auxiliary dataset (CASE_MEMORY only). Multi-label positives: Commenting=3885, Ogling=2114, Touching=2977, None=3097"

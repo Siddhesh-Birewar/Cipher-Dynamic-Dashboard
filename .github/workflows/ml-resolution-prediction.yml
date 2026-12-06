@@ -1,0 +1,113 @@
+name: CIPHER ML Resolution Prediction V2
+
+on:
+  pull_request:
+    branches:
+      - feature/resolution-prediction
+      - feature/resolution-prediction-v2
+    paths:
+      - "ml/resolution_prediction/**"
+      - ".github/workflows/ml-resolution-prediction.yml"
+  push:
+    branches:
+      - feature/resolution-prediction
+      - feature/resolution-prediction-v2
+    paths:
+      - "ml/resolution_prediction/**"
+      - ".github/workflows/ml-resolution-prediction.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ml-validation:
+    name: V2 Resolution Prediction Schemas & Tests (Python 3.12)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml/resolution_prediction
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv & Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: ml/resolution_prediction/uv.lock
+
+      - name: Verify locked environment
+        run: |
+          uv lock --check
+          uv sync --frozen --dev
+
+      - name: Ruff lint & format check
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Run isolated T02+ validation tests
+        run: uv run pytest
+
+      - name: Run lightweight T03/T04 generation and EDA audit
+        run: |
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli generate \
+            --output-dir /tmp/cipher_v2_1_ci_cohort \
+            --baseline-cases 250 \
+            --stress-cases 100
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli eda \
+            --v2-dir /tmp/cipher_v2_1_ci_cohort/baseline \
+            --v2-1-dir /tmp/cipher_v2_1_ci_cohort
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli features \
+            --v2-1-dir /tmp/cipher_v2_1_ci_cohort \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/features
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli baselines \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/baselines
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli nonlinear \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --baselines-dir /tmp/cipher_v2_1_ci_cohort/baselines \
+            --baseline-cases /tmp/cipher_v2_1_ci_cohort/baseline/baseline_cases.parquet \
+            --stress-dir /tmp/cipher_v2_1_ci_cohort/stress \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/t07_models \
+            --quick
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli survival \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --baselines-dir /tmp/cipher_v2_1_ci_cohort/baselines \
+            --baseline-cases /tmp/cipher_v2_1_ci_cohort/baseline/baseline_cases.parquet \
+            --stress-dir /tmp/cipher_v2_1_ci_cohort/stress \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/t08_survival_models \
+            --quick
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli compare \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --baselines-dir /tmp/cipher_v2_1_ci_cohort/baselines \
+            --t07-dir /tmp/cipher_v2_1_ci_cohort/t07_models \
+            --t08-dir /tmp/cipher_v2_1_ci_cohort/t08_survival_models \
+            --baseline-cases /tmp/cipher_v2_1_ci_cohort/baseline/baseline_cases.parquet \
+            --stress-dir /tmp/cipher_v2_1_ci_cohort/stress \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/t09_comparison \
+            --quick
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli calibrate \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --baselines-dir /tmp/cipher_v2_1_ci_cohort/baselines \
+            --t07-dir /tmp/cipher_v2_1_ci_cohort/t07_models \
+            --t08-dir /tmp/cipher_v2_1_ci_cohort/t08_survival_models \
+            --baseline-cases /tmp/cipher_v2_1_ci_cohort/baseline/baseline_cases.parquet \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/t10_calibration \
+            --quick
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli applicability \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --baselines-dir /tmp/cipher_v2_1_ci_cohort/baselines \
+            --t08-dir /tmp/cipher_v2_1_ci_cohort/t08_survival_models \
+            --calibration-dir /tmp/cipher_v2_1_ci_cohort/t10_calibration \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/t11_applicability
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli runtime \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --baselines-dir /tmp/cipher_v2_1_ci_cohort/baselines \
+            --t08-dir /tmp/cipher_v2_1_ci_cohort/t08_survival_models \
+            --calibration-dir /tmp/cipher_v2_1_ci_cohort/t10_calibration \
+            --applicability-dir /tmp/cipher_v2_1_ci_cohort/t11_applicability \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/t12_runtime_bundle \
+            --quick
+          rm -rf /tmp/cipher_v2_1_ci_cohort
