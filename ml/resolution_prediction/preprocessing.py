@@ -23,7 +23,7 @@ from ml.resolution_prediction.leakage import (
 )
 from ml.resolution_prediction.sla_targets import evaluate_sla_status
 
-DATASET_SCHEMA_VERSION = "2.0.0-t03"
+DATASET_SCHEMA_VERSION = "2.1.0-t04"
 
 # Training-safe covariate lists (audited against FORBIDDEN_TRAINING_FEATURE_NAMES)
 INTAKE_FEATURE_COLUMNS: tuple[str, ...] = (
@@ -58,49 +58,112 @@ CLOSURE_SLA_HORIZONS_HOURS: tuple[float, ...] = (24.0, 72.0, 168.0, 720.0, 2160.
 
 @dataclass(frozen=True)
 class TrainOnlyCensoringCurve:
-    """Kaplan-Meier censoring survival G_hat(t) = P(C > t) fitted strictly on TRAIN rows."""
+    """Kaplan-Meier censoring survival G_hat(t) = P(C > t) fitted strictly on TRAIN rows.
 
-    domain_curves: dict[str, tuple[list[float], list[float]]]
+    Tracks exact step risk-set counts n_risk(t), supports true left-limit G_hat(t^-),
+    and distinguishes unclipped support boundaries from clipped floor weights.
+    """
+
+    domain_curves: dict[str, tuple[list[float], list[float], list[int]]]
+    domain_max_observed_hours: dict[str, float]
     global_times: list[float]
     global_survival: list[float]
+    global_n_risk: list[int]
+    global_max_observed_hours: float
     train_case_count: int
     g_floor: float = 0.05
+    min_risk_set: int = 10
+
+    def _lookup_series(
+        self, domain_id: str
+    ) -> tuple[list[float], list[float], list[int], float]:
+        if domain_id in self.domain_curves:
+            times, surv, nrisk = self.domain_curves[domain_id]
+            return times, surv, nrisk, self.domain_max_observed_hours[domain_id]
+        return (
+            self.global_times,
+            self.global_survival,
+            self.global_n_risk,
+            self.global_max_observed_hours,
+        )
+
+    def eval_raw_survival(self, domain_id: str, t_hours: float) -> float:
+        """Unclipped right-continuous G_hat(t) (0.0 beyond max TRAIN follow-up)."""
+        times, surv, _, max_obs = self._lookup_series(domain_id)
+        if t_hours <= 0.0:
+            return 1.0
+        if not times:
+            return 1.0 if t_hours <= max_obs else 0.0
+        if t_hours > max_obs:
+            return 0.0
+        idx = int(np.searchsorted(times, t_hours, side="right")) - 1
+        return float(1.0 if idx < 0 else surv[idx])
+
+    def eval_left_limit(self, domain_id: str, t_hours: float) -> tuple[float, float, int]:
+        """Return (clipped_g_minus, raw_g_minus, n_at_risk) at t_hours^- for IPCW weights."""
+        times, surv, nrisk, max_obs = self._lookup_series(domain_id)
+        if t_hours <= 0.0:
+            n0 = nrisk[0] if nrisk else self.train_case_count
+            return 1.0, 1.0, n0
+        if not times:
+            raw_v = 1.0 if t_hours <= max_obs else 0.0
+            return float(max(self.g_floor, raw_v)), raw_v, self.train_case_count
+        idx = int(np.searchsorted(times, t_hours, side="left")) - 1
+        raw_val = 1.0 if idx < 0 else surv[idx]
+        if t_hours > max_obs:
+            raw_val = 0.0
+            n_at_risk = 0
+        else:
+            n_at_risk = nrisk[max(0, idx)]
+        clipped = float(max(self.g_floor, min(1.0, raw_val)))
+        return clipped, float(max(0.0, min(1.0, raw_val))), int(n_at_risk)
+
+    def is_horizon_supported(
+        self,
+        domain_id: str,
+        horizon_hours: float,
+        *,
+        min_risk_set: int | None = None,
+    ) -> tuple[bool, float, int]:
+        """Check genuine censoring support: never claim valid support from g_floor clipping."""
+        _, _, _, max_obs = self._lookup_series(domain_id)
+        _, raw_g, n_risk = self.eval_left_limit(domain_id, horizon_hours)
+        req_risk = self.min_risk_set if min_risk_set is None else min_risk_set
+        supported = horizon_hours <= max_obs and raw_g >= self.g_floor and n_risk >= req_risk
+        return supported, raw_g, n_risk
 
     def eval_survival(self, domain_id: str, t_hours: float) -> float:
-        """Return clipped TRAIN-only censoring survival G_hat(t) with right-continuity."""
-        if domain_id in self.domain_curves:
-            times, surv = self.domain_curves[domain_id]
-        else:
-            times, surv = self.global_times, self.global_survival
-        if not times or t_hours <= 0.0:
-            return 1.0
-        idx = int(np.searchsorted(times, t_hours, side="right")) - 1
-        val = 1.0 if idx < 0 else surv[idx]
-        return float(max(self.g_floor, min(1.0, val)))
+        """Return clipped TRAIN-only right-continuous G_hat(t) with minimum g_floor."""
+        raw_val = self.eval_raw_survival(domain_id, t_hours)
+        return float(max(self.g_floor, min(1.0, raw_val)))
 
 
 def _km_curve(
     durations: np.ndarray, admin_censored: np.ndarray
-) -> tuple[list[float], list[float]]:
-    """Compute step-function Kaplan-Meier curve for administrative censoring time C."""
+) -> tuple[list[float], list[float], list[int]]:
+    """Tie-aware Kaplan-Meier curve for administrative censoring time C.
+
+    At tied duration t, observed closure/competing events happen at t before administrative
+    censoring at t+, so all tied rows remain in n_risk(t) when counting censoring jumps.
+    """
     if len(durations) == 0:
-        return [], []
+        return [], [], []
     order = np.argsort(durations, kind="mergesort")
     d_sorted = durations[order]
     c_sorted = admin_censored[order]
 
     unique_times = np.unique(d_sorted[c_sorted])
     if len(unique_times) == 0:
-        return [float(d_sorted[-1])], [1.0]
+        return [float(d_sorted[-1])], [1.0], [len(d_sorted)]
 
     times_out: list[float] = []
     surv_out: list[float] = []
+    risk_out: list[int] = []
     s_cur = 1.0
     n_total = len(d_sorted)
     start_idx = 0
 
     for ut in unique_times:
-        # Advance n_at_risk index to first element >= ut
         while start_idx < n_total and d_sorted[start_idx] < ut:
             start_idx += 1
         n_risk = n_total - start_idx
@@ -115,15 +178,17 @@ def _km_curve(
         s_cur *= max(0.0, 1.0 - (n_events / n_risk))
         times_out.append(float(ut))
         surv_out.append(float(s_cur))
+        risk_out.append(int(n_risk))
         start_idx = end_idx
 
-    return times_out, surv_out
+    return times_out, surv_out, risk_out
 
 
 def fit_train_only_censoring_km(
     case_rows: list[dict[str, Any]],
     *,
     g_floor: float = 0.05,
+    min_risk_set: int = 10,
 ) -> TrainOnlyCensoringCurve:
     """Estimate censoring G_hat(t) using ONLY TRAIN rows (never CAL/VAL/TEST)."""
     train_rows = [r for r in case_rows if r["split"] == "TRAIN"]
@@ -140,9 +205,11 @@ def fit_train_only_censoring_km(
         ],
         dtype=bool,
     )
-    g_times, g_surv = _km_curve(all_dur, all_cens)
+    g_times, g_surv, g_risk = _km_curve(all_dur, all_cens)
+    global_max = float(np.max(all_dur))
 
-    dom_curves: dict[str, tuple[list[float], list[float]]] = {}
+    dom_curves: dict[str, tuple[list[float], list[float], list[int]]] = {}
+    dom_max: dict[str, float] = {}
     for dom in sorted({r["domain_id"] for r in train_rows}):
         d_rows = [r for r in train_rows if r["domain_id"] == dom]
         d_dur = np.array(
@@ -156,38 +223,53 @@ def fit_train_only_censoring_km(
             dtype=bool,
         )
         dom_curves[dom] = _km_curve(d_dur, d_cens)
+        dom_max[dom] = float(np.max(d_dur))
 
+    eff_min_risk = min(min_risk_set, max(1, len(train_rows) // 25))
     return TrainOnlyCensoringCurve(
         domain_curves=dom_curves,
+        domain_max_observed_hours=dom_max,
         global_times=g_times,
         global_survival=g_surv,
+        global_n_risk=g_risk,
+        global_max_observed_hours=global_max,
         train_case_count=len(train_rows),
         g_floor=g_floor,
+        min_risk_set=eff_min_risk,
     )
 
 
 def compute_chronological_boundaries(
     case_rows: list[dict[str, Any]],
 ) -> TemporalSplitBoundaries:
-    """Derive exact non-overlapping UTC chronological boundaries across TRAIN/CAL/VAL/TEST."""
+    """Derive exact non-overlapping UTC chronological & ascertainment split boundaries."""
     by_split: dict[str, list[datetime]] = {"TRAIN": [], "CAL": [], "VAL": [], "TEST": []}
+    asc_by_split: dict[str, list[datetime]] = {"TRAIN": [], "CAL": [], "VAL": [], "TEST": []}
     for r in case_rows:
-        by_split[r["split"]].append(r["registered_at"])
+        sp = r["split"]
+        by_split[sp].append(r["registered_at"])
+        if "ascertainment_cutoff_at" in r and r["ascertainment_cutoff_at"] is not None:
+            asc_by_split[sp].append(r["ascertainment_cutoff_at"])
     for sp, ts_list in by_split.items():
         if not ts_list:
             raise ValueError(
                 f"Split '{sp}' has zero cases; cannot verify chronological splits."
             )
 
-    train_end = max(by_split["TRAIN"])
-    cal_end = max(by_split["CAL"])
-    val_end = max(by_split["VAL"])
-    test_end = max(by_split["TEST"])
+    train_asc = max(asc_by_split["TRAIN"]) if asc_by_split["TRAIN"] else None
+    cal_asc = max(asc_by_split["CAL"]) if asc_by_split["CAL"] else None
+    val_asc = max(asc_by_split["VAL"]) if asc_by_split["VAL"] else None
+    test_asc = max(asc_by_split["TEST"]) if asc_by_split["TEST"] else None
+
     bounds = TemporalSplitBoundaries(
-        train_end_utc=train_end,
-        cal_end_utc=cal_end,
-        val_end_utc=val_end,
-        test_end_utc=test_end,
+        train_end_utc=max(by_split["TRAIN"]),
+        cal_end_utc=max(by_split["CAL"]),
+        val_end_utc=max(by_split["VAL"]),
+        test_end_utc=max(by_split["TEST"]),
+        train_ascertainment_utc=train_asc,
+        cal_ascertainment_utc=cal_asc,
+        val_ascertainment_utc=val_asc,
+        test_ascertainment_utc=test_asc,
     )
     bounds.validate_order()
     return bounds
@@ -199,7 +281,7 @@ def build_censor_aware_targets(
     censor_curve: TrainOnlyCensoringCurve | None = None,
     horizons_hours: tuple[float, ...] = CLOSURE_SLA_HORIZONS_HOURS,
 ) -> tuple[list[dict[str, Any]], TrainOnlyCensoringCurve]:
-    """Construct censor-aware targets & TRAIN-only IPCW weights with competing risks."""
+    """Construct censor-aware targets & left-limit TRAIN IPCW weights with support flags."""
     km = censor_curve or fit_train_only_censoring_km(bundle.case_rows)
     target_rows: list[dict[str, Any]] = []
 
@@ -211,8 +293,8 @@ def build_censor_aware_targets(
         is_comp = bool(r["is_informative_competing_risk"])
         outcome = str(r["outcome_type"])
 
-        g_at_obs = km.eval_survival(dom, obs_h)
-        ipcw_event_weight = round(1.0 / g_at_obs, 6) if ev_obs else 0.0
+        g_clip_minus, g_raw_minus, _ = km.eval_left_limit(dom, obs_h)
+        ipcw_event_weight = round(1.0 / g_clip_minus, 6) if ev_obs else 0.0
 
         row: dict[str, Any] = {
             "case_id": r["case_id"],
@@ -226,13 +308,15 @@ def build_censor_aware_targets(
             "is_informative_competing_risk": is_comp,
             "outcome_type": outcome,
             "censoring_mechanism": r["censoring_mechanism"],
-            "train_only_g_hat_obs": round(g_at_obs, 6),
+            "train_only_g_hat_obs": round(g_clip_minus, 6),
+            "train_only_raw_g_hat_obs": round(g_raw_minus, 6),
             "ipcw_substantive_event_weight": ipcw_event_weight,
-            "ipcw_estimator_scope": "TRAIN_ONLY_KM_DOMAIN_STRATIFIED",
+            "ipcw_estimator_scope": "TRAIN_ONLY_KM_DOMAIN_STRATIFIED_LEFT_LIMIT",
         }
 
         for h in horizons_hours:
             h_int = int(h)
+            h_supported, h_raw_g, _ = km.is_horizon_supported(dom, h)
             sla_eval = evaluate_sla_status(
                 target_id=f"CLOSURE_{h_int}H",
                 sla_hours=h,
@@ -244,16 +328,17 @@ def build_censor_aware_targets(
                 competing_event_elapsed_hours=obs_h if is_comp else None,
                 competing_reason=outcome if is_comp else None,
             )
+            row[f"closure_{h_int}h_horizon_supported"] = h_supported
+            row[f"closure_{h_int}h_raw_g_hat"] = round(h_raw_g, 6)
             row[f"closure_{h_int}h_status"] = sla_eval.status
             row[f"closure_{h_int}h_breach_label"] = sla_eval.binary_breach_label
 
-            if sla_eval.binary_breach_label is None:
-                # Right-censored before horizon h OR interrupted before horizon h
+            if not h_supported or sla_eval.binary_breach_label is None:
                 row[f"closure_{h_int}h_ipcw_weight"] = 0.0
             else:
                 eval_t = min(obs_h, h)
-                g_h = km.eval_survival(dom, eval_t)
-                row[f"closure_{h_int}h_ipcw_weight"] = round(1.0 / g_h, 6)
+                g_h_clip, _, _ = km.eval_left_limit(dom, eval_t)
+                row[f"closure_{h_int}h_ipcw_weight"] = round(1.0 / g_h_clip, 6)
 
         target_rows.append(row)
 
@@ -451,10 +536,41 @@ def export_v2_artifacts(
             "cal_end_utc": bounds.cal_end_utc.isoformat(),
             "val_end_utc": bounds.val_end_utc.isoformat(),
             "test_end_utc": bounds.test_end_utc.isoformat(),
+            "train_ascertainment_utc": (
+                bounds.train_ascertainment_utc.isoformat()
+                if bounds.train_ascertainment_utc
+                else None
+            ),
+            "cal_ascertainment_utc": (
+                bounds.cal_ascertainment_utc.isoformat()
+                if bounds.cal_ascertainment_utc
+                else None
+            ),
+            "val_ascertainment_utc": (
+                bounds.val_ascertainment_utc.isoformat()
+                if bounds.val_ascertainment_utc
+                else None
+            ),
+            "test_ascertainment_utc": (
+                bounds.test_ascertainment_utc.isoformat()
+                if bounds.test_ascertainment_utc
+                else None
+            ),
         },
         "train_only_censoring_km_global": {
             f"{int(h)}h": round(km_curve.eval_survival("GLOBAL", h), 6)
             for h in CLOSURE_SLA_HORIZONS_HOURS
+        },
+        "domain_horizon_support": {
+            dom: {
+                f"{int(h)}h": {
+                    "supported": km_curve.is_horizon_supported(dom, h)[0],
+                    "raw_g_hat": round(km_curve.is_horizon_supported(dom, h)[1], 6),
+                    "n_at_risk": km_curve.is_horizon_supported(dom, h)[2],
+                }
+                for h in CLOSURE_SLA_HORIZONS_HOURS
+            }
+            for dom in sorted(domains.keys())
         },
         "dependency_versions": dep_versions,
         "artifacts": files_meta,

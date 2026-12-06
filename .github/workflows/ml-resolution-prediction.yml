@@ -50,10 +50,13 @@ jobs:
       - name: Run isolated T02+ validation tests
         run: uv run pytest
 
-      - name: Run lightweight T03 verification cohort generation
+      - name: Run lightweight T03/T04 generation and EDA audit
         run: |
           PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli generate \
-            --output-dir /tmp/cipher_v2_ci_cohort \
+            --output-dir /tmp/cipher_v2_1_ci_cohort \
             --baseline-cases 250 \
             --stress-cases 100
-          rm -rf /tmp/cipher_v2_ci_cohort
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli eda \
+            --v2-dir /tmp/cipher_v2_1_ci_cohort/baseline \
+            --v2-1-dir /tmp/cipher_v2_1_ci_cohort
+          rm -rf /tmp/cipher_v2_1_ci_cohort

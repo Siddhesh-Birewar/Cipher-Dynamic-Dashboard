@@ -38,7 +38,31 @@ from ml.resolution_prediction.taxonomy import (
     resolve_location_and_priors,
 )
 
-GENERATOR_VERSION = "2.0.0-t03"
+GENERATOR_VERSION = "2.1.0-t04"
+PROSPECTIVE_LANDMARK_HOURS: tuple[float, ...] = (6.0, 24.0, 72.0, 168.0, 336.0)
+
+_SPLIT_WINDOWS_UTC: dict[SplitLiteral, tuple[datetime, datetime, datetime]] = {
+    "TRAIN": (
+        datetime(2026, 1, 1, 0, 0, tzinfo=UTC),
+        datetime(2026, 6, 30, 23, 59, 59, tzinfo=UTC),
+        datetime(2026, 8, 31, 23, 59, 59, tzinfo=UTC),
+    ),
+    "CAL": (
+        datetime(2026, 9, 1, 0, 0, tzinfo=UTC),
+        datetime(2026, 10, 31, 23, 59, 59, tzinfo=UTC),
+        datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC),
+    ),
+    "VAL": (
+        datetime(2027, 1, 1, 0, 0, tzinfo=UTC),
+        datetime(2027, 2, 15, 23, 59, 59, tzinfo=UTC),
+        datetime(2027, 4, 15, 23, 59, 59, tzinfo=UTC),
+    ),
+    "TEST": (
+        datetime(2027, 4, 16, 0, 0, tzinfo=UTC),
+        datetime(2027, 6, 30, 23, 59, 59, tzinfo=UTC),
+        datetime(2027, 9, 15, 23, 59, 59, tzinfo=UTC),
+    ),
+}
 
 # Synthetic taxonomy category mixes per canonical domain (explicit simulation assumptions).
 _DOMAIN_CATEGORY_CATALOG: dict[
@@ -330,8 +354,8 @@ def _assign_clusters_and_splits(
     *,
     num_cases: int,
     split_ratios: dict[SplitLiteral, float],
-) -> tuple[list[str], list[SplitLiteral], list[datetime]]:
-    """Partition cases chronologically by duplicate cluster so no group crosses splits."""
+) -> tuple[list[str], list[SplitLiteral], list[datetime], list[datetime]]:
+    """Partition cases into non-overlapping registration & ascertainment windows by cluster."""
     groups: list[list[int]] = []
     idx = 0
     while idx < num_cases:
@@ -344,24 +368,14 @@ def _assign_clusters_and_splits(
         idx += g_size
 
     split_order: list[SplitLiteral] = ["TRAIN", "CAL", "VAL", "TEST"]
-    base_start = datetime(2026, 1, 1, 0, 0, tzinfo=UTC)
-    total_days = 180.0
-
-    # Fixed chronological calendar boundaries aligned proportionally to split_ratios
-    cum = 0.0
-    split_windows: list[tuple[SplitLiteral, datetime, datetime]] = []
-    for sp in split_order:
-        w = split_ratios[sp]
-        t_start = base_start + timedelta(days=cum * total_days)
-        cum += w
-        t_end = base_start + timedelta(days=cum * total_days)
-        split_windows.append((sp, t_start, t_end))
+    base_start = _SPLIT_WINDOWS_UTC["TRAIN"][0]
 
     case_group_ids = [""] * num_cases
     case_splits: list[SplitLiteral] = ["TRAIN"] * num_cases
     case_regs: list[datetime] = [base_start] * num_cases
+    case_cutoffs: list[datetime] = [base_start] * num_cases
 
-    # Allocate clusters in sequential timeline order matching split_ratios
+    # Allocate duplicate clusters sequentially across strictly non-overlapping cohorts
     cursor = 0
     split_idx = 0
     target_cutoffs = []
@@ -373,9 +387,9 @@ def _assign_clusters_and_splits(
     for g_num, member_indices in enumerate(groups):
         while split_idx < 3 and cursor >= target_cutoffs[split_idx]:
             split_idx += 1
-        sp, t_start, t_end = split_windows[split_idx]
+        sp = split_order[split_idx]
+        t_start, t_end, asc_cutoff = _SPLIT_WINDOWS_UTC[sp]
         span_sec = max(60.0, (t_end - t_start).total_seconds() - 120.0)
-        # Cluster baseline anchor inside this split window
         anchor_offset = rng.uniform(30.0, span_sec)
         gid = f"GRP-V2-{g_num + 1:06d}"
         for m_offset_idx, c_idx in enumerate(member_indices):
@@ -387,9 +401,10 @@ def _assign_clusters_and_splits(
             case_group_ids[c_idx] = gid
             case_splits[c_idx] = sp
             case_regs[c_idx] = reg_ts
+            case_cutoffs[c_idx] = asc_cutoff
         cursor += len(member_indices)
 
-    return case_group_ids, case_splits, case_regs
+    return case_group_ids, case_splits, case_regs, case_cutoffs
 
 
 def generate_v2_cohort(
@@ -433,7 +448,7 @@ def generate_v2_cohort(
     rng_mile = np.random.default_rng(c_mile)
     rng_chk = np.random.default_rng(c_chk)
 
-    case_group_ids, case_splits, case_regs = _assign_clusters_and_splits(
+    case_group_ids, case_splits, case_regs, case_cutoffs = _assign_clusters_and_splits(
         rng_cov, num_cases=n, split_ratios=config.split_ratios
     )
 
@@ -486,6 +501,7 @@ def generate_v2_cohort(
         gid = case_group_ids[i]
         split = case_splits[i]
         reg_ts = case_regs[i]
+        asc_cutoff_ts = case_cutoffs[i]
         dom: CanonicalDomainLiteral = domains[int(sampled_dom_indices[i])]
 
         # Category & frozen taxonomy mapping
@@ -590,11 +606,12 @@ def generate_v2_cohort(
             comp_type = None
             t_comp = math.inf
 
-        # Draw independent administrative censoring horizon C_i from rng_cens
+        # Draw independent administrative censoring horizon C_i capped strictly by split cutoff
         win = config.observation_windows[dom]
         c_min = win.censor_min_hours * censor_mult
         c_max = win.censor_max_hours * censor_mult
-        t_cens = float(rng_cens.uniform(c_min, c_max))
+        max_asc_hours = max(0.05, (asc_cutoff_ts - reg_ts).total_seconds() / 3600.0)
+        t_cens = float(min(rng_cens.uniform(c_min, c_max), max_asc_hours))
 
         t_exit = min(t_sub, t_comp)
         obs_duration = float(min(t_exit, t_cens))
@@ -755,11 +772,11 @@ def generate_v2_cohort(
                 }
             )
 
-        # Synthetic workflow progression events bounded cleanly in [0, obs_duration]
+        # Prospective progression draws (not conditioned on future Y_i; censored by obs)
         case_events: list[tuple[float, str, dict[str, Any]]] = [
             (0.0, "CASE_REGISTERED", {"has_initial_evidence": has_initial_evidence})
         ]
-        assign_h = float(min(obs_duration * 0.4, rng_chk.uniform(0.25, 6.0)))
+        assign_h = float(rng_chk.uniform(0.25, 6.0))
         if assign_h < obs_duration:
             case_events.append((assign_h, "OFFICER_ASSIGNED", {"tier": tier}))
         evid_add_h = float(rng_chk.uniform(4.0, 96.0))
@@ -813,6 +830,8 @@ def generate_v2_cohort(
                 "case_group_id": gid,
                 "split": split,
                 "registered_at": reg_ts,
+                "ascertainment_cutoff_at": asc_cutoff_ts,
+                "observed_end_at": reg_ts + timedelta(hours=obs_duration),
                 "domain_id": tax_res.domain_id,
                 "workspace_id": tax_res.workspace_id,
                 "category_id": tax_res.category_id,
@@ -898,10 +917,12 @@ def generate_v2_cohort(
             }
         )
 
-        # Conditional checkpoint t_0 in (1.0, obs_duration * 0.85) for eligible open horizons
-        cp_h = None
-        if obs_duration > 3.0 and rng_chk.random() < 0.75:
-            cp_h = float(rng_chk.uniform(1.0, obs_duration * 0.85))
+        # Prospective independent landmark scheduling (NEVER conditioned on obs_duration!)
+        scheduled_landmark_h = float(rng_chk.choice(PROSPECTIVE_LANDMARK_HOURS))
+        cp_h: float | None = (
+            scheduled_landmark_h if obs_duration > scheduled_landmark_h else None
+        )
+        if cp_h is not None:
             events_by_cp = [e for e in case_events if e[0] <= cp_h]
             cp_feature_row = {
                 "snapshot_id": f"{case_id}_S1",

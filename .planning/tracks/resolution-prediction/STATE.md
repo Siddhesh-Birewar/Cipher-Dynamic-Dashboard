@@ -5,20 +5,21 @@
 - **T00 Audit Commit:** `569bcdc13247e1450fec65fd879b7ade01295974`
 - **T01 Planning Commit:** `d9dd8c3d863684de288de4100dd2f9318179f84f`
 - **T02 Validation Commit:** `8ec139b6973811f5d55953b8835f174c5b1a3828` (ML CI Run `47633739230 — SUCCESS`)
-- **Current Milestone:** **T03 — Decoupled V2 Simulator Generation and Censoring Preprocessing** (`Complete`)
+- **T03 Generation Commit:** `a274784327009d98055ca1677e34c64ab2a8e5fc` (ML CI Run `47634887835 — SUCCESS`)
+- **Current Milestone:** **T04 — Statistical EDA, Bias Audit and Dataset Integrity Verification** (`Complete`)
 - **Isolated V2 Package & CI Status:**
   - `ml/resolution_prediction/` (`uv`, Python `3.12`, `numpy==2.5.5`, `pyarrow==20.0.0`, `pydantic==2.14.4`, dev `pytest`, `ruff`, `15` locked packages in `uv.lock`; zero training libraries installed).
-  - Verified `uv lock --check`, `uv run ruff check .`, `uv run ruff format --check .`, and **`uv run pytest -v` (`18 passed in 0.74s`)**.
-- **Generated V2 Artifacts Summary (`ml/artifacts/resolution_prediction/v2/`, gitignored):**
-  - Config Hash: `286aa6753115e6a28ee2f29fcc53cb56451edab92ddc513f18f9aa63e0710c8b` (`seed=20261206`, `generator_version=2.0.0-t03`).
-  - Baseline cohort: **`25,000` unique cases** (`TRAIN=15,000`, `CAL=3,750`, `VAL=2,500`, `TEST=3,750`), **`43,707` causal snapshots** (`25,000` intake + `18,707` checkpoint), **`50,000` milestone targets**, **`113,547` lifecycle events**, plus `diagnostic_latent_truth.parquet` and signed `dataset_manifest.json`.
-  - Baseline outcomes: `17,372` (`69.49%`) substantive, `5,194` (`20.78%`) admin censored, `2,434` (`9.74%`) competing closures (`1,289` duplicate, `728` transfer, `417` withdrawal); `16,551` milestone `UNKNOWN` labels with zero false negatives.
-  - Stress verification cohorts (`500` cases each): `BASELINE_NON_INFORMATIVE`, `HEAVY_TAIL_MIXTURE`, `MISSING_PRIORS_STRESS`, `SURGE_CENSORING_SHIFT` all verified via `verify_artifact_manifest()`.
-  - Bounded NYC 311 public benchmark sample check degraded gracefully due to local SSL CA error (`CERTIFICATE_VERIFY_FAILED`, `0` rows).
+  - Verified `uv lock --check`, `uv run ruff check .`, `uv run ruff format --check .`, and **`uv run pytest -v` (`24 passed in 1.24s`)**.
+- **T04 Audit Findings & Versioned V2.1 (`v2_1`, `2.1.0-t04`) Resolution Summary:**
+  - **Audited Preserved T03 (`v2`):** Detected outcome-bounded checkpoint sampling (`corr(t0, Y) = 0.77199`), clamped `OFFICER_ASSIGNED` latency, `3,646` cases whose outcomes extended past next split registration cutoffs (`1,285` TRAIN, `1,227` CAL, `1,134` VAL), and unflagged `0.05` clipping at `2160h`.
+  - **Corrected Versioned `v2_1` (`a23e0f2e78c2115c18f4abf4b7bbdd1270ace54e33205ab57cd9187106668de7`):** Prospective landmark checkpoints (`{6, 24, 72, 168, 336}h`, `16,949` open checkpoints), non-overlapping ascertainment cutoffs (`0` outcome/event leaks across `25,000` cases & `113,622` events), true tie-aware left-limit $\hat{G}_{\text{TRAIN}}(t^- \mid d_i)$, and explicit unsupported horizon gates (`2160h` unsupported everywhere, `720h` unsupported in `CYBERCRIME`).
+  - **Statistical Findings (`TRAIN`):** Aalen-Johansen CIF vs naive `1 - KM` reveals `+9.14 pp` (`720h`) and `+10.16 pp` (`1440h`) competing-risk overestimation bias; `5` SVG EDA charts generated under gitignored `v2_1/eda_plots/`.
+  - **External NYC 311 Check:** Still blocked cleanly under trusted TLS verification (`CERTIFICATE_VERIFY_FAILED`); documented as network CA limitation.
 - **Planning Track Deliverables (`.planning/tracks/resolution-prediction/`):**
   - `STATE.md`, `ROADMAP_T00_T14.md`
   - `T00_EXISTING_MODEL_AUDIT.md`, `V1_DATASET_CARD.md`, `V1_MODEL_CARD.md`, `V2_DATASET_DESIGN_PROPOSAL.md`, `T01-PLAN.md`
   - `T01_DATASET_DISCOVERY.md`, `T01_BENCHMARK_TAXONOMY_AND_TELEMETRY_SPEC.md`, `T01_V2_SIMULATOR_SPEC.md`, `T01-SUMMARY.md`
   - `V2_DATASET_SCHEMA.md`, `BENCHMARK_SOURCE_REGISTRY.md`, `DATASET_ELIGIBILITY.md`, `T02-SUMMARY.md`, `T03-PLAN.md`
   - `V2_DATASET_CARD.md`, `V2_GENERATION_REPRODUCTION.md`, `T03-SUMMARY.md`, `T04-PLAN.md`
-- **Next Authorized Milestone:** **`T04`** — Stratified & Bias-Audited Exploratory Analysis (`T04-PLAN.md`; pending authorization — do **not** run T04 or train prediction models until approved).
+  - `V2_EDA_REPORT.md`, `DATA_QUALITY_REPORT.md`, `T04-SUMMARY.md`, `T05-PLAN.md`
+- **Next Authorized Milestone:** **`T05`** — Consistent Train/Inference Feature Engineering (`T05-PLAN.md`; pending authorization — do **not** run T05 or train prediction models until approved).

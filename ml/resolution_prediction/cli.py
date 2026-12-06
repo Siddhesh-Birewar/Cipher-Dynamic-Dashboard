@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from ml.resolution_prediction.eda import run_full_eda_and_audit
 from ml.resolution_prediction.generator import generate_v2_cohort
 from ml.resolution_prediction.preprocessing import (
     export_v2_artifacts,
@@ -76,12 +77,38 @@ def main() -> None:
         "--output-dir",
         type=Path,
         default=(
-            Path(__file__).resolve().parents[1] / "artifacts" / "resolution_prediction" / "v2"
+            Path(__file__).resolve().parents[1]
+            / "artifacts"
+            / "resolution_prediction"
+            / "v2_1"
         ),
     )
     gen.add_argument("--baseline-cases", type=int, default=None)
     gen.add_argument("--stress-cases", type=int, default=500)
     gen.add_argument("--check-nyc311", action="store_true")
+
+    eda_cmd = sub.add_parser("eda", help="Run T04 statistical EDA and bias audit")
+    eda_cmd.add_argument(
+        "--v2-dir",
+        type=Path,
+        default=(
+            Path(__file__).resolve().parents[1]
+            / "artifacts"
+            / "resolution_prediction"
+            / "v2"
+            / "baseline"
+        ),
+    )
+    eda_cmd.add_argument(
+        "--v2-1-dir",
+        type=Path,
+        default=(
+            Path(__file__).resolve().parents[1]
+            / "artifacts"
+            / "resolution_prediction"
+            / "v2_1"
+        ),
+    )
 
     args = parser.parse_args()
     if args.command == "generate":
@@ -93,6 +120,21 @@ def main() -> None:
         )
         summary = {"status": "OK", "baseline_manifest": res["baseline_manifest"]}
         print(json.dumps(summary, indent=2))
+    elif args.command == "eda":
+        rep = run_full_eda_and_audit(
+            v2_baseline_dir=args.v2_dir,
+            v2_1_root_dir=args.v2_1_dir,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "OK",
+                    "t04_dataset_id": rep["t04_after_audit"]["dataset_id"],
+                    "plots": rep["plots_generated"],
+                },
+                indent=2,
+            )
+        )
 
 
 if __name__ == "__main__":

@@ -182,7 +182,7 @@ class V2SimulatorConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
-    config_version: str = Field(default="2.0.0-t03")
+    config_version: str = Field(default="2.1.0-t04")
     reproducible_seed: int = Field(default=20261206, ge=0)
     total_rows_planned: int = Field(default=25000, ge=100, le=500000)
     hazard_family: HazardFamilyLiteral = "LOGNORMAL"
