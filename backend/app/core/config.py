@@ -75,6 +75,35 @@ class Settings(BaseSettings):
     external_geocoding_enabled: bool = False
     external_map_tiles_enabled: bool = False
 
+    resolution_prediction_enabled: bool = True
+    resolution_prediction_bundle_dir: Path = (
+        REPO_ROOT
+        / "ml"
+        / "artifacts"
+        / "resolution_prediction"
+        / "v2_1"
+        / "t12_runtime_bundle"
+    )
+    resolution_prediction_allowed_root: Path = (
+        REPO_ROOT / "ml" / "artifacts" / "resolution_prediction" / "v2_1"
+    )
+    resolution_prediction_trusted_release_path: Path = (
+        REPO_ROOT
+        / "ml"
+        / "artifacts"
+        / "resolution_prediction"
+        / "v2_1"
+        / "t13_release"
+        / "trusted_release_v2_1_t13.json"
+    )
+    resolution_prediction_release_pin_path: Path = (
+        REPO_ROOT / "scripts" / "resolution_prediction_release_pin.json"
+    )
+    resolution_prediction_expected_release_sha256: str | None = None
+    resolution_prediction_timeout_seconds: float = Field(default=2.0, ge=0.1, le=30.0)
+    research_preview_enabled: bool = False
+    research_preview_hmac_secret: str | None = Field(default=None, repr=False)
+
     session_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
     session_cookie_name: str = "cipher_dev_session"
     csrf_cookie_name: str = "cipher_csrf_token"
@@ -84,6 +113,10 @@ class Settings(BaseSettings):
         if self.env in {"staging", "production"} and self.auth_mode == "development":
             raise ValueError(
                 "CIPHER_AUTH_MODE=development is strictly prohibited in staging/production."
+            )
+        if self.env in {"staging", "production"} and self.research_preview_enabled:
+            raise ValueError(
+                "CIPHER_RESEARCH_PREVIEW_ENABLED is strictly prohibited in staging/production."
             )
         return self
 

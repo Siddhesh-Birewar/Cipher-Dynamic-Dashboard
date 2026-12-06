@@ -1,17 +1,17 @@
 # CIPHER — T14 Plan: Independent Sealed Validation & Final Research Documentation
 
-**Prerequisite Gate (Mandatory):** Do **NOT** begin **T14** until the **T13** cross-branch merge (`origin/feature/case-dashboard` `bf4be17` + `feature/resolution-prediction-v2`), shared contract approval, Alembic `0007+` alignment, and coordinated FastAPI/frontend/browser end-to-end checks are verified complete.
+**Prerequisite Gate (Mandatory):** Do **NOT** begin **T14** until the **T13** coordinated integration disposition (`feature/case-prediction-integration`) completes shared contract sign-off for [T13-SHARED-CONTRACT-PROPOSAL.md](./T13-SHARED-CONTRACT-PROPOSAL.md) (or explicit formal waiver) and passes all CI checks.
 
 ---
 
 ## 1. Boundaries
 
-- Preserve all frozen T05–T13 models, transformers, calibrators, applicability policies, and security controls.
-- Access `TEST` outcomes **once** during authorized T14 evaluation using the frozen runtime bundle (`runtime_bundle_v2_1_t12.json` + `trusted_release_v2_1_t13.json`).
-- Keep operational status strictly `UNAVAILABLE` unless and until genuine real-world prospective validation requirements (`EMPIRICAL_VALIDATION_REQUIREMENTS.md`) are satisfied externally.
+- Preserve all frozen `T05`–`T13` models, transformers, calibrators, applicability policies, and runtime security controls.
+- Access sealed `TEST` outcomes **once** during authorized T14 evaluation using frozen `runtime_bundle_v2_1_t12.json` verified against `scripts/resolution_prediction_release_pin.json` + `trusted_release_v2_1_t13.json`.
+- Keep operational predictions strictly `UNAVAILABLE` unless and until genuine real-world prospective empirical validation requirements (`EMPIRICAL_VALIDATION_REQUIREMENTS.md`) are independently satisfied.
 
-## 2. T14 Deliverables
+## 2. Planned T14 Execution Scope
 
-1. Single-shot sealed `TEST` evaluation report (`T14_TEST_EVALUATION_REPORT.md`) across intake, checkpoint, competing-risk conservation, uncertainty interval coverage, and subgroup calibration.
-2. Final frozen V2.1 Dataset & Model Cards (`V2_1_DATASET_CARD.md`, `V2_1_MODEL_CARD.md`) documenting synthetic simulation provenance, NYC 311 TLS limitation, safeguarding exclusions (`CHILD_PROTECTION`, `WOMEN_SAFETY`), and real-world transfer caveats.
-3. Final milestone closure summary (`T14-SUMMARY.md`) and updated `STATE.md` + `ROADMAP_T00_T14.md`.
+1. Execute single-shot sealed `TEST` benchmark (`intake` & `checkpoint`) measuring Uno C-index, IPCW Brier/IBS, Aalen-Johansen / competing-risk conservation error, out-of-sample calibration `ECE`, interval coverage (`p25-p75`, `p10-p90`), subgroup parity, and strict safeguarding abstention (`0` leakage).
+2. Freeze final V2.1 Dataset & Model Cards (`V2_1_DATASET_CARD.md`, `V2_1_MODEL_CARD.md`) documenting synthetic simulation assumptions, NYC 311 TLS network CA limitation, `CHILD_PROTECTION` / `WOMEN_SAFETY` exclusions, and real-world deployment prerequisites.
+3. Produce `T14_TEST_EVALUATION_REPORT.md`, `T14-SUMMARY.md`, and final `STATE.md` + `ROADMAP_T00_T14.md`.

@@ -36,6 +36,7 @@ from app.services.grievance_service import GrievanceService
 from app.services.location_service import LocationService
 from app.services.ocr_provider import resolve_ocr_provider
 from app.services.postgres_grievance_repo import PostgresGrievanceRepository
+from app.services.resolution_prediction_service import ResolutionPredictionService
 
 logger = logging.getLogger("cipher.http")
 
@@ -81,11 +82,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         else:
             app.state.grievance_repo = InMemoryMockGrievanceRepository()
 
+        prediction_service = ResolutionPredictionService(resolved_settings)
+        prediction_service.initialize()
+        app.state.resolution_prediction_service = prediction_service
+
         app.state.grievance_service = GrievanceService(
             repo=app.state.grievance_repo,
             audit_log=app.state.audit_log,
             registry=registry,
             external_ai_enabled=resolved_settings.external_ai_enabled,
+            prediction_service=prediction_service,
         )
         storage_provider = LocalPrivateEvidenceStorageProvider(
             resolved_settings.evidence_storage_dir
@@ -118,6 +124,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            if getattr(app.state, "resolution_prediction_service", None) is not None:
+                app.state.resolution_prediction_service.shutdown()
             app.state.db_manager.dispose()
             logger.info("CIPHER backend foundation disposed")
 

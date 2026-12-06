@@ -8,12 +8,14 @@ on:
       - feature/admin-dashboard
       - feature/case-dashboard
       - feature/resolution-prediction
+      - feature/case-prediction-integration
   push:
     branches:
       - feature/dashboard-foundation
       - feature/admin-dashboard
       - feature/case-dashboard
       - feature/resolution-prediction
+      - feature/case-prediction-integration
 
 permissions:
   contents: read

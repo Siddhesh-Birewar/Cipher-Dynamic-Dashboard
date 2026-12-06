@@ -120,6 +120,9 @@ export interface CaseTabPanelsProps {
   definitionErrorMessage?: string | null;
   onRetryDefinition: () => void;
   prediction?: ResolutionPredictionContract | null;
+  predictionLoading?: boolean;
+  predictionErrorMessage?: string | null;
+  onRetryPrediction?: () => void;
   actorContext: Record<string, unknown>;
   isSavingFields: boolean;
   saveFieldError: string | null;
@@ -219,6 +222,9 @@ export function CaseTabPanels({
   definitionErrorMessage,
   onRetryDefinition,
   prediction,
+  predictionLoading = false,
+  predictionErrorMessage = null,
+  onRetryPrediction,
   actorContext,
   isSavingFields,
   saveFieldError,
@@ -652,39 +658,64 @@ export function CaseTabPanels({
       {/* TAB 5: Prediction & SLA Monitoring */}
       <TabsContent value="prediction" className="space-y-4">
         <h2 className="sr-only">Prediction &amp; SLA</h2>
-        <ContentGrid columns={2}>
-          {predictionWidget ? (
-            <WidgetRenderer
-              widget={predictionWidget}
-              grievance={detail}
-              workflow={definition?.workflow}
-              prediction={prediction}
-            />
-          ) : (
-            <CaseUnavailablePanel
-              title="Empirical Resolution Prediction"
-              moduleCode="M11"
-              milestone="B06 / T13"
-              reason={prediction?.unavailable_reason ?? detail.prediction_status.reason}
-            />
-          )}
+        {predictionLoading && !prediction ? (
+          <LoadingSkeleton lines={4} label="Loading resolution prediction status" />
+        ) : null}
+        {predictionErrorMessage ? (
+          <ErrorState
+            title="Unable to load resolution prediction status"
+            description={predictionErrorMessage}
+            onRetry={onRetryPrediction}
+          />
+        ) : null}
+        {!predictionLoading || prediction ? (
+          <ContentGrid columns={2}>
+            {predictionWidget ? (
+              <WidgetRenderer
+                widget={predictionWidget}
+                grievance={detail}
+                workflow={definition?.workflow}
+                prediction={prediction}
+              />
+            ) : (
+              <CaseUnavailablePanel
+                title="Empirical Resolution Prediction"
+                moduleCode="M11"
+                milestone="B06 / T13"
+                reason={prediction?.unavailable_reason ?? detail.prediction_status.reason}
+              />
+            )}
 
-          {slaWidget ? (
-            <WidgetRenderer
-              widget={slaWidget}
-              grievance={detail}
-              workflow={definition?.workflow}
-              prediction={prediction}
-            />
-          ) : (
-            <CaseUnavailablePanel
-              title="SLA Policy & Escalations"
-              moduleCode="M12"
-              milestone="B06"
-              reason="Detailed stage SLA breakdowns and authorized extension history arrive in milestone B06."
-            />
-          )}
-        </ContentGrid>
+            {slaWidget ? (
+              <WidgetRenderer
+                widget={slaWidget}
+                grievance={detail}
+                workflow={definition?.workflow}
+                prediction={prediction}
+              />
+            ) : (
+              <CaseUnavailablePanel
+                title="SLA Policy & Escalations"
+                moduleCode="M12"
+                milestone="B06"
+                reason="Detailed stage SLA breakdowns and authorized extension history arrive in milestone B06."
+              />
+            )}
+          </ContentGrid>
+        ) : null}
+
+        <InformationCard
+          title="Isolated Synthetic Research Preview (T13 Governance Boundary)"
+          description="Non-production survival & competing-risk curves are withheld until shared OpenAPI contract approval."
+        >
+          <p className="text-xs text-[var(--cipher-text-secondary)]">
+            Operational numerical predictions remain strictly disabled because genuine
+            prospective validation is pending. Proposed non-production synthetic
+            diagnostics remain separated behind a pending shared API contract review and
+            are never used to alter official case priority, SLA deadlines, or triage
+            routing.
+          </p>
+        </InformationCard>
 
         <InformationCard
           title="Lifecycle Timestamps & Scientific Separation (T00–T14)"

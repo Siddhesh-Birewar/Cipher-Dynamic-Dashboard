@@ -1,45 +1,44 @@
-# CIPHER — T13 Coordinated API, Data & Lifecycle Cache Contract
+# CIPHER — T13 Coordinated API, Data, Caching & Orchestrator Contract
 
-**Target Branch Readiness:** Coordinated merge of `origin/feature/case-dashboard` (`bf4be17`) + `feature/resolution-prediction-v2` (pending shared-contract sign-off)  
-**Operational Mode Policy:** Strictly `UNAVAILABLE` for all operational grievances until genuine prospective real-world validation & T14 sealed TEST sign-off.
-
----
-
-## 1. Operational Prediction Contract (`ResolutionPredictionContract` — Unchanged Behavior)
-
-Operational endpoints (`GET /api/v1/grievances/{id}` / resolution-prediction contract builder) MUST preserve:
-- `availability_status: "UNAVAILABLE"` (`Literal["UNAVAILABLE"]` enforced by `OperationalContractOutput`)
-- `prediction_source: "NONE"`
-- `estimated_remaining_duration_hours: null`
-- `prediction_range_hours: null`
-- `sla_breach_probability: null` (`statutory_sla_breach_prediction = "UNIMPLEMENTED"` until T14+ verified statutory SLA benchmarks)
-- `supported_domain: bool` (reflects domain eligibility without leaking restricted/safeguarding domain labels)
-- `unavailable_reason`: canonical reason code (`OPERATIONAL_PREDICTIONS_DISABLED_PENDING_EMPIRICAL_VALIDATION|GATE_UNAVAILABLE:SAFEGUARDING_DOMAIN_EXCLUDED` on restricted/safeguarding records — zero raw `CHILD_PROTECTION` / `WOMEN_SAFETY` leak in operational messages)
-- `research_diagnostics`: always `None` / omitted on operational calls (`include_research_diagnostics=False` default).
+**Integration Branch:** `feature/case-prediction-integration`  
+**OpenAPI Status:** `30` paths / `33` operations preserved (`0` unapproved API contract changes). See [T13-SHARED-CONTRACT-PROPOSAL.md](./T13-SHARED-CONTRACT-PROPOSAL.md) for the pending additive `/research-preview` contract.
 
 ---
 
-## 2. Proposed Isolated Research-Preview Contract (`dev` / `test` / `research_sandbox` Only)
+## 1. Operational Endpoint (`GET /api/v1/grievances/{grievance_id}/resolution-prediction`)
 
-Pending shared OpenAPI sign-off after merging `bf4be17`, a separate server-guarded research-preview endpoint (e.g., `POST /api/v1/resolution-prediction/research-preview`) or strictly gated non-operational panel may surface `ResearchInferencePayload` **only when all of the following hold**:
-1. Non-production environment (`environment in {"dev", "test", "research_sandbox"}` — strictly forbidden in `prod`).
-2. Caller holds server-side research/demo inspection permission (RBAC + case ABAC already verified before feature extraction).
-3. Request carries `record_provenance == "SYNTHETIC_DEMO"` or `"RESEARCH_EVALUATION"` (`"OPERATIONAL"` raises `OperationalAuthorizationError`).
-4. Backend mints short-lived server `ResearchPreviewAuthorization` signed via HMAC-SHA256 (`CIPHER_RESEARCH_PREVIEW_HMAC_SECRET`, `mint_server_research_authorization`), never accepted from unsigned client query/body parameters.
-
-### Estimand Separation Inside `ResearchInferencePayload`
-
-Every research response enforces explicit separation so UI tabs never conflate estimands:
-- **`cause_specific_survival_probs` (`S(t | X)`)**: Counterfactual cause-specific survival assuming competing events did not remove the case (`SUBSTANTIVE_VERIFIED_RESOLUTION` under LogNormal/LogLogistic AFT). Not an observable closure probability.
-- **`competing_risk_overall_survival` & `competing_risk_cif_by_cause` (`F_k(t | X)`)**: Subdistribution / cause-specific cumulative incidence across `(SUBSTANTIVE_VERIFIED_RESOLUTION, DUPLICATE_CLOSURE, CITIZEN_WITHDRAWAL, JURISDICTION_TRANSFER)`, conserving `S_all(t) + sum_k F_k(t) = 1.0` (`max error <= 1e-10`).
-- **`empirical_aj_cif_substantive`**: TRAIN Aalen-Johansen stratum curve (`StratumCurveRecord`), labeled `provenance.source_type = "SYNTHETIC_CALIBRATED_V2"`, `is_synthetic = true`, `is_demo = false`, `is_training_eligible_operational = false`.
-- **`uncertainty_intervals`**: Horizon-capped `p25_p75` / `p10_p90` (`QuantileIntervalResult`) with `formal_finite_sample_guarantee = false`, `null`/`available=false` whenever `CYBERCRIME` 720h, fallback stratum, `ESS < 50` checkpoint cohort, or exceeding `DOMAIN_FOLLOWUP_CEILING_HOURS - elapsed_at_observation_hours`.
+Implemented in `backend/app/api/v1/shared/grievances.py` -> `GrievanceService.get_resolution_prediction` -> `ResolutionPredictionService.evaluate_operational`:
+- **AuthZ:** Enforces session auth + `authorize_case_read` **before** causal feature extraction (`401` unauthenticated, `403` cross-domain/jurisdiction, `404` restricted case masking).
+- **Contract (`ResolutionPredictionContract`):**
+  - `availability_status = "UNAVAILABLE"`
+  - `prediction_source = "NONE"`
+  - `estimated_remaining_duration_hours = null`
+  - `prediction_range_hours = null`
+  - `sla_breach_probability = null` *(statutory SLA breach prediction remains `UNIMPLEMENTED`)*
+  - `supported_domain`: derived from `HybridResolutionEngine` applicability gate (`False` on safeguarding/restricted/unsupported domains)
+  - `model_version`: live `"2.1.1-t13-sec|cal=2.1.0-t10"` when runtime bundle is loaded, else `None`
+  - `unavailable_reason`: safe operational + scrubbed gate reason (`SAFEGUARDING_DOMAIN_EXCLUDED` on restricted/safeguarding domains; never exposes `CHILD_PROTECTION`/`WOMEN_SAFETY`)
+  - `is_demo`: matches record (`False` on operational records, `True` on demo fixtures)
+- **Cache Headers:** Responds with `Cache-Control: no-store, private`, `Pragma: no-cache`, `Vary: Cookie`. No cross-actor persistent prediction cache is enabled; `snapshot_sha256` binds `(grievance_id, version, mode, observation_at_utc, causal inputs, provenance)`.
 
 ---
 
-## 3. Causal `t0` Landmark, Caching & Orchestrator Boundaries
+## 2. Readiness Dependency Probe (`GET /health/ready`)
 
-- **Single Canonical Orchestrator Output (`HybridPredictionResult`):** Upstream backend orchestrators call `HybridResolutionEngine.predict_single` / `predict_batch` only after RBAC/ABAC authorization and causal `t = 0` evidence snapshot isolation (no post-`t0` evidence or clarifying notes read into `intake` mode; `checkpoint` mode requires exact `elapsed_at_observation_hours > 0`, `stage_count_at_observation >= 1`, `evidence_supplemented_by_t0`, `clarifications_requested_by_t0`).
-- **Forbidden Training/Target Fields Rejected:** Any payload containing keys in `FORBIDDEN_TRAINING_FEATURE_NAMES` (e.g., `observed_duration_hours`, `resolved_at`, `sla_breached`, `split`) or checkpoint keys in `intake` mode raises `LeakageViolationError`.
-- **Caching & Invalidation Keys:** Cache entries (when enabled post-merge) MUST key by `(grievance_id, mode, model_version, bundle_sha256, evidence_count_at_t0, clarifications_count_at_t0, record_provenance)` so new evidence supplements or bundle reloads invalidate stale checkpoint summaries without recomputing untouched rows.
-- **CPU / Threading Bound:** Verified `0.569 ms` (`intake` p50) and `0.563 ms` (`checkpoint` p50) single-row authorized latency (`0.143 ms` operational early abstention p50), safe for bounded FastAPI worker pools (`runtime_engine.py` uses immutable precompiled read-only NumPy coefficient views, `concurrency_4_workers_exact_match = true`).
+- `ReadinessResponse.dependencies["resolution_prediction"]` reports sanitized `DependencyHealth(status="ok"|"unavailable", detail=...)` without exposing local filesystem paths or HMAC keys.
+- Core CIPHER readiness (`db_ok and cfg_ok`) keeps functioning cleanly even when the optional ML bundle is missing, disabled, or rejected.
+
+---
+
+## 3. Typed Internal Orchestrator Contract (`InternalPredictionEvaluation`)
+
+Internal backend services consume `ResolutionPredictionService` (`backend/app/services/resolution_prediction_service.py`) rather than invoking ML modules directly:
+- **Inputs:** `StoredGrievance`, `GrievanceRepository` (`StoredIntakeRecord`, `GrievanceLifecycleEventRecord`, `StoredEvidenceRecord`, `StoredCaseLocationRecord`), optional `requested_mode` (`"intake" | "checkpoint"`), optional `observation_at`.
+- **Outputs (`InternalPredictionEvaluation`):** `contract`, `snapshot_sha256`, `case_version`, `observation_at_utc`, `mode`, `db_retrieval_ms`, `inference_ms`, `prediction_provenance`, `model_version`, `runtime_bundle_sha256`, `calibrator_version`, `applicability_policy_version`, `audit_log_payload`.
+- **Governance Guarantee:** Never mutates `priority`, `status`, `assigned_officer_id`, `sla_state`, or SLA deadlines.
+
+---
+
+## 4. Proposed Research Preview Endpoint (Pending Approval)
+
+`GET /api/v1/grievances/{grievance_id}/resolution-prediction/research-preview` remains documented in [T13-SHARED-CONTRACT-PROPOSAL.md](./T13-SHARED-CONTRACT-PROPOSAL.md) and implemented only internally via `ResolutionPredictionService.evaluate_authorized_synthetic_preview(...)` (non-prod only, requires `research_preview_enabled=True` & `is_demo=True`, blocked in `staging`/`production` at `Settings` validation).

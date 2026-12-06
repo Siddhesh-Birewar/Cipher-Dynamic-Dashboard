@@ -88,6 +88,8 @@ export function CaseDetailPage() {
     queryKey: cipherQueryKeys.resolutionPrediction(grievanceId),
     queryFn: ({ signal }) => fetchResolutionPrediction(grievanceId, signal),
     enabled: Boolean(grievanceId),
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const detail = detailQuery.data;
@@ -870,6 +872,13 @@ export function CaseDetailPage() {
         ? 'Unable to retrieve location intelligence record.'
         : null;
 
+  const predictionErrorMessage =
+    predictionQuery.error instanceof ApiClientError
+      ? predictionQuery.error.message
+      : predictionQuery.isError
+        ? 'Unable to retrieve resolution prediction availability status.'
+        : null;
+
   const evidenceOcrById: Record<string, unknown> =
     effectiveSelectedEvidenceId && evidenceOcrQuery.data
       ? { [effectiveSelectedEvidenceId]: evidenceOcrQuery.data }
@@ -983,6 +992,11 @@ export function CaseDetailPage() {
           void definitionQuery.refetch();
         }}
         prediction={predictionQuery.data ?? detail.prediction_contract}
+        predictionLoading={predictionQuery.isPending}
+        predictionErrorMessage={predictionErrorMessage}
+        onRetryPrediction={() => {
+          void predictionQuery.refetch();
+        }}
         actorContext={actorContext}
         isSavingFields={dynamicFieldsMutation.isPending}
         saveFieldError={fieldSaveError}

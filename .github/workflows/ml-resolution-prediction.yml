@@ -5,15 +5,19 @@ on:
     branches:
       - feature/resolution-prediction
       - feature/resolution-prediction-v2
+      - feature/case-prediction-integration
     paths:
       - "ml/resolution_prediction/**"
+      - "backend/**"
       - ".github/workflows/ml-resolution-prediction.yml"
   push:
     branches:
       - feature/resolution-prediction
       - feature/resolution-prediction-v2
+      - feature/case-prediction-integration
     paths:
       - "ml/resolution_prediction/**"
+      - "backend/**"
       - ".github/workflows/ml-resolution-prediction.yml"
 
 permissions:

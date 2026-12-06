@@ -50,6 +50,16 @@ def get_readiness(request: Request) -> JSONResponse:
     db_ok, db_detail = db_manager.check_connectivity()
     cfg_ok = config_summary is not None
 
+    pred_service = getattr(request.app.state, "resolution_prediction_service", None)
+    pred_health = (
+        pred_service.get_readiness_dependency()
+        if pred_service is not None
+        else DependencyHealth(
+            status="unavailable",
+            detail="Resolution prediction service is not initialized.",
+        )
+    )
+
     dependencies = {
         "database": DependencyHealth(
             status="ok" if db_ok else "unavailable",
@@ -63,6 +73,7 @@ def get_readiness(request: Request) -> JSONResponse:
                 else "Frozen configurations failed to load."
             ),
         ),
+        "resolution_prediction": pred_health,
     }
 
     overall_ready = db_ok and cfg_ok

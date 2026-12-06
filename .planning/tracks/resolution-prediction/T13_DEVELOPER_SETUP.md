@@ -1,51 +1,44 @@
-# CIPHER — T13 Developer & CI Runtime Packaging Setup
-
-**Target Audience:** Engineers integrating `ml/resolution_prediction/` runtime inference into the merged backend after cross-branch approval.
+# CIPHER — T13 Developer & CI Runtime Packaging Setup (`feature/case-prediction-integration`)
 
 ---
 
-## 1. Repository State of Generated Runtime Bundles
+## 1. Backend Environment & Minimal Dependencies
 
-All artifacts under `ml/artifacts/resolution_prediction/v2_1/` (including `t12_runtime_bundle/` and `t13_release/`) are **gitignored** locally and are **not** committed to git history.
-CI tests (`tests/test_t12_runtime_engine.py`, `tests/test_t13_runtime_security.py`) synthesize isolated temporary bundles in `pytest` `tmp_path` so ML CI runs cleanly without large git binaries.
-
----
-
-## 2. Local & Staging Bundle Build / Packaging Workflow
-
-To build or refresh the full local `v2_1` runtime bundle (`runtime_bundle_v2_1_t12.json` = `1,568,679` B) and external trusted release metadata (`trusted_release_v2_1_t13.json`):
+`backend/pyproject.toml` (`backend/uv.lock`) installs **44 locked packages**, adding only minimal `numpy>=2.0,<3.0` (`2.5.5`) for vectorized pure-JSON survival inference. Offline libraries (`pyarrow`, `scipy`, `scikit-learn`, `xgboost`, `joblib`, `dill`) remain strictly isolated inside `ml/resolution_prediction/`.
 
 ```bash
-cd ml/resolution_prediction
-PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli runtime
+cd backend
+uv lock --check
+uv sync --frozen --dev
 ```
-
-This command verifies upstream `T05`/`T06`/`T08`/`T10`/`T11` hashes (never touching `TEST`) and emits:
-- `ml/artifacts/resolution_prediction/v2_1/t12_runtime_bundle/runtime_bundle_v2_1_t12.json`
-- `ml/artifacts/resolution_prediction/v2_1/t12_runtime_bundle/t12_runtime_manifest.json`
-- `ml/artifacts/resolution_prediction/v2_1/t13_release/trusted_release_v2_1_t13.json` *(strictly outside `bundle_dir`)*
-- `ml/artifacts/resolution_prediction/v2_1/t12_runtime_bundle/t12_benchmark_report.json`
 
 ---
 
-## 3. Production / Staging Environment Separation & Configuration
+## 2. Reproducible Development Runtime Artifact Installation
 
-1. **Bundle Directory vs External Release Metadata:**
-   - Mount/deploy `t12_runtime_bundle/` read-only into the backend container (e.g. `CIPHER_RUNTIME_BUNDLE_DIR`).
-   - Store `trusted_release_v2_1_t13.json` separately (e.g., signed release metadata config / secret mount `CIPHER_TRUSTED_RELEASE_PATH`), strictly **outside** `bundle_dir`.
-   - Load exclusively with:
-     ```python
-     engine = HybridResolutionEngine.from_bundle_dir(
-         bundle_dir,
-         trusted_release_path=trusted_release_path,
-         require_trusted_release=True,
-         allowed_root=bundle_root,
-     )
-     ```
-2. **Research-Preview Server HMAC Secret:**
-   - Set `CIPHER_RESEARCH_PREVIEW_HMAC_SECRET` in `dev` / `research_sandbox` environments (`>= 32` bytes random entropy).
-   - Leave research-preview routes disabled in `prod`.
-3. **Offline vs Online Python Dependency Separation:**
-   - Online FastAPI runtime requires only `pydantic` + standard library (+ `numpy` vector helpers in `runtime_engine.py` / `runtime_transforms.py`).
-   - Do **not** install `pyarrow`, `scipy`, `scikit-learn`, `xgboost`, or `joblib` into `backend/pyproject.toml`; keep offline training packages isolated in `ml/resolution_prediction/pyproject.toml`.
-   - Before adding lightweight `numpy` (or porting final NumPy dot products to stdlib lists) in `backend/pyproject.toml`, confirm deployment image constraint during post-merge integration.
+Runtime bundles under `ml/artifacts/resolution_prediction/v2_1/` are **gitignored**. Without retraining models (`T00`–`T11`), install & verify an approved release bundle against the committed trusted release pin ([`scripts/resolution_prediction_release_pin.json`](../../../scripts/resolution_prediction_release_pin.json)):
+
+```bash
+# Install from an approved local/shared v2_1 artifact directory and verify digest:
+./backend/.venv/bin/python scripts/install_resolution_prediction_bundle.py \
+  --source-v2-1-dir /path/to/approved/v2_1
+
+# Or verify existing installed local runtime bundle:
+./backend/.venv/bin/python scripts/install_resolution_prediction_bundle.py --verify-only
+```
+
+If runtime artifacts are not present on a developer or CI machine, CIPHER FastAPI continues functioning cleanly (`dependencies["resolution_prediction"].status == "unavailable"`, all case routes operational).
+
+---
+
+## 3. Backend Environment Variables (`CIPHER_*`)
+
+- `CIPHER_RESOLUTION_PREDICTION_ENABLED=true` *(default `true`; disables cleanly when `false`)*
+- `CIPHER_RESOLUTION_PREDICTION_BUNDLE_DIR` *(default `ml/artifacts/resolution_prediction/v2_1/t12_runtime_bundle`)*
+- `CIPHER_RESOLUTION_PREDICTION_ALLOWED_ROOT` *(default `ml/artifacts/resolution_prediction/v2_1`)*
+- `CIPHER_RESOLUTION_PREDICTION_TRUSTED_RELEASE_PATH` *(default `.../t13_release/trusted_release_v2_1_t13.json`, outside `bundle_dir`)*
+- `CIPHER_RESOLUTION_PREDICTION_RELEASE_PIN_PATH` *(default `scripts/resolution_prediction_release_pin.json`, independent trust anchor)*
+- `CIPHER_RESOLUTION_PREDICTION_EXPECTED_RELEASE_SHA256` *(optional env override; defaults to pin `6db2b0f0ce841d3105214cb41fa83226655cc4bcd59aa1b1177475fcef35bf8c`)*
+- `CIPHER_RESOLUTION_PREDICTION_TIMEOUT_SECONDS=2.0`
+- `CIPHER_RESEARCH_PREVIEW_ENABLED=false` *(strictly prohibited in `staging`/`production`)*
+- `CIPHER_RESEARCH_PREVIEW_HMAC_SECRET` *(server-only non-prod secret; never exposed to browser/logs)*

@@ -56,6 +56,10 @@ from app.services.intelligence_provider import (
     redact_intelligence_for_actor,
     safe_assess_case,
 )
+from app.services.resolution_prediction_service import (
+    SAFEGUARDING_DOMAIN_IDS,
+    ResolutionPredictionService,
+)
 
 CRITICAL_SUPERVISOR_ROLES = {
     "ROLE_DISTRICT_ADMIN",
@@ -109,6 +113,7 @@ class GrievanceService:
         registry: BackendConfigRegistry | None = None,
         intelligence_provider: CaseIntelligenceProvider | None = None,
         external_ai_enabled: bool = False,
+        prediction_service: ResolutionPredictionService | None = None,
     ) -> None:
         self._repo = repo
         self._audit_log = audit_log
@@ -122,6 +127,7 @@ class GrievanceService:
             intelligence_provider or UnavailableCaseIntelligenceProvider()
         )
         self._external_ai_enabled = external_ai_enabled
+        self._prediction_service = prediction_service
 
     @staticmethod
     def _to_list_item(item: StoredGrievance) -> GrievanceListItem:
@@ -151,8 +157,13 @@ class GrievanceService:
             version=item.version,
         )
 
-    @staticmethod
-    def build_prediction_contract(item: StoredGrievance) -> ResolutionPredictionContract:
+    def build_prediction_contract(self, item: StoredGrievance) -> ResolutionPredictionContract:
+        if self._prediction_service is not None:
+            return self._prediction_service.evaluate_operational(
+                item=item,
+                repo=self._repo,
+            ).contract
+        is_safeguarding = item.is_restricted or item.domain_id in SAFEGUARDING_DOMAIN_IDS
         return ResolutionPredictionContract(
             grievance_id=item.grievance_id,
             availability_status="UNAVAILABLE",
@@ -162,9 +173,17 @@ class GrievanceService:
             prediction_range_hours=None,
             model_version=None,
             prediction_timestamp=datetime.now(UTC),
-            uncertainty_info=None,
+            uncertainty_info=(
+                "Operational predictions disabled until genuine prospective validation and "
+                "T14 sealed TEST sign-off."
+            ),
             sla_breach_probability=None,
-            unavailable_reason=item.prediction_status.reason,
+            unavailable_reason=(
+                "OPERATIONAL_PREDICTIONS_DISABLED_PENDING_EMPIRICAL_VALIDATION|"
+                "GATE_UNAVAILABLE:SAFEGUARDING_DOMAIN_EXCLUDED"
+                if is_safeguarding
+                else item.prediction_status.reason
+            ),
             is_demo=item.is_demo,
         )
 

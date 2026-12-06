@@ -221,8 +221,10 @@ def get_grievance_timeline(
 def get_resolution_prediction(
     grievance_id: str,
     request: Request,
+    response: Response,
     actor: Annotated[AdministratorIdentity, Depends(get_current_admin)],
 ) -> ResolutionPredictionContract:
+    _apply_private_cache_headers(response)
     service = _get_grievance_service(request)
     return service.get_resolution_prediction(
         actor=actor,
