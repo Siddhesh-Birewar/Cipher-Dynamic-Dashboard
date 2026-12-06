@@ -72,4 +72,11 @@ jobs:
             --stress-dir /tmp/cipher_v2_1_ci_cohort/stress \
             --output-dir /tmp/cipher_v2_1_ci_cohort/t07_models \
             --quick
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli survival \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --baselines-dir /tmp/cipher_v2_1_ci_cohort/baselines \
+            --baseline-cases /tmp/cipher_v2_1_ci_cohort/baseline/baseline_cases.parquet \
+            --stress-dir /tmp/cipher_v2_1_ci_cohort/stress \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/t08_survival_models \
+            --quick
           rm -rf /tmp/cipher_v2_1_ci_cohort
