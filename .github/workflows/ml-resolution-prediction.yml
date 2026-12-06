@@ -102,4 +102,12 @@ jobs:
             --t08-dir /tmp/cipher_v2_1_ci_cohort/t08_survival_models \
             --calibration-dir /tmp/cipher_v2_1_ci_cohort/t10_calibration \
             --output-dir /tmp/cipher_v2_1_ci_cohort/t11_applicability
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli runtime \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --baselines-dir /tmp/cipher_v2_1_ci_cohort/baselines \
+            --t08-dir /tmp/cipher_v2_1_ci_cohort/t08_survival_models \
+            --calibration-dir /tmp/cipher_v2_1_ci_cohort/t10_calibration \
+            --applicability-dir /tmp/cipher_v2_1_ci_cohort/t11_applicability \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/t12_runtime_bundle \
+            --quick
           rm -rf /tmp/cipher_v2_1_ci_cohort

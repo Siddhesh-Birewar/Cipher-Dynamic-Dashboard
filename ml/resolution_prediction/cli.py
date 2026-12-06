@@ -17,6 +17,7 @@ from ml.resolution_prediction.preprocessing import (
     inspect_bounded_nyc311_structural_sample,
     verify_artifact_manifest,
 )
+from ml.resolution_prediction.runtime_engine import run_t12_runtime_packaging_and_benchmark
 from ml.resolution_prediction.simulator_config import build_default_v2_simulator_config
 from ml.resolution_prediction.survival import run_t08_survival_experiments
 
@@ -223,6 +224,24 @@ def main() -> None:
         "--output-dir", type=Path, default=_v2_1_default / "t11_applicability"
     )
 
+    rt_cmd = sub.add_parser(
+        "runtime",
+        help="Run T12 pure-JSON runtime bundle packaging, parity checks & latency benchmark",
+    )
+    rt_cmd.add_argument("--features-dir", type=Path, default=_v2_1_default / "features")
+    rt_cmd.add_argument("--baselines-dir", type=Path, default=_v2_1_default / "baselines")
+    rt_cmd.add_argument("--t08-dir", type=Path, default=_v2_1_default / "t08_survival_models")
+    rt_cmd.add_argument(
+        "--calibration-dir", type=Path, default=_v2_1_default / "t10_calibration"
+    )
+    rt_cmd.add_argument(
+        "--applicability-dir", type=Path, default=_v2_1_default / "t11_applicability"
+    )
+    rt_cmd.add_argument(
+        "--output-dir", type=Path, default=_v2_1_default / "t12_runtime_bundle"
+    )
+    rt_cmd.add_argument("--quick", action="store_true")
+
     args = parser.parse_args()
     if args.command == "generate":
         res = run_v2_generation(
@@ -391,6 +410,32 @@ def main() -> None:
                     "preserved_untouched_splits": app_rep["preserved_untouched_splits"],
                     "test_remained_sealed": app_rep["test_remained_sealed"],
                     "operational_status": app_rep["operational_status"],
+                },
+                indent=2,
+            )
+        )
+    elif args.command == "runtime":
+        rt_rep = run_t12_runtime_packaging_and_benchmark(
+            features_dir=args.features_dir,
+            baselines_dir=args.baselines_dir,
+            t08_dir=args.t08_dir,
+            calibration_dir=args.calibration_dir,
+            applicability_dir=args.applicability_dir,
+            output_dir=args.output_dir,
+            quick=args.quick,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "OK",
+                    "runtime_version": rt_rep["runtime_version"],
+                    "bundle_size_bytes": rt_rep["bundle_size_bytes"],
+                    "size_reduction_ratio": rt_rep["size_reduction_ratio"],
+                    "cold_load_ms": rt_rep["cold_load_ms"],
+                    "test_remained_sealed": rt_rep["test_remained_sealed"],
+                    "operational_status": rt_rep["operational_status"],
+                    "parity": rt_rep["parity_verification"],
+                    "latency_ms": rt_rep["latency_benchmarks_ms"],
                 },
                 indent=2,
             )
