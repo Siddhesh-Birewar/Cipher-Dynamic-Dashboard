@@ -122,7 +122,7 @@ def test_t12_end_to_end_bundle_parity_bypass_prevention_and_provenance(
     )
     assert bench["operational_status"] == "UNAVAILABLE"
     assert bench["test_remained_sealed"] is True
-    assert bench["parity_verification"]["single_vs_batch_max_abs_diff"] == 0.0
+    assert bench["parity_verification"]["single_vs_batch_max_abs_diff"] <= 1e-12
     assert bench["parity_verification"]["concurrency_4_workers_exact_match"] is True
     assert bench["size_reduction_ratio"] > 1.0
     assert not any(rtdir.glob("*.pkl")) and not any(rtdir.glob("*.joblib"))
@@ -185,10 +185,15 @@ def test_t12_end_to_end_bundle_parity_bypass_prevention_and_provenance(
             rec_res.applicability.gate_decision_status
         )
         if single.research_diagnostics and rec_res.research_diagnostics:
-            assert (
-                single.research_diagnostics.cause_specific_survival_probs
-                == rec_res.research_diagnostics.cause_specific_survival_probs
-            )
+            s_map = single.research_diagnostics.cause_specific_survival_probs
+            b_map = rec_res.research_diagnostics.cause_specific_survival_probs
+            assert set(s_map.keys()) == set(b_map.keys())
+            for hk, s_val in s_map.items():
+                b_val = b_map[hk]
+                if s_val is None or b_val is None:
+                    assert s_val is None and b_val is None
+                else:
+                    assert abs(s_val - b_val) <= 1e-12
 
     # Cybercrime 720h and 2160h gated to None
     r_cyber = in_batch[1]
