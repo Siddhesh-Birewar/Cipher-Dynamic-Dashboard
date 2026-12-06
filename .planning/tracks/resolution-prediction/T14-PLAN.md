@@ -1,6 +1,6 @@
 # CIPHER — T14 Plan: Independent Sealed Validation & Final Research Documentation
 
-**Prerequisite Gate (Mandatory):** Do **NOT** begin **T14** until the **T13** coordinated integration disposition (`feature/case-prediction-integration`) completes shared contract sign-off for [T13-SHARED-CONTRACT-PROPOSAL.md](./T13-SHARED-CONTRACT-PROPOSAL.md) (or explicit formal waiver) and passes all CI checks.
+**Prerequisite Status (`T13` Satisfied):** Shared-owner approval for [T13-SHARED-CONTRACT-PROPOSAL.md](./T13-SHARED-CONTRACT-PROPOSAL.md) (Siddhesh Birewar + Swaroop Maluskar) and full `feature/case-prediction-integration` verification completed. Do **NOT** begin **T14** or open sealed `TEST` outcomes without explicit T14 authorization.
 
 ---
 

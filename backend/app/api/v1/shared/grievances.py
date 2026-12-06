@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 
@@ -17,6 +17,7 @@ from app.schemas.config_engine import (
     CaseDashboardDefinitionResponse,
     DynamicFieldValuesUpdateRequest,
     GrievanceLifecycleResponse,
+    ResearchPreviewContract,
     ResolutionPredictionContract,
     WorkspaceDashboardDefinitionResponse,
 )
@@ -230,6 +231,28 @@ def get_resolution_prediction(
         actor=actor,
         grievance_id=grievance_id,
         request_id=get_request_id(request),
+    )
+
+
+@grievances_router.get(
+    "/{grievance_id}/resolution-prediction/research-preview",
+    response_model=ResearchPreviewContract,
+    summary="Retrieve non-operational synthetic research preview (dev/test authorized only)",
+)
+def get_resolution_prediction_research_preview(
+    grievance_id: str,
+    request: Request,
+    response: Response,
+    actor: Annotated[AdministratorIdentity, Depends(get_current_admin)],
+    requested_mode: Literal["intake", "checkpoint"] | None = Query(default=None),
+) -> ResearchPreviewContract:
+    _apply_private_cache_headers(response)
+    service = _get_grievance_service(request)
+    return service.get_resolution_prediction_research_preview(
+        actor=actor,
+        grievance_id=grievance_id,
+        request_id=get_request_id(request),
+        requested_mode=requested_mode,
     )
 
 

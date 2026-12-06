@@ -24,6 +24,7 @@ from app.schemas.config_engine import (
     DynamicFieldValuesUpdateRequest,
     GrievanceLifecycleEventRecord,
     GrievanceLifecycleResponse,
+    ResearchPreviewContract,
     ResolutionPredictionContract,
     WorkspaceDashboardDefinitionResponse,
 )
@@ -58,6 +59,7 @@ from app.services.intelligence_provider import (
 )
 from app.services.resolution_prediction_service import (
     SAFEGUARDING_DOMAIN_IDS,
+    TRUSTED_SYNTHETIC_DEMO_PROVENANCE,
     ResolutionPredictionService,
 )
 
@@ -622,6 +624,112 @@ class GrievanceService:
             request_id=request_id,
         )
         return self.build_prediction_contract(item)
+
+    def get_resolution_prediction_research_preview(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        grievance_id: str,
+        request_id: str,
+        requested_mode: Literal["intake", "checkpoint"] | None = None,
+    ) -> ResearchPreviewContract:
+        """Serve authorized non-operational synthetic research preview in dev/test only."""
+        from app.core.config import get_settings
+
+        settings = (
+            self._prediction_service.settings
+            if self._prediction_service is not None
+            else get_settings()
+        )
+        if settings.env in {"staging", "production"} or not settings.research_preview_enabled:
+            self._audit_log.record(
+                event_type="RESEARCH_PREVIEW_ACCESSED",
+                actor_id=actor.actor_id,
+                persona_id=actor.persona_id,
+                target_resource=f"grievance:{grievance_id}",
+                outcome="DENIED",
+                reason_code="RESEARCH_PREVIEW_DISABLED",
+                request_id=request_id,
+            )
+            raise AppError(
+                status_code=404,
+                code="RESEARCH_PREVIEW_NOT_FOUND",
+                title="Research Preview Unavailable",
+                message="Synthetic research preview is not enabled in this environment.",
+            )
+
+        item = self._require_existing(grievance_id)
+        authorize_case_read(
+            actor=actor,
+            grievance=item,
+            audit_log=self._audit_log,
+            request_id=request_id,
+        )
+
+        if not actor.permissions.can_view_research_preview:
+            self._audit_log.record(
+                event_type="RESEARCH_PREVIEW_ACCESSED",
+                actor_id=actor.actor_id,
+                persona_id=actor.persona_id,
+                target_resource=f"grievance:{grievance_id}",
+                outcome="DENIED",
+                reason_code="RESEARCH_PREVIEW_FORBIDDEN",
+                request_id=request_id,
+            )
+            raise AppError(
+                status_code=403,
+                code="RESEARCH_PREVIEW_FORBIDDEN",
+                title="Research Preview Permission Required",
+                message=(
+                    "Viewing synthetic research prediction previews requires explicit "
+                    "research preview permission."
+                ),
+            )
+
+        if not item.is_demo or item.demo_provenance not in TRUSTED_SYNTHETIC_DEMO_PROVENANCE:
+            self._audit_log.record(
+                event_type="RESEARCH_PREVIEW_ACCESSED",
+                actor_id=actor.actor_id,
+                persona_id=actor.persona_id,
+                target_resource=f"grievance:{grievance_id}",
+                outcome="DENIED",
+                reason_code="OPERATIONAL_CASE_FORBIDDEN",
+                request_id=request_id,
+            )
+            raise AppError(
+                status_code=403,
+                code="OPERATIONAL_CASE_FORBIDDEN",
+                title="Operational Case Forbidden",
+                message=(
+                    "Synthetic research preview is strictly restricted to verified "
+                    "synthetic demo records."
+                ),
+            )
+
+        if self._prediction_service is None:
+            raise AppError(
+                status_code=503,
+                code="RESEARCH_PREVIEW_SERVICE_UNAVAILABLE",
+                title="Prediction Service Unavailable",
+                message="Resolution prediction runtime service is not initialized.",
+            )
+
+        evaluation = self._prediction_service.build_authorized_research_preview_contract(
+            item=item,
+            repo=self._repo,
+            actor_id=actor.actor_id,
+            requested_mode=requested_mode,
+        )
+        self._audit_log.record(
+            event_type="RESEARCH_PREVIEW_ACCESSED",
+            actor_id=actor.actor_id,
+            persona_id=actor.persona_id,
+            target_resource=f"grievance:{grievance_id}",
+            outcome="SUCCESS",
+            reason_code=f"RESEARCH_PREVIEW_{evaluation.contract.availability_status}",
+            request_id=request_id,
+        )
+        return evaluation.contract
 
     def get_lifecycle_history(
         self,

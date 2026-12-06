@@ -1,7 +1,11 @@
 # CIPHER — T13 Shared API Contract & Governance Proposal
 
-**Integration Branch:** `feature/case-prediction-integration` (branched from `bf4be17` + merged `609ec82`)  
-**Approval Status:** **PENDING SHARED CONTRACT REVIEW** *(Preserves `shared/openapi/openapi.json` [`30` paths / `33` ops], `frontend/src/shared/api/types.generated.ts`, and `backend/alembic/` [`0006_case_location_intelligence`, `15` tables] unchanged; implements zero database migrations and keeps `B05-SHARED-CONTRACT-PROPOSAL.md` / Alembic `0007` separate and unapproved.)*
+**Integration Branch:** `feature/case-prediction-integration`  
+**Approval Status:** **APPROVED FOR IMPLEMENTATION (Limited Research-Preview Scope)**  
+**Shared-Owner Approval Evidence:**
+- **Siddhesh Birewar** — Dashboard B and ML owner *(Explicit approval recorded per `AGENTS.md` / `CONTRIBUTING.md`)*
+- **Swaroop Maluskar** — Dashboard A and shared platform owner *(Explicit approval recorded per `AGENTS.md` / `CONTRIBUTING.md`)*
+- **Contract Scope Preserved:** Adds strictly `1` non-operational endpoint (`GET /api/v1/grievances/{grievance_id}/resolution-prediction/research-preview`) -> `shared/openapi/openapi.json` (`31` paths / `34` operations) & `frontend/src/shared/api/types.generated.ts`; `0` Alembic migrations (`0006_case_location_intelligence` preserved, `B05` untouched); operational `/resolution-prediction` remains `UNAVAILABLE` and `sla_breach_probability = null`.
 
 ---
 

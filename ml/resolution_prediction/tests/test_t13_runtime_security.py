@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import dataclasses
+import hashlib
+import hmac
 import json
 import subprocess
 import sys
@@ -19,15 +21,18 @@ from ml.resolution_prediction.features import (
 )
 from ml.resolution_prediction.nonlinear import run_t07_experiments
 from ml.resolution_prediction.runtime_engine import (
+    _DEFAULT_DEV_RESEARCH_HMAC_KEY,
     HybridResolutionEngine,
     OperationalAuthorizationError,
     ResearchPreviewAuthorization,
     RuntimeBundleError,
+    _auth_signing_message,
     _strict_json_loads,
     _validate_safe_bundle_dir,
     mint_server_research_authorization,
     run_t12_runtime_packaging_and_benchmark,
     sanitize_operational_log_record,
+    verify_server_research_authorization,
 )
 from ml.resolution_prediction.runtime_transforms import RuntimeFeatureTransformer
 from ml.resolution_prediction.survival import run_t08_survival_experiments
@@ -185,6 +190,7 @@ def test_t13_security_hardening_external_release_and_auth_enforcement(
         environment="dev",
         issued_by="spoofed",
         issued_at_utc="2026-12-06T00:00:00+00:00",
+        expires_at_utc="2099-01-01T00:00:00+00:00",
         signature_hmac_sha256="deadbeef",
     )
     with pytest.raises(OperationalAuthorizationError, match="signature"):
@@ -193,6 +199,85 @@ def test_t13_security_hardening_external_release_and_auth_enforcement(
             include_research_diagnostics=True,
             research_authorization=forged,
         )
+
+    # 2.B2: Expired or mismatched-grievance/snapshot token must fail closed
+    exp_sig = hmac.new(
+        _DEFAULT_DEV_RESEARCH_HMAC_KEY,
+        _auth_signing_message(
+            environment="dev",
+            issued_by="cipher.server.research_gate",
+            issued_at_utc="2020-01-01T00:00:00+00:00",
+            expires_at_utc="2020-01-01T00:01:00+00:00",
+            operation="research_preview",
+            grievance_id="GRV-SEC-001",
+            snapshot_sha256="snap-abc",
+        ),
+        hashlib.sha256,
+    ).hexdigest()
+    expired_auth = ResearchPreviewAuthorization(
+        environment="dev",
+        issued_by="cipher.server.research_gate",
+        issued_at_utc="2020-01-01T00:00:00+00:00",
+        expires_at_utc="2020-01-01T00:01:00+00:00",
+        operation="research_preview",
+        grievance_id="GRV-SEC-001",
+        snapshot_sha256="snap-abc",
+        signature_hmac_sha256=exp_sig,
+    )
+    with pytest.raises(OperationalAuthorizationError, match="expired"):
+        engine.predict_single(
+            _payload(record_provenance="SYNTHETIC_DEMO"),
+            include_research_diagnostics=True,
+            research_authorization=expired_auth,
+        )
+
+    snap_auth = mint_server_research_authorization(
+        environment="dev",
+        grievance_id="GRV-SEC-001",
+        snapshot_sha256="snap-expected",
+        ttl_seconds=60,
+    )
+    with pytest.raises(OperationalAuthorizationError, match="snapshot_sha256"):
+        verify_server_research_authorization(
+            snap_auth,
+            expected_grievance_id="GRV-SEC-001",
+            expected_snapshot_sha256="snap-other",
+        )
+
+    bound_auth = mint_server_research_authorization(
+        environment="dev",
+        grievance_id="GRV-OTHER-999",
+        snapshot_sha256="snap-other",
+        ttl_seconds=60,
+    )
+    with pytest.raises(OperationalAuthorizationError, match="grievance_id"):
+        engine.predict_single(
+            _payload(record_provenance="SYNTHETIC_DEMO"),
+            include_research_diagnostics=True,
+            research_authorization=bound_auth,
+        )
+
+    # 2.B3: Authorized synthetic inference maintains float64 conservation <= 1e-12
+    good_auth = mint_server_research_authorization(
+        environment="dev",
+        grievance_id="GRV-SEC-001",
+        ttl_seconds=60,
+    )
+    r_synth = engine.predict_single(
+        _payload(record_provenance="SYNTHETIC_DEMO"),
+        include_research_diagnostics=True,
+        research_authorization=good_auth,
+    )
+    assert r_synth.research_diagnostics is not None
+    parsed = json.loads(r_synth.model_dump_json())
+    diag_parsed = parsed["research_diagnostics"]
+    for hk in ("24", "72", "168"):
+        s_all = diag_parsed["competing_risk_overall_survival"][hk]
+        cif_sum = sum(
+            float(diag_parsed["competing_risk_cif_by_cause"][c][hk] or 0.0)
+            for c in diag_parsed["competing_risk_cif_by_cause"]
+        )
+        assert abs(s_all + cif_sum - 1.0) <= 1e-12
 
     # 2.C: Valid server token MUST STILL reject OPERATIONAL records
     srv_auth = mint_server_research_authorization(environment="dev")

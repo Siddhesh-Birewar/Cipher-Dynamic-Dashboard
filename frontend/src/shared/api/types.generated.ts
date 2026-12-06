@@ -432,6 +432,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/resolution-prediction/research-preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve non-operational synthetic research preview (dev/test authorized only) */
+    get: operations['get_resolution_prediction_research_preview_api_v1_grievances__grievance_id__resolution_prediction_research_preview_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/status': {
     parameters: {
       query?: never;
@@ -2913,6 +2930,11 @@ export interface components {
       can_update_status: boolean;
       /** Can View Cases */
       can_view_cases: boolean;
+      /**
+       * Can View Research Preview
+       * @default false
+       */
+      can_view_research_preview: boolean;
       /** Can View Sensitive Fields */
       can_view_sensitive_fields: boolean;
     };
@@ -3016,6 +3038,241 @@ export interface components {
        * Format: date-time
        */
       timestamp: string;
+    };
+    /**
+     * ResearchDurationDistribution
+     * @description Explicit quantile summary separating counterfactual survival vs observable CIF.
+     */
+    ResearchDurationDistribution: {
+      /** Available */
+      available: boolean;
+      /** Distribution Owner */
+      distribution_owner?: string | null;
+      /** Experimental Notice */
+      experimental_notice: string;
+      /** Max Horizon Hours */
+      max_horizon_hours?: number | null;
+      /** P10 Hours */
+      p10_hours?: number | null;
+      /** P25 Hours */
+      p25_hours?: number | null;
+      /** P50 Hours */
+      p50_hours?: number | null;
+      /** P75 Hours */
+      p75_hours?: number | null;
+      /** P90 Hours */
+      p90_hours?: number | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+    };
+    /**
+     * ResearchModelOwnershipSpec
+     * @description Explicit estimand and calibration ownership breakdown.
+     */
+    ResearchModelOwnershipSpec: {
+      /** Competing Cif Owner */
+      competing_cif_owner?: string | null;
+      /** Interval Calibrator Method */
+      interval_calibrator_method?: string | null;
+      /** Interval Owner */
+      interval_owner?: string | null;
+      /** Interval Suppression Reasons */
+      interval_suppression_reasons?: string[];
+      /**
+       * Prediction Source
+       * @enum {string}
+       */
+      prediction_source:
+        | 'SURVIVAL_MODEL'
+        | 'GRADIENT_BOOSTED'
+        | 'HISTORICAL_MEDIAN'
+        | 'SIMILAR_CASES'
+        | 'DEMO_FIXTURE'
+        | 'NONE';
+      /** Survival Calibrator Method */
+      survival_calibrator_method?: string | null;
+      /** Survival Curve Owner */
+      survival_curve_owner?: string | null;
+      /**
+       * Use Empirical Fallback Only
+       * @default false
+       */
+      use_empirical_fallback_only: boolean;
+    };
+    /**
+     * ResearchPreviewContract
+     * @description Strict non-operational synthetic research preview response contract (T13).
+     */
+    ResearchPreviewContract: {
+      /** Applicability Policy Version */
+      applicability_policy_version?: string | null;
+      /**
+       * Authorized For Operational Use
+       * @default false
+       * @constant
+       */
+      authorized_for_operational_use: false;
+      /**
+       * Availability Status
+       * @enum {string}
+       */
+      availability_status: 'AVAILABLE' | 'LIMITED' | 'UNAVAILABLE';
+      /** Bundle Sha256 */
+      bundle_sha256?: string | null;
+      /** Calibrator Version */
+      calibrator_version?: string | null;
+      /** Case Version */
+      case_version: number;
+      cause_specific_quantiles?:
+        components['schemas']['ResearchDurationDistribution'] | null;
+      /** Cause Specific Survival Probs */
+      cause_specific_survival_probs?: {
+        [key: string]: number | null;
+      };
+      /** Caution Codes */
+      caution_codes?: string[];
+      /** Duplicate Closure Cif */
+      duplicate_closure_cif?: {
+        [key: string]: number | null;
+      };
+      /** Estimand Notice */
+      estimand_notice: string;
+      /**
+       * Experimental Disclaimer
+       * @default Synthetic experimental prediction — not authorized for operational decision-making.
+       */
+      experimental_disclaimer: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Is Demo Record */
+      is_demo_record: boolean;
+      /** Max Supported Horizon Hours */
+      max_supported_horizon_hours?: number | null;
+      model_ownership: components['schemas']['ResearchModelOwnershipSpec'];
+      /** Model Version */
+      model_version?: string | null;
+      observable_cif_quantiles?:
+        components['schemas']['ResearchDurationDistribution'] | null;
+      /**
+       * Observation At
+       * Format: date-time
+       */
+      observation_at: string;
+      /** Overall Event Free Survival */
+      overall_event_free_survival?: {
+        [key: string]: number | null;
+      };
+      /**
+       * Prediction Mode
+       * @enum {string}
+       */
+      prediction_mode: 'intake' | 'checkpoint';
+      provenance: components['schemas']['ResearchProvenanceSpec'];
+      /** Reason Codes */
+      reason_codes?: string[];
+      /** Runtime Version */
+      runtime_version?: string | null;
+      /** Sla Breach Probability */
+      sla_breach_probability?: null;
+      /**
+       * Statutory Sla Breach Prediction
+       * @default UNIMPLEMENTED
+       * @constant
+       */
+      statutory_sla_breach_prediction: 'UNIMPLEMENTED';
+      /** Substantive Resolution Cif */
+      substantive_resolution_cif?: {
+        [key: string]: number | null;
+      };
+      /** Supported Domain */
+      supported_domain: boolean;
+      /** Supported Horizons Hours */
+      supported_horizons_hours?: number[];
+      /** Synthetic Aalen Johansen Cif */
+      synthetic_aalen_johansen_cif?: {
+        [key: string]: number | null;
+      } | null;
+      /** Transfer Cif */
+      transfer_cif?: {
+        [key: string]: number | null;
+      };
+      /** Uncertainty Intervals */
+      uncertainty_intervals?: {
+        [key: string]: components['schemas']['ResearchQuantileInterval'];
+      };
+      /** Unsupported Horizons Hours */
+      unsupported_horizons_hours?: number[];
+      /** Withdrawal Cif */
+      withdrawal_cif?: {
+        [key: string]: number | null;
+      };
+    };
+    /**
+     * ResearchProvenanceSpec
+     * @description Explicit synthetic origin preventing confusion with real operational history.
+     */
+    ResearchProvenanceSpec: {
+      /** Demo Provenance Tag */
+      demo_provenance_tag: string;
+      /** Fallback Origin */
+      fallback_origin: string;
+      /**
+       * Is Synthetic
+       * @default true
+       * @constant
+       */
+      is_synthetic: true;
+      /**
+       * Is Training Eligible Operational
+       * @default false
+       * @constant
+       */
+      is_training_eligible_operational: false;
+      /**
+       * Model Training Provenance
+       * @default SYNTHETIC_CALIBRATED_V2
+       * @constant
+       */
+      model_training_provenance: 'SYNTHETIC_CALIBRATED_V2';
+      /** Stratum Key */
+      stratum_key?: string | null;
+      /** Stratum Level */
+      stratum_level?: string | null;
+      /** Stratum N Train */
+      stratum_n_train?: number | null;
+    };
+    /**
+     * ResearchQuantileInterval
+     * @description Censor-aware interval bounded within validated domain and landmark limits.
+     */
+    ResearchQuantileInterval: {
+      /** Available */
+      available: boolean;
+      /** Calibrator Method */
+      calibrator_method?: string | null;
+      /**
+       * Coverage Caveat
+       * @default Experimentally assessed using censor-aware methods on synthetic data; formal finite-sample coverage guarantees not established.
+       */
+      coverage_caveat: string;
+      /**
+       * Formal Finite Sample Guarantee
+       * @default false
+       * @constant
+       */
+      formal_finite_sample_guarantee: false;
+      /** Interval Label */
+      interval_label: string;
+      /** Lower Hours */
+      lower_hours?: number | null;
+      /** Median Hours */
+      median_hours?: number | null;
+      /** Nominal Coverage */
+      nominal_coverage: number;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      /** Upper Hours */
+      upper_hours?: number | null;
     };
     /**
      * ResolutionPredictionContract
@@ -4345,6 +4602,48 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ResolutionPredictionContract'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_resolution_prediction_research_preview_api_v1_grievances__grievance_id__resolution_prediction_research_preview_get: {
+    parameters: {
+      query?: {
+        requested_mode?: ('intake' | 'checkpoint') | null;
+      };
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ResearchPreviewContract'];
         };
       };
       /** @description Validation Error */

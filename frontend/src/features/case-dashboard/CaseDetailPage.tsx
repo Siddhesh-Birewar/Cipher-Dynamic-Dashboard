@@ -15,6 +15,7 @@ import {
   fetchGrievanceLocation,
   fetchGrievancePriorityAssessment,
   fetchResolutionPrediction,
+  fetchResolutionPredictionResearchPreview,
   overrideGrievancePriority,
   rescanGrievanceEvidence,
   reviewLocationRecurrence,
@@ -94,6 +95,39 @@ export function CaseDetailPage() {
 
   const detail = detailQuery.data;
   const definition = definitionQuery.data;
+  const canViewResearchPreview = Boolean(user?.permissions.can_view_research_preview);
+  const [researchPreviewMode, setResearchPreviewMode] = useState<
+    'auto' | 'intake' | 'checkpoint'
+  >('auto');
+
+  const researchPreviewQuery = useQuery({
+    queryKey: cipherQueryKeys.resolutionPredictionResearchPreview(
+      grievanceId,
+      detail?.version ?? 0,
+      user?.actor_id ?? 'anon',
+      researchPreviewMode,
+    ),
+    queryFn: ({ signal }) =>
+      fetchResolutionPredictionResearchPreview(
+        grievanceId,
+        researchPreviewMode === 'auto' ? null : researchPreviewMode,
+        signal,
+      ),
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      Boolean(detail?.is_demo) &&
+      activeTab === 'prediction' &&
+      canViewResearchPreview,
+    retry: (failureCount, err) => {
+      if (err instanceof ApiClientError && (err.status === 403 || err.status === 404)) {
+        return false;
+      }
+      return failureCount < 1;
+    },
+    staleTime: 0,
+    gcTime: 0,
+  });
 
   const intakeQuery = useQuery({
     queryKey: cipherQueryKeys.grievanceIntake(grievanceId),
@@ -879,6 +913,19 @@ export function CaseDetailPage() {
         ? 'Unable to retrieve resolution prediction availability status.'
         : null;
 
+  const researchPreviewHiddenOrDisabled =
+    researchPreviewQuery.error instanceof ApiClientError &&
+    (researchPreviewQuery.error.status === 403 ||
+      researchPreviewQuery.error.status === 404);
+
+  const researchPreviewErrorMessage = researchPreviewHiddenOrDisabled
+    ? null
+    : researchPreviewQuery.error instanceof ApiClientError
+      ? researchPreviewQuery.error.message
+      : researchPreviewQuery.isError
+        ? 'Unable to retrieve synthetic research prediction preview.'
+        : null;
+
   const evidenceOcrById: Record<string, unknown> =
     effectiveSelectedEvidenceId && evidenceOcrQuery.data
       ? { [effectiveSelectedEvidenceId]: evidenceOcrQuery.data }
@@ -996,6 +1043,16 @@ export function CaseDetailPage() {
         predictionErrorMessage={predictionErrorMessage}
         onRetryPrediction={() => {
           void predictionQuery.refetch();
+        }}
+        canViewResearchPreview={canViewResearchPreview}
+        researchPreview={researchPreviewQuery.data ?? null}
+        researchPreviewLoading={researchPreviewQuery.isPending}
+        researchPreviewHiddenOrDisabled={researchPreviewHiddenOrDisabled}
+        researchPreviewErrorMessage={researchPreviewErrorMessage}
+        researchPreviewMode={researchPreviewMode}
+        onChangeResearchPreviewMode={setResearchPreviewMode}
+        onRetryResearchPreview={() => {
+          void researchPreviewQuery.refetch();
         }}
         actorContext={actorContext}
         isSavingFields={dynamicFieldsMutation.isPending}

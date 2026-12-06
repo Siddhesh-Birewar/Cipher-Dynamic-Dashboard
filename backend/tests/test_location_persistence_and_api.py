@@ -378,7 +378,7 @@ def test_openapi_schema_sync_includes_b04_location_contracts() -> None:
         "/api/v1/grievances/{grievance_id}/location/recurrence-review",
     }
     assert expected_b04_paths.issubset(saved_spec["paths"].keys())
-    assert len(saved_spec["paths"]) == 30
+    assert len(saved_spec["paths"]) == 31
     assert set(live_spec["paths"].keys()) == set(saved_spec["paths"].keys())
 
 

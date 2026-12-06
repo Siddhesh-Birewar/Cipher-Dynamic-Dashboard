@@ -281,6 +281,116 @@ class ResolutionPredictionContract(BaseModel):
     is_demo: bool = True
 
 
+class ResearchQuantileInterval(BaseModel):
+    """Censor-aware interval bounded within validated domain and landmark limits."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    interval_label: str
+    nominal_coverage: float
+    available: bool
+    lower_hours: float | None = None
+    median_hours: float | None = None
+    upper_hours: float | None = None
+    calibrator_method: str | None = None
+    unavailable_reason: str | None = None
+    formal_finite_sample_guarantee: Literal[False] = False
+    coverage_caveat: str = (
+        "Experimentally assessed using censor-aware methods on synthetic data; "
+        "formal finite-sample coverage guarantees not established."
+    )
+
+
+class ResearchDurationDistribution(BaseModel):
+    """Explicit quantile summary separating counterfactual survival vs observable CIF."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    available: bool
+    distribution_owner: str | None = None
+    p10_hours: float | None = None
+    p25_hours: float | None = None
+    p50_hours: float | None = None
+    p75_hours: float | None = None
+    p90_hours: float | None = None
+    max_horizon_hours: float | None = None
+    unavailable_reason: str | None = None
+    experimental_notice: str
+
+
+class ResearchProvenanceSpec(BaseModel):
+    """Explicit synthetic origin preventing confusion with real operational history."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    is_synthetic: Literal[True] = True
+    model_training_provenance: Literal["SYNTHETIC_CALIBRATED_V2"] = "SYNTHETIC_CALIBRATED_V2"
+    is_training_eligible_operational: Literal[False] = False
+    demo_provenance_tag: str
+    fallback_origin: str
+    stratum_key: str | None = None
+    stratum_level: str | None = None
+    stratum_n_train: int | None = None
+
+
+class ResearchModelOwnershipSpec(BaseModel):
+    """Explicit estimand and calibration ownership breakdown."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    prediction_source: PredictionSourceLiteral
+    survival_curve_owner: str | None = None
+    survival_calibrator_method: str | None = None
+    competing_cif_owner: str | None = None
+    interval_owner: str | None = None
+    interval_calibrator_method: str | None = None
+    interval_suppression_reasons: list[str] = Field(default_factory=list)
+    use_empirical_fallback_only: bool = False
+
+
+class ResearchPreviewContract(BaseModel):
+    """Strict non-operational synthetic research preview response contract (T13)."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    grievance_id: str
+    case_version: int
+    observation_at: datetime
+    prediction_mode: Literal["intake", "checkpoint"]
+    availability_status: PredictionAvailabilityLiteral
+    authorized_for_operational_use: Literal[False] = False
+    is_demo_record: bool
+    supported_domain: bool
+    provenance: ResearchProvenanceSpec
+    reason_codes: list[str] = Field(default_factory=list)
+    caution_codes: list[str] = Field(default_factory=list)
+    supported_horizons_hours: list[int] = Field(default_factory=list)
+    unsupported_horizons_hours: list[int] = Field(default_factory=list)
+    max_supported_horizon_hours: float | None = None
+    model_version: str | None = None
+    runtime_version: str | None = None
+    calibrator_version: str | None = None
+    applicability_policy_version: str | None = None
+    bundle_sha256: str | None = None
+    model_ownership: ResearchModelOwnershipSpec
+    cause_specific_survival_probs: dict[str, float | None] = Field(default_factory=dict)
+    overall_event_free_survival: dict[str, float | None] = Field(default_factory=dict)
+    substantive_resolution_cif: dict[str, float | None] = Field(default_factory=dict)
+    duplicate_closure_cif: dict[str, float | None] = Field(default_factory=dict)
+    withdrawal_cif: dict[str, float | None] = Field(default_factory=dict)
+    transfer_cif: dict[str, float | None] = Field(default_factory=dict)
+    cause_specific_quantiles: ResearchDurationDistribution | None = None
+    observable_cif_quantiles: ResearchDurationDistribution | None = None
+    uncertainty_intervals: dict[str, ResearchQuantileInterval] = Field(default_factory=dict)
+    synthetic_aalen_johansen_cif: dict[str, float | None] | None = None
+    sla_breach_probability: None = None
+    statutory_sla_breach_prediction: Literal["UNIMPLEMENTED"] = "UNIMPLEMENTED"
+    estimand_notice: str
+    experimental_disclaimer: str = (
+        "Synthetic experimental prediction — not authorized for operational decision-making."
+    )
+
+
 class GrievanceLifecycleEventRecord(BaseModel):
     """Lifecycle observation timestamp record prepared for T00-T14 without leakage."""
 

@@ -6,7 +6,11 @@ import {
   type CaseDashboardDefinition,
   type ResolutionPredictionContract,
 } from '@/engine';
-import type { CaseIntakeResponse, GrievanceDetail } from '@/shared/api';
+import type {
+  CaseIntakeResponse,
+  GrievanceDetail,
+  ResearchPreviewContract,
+} from '@/shared/api';
 import {
   InformationCard,
   KeyValueList,
@@ -32,6 +36,7 @@ import { PriorityAssessmentPanel } from './PriorityAssessmentPanel';
 import { DuplicateDetectionPanel } from './DuplicateDetectionPanel';
 import { HistoricalCaseMemoryPanel } from './HistoricalCaseMemoryPanel';
 import { LocationIntelligencePanel } from './LocationIntelligencePanel';
+import { ResearchPredictionPreviewPanel } from './ResearchPredictionPreviewPanel';
 import type {
   DuplicateReviewDecisionInput,
   HistoricalRetrievalFilters,
@@ -123,6 +128,14 @@ export interface CaseTabPanelsProps {
   predictionLoading?: boolean;
   predictionErrorMessage?: string | null;
   onRetryPrediction?: () => void;
+  canViewResearchPreview?: boolean;
+  researchPreview?: ResearchPreviewContract | null;
+  researchPreviewLoading?: boolean;
+  researchPreviewHiddenOrDisabled?: boolean;
+  researchPreviewErrorMessage?: string | null;
+  researchPreviewMode?: 'auto' | 'intake' | 'checkpoint';
+  onChangeResearchPreviewMode?: (next: 'auto' | 'intake' | 'checkpoint') => void;
+  onRetryResearchPreview?: () => void;
   actorContext: Record<string, unknown>;
   isSavingFields: boolean;
   saveFieldError: string | null;
@@ -225,6 +238,14 @@ export function CaseTabPanels({
   predictionLoading = false,
   predictionErrorMessage = null,
   onRetryPrediction,
+  canViewResearchPreview = false,
+  researchPreview = null,
+  researchPreviewLoading = false,
+  researchPreviewHiddenOrDisabled = false,
+  researchPreviewErrorMessage = null,
+  researchPreviewMode = 'auto',
+  onChangeResearchPreviewMode,
+  onRetryResearchPreview,
   actorContext,
   isSavingFields,
   saveFieldError,
@@ -704,18 +725,30 @@ export function CaseTabPanels({
           </ContentGrid>
         ) : null}
 
-        <InformationCard
-          title="Isolated Synthetic Research Preview (T13 Governance Boundary)"
-          description="Non-production survival & competing-risk curves are withheld until shared OpenAPI contract approval."
-        >
-          <p className="text-xs text-[var(--cipher-text-secondary)]">
-            Operational numerical predictions remain strictly disabled because genuine
-            prospective validation is pending. Proposed non-production synthetic
-            diagnostics remain separated behind a pending shared API contract review and
-            are never used to alter official case priority, SLA deadlines, or triage
-            routing.
-          </p>
-        </InformationCard>
+        {canViewResearchPreview && detail.is_demo && !researchPreviewHiddenOrDisabled ? (
+          <ResearchPredictionPreviewPanel
+            canViewResearchPreview={canViewResearchPreview}
+            preview={researchPreview}
+            isLoading={researchPreviewLoading}
+            isHiddenOrDisabled={researchPreviewHiddenOrDisabled}
+            errorMessage={researchPreviewErrorMessage}
+            requestedMode={researchPreviewMode}
+            onChangeMode={(next) => onChangeResearchPreviewMode?.(next)}
+            onRetry={() => onRetryResearchPreview?.()}
+          />
+        ) : (
+          <InformationCard
+            title="Isolated Synthetic Research Preview (T13 Governance Boundary)"
+            description="Non-production synthetic research diagnostics are visible only to explicitly authorized dev/test reviewers on synthetic demo cases."
+          >
+            <p className="text-xs text-[var(--cipher-text-secondary)]">
+              Operational numerical predictions remain strictly disabled because genuine
+              prospective validation is pending. Statutory SLA breach prediction remains
+              UNIMPLEMENTED, and experimental synthetic preview curves are withheld for
+              your role or environment configuration.
+            </p>
+          </InformationCard>
+        )}
 
         <InformationCard
           title="Lifecycle Timestamps & Scientific Separation (T00–T14)"

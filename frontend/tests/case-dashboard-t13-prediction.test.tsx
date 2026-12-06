@@ -254,7 +254,7 @@ describe('T13 Prediction & SLA Tab Integration', () => {
       screen.getByText(/UNIMPLEMENTED \(sla_breach_probability = null\)/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/withheld until shared OpenAPI contract approval/i),
+      screen.getByText(/visible only to explicitly authorized dev\/test reviewers/i),
     ).toBeInTheDocument();
 
     const axeResults = await axe.run(container, {
@@ -319,5 +319,265 @@ describe('T13 Prediction & SLA Tab Integration', () => {
     await waitFor(() => {
       expect(screen.getByText('2.1.1-t13-sec|cal=2.1.0-t10')).toBeInTheDocument();
     });
+  });
+
+  it('renders authorized synthetic research visualizations separately and switches horizons cleanly', async () => {
+    const user = userEvent.setup();
+    const authWithPreview = makeAuthResponse();
+    (
+      authWithPreview.user.permissions as Record<string, boolean>
+    ).can_view_research_preview = true;
+
+    const requestedModes: string[] = [];
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = extractUrl(input);
+        if (url.endsWith('/api/v1/auth/me')) {
+          return Promise.resolve(jsonResponse(authWithPreview));
+        }
+        const common = matchCommonMock(url);
+        if (common) return Promise.resolve(common);
+        if (url.includes('/resolution-prediction/research-preview')) {
+          requestedModes.push(url);
+          const isIntake = url.includes('requested_mode=intake');
+          return Promise.resolve(
+            jsonResponse({
+              grievance_id: 'CIP-DEMO-2026-0042',
+              case_version: 1,
+              observation_at: '2026-12-01T15:00:00Z',
+              prediction_mode: isIntake ? 'intake' : 'checkpoint',
+              availability_status: 'LIMITED',
+              authorized_for_operational_use: false,
+              is_demo_record: true,
+              supported_domain: true,
+              provenance: {
+                is_synthetic: true,
+                model_training_provenance: 'SYNTHETIC_CALIBRATED_V2',
+                is_training_eligible_operational: false,
+                demo_provenance_tag: 'CIPHER_D05_DEV_FIXTURE',
+                fallback_origin: 'NONE_PRIMARY_SYNTHETIC_SURVIVAL_MODEL',
+              },
+              reason_codes: ['PARTIAL_HORIZON_CYBERCRIME_CAPPED_AT_168H'],
+              caution_codes: ['SUBGROUP_CRITICAL_SEVERITY_ECE_CAUTION'],
+              supported_horizons_hours: [24, 72, 168],
+              unsupported_horizons_hours: [720, 2160],
+              max_supported_horizon_hours: 168.0,
+              model_version: '2.1.1-t13-sec|cal=2.1.0-t10',
+              runtime_version: '2.1.1-t13-sec',
+              calibrator_version: '2.1.0-t10',
+              applicability_policy_version: '2.1.0-t11',
+              model_ownership: {
+                prediction_source: 'SURVIVAL_MODEL',
+                survival_curve_owner: 't08_static_conditional_loglogistic',
+                competing_cif_owner: 't08_competing_risk_cox',
+                interval_owner: 't08_static_conditional_loglogistic',
+                interval_suppression_reasons: [],
+                use_empirical_fallback_only: false,
+              },
+              cause_specific_survival_probs: {
+                '24': 0.912,
+                '72': 0.745,
+                '168': 0.415,
+                '720': null,
+                '2160': null,
+              },
+              overall_event_free_survival: {
+                '24': 0.89,
+                '72': 0.71,
+                '168': 0.38,
+                '720': null,
+                '2160': null,
+              },
+              substantive_resolution_cif: {
+                '24': 0.08,
+                '72': 0.22,
+                '168': 0.49,
+                '720': null,
+                '2160': null,
+              },
+              duplicate_closure_cif: {
+                '24': 0.015,
+                '72': 0.035,
+                '168': 0.06,
+                '720': null,
+                '2160': null,
+              },
+              withdrawal_cif: {
+                '24': 0.01,
+                '72': 0.02,
+                '168': 0.04,
+                '720': null,
+                '2160': null,
+              },
+              transfer_cif: {
+                '24': 0.005,
+                '72': 0.015,
+                '168': 0.03,
+                '720': null,
+                '2160': null,
+              },
+              cause_specific_quantiles: {
+                available: true,
+                distribution_owner: 't08_static_conditional_loglogistic',
+                p10_hours: 34.2,
+                p25_hours: 68.5,
+                p50_hours: 132.4,
+                p75_hours: 161.0,
+                p90_hours: null,
+                max_horizon_hours: 168.0,
+                experimental_notice:
+                  'Counterfactual cause-specific survival quantiles; NOT observable closure.',
+              },
+              observable_cif_quantiles: {
+                available: false,
+                distribution_owner: 't08_competing_risk_cox',
+                unavailable_reason:
+                  'OBSERVABLE_SUBDISTRIBUTION_QUANTILES_NOT_CAL_ESTIMATED',
+                experimental_notice:
+                  'Observable competing-risk CIF subdistribution quantiles are not separately estimated.',
+              },
+              uncertainty_intervals: {
+                'p25-p75': {
+                  interval_label: 'p25-p75',
+                  nominal_coverage: 0.5,
+                  available: true,
+                  lower_hours: 68.5,
+                  median_hours: 132.4,
+                  upper_hours: 161.0,
+                  calibrator_method: 'ipcw_cqr_log_scale',
+                  formal_finite_sample_guarantee: false,
+                  coverage_caveat:
+                    'Experimentally assessed using censor-aware methods on synthetic data; formal finite-sample coverage guarantees not established.',
+                },
+              },
+              synthetic_aalen_johansen_cif: null,
+              sla_breach_probability: null,
+              statutory_sla_breach_prediction: 'UNIMPLEMENTED',
+              estimand_notice: 'NON-OPERATIONAL RESEARCH OUTPUT ONLY.',
+              experimental_disclaimer:
+                'Synthetic experimental prediction — not authorized for operational decision-making.',
+            }),
+          );
+        }
+        if (url.endsWith('/resolution-prediction')) {
+          return Promise.resolve(
+            jsonResponse({
+              grievance_id: 'CIP-DEMO-2026-0042',
+              availability_status: 'UNAVAILABLE',
+              prediction_source: 'NONE',
+              supported_domain: true,
+              model_version: '2.1.1-t13-sec|cal=2.1.0-t10',
+              prediction_timestamp: '2026-12-06T17:00:00Z',
+              unavailable_reason:
+                'OPERATIONAL_PREDICTIONS_DISABLED_PENDING_EMPIRICAL_VALIDATION',
+              sla_breach_probability: null,
+              is_demo: true,
+            }),
+          );
+        }
+        return Promise.resolve(jsonResponse(makeDetail()));
+      }),
+    );
+
+    const { container } = render(
+      <Harness initialPath="/dashboard/cases/CIP-DEMO-2026-0042?tab=prediction" />,
+    );
+
+    expect(
+      await screen.findByText(
+        /Synthetic experimental prediction — not authorized for operational decision-making\./i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Probability Conservation Sum (F_k + S_all)'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('100.00%')).toBeInTheDocument();
+    expect(screen.getByText('49.0%')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /720h \(30d\) · Unsupported/i }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: /2160h \(90d\) · Unsupported/i }),
+    ).toBeDisabled();
+
+    // Switching horizon updates displayed readout
+    await user.click(screen.getByRole('button', { name: /24h \(1d\)/i }));
+    expect(screen.getByText('8.0%')).toBeInTheDocument();
+
+    // Switching prediction mode re-fetches with requested_mode=intake
+    await user.click(screen.getByRole('button', { name: /^intake$/i }));
+    await waitFor(() => {
+      expect(requestedModes.some((u) => u.includes('requested_mode=intake'))).toBe(true);
+    });
+
+    const axeResults = await axe.run(container, {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(axeResults.violations).toEqual([]);
+  });
+
+  it('hides research preview cleanly when backend disables endpoint with 404', async () => {
+    const authWithPreview = makeAuthResponse();
+    (
+      authWithPreview.user.permissions as Record<string, boolean>
+    ).can_view_research_preview = true;
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = extractUrl(input);
+        if (url.endsWith('/api/v1/auth/me')) {
+          return Promise.resolve(jsonResponse(authWithPreview));
+        }
+        const common = matchCommonMock(url);
+        if (common) return Promise.resolve(common);
+        if (url.includes('/resolution-prediction/research-preview')) {
+          return Promise.resolve(
+            jsonResponse(
+              {
+                error: {
+                  code: 'RESEARCH_PREVIEW_NOT_FOUND',
+                  title: 'Disabled',
+                  message: 'Synthetic research preview is not enabled.',
+                },
+              },
+              404,
+            ),
+          );
+        }
+        if (url.endsWith('/resolution-prediction')) {
+          return Promise.resolve(
+            jsonResponse({
+              grievance_id: 'CIP-DEMO-2026-0042',
+              availability_status: 'UNAVAILABLE',
+              prediction_source: 'NONE',
+              supported_domain: true,
+              model_version: '2.1.1-t13-sec|cal=2.1.0-t10',
+              prediction_timestamp: '2026-12-06T17:00:00Z',
+              unavailable_reason:
+                'OPERATIONAL_PREDICTIONS_DISABLED_PENDING_EMPIRICAL_VALIDATION',
+              sla_breach_probability: null,
+              is_demo: true,
+            }),
+          );
+        }
+        return Promise.resolve(jsonResponse(makeDetail()));
+      }),
+    );
+
+    render(<Harness initialPath="/dashboard/cases/CIP-DEMO-2026-0042?tab=prediction" />);
+
+    expect(
+      await screen.findByText(
+        /visible only to explicitly authorized dev\/test reviewers/i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', {
+        name: /Authorized Synthetic Research Prediction Preview/i,
+      }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -99,6 +99,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=True,
             can_edit_location=True,
             can_review_location_recurrence=True,
+            can_view_research_preview=True,
         ),
     ),
     "DEV_CYBER_ADMIN": PersonaDefinition(
@@ -134,6 +135,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=False,
             can_edit_location=True,
             can_review_location_recurrence=True,
+            can_view_research_preview=True,
         ),
     ),
     "DEV_FIN_FRAUD_OFFICER": PersonaDefinition(
@@ -250,6 +252,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=False,
             can_edit_location=True,
             can_review_location_recurrence=True,
+            can_view_research_preview=True,
         ),
     ),
     "DEV_SENSITIVE_REVIEWER": PersonaDefinition(

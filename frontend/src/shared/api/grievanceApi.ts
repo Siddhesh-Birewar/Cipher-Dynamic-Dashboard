@@ -24,6 +24,10 @@ export type DynamicFieldValuesUpdateRequest =
   components['schemas']['DynamicFieldValuesUpdateRequest'];
 export type ResolutionPredictionContract =
   components['schemas']['ResolutionPredictionContract'];
+export type ResearchPreviewContract = components['schemas']['ResearchPreviewContract'];
+export type ResearchQuantileInterval = components['schemas']['ResearchQuantileInterval'];
+export type ResearchDurationDistribution =
+  components['schemas']['ResearchDurationDistribution'];
 export type GrievanceLifecycleResponse =
   components['schemas']['GrievanceLifecycleResponse'];
 export type CaseAiIntelligenceApiResponse =
@@ -166,6 +170,18 @@ export function fetchResolutionPrediction(
 ): Promise<ResolutionPredictionContract> {
   return apiRequest<ResolutionPredictionContract>(
     `/api/v1/grievances/${encodeURIComponent(grievanceId)}/resolution-prediction`,
+    { signal },
+  );
+}
+
+export function fetchResolutionPredictionResearchPreview(
+  grievanceId: string,
+  requestedMode?: 'intake' | 'checkpoint' | null,
+  signal?: AbortSignal,
+): Promise<ResearchPreviewContract> {
+  const qs = requestedMode ? `?requested_mode=${encodeURIComponent(requestedMode)}` : '';
+  return apiRequest<ResearchPreviewContract>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/resolution-prediction/research-preview${qs}`,
     { signal },
   );
 }

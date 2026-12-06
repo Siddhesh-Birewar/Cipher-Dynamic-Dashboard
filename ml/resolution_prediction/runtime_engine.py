@@ -8,7 +8,7 @@ import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -98,6 +98,10 @@ class ResearchPreviewAuthorization(BaseModel):
     environment: Literal["dev", "test", "research_sandbox"]
     issued_by: str
     issued_at_utc: str
+    expires_at_utc: str
+    operation: Literal["research_preview"] = "research_preview"
+    grievance_id: str | None = None
+    snapshot_sha256: str | None = None
     verified_synthetic_demo_only: Literal[True] = True
     signature_hmac_sha256: str
 
@@ -109,8 +113,20 @@ def _resolve_server_hmac_key(secret_override: bytes | None = None) -> bytes:
     return env_key.encode("utf-8") if env_key else _DEFAULT_DEV_RESEARCH_HMAC_KEY
 
 
-def _auth_signing_message(environment: str, issued_by: str, issued_at_utc: str) -> bytes:
-    payload = f"{environment}|{issued_by}|{issued_at_utc}|SYNTHETIC_ONLY|T13_SEC"
+def _auth_signing_message(
+    *,
+    environment: str,
+    issued_by: str,
+    issued_at_utc: str,
+    expires_at_utc: str,
+    operation: str,
+    grievance_id: str | None,
+    snapshot_sha256: str | None,
+) -> bytes:
+    payload = (
+        f"{environment}|{issued_by}|{issued_at_utc}|{expires_at_utc}|{operation}|"
+        f"{grievance_id or '*'}|{snapshot_sha256 or '*'}|SYNTHETIC_ONLY|T13_SEC"
+    )
     return payload.encode("utf-8")
 
 
@@ -118,20 +134,38 @@ def mint_server_research_authorization(
     *,
     environment: Literal["dev", "test", "research_sandbox"],
     issued_by: str = "cipher.server.research_gate",
+    grievance_id: str | None = None,
+    snapshot_sha256: str | None = None,
+    operation: Literal["research_preview"] = "research_preview",
+    ttl_seconds: int = 60,
     secret_override: bytes | None = None,
 ) -> ResearchPreviewAuthorization:
-    """Mint a trusted server-side research preview token (never derived from client flags)."""
-    issued_at = datetime.now(UTC).isoformat()
+    """Mint a short-lived context-bound research preview token server-side."""
+    now = datetime.now(UTC)
+    issued_at = now.isoformat()
+    expires_at = (now + timedelta(seconds=max(1, ttl_seconds))).isoformat()
     key = _resolve_server_hmac_key(secret_override)
     sig = hmac.new(
         key,
-        _auth_signing_message(environment, issued_by, issued_at),
+        _auth_signing_message(
+            environment=environment,
+            issued_by=issued_by,
+            issued_at_utc=issued_at,
+            expires_at_utc=expires_at,
+            operation=operation,
+            grievance_id=grievance_id,
+            snapshot_sha256=snapshot_sha256,
+        ),
         hashlib.sha256,
     ).hexdigest()
     return ResearchPreviewAuthorization(
         environment=environment,
         issued_by=issued_by,
         issued_at_utc=issued_at,
+        expires_at_utc=expires_at,
+        operation=operation,
+        grievance_id=grievance_id,
+        snapshot_sha256=snapshot_sha256,
         signature_hmac_sha256=sig,
     )
 
@@ -139,19 +173,59 @@ def mint_server_research_authorization(
 def verify_server_research_authorization(
     token: ResearchPreviewAuthorization | None,
     *,
+    expected_grievance_id: str | None = None,
+    expected_snapshot_sha256: str | None = None,
+    expected_operation: str = "research_preview",
     secret_override: bytes | None = None,
 ) -> None:
-    """Verify trusted HMAC signature & server-side synthetic-only scope."""
+    """Verify HMAC signature, TTL expiry, context binding, and synthetic-only scope."""
     if not isinstance(token, ResearchPreviewAuthorization):
         raise OperationalAuthorizationError(
             "Research diagnostics require server-minted ResearchPreviewAuthorization."
         )
     if token.environment == "prod":  # type: ignore[comparison-overlap]
         raise OperationalAuthorizationError("Research diagnostics forbidden in prod.")
+    if token.operation != expected_operation:
+        raise OperationalAuthorizationError(
+            f"Research authorization operation mismatch: '{token.operation}'."
+        )
+    try:
+        expires_dt = datetime.fromisoformat(token.expires_at_utc)
+    except ValueError as exc:
+        raise OperationalAuthorizationError("Malformed research token expiry.") from exc
+    if expires_dt.tzinfo is None:
+        expires_dt = expires_dt.replace(tzinfo=UTC)
+    if datetime.now(UTC) > expires_dt:
+        raise OperationalAuthorizationError("Research preview authorization token expired.")
+    if (
+        token.grievance_id is not None
+        and expected_grievance_id is not None
+        and token.grievance_id != expected_grievance_id
+    ):
+        raise OperationalAuthorizationError(
+            "Research preview authorization grievance_id context mismatch."
+        )
+    if (
+        token.snapshot_sha256 is not None
+        and expected_snapshot_sha256 is not None
+        and token.snapshot_sha256 != expected_snapshot_sha256
+    ):
+        raise OperationalAuthorizationError(
+            "Research preview authorization snapshot_sha256 context mismatch."
+        )
+
     key = _resolve_server_hmac_key(secret_override)
     expected = hmac.new(
         key,
-        _auth_signing_message(token.environment, token.issued_by, token.issued_at_utc),
+        _auth_signing_message(
+            environment=token.environment,
+            issued_by=token.issued_by,
+            issued_at_utc=token.issued_at_utc,
+            expires_at_utc=token.expires_at_utc,
+            operation=token.operation,
+            grievance_id=token.grievance_id,
+            snapshot_sha256=token.snapshot_sha256,
+        ),
         hashlib.sha256,
     ).hexdigest()
     if not hmac.compare_digest(token.signature_hmac_sha256, expected):
@@ -940,9 +1014,20 @@ class HybridResolutionEngine:
             raise RuntimeBundleError("predict_batch requires uniform mode across batch items")
 
         if include_research_diagnostics:
+            bound_gid = inputs[0].grievance_id if len(inputs) == 1 else None
             verify_server_research_authorization(
-                research_authorization, secret_override=research_hmac_secret
+                research_authorization,
+                expected_grievance_id=bound_gid,
+                secret_override=research_hmac_secret,
             )
+            if (
+                research_authorization is not None
+                and research_authorization.grievance_id is not None
+                and any(p.grievance_id != research_authorization.grievance_id for p in inputs)
+            ):
+                raise OperationalAuthorizationError(
+                    "Bound research authorization cannot span multiple grievances."
+                )
             for p in inputs:
                 if p.record_provenance == "OPERATIONAL":
                     raise OperationalAuthorizationError(
@@ -1150,13 +1235,13 @@ class HybridResolutionEngine:
                 for j_h, h_int in enumerate((24, 72, 168, 720)):
                     hk = str(h_int)
                     ok = h_ok[h_int] and dec.horizons[hk].status != "UNSUPPORTED"
-                    cs_surv[hk] = round(float(s_row[j_h]), 8) if ok else None
+                    cs_surv[hk] = float(s_row[j_h]) if ok else None
                     cr_all[hk] = (
-                        round(float(cr_out["s_overall"][local_i, j_h]), 10) if ok else None
+                        float(cr_out["s_overall"][local_i, j_h]) if ok else None
                     )
                     for cname in self._cr[mode]["causes"]:
                         cr_cifs[cname][hk] = (
-                            round(float(cr_out["cif_by_cause"][cname][local_i, j_h]), 10)
+                            float(cr_out["cif_by_cause"][cname][local_i, j_h])
                             if ok
                             else None
                         )
@@ -1524,7 +1609,7 @@ def run_t12_runtime_packaging_and_benchmark(
         "parity_verification": {
             "rows_verified_per_mode": parity_samples,
             "single_vs_batch_max_abs_diff": max_s_diff,
-            "max_competing_conservation_error": float(f"{max_cons_err:.3e}"),
+            "max_competing_conservation_error": float(max_cons_err),
             "concurrency_4_workers_exact_match": True,
         },
         "latency_benchmarks_ms": {

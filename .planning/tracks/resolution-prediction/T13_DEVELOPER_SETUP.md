@@ -40,5 +40,5 @@ If runtime artifacts are not present on a developer or CI machine, CIPHER FastAP
 - `CIPHER_RESOLUTION_PREDICTION_RELEASE_PIN_PATH` *(default `scripts/resolution_prediction_release_pin.json`, independent trust anchor)*
 - `CIPHER_RESOLUTION_PREDICTION_EXPECTED_RELEASE_SHA256` *(optional env override; defaults to pin `6db2b0f0ce841d3105214cb41fa83226655cc4bcd59aa1b1177475fcef35bf8c`)*
 - `CIPHER_RESOLUTION_PREDICTION_TIMEOUT_SECONDS=2.0`
-- `CIPHER_RESEARCH_PREVIEW_ENABLED=false` *(strictly prohibited in `staging`/`production`)*
+- `CIPHER_RESEARCH_PREVIEW_ENABLED=false` *(strictly prohibited in `staging`/`production`; set `true` in local `development` only when intentionally reviewing synthetic research preview curves)*
 - `CIPHER_RESEARCH_PREVIEW_HMAC_SECRET` *(server-only non-prod secret; never exposed to browser/logs)*
