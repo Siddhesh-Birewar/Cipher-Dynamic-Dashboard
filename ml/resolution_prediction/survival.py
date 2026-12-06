@@ -1726,7 +1726,7 @@ def run_t08_survival_experiments(
                     cand_168_probs=val_s168_full[fam],
                     n_boot=n_boot,
                 )
-                if fam in ("cox_ph", "xgb_cox"):
+                if fam in ("cox_ph", "xgb_cox") and not b_res.get("skipped", False):
                     # Keep rank Uno C delta; evaluate MAE delta strictly where p50 is defined
                     finite_mask = np.isfinite(val_pred_full[fam])
                     b_mae = _bootstrap_survival_vs_t06(
@@ -1737,7 +1737,8 @@ def run_t08_survival_experiments(
                         cand_168_probs=val_s168_full[fam],
                         n_boot=n_boot,
                     )
-                    b_res["delta_ipcw_mae_hours"] = b_mae["delta_ipcw_mae_hours"]
+                    if "delta_ipcw_mae_hours" in b_mae:
+                        b_res["delta_ipcw_mae_hours"] = b_mae["delta_ipcw_mae_hours"]
                 boot_vs_t06[fam] = b_res
 
         subgroups_eval = _evaluate_subgroups_t08(
