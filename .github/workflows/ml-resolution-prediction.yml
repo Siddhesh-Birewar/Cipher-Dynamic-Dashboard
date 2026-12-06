@@ -88,4 +88,12 @@ jobs:
             --stress-dir /tmp/cipher_v2_1_ci_cohort/stress \
             --output-dir /tmp/cipher_v2_1_ci_cohort/t09_comparison \
             --quick
+          PYTHONPATH=../.. uv run python -m ml.resolution_prediction.cli calibrate \
+            --features-dir /tmp/cipher_v2_1_ci_cohort/features \
+            --baselines-dir /tmp/cipher_v2_1_ci_cohort/baselines \
+            --t07-dir /tmp/cipher_v2_1_ci_cohort/t07_models \
+            --t08-dir /tmp/cipher_v2_1_ci_cohort/t08_survival_models \
+            --baseline-cases /tmp/cipher_v2_1_ci_cohort/baseline/baseline_cases.parquet \
+            --output-dir /tmp/cipher_v2_1_ci_cohort/t10_calibration \
+            --quick
           rm -rf /tmp/cipher_v2_1_ci_cohort

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from ml.resolution_prediction.baselines import run_t06_baselines
+from ml.resolution_prediction.calibration import run_t10_calibration
 from ml.resolution_prediction.comparison import run_t09_unified_comparison
 from ml.resolution_prediction.eda import run_full_eda_and_audit
 from ml.resolution_prediction.features import build_and_export_feature_matrices
@@ -191,6 +192,22 @@ def main() -> None:
     comp_cmd.add_argument("--output-dir", type=Path, default=_v2_1_default / "t09_comparison")
     comp_cmd.add_argument("--quick", action="store_true")
 
+    cal_cmd = sub.add_parser(
+        "calibrate",
+        help="Run T10 CAL probability calibration and censor-aware uncertainty estimation",
+    )
+    cal_cmd.add_argument("--features-dir", type=Path, default=_v2_1_default / "features")
+    cal_cmd.add_argument("--baselines-dir", type=Path, default=_v2_1_default / "baselines")
+    cal_cmd.add_argument("--t07-dir", type=Path, default=_v2_1_default / "t07_models")
+    cal_cmd.add_argument("--t08-dir", type=Path, default=_v2_1_default / "t08_survival_models")
+    cal_cmd.add_argument(
+        "--baseline-cases",
+        type=Path,
+        default=_v2_1_default / "baseline" / "baseline_cases.parquet",
+    )
+    cal_cmd.add_argument("--output-dir", type=Path, default=_v2_1_default / "t10_calibration")
+    cal_cmd.add_argument("--quick", action="store_true")
+
     args = parser.parse_args()
     if args.command == "generate":
         res = run_v2_generation(
@@ -314,6 +331,30 @@ def main() -> None:
                     "t10_shortlist": crep["pareto_selection"][
                         "t10_calibration_frozen_shortlist"
                     ],
+                },
+                indent=2,
+            )
+        )
+    elif args.command == "calibrate":
+        cal_rep = run_t10_calibration(
+            features_dir=args.features_dir,
+            baselines_dir=args.baselines_dir,
+            t07_dir=args.t07_dir,
+            t08_dir=args.t08_dir,
+            baseline_cases_path=args.baseline_cases,
+            output_dir=args.output_dir,
+            quick=args.quick,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "OK",
+                    "calibrator_version": cal_rep["calibrator_version"],
+                    "splits_loaded": cal_rep["splits_loaded"],
+                    "preserved_untouched_splits": cal_rep["preserved_untouched_splits"],
+                    "test_remained_sealed": cal_rep["test_remained_sealed"],
+                    "operational_status": cal_rep["operational_status"],
+                    "conditional_vs_dedicated": cal_rep["conditional_vs_dedicated_decision"],
                 },
                 indent=2,
             )

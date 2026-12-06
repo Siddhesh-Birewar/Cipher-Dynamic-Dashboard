@@ -16,7 +16,7 @@
 | **T07** | Gradient Boosted & Censored Regression Experiments | Compare regularizers, LightGBM/HistGradientBoosting with IPCW sample weights, and quantile/conformal duration baselines | **Complete** |
 | **T08** | Parametric & Semi-Parametric Survival Modeling | Fit LogNormal/LogLogistic/Weibull/Cox/Spline/GBSA survival models supporting both intake ($t=0$) and conditional $S(t_0 + \Delta \mid T > t_0)$ horizons | **Complete** |
 | **T09** | Multi-Metric & Sensitivity Model Comparison | Evaluate Uno's IPCW C-index, Integrated Brier Score (`IBS`), IPCW Brier/AUROC at fixed horizons, and generator-assumption sensitivity sweeps | **Complete** |
-| **T10** | Out-of-Sample Calibration & Uncertainty Intervals | Fit OOF/separate calibration split for milestone/closure probabilities and split-conformal survival intervals (`p25–p75`, `p10–p90`) | Pending |
+| **T10** | Out-of-Sample Calibration & Uncertainty Intervals | Fit OOF/separate calibration split for milestone/closure probabilities and split-conformal survival intervals (`p25–p75`, `p10–p90`) | **Complete** |
 | **T11** | Domain Applicability & Honest Abstention Gate | Enforce strict empirical support thresholds per domain/subgroup; gate unvalidated domains cleanly to `availability_status: "UNAVAILABLE"` | Pending |
 | **T12** | Hybrid Prediction Engine & Serialization Safety | Export portable, version-pinned model parameters/JSON/ONNX alongside pure-Python prior resolver with explicit `is_demo` / `source_type` provenance | Pending |
 | **T13** | Platform `ResolutionPredictionContract` Integration | Wire V2 inference engine behind `/api/v1/grievances/{id}/resolution-prediction` on `feature/resolution-prediction` coordinate PR (no silent schema drift) | Pending |
