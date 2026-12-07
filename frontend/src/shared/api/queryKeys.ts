@@ -1,3 +1,5 @@
+import type { QueryClient } from '@tanstack/react-query';
+
 export interface GrievanceQueryFilters {
   search?: string;
   domain?: string;
@@ -19,6 +21,7 @@ export const cipherQueryKeys = {
   authMe: ['auth', 'me'] as const,
   devPersonas: ['auth', 'personas'] as const,
   overview: ['dashboard', 'overview'] as const,
+  adminOfficersPrefix: ['admin', 'officers'] as const,
   workspaceDefinition: (workspaceId?: string) =>
     ['dashboard', 'workspace-definition', workspaceId ?? 'default'] as const,
   grievanceLists: ['grievances', 'list'] as const,
@@ -39,6 +42,8 @@ export const cipherQueryKeys = {
     ['grievances', 'timeline', grievanceId] as const,
   resolutionPrediction: (grievanceId: string) =>
     ['grievances', 'resolution-prediction', grievanceId] as const,
+  resolutionPredictionResearchPreviewPrefix: (grievanceId: string) =>
+    ['grievances', 'resolution-prediction', 'research-preview', grievanceId] as const,
   resolutionPredictionResearchPreview: (
     grievanceId: string,
     caseVersion: number | string,
@@ -67,3 +72,66 @@ export const cipherQueryKeys = {
   grievanceLocation: (grievanceId: string, filters: LocationQueryFilters = {}) =>
     ['grievances', 'location', grievanceId, filters] as const,
 };
+
+/**
+ * Invalidate all shared admin queue, officer workload, and individual case intelligence
+ * queries after any case mutation from either dashboard.
+ */
+export function invalidateCrossDashboardCaseQueries(
+  queryClient: QueryClient,
+  grievanceId: string,
+): void {
+  const keysToInvalidate = [
+    cipherQueryKeys.grievanceLists,
+    cipherQueryKeys.overview,
+    cipherQueryKeys.adminOfficersPrefix,
+    cipherQueryKeys.grievanceDetail(grievanceId),
+    cipherQueryKeys.caseDashboardDefinition(grievanceId),
+    cipherQueryKeys.grievanceTimeline(grievanceId),
+    cipherQueryKeys.grievanceLifecycle(grievanceId),
+    cipherQueryKeys.grievanceAiIntelligence(grievanceId),
+    cipherQueryKeys.grievancePriorityAssessment(grievanceId),
+    cipherQueryKeys.resolutionPrediction(grievanceId),
+    cipherQueryKeys.resolutionPredictionResearchPreviewPrefix(grievanceId),
+  ] as const;
+
+  for (const queryKey of keysToInvalidate) {
+    void queryClient.invalidateQueries({ queryKey });
+  }
+}
+
+/**
+ * Validate router-state returnTo targets strictly to internal /dashboard/admin routes,
+ * rejecting protocol-relative URLs, backslashes, control chars, traversal, and external hosts.
+ */
+export function sanitizeAdminReturnToPath(candidate: unknown): string {
+  if (typeof candidate !== 'string') {
+    return '/dashboard/admin';
+  }
+  const trimmed = candidate.trim();
+  if (
+    !trimmed.startsWith('/dashboard/admin') ||
+    trimmed.startsWith('//') ||
+    trimmed.includes('\\')
+  ) {
+    return '/dashboard/admin';
+  }
+  for (let i = 0; i < trimmed.length; i += 1) {
+    const code = trimmed.charCodeAt(i);
+    if (code < 32 || code === 127) {
+      return '/dashboard/admin';
+    }
+  }
+  try {
+    const parsed = new URL(trimmed, 'https://cipher.local');
+    if (
+      parsed.origin === 'https://cipher.local' &&
+      parsed.pathname === '/dashboard/admin'
+    ) {
+      return `${parsed.pathname}${parsed.search}`;
+    }
+  } catch {
+    // Reject malformed URLs and fall back cleanly.
+  }
+  return '/dashboard/admin';
+}

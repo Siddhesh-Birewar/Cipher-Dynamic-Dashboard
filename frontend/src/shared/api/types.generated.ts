@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+  '/api/v1/admin/grievances': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List authorized grievances with admin SLA, assignment, and sorting controls */
+    get: operations['list_admin_grievances_api_v1_admin_grievances_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/grievances/{grievance_id}/assignment': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Assign or unassign an eligible officer with optimistic version locking */
+    patch: operations['update_grievance_assignment_api_v1_admin_grievances__grievance_id__assignment_patch'];
+    trace?: never;
+  };
+  '/api/v1/admin/officers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List scope-safe assignable officers with live workload metrics */
+    get: operations['list_eligible_officers_api_v1_admin_officers_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/login': {
     parameters: {
       query?: never;
@@ -1514,6 +1565,44 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    /**
+     * EligibleOfficerItem
+     * @description Assignable officer candidate with live workload and authorization attributes.
+     */
+    EligibleOfficerItem: {
+      /** Department Id */
+      department_id: string;
+      /** Display Name */
+      display_name: string;
+      /** Emergency Case Count */
+      emergency_case_count: number;
+      /** Jurisdiction Scopes */
+      jurisdiction_scopes: string[];
+      /** Officer Id */
+      officer_id: string;
+      /** Open Case Count */
+      open_case_count: number;
+      /** Persona Id */
+      persona_id: string;
+      /** Role Label */
+      role_label: string;
+      /** Roles */
+      roles: string[];
+      /** Sensitive Clearance */
+      sensitive_clearance: boolean;
+    };
+    /**
+     * EligibleOfficersResponse
+     * @description Workload-sorted list of scope-safe eligible officers.
+     */
+    EligibleOfficersResponse: {
+      /** Grievance Id */
+      grievance_id?: string | null;
+      /** Officers */
+      officers?: components['schemas']['EligibleOfficerItem'][];
+      /** Total */
+      total: number;
+    };
     /** EqCondition */
     EqCondition: {
       /** Field */
@@ -1983,6 +2072,28 @@ export interface components {
       min_value?: number | null;
       /** Pattern */
       pattern?: string | null;
+    };
+    /**
+     * GrievanceAssignmentUpdate
+     * @description Authorized administrator case assignment or unassignment request.
+     */
+    GrievanceAssignmentUpdate: {
+      /** Assigned Officer Id */
+      assigned_officer_id?: string | null;
+      /** Expected Version */
+      expected_version?: number | null;
+      /** Reason */
+      reason: string;
+    };
+    /**
+     * GrievanceAssignmentUpdateResponse
+     * @description Result of an authorized officer assignment or unassignment.
+     */
+    GrievanceAssignmentUpdateResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      grievance: components['schemas']['GrievanceDetail'];
+      timeline_event: components['schemas']['CaseTimelineEvent'];
     };
     /**
      * GrievanceDetail
@@ -3463,6 +3574,143 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  list_admin_grievances_api_v1_admin_grievances_get: {
+    parameters: {
+      query?: {
+        search?: string | null;
+        domain?: string | null;
+        status?: string | null;
+        priority?: string | null;
+        emergency_only?: boolean;
+        unassigned_only?: boolean;
+        sla_state?:
+          ('AT_RISK_OR_BREACHED' | 'BREACHED' | 'AT_RISK' | 'ON_TRACK' | 'PAUSED') | null;
+        assigned_officer_id?: string | null;
+        sort_by?: 'sla_due_at' | 'priority' | 'created_at' | 'updated_at' | 'status';
+        sort_dir?: 'asc' | 'desc';
+        pin_emergency_first?: boolean;
+        page?: number;
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaginatedGrievanceResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  update_grievance_assignment_api_v1_admin_grievances__grievance_id__assignment_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GrievanceAssignmentUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GrievanceAssignmentUpdateResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  list_eligible_officers_api_v1_admin_officers_get: {
+    parameters: {
+      query?: {
+        grievance_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EligibleOfficersResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
   login_dev_persona_api_v1_auth_login_post: {
     parameters: {
       query?: never;

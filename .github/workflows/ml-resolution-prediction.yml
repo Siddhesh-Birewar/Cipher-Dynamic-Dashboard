@@ -6,6 +6,7 @@ on:
       - feature/resolution-prediction
       - feature/resolution-prediction-v2
       - feature/case-prediction-integration
+      - feature/unified-dashboard-integration
     paths:
       - "ml/resolution_prediction/**"
       - "backend/**"
@@ -15,6 +16,7 @@ on:
       - feature/resolution-prediction
       - feature/resolution-prediction-v2
       - feature/case-prediction-integration
+      - feature/unified-dashboard-integration
     paths:
       - "ml/resolution_prediction/**"
       - "backend/**"

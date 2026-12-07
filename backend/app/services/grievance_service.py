@@ -159,11 +159,18 @@ class GrievanceService:
             version=item.version,
         )
 
-    def build_prediction_contract(self, item: StoredGrievance) -> ResolutionPredictionContract:
-        if self._prediction_service is not None:
-            return self._prediction_service.evaluate_operational(
+    @staticmethod
+    def build_operational_prediction_contract(
+        *,
+        item: StoredGrievance,
+        repo: GrievanceRepository,
+        prediction_service: ResolutionPredictionService | None,
+    ) -> ResolutionPredictionContract:
+        """Build the operational prediction contract consistently across dashboards."""
+        if prediction_service is not None:
+            return prediction_service.evaluate_operational(
                 item=item,
-                repo=self._repo,
+                repo=repo,
             ).contract
         is_safeguarding = item.is_restricted or item.domain_id in SAFEGUARDING_DOMAIN_IDS
         return ResolutionPredictionContract(
@@ -187,6 +194,13 @@ class GrievanceService:
                 else item.prediction_status.reason
             ),
             is_demo=item.is_demo,
+        )
+
+    def build_prediction_contract(self, item: StoredGrievance) -> ResolutionPredictionContract:
+        return self.build_operational_prediction_contract(
+            item=item,
+            repo=self._repo,
+            prediction_service=self._prediction_service,
         )
 
     def _to_detail(

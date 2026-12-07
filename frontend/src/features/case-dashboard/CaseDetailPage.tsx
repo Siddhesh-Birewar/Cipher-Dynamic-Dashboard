@@ -16,10 +16,12 @@ import {
   fetchGrievancePriorityAssessment,
   fetchResolutionPrediction,
   fetchResolutionPredictionResearchPreview,
+  invalidateCrossDashboardCaseQueries,
   overrideGrievancePriority,
   rescanGrievanceEvidence,
   reviewLocationRecurrence,
   runEvidenceOcr,
+  sanitizeAdminReturnToPath,
   submitOfficerAiReview,
   updateGrievanceDynamicFields,
   updateGrievanceLocation,
@@ -55,10 +57,7 @@ import type {
 
 function extractBackToQueueTarget(state: unknown): string {
   if (typeof state === 'object' && state !== null && 'returnTo' in state) {
-    const candidate = (state as { returnTo?: unknown }).returnTo;
-    if (typeof candidate === 'string' && candidate.startsWith('/dashboard/admin')) {
-      return candidate;
-    }
+    return sanitizeAdminReturnToPath((state as { returnTo?: unknown }).returnTo);
   }
   return '/dashboard/admin';
 }
@@ -385,14 +384,7 @@ export function CaseDetailPage() {
         cipherQueryKeys.grievanceDetail(grievanceId),
         response.grievance,
       );
-      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.grievanceLists });
-      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.overview });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.caseDashboardDefinition(grievanceId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
-      });
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
     },
     onError: (err) => {
       setMutationFeedback(null);
@@ -422,12 +414,7 @@ export function CaseDetailPage() {
         cipherQueryKeys.grievanceDetail(grievanceId),
         updatedDetail,
       );
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.caseDashboardDefinition(grievanceId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
-      });
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
     },
     onError: (err) => {
       setFieldSaveFeedback(null);
@@ -461,15 +448,7 @@ export function CaseDetailPage() {
         cipherQueryKeys.grievanceAiIntelligence(grievanceId),
         response.intelligence,
       );
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceAiIntelligence(grievanceId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
-      });
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
     },
     onError: (err) => {
       setAiReviewFeedback(null);
@@ -504,23 +483,7 @@ export function CaseDetailPage() {
         cipherQueryKeys.grievancePriorityAssessment(grievanceId),
         response.assessment,
       );
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievancePriorityAssessment(grievanceId),
-      });
-      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.grievanceLists });
-      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.overview });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.caseDashboardDefinition(grievanceId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceAiIntelligence(grievanceId),
-      });
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
     },
     onError: (err) => {
       setPriorityOverrideFeedback(null);
@@ -584,14 +547,7 @@ export function CaseDetailPage() {
       void queryClient.invalidateQueries({
         queryKey: cipherQueryKeys.grievanceEvidence(grievanceId),
       });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
-      });
-      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.grievanceLists });
-      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.overview });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
-      });
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
     },
     onError: (err, file) => {
       setEvidenceActionFeedback(null);
@@ -686,15 +642,7 @@ export function CaseDetailPage() {
       void queryClient.invalidateQueries({
         queryKey: cipherQueryKeys.grievanceLocationRoot(grievanceId),
       });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceLists,
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
-      });
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
     },
     onError: (err) => {
       setLocationUpdateFeedbackState({ scope: evidenceScopeKey, value: null });
