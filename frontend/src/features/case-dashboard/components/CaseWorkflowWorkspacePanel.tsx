@@ -153,8 +153,8 @@ export function CaseWorkflowWorkspacePanel({
     return null;
   }
 
-  const canMutate = Boolean(workflow.can_mutate_workflow);
-  const canSupervise = Boolean(workflow.can_approve_checkpoints_and_resolutions);
+  const canMutate = workflow.can_mutate_workflow;
+  const canSupervise = workflow.can_approve_checkpoints_and_resolutions;
   const stages = workflow.stages ?? [];
   const tasks = workflow.tasks ?? [];
   const notes = workflow.notes ?? [];
@@ -189,7 +189,7 @@ export function CaseWorkflowWorkspacePanel({
       {/* M13: Workflow Progress & Stage Transitions */}
       <InformationCard
         title={`Dynamic Investigation Workflow — ${workflow.workflow_label} (M13)`}
-        description={`Provenance: ${workflow.workflow_provenance ?? 'DEMONSTRATION'} · ${workflow.workflow_id} (${workflow.workflow_version}) · Next: ${workflow.next_recommended_action}`}
+        description={`Provenance: ${workflow.workflow_provenance} · ${workflow.workflow_id} (${workflow.workflow_version}) · Next: ${workflow.next_recommended_action}`}
       >
         <div className="space-y-4">
           <ContentGrid columns={4}>
@@ -202,7 +202,7 @@ export function CaseWorkflowWorkspacePanel({
             <MetricCard
               label="Current Stage"
               value={`Stage #${String(currentStage?.order ?? 1)}`}
-              helperText={`${workflow.current_stage_id} · v${String(workflow.record_version ?? 1)}`}
+              helperText={`${workflow.current_stage_id} · v${String(workflow.record_version)}`}
               tone="neutral"
             />
             <MetricCard
@@ -280,7 +280,9 @@ export function CaseWorkflowWorkspacePanel({
                       <input
                         type="text"
                         value={checkpointReason}
-                        onChange={(e) => setCheckpointReason(e.target.value)}
+                        onChange={(e) => {
+                          setCheckpointReason(e.target.value);
+                        }}
                         aria-label={`Checkpoint approval rationale for ${stage.stage_id}`}
                         className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
                       />
@@ -288,12 +290,12 @@ export function CaseWorkflowWorkspacePanel({
                         size="sm"
                         variant="primary"
                         disabled={isMutating || checkpointReason.trim().length < 10}
-                        onClick={() =>
+                        onClick={() => {
                           onApproveCheckpoint(stage.stage_id, {
                             reason: checkpointReason.trim(),
-                            expected_record_version: workflow.record_version ?? 1,
-                          })
-                        }
+                            expected_record_version: workflow.record_version,
+                          });
+                        }}
                       >
                         Approve Checkpoint
                       </Button>
@@ -308,7 +310,9 @@ export function CaseWorkflowWorkspacePanel({
               <input
                 type="text"
                 value={transitionReason}
-                onChange={(e) => setTransitionReason(e.target.value)}
+                onChange={(e) => {
+                  setTransitionReason(e.target.value);
+                }}
                 aria-label="Stage transition rationale"
                 placeholder="Transition rationale (min 10 chars)"
                 className="flex-1 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2.5 py-1.5 text-xs text-[var(--cipher-text-primary)]"
@@ -320,13 +324,13 @@ export function CaseWorkflowWorkspacePanel({
                     size="sm"
                     variant="primary"
                     disabled={isMutating || transitionReason.trim().length < 10}
-                    onClick={() =>
+                    onClick={() => {
                       onTransitionStage({
                         target_stage_id: nextStageId,
                         reason: transitionReason.trim(),
-                        expected_record_version: workflow.record_version ?? 1,
-                      })
-                    }
+                        expected_record_version: workflow.record_version,
+                      });
+                    }}
                   >
                     Advance to {nextStageId}
                   </Button>
@@ -380,15 +384,15 @@ export function CaseWorkflowWorkspacePanel({
                         size="sm"
                         variant="secondary"
                         disabled={isMutating}
-                        onClick={() =>
+                        onClick={() => {
                           onReviewRecommendation({
                             recommendation_key: rec.recommendation_key,
                             suggested_action: rec.suggested_action,
                             decision: 'ACCEPTED',
                             reason:
                               'Accepted by reviewing officer for investigation checklist.',
-                          })
-                        }
+                          });
+                        }}
                       >
                         Accept
                       </Button>
@@ -396,14 +400,14 @@ export function CaseWorkflowWorkspacePanel({
                         size="sm"
                         variant="secondary"
                         disabled={isMutating}
-                        onClick={() =>
+                        onClick={() => {
                           onReviewRecommendation({
                             recommendation_key: rec.recommendation_key,
                             suggested_action: rec.suggested_action,
                             decision: 'MODIFIED',
                             reason: 'Adapted by reviewing officer to local case context.',
-                          })
-                        }
+                          });
+                        }}
                       >
                         Modify
                       </Button>
@@ -411,15 +415,15 @@ export function CaseWorkflowWorkspacePanel({
                         size="sm"
                         variant="secondary"
                         disabled={isMutating}
-                        onClick={() =>
+                        onClick={() => {
                           onReviewRecommendation({
                             recommendation_key: rec.recommendation_key,
                             suggested_action: rec.suggested_action,
                             decision: 'DISMISSED',
                             reason:
                               'Not applicable based on current officer verification.',
-                          })
-                        }
+                          });
+                        }}
                       >
                         Dismiss
                       </Button>
@@ -458,8 +462,8 @@ export function CaseWorkflowWorkspacePanel({
                       <span className="text-xs font-semibold text-[var(--cipher-text-primary)]">
                         {task.title}
                       </span>
-                      <StatusBadge tone={taskTone(task.status ?? 'PENDING')}>
-                        {task.status ?? 'PENDING'}
+                      <StatusBadge tone={taskTone(task.status)}>
+                        {task.status}
                       </StatusBadge>
                       {task.is_required ? (
                         <StatusBadge tone="warning">REQUIRED</StatusBadge>
@@ -473,14 +477,14 @@ export function CaseWorkflowWorkspacePanel({
                           size="sm"
                           variant="primary"
                           disabled={isMutating}
-                          onClick={() =>
+                          onClick={() => {
                             onUpdateTask(task.task_id, {
                               status: 'COMPLETED',
                               completion_notes:
                                 'Completed and verified by assigned officer.',
-                              expected_record_version: task.record_version ?? 1,
-                            })
-                          }
+                              expected_record_version: task.record_version,
+                            });
+                          }}
                         >
                           Complete
                         </Button>
@@ -488,14 +492,14 @@ export function CaseWorkflowWorkspacePanel({
                           size="sm"
                           variant="secondary"
                           disabled={isMutating}
-                          onClick={() =>
+                          onClick={() => {
                             onUpdateTask(task.task_id, {
                               status: 'CANCELLED',
                               cancelled_reason:
                                 'Cancelled as superseded with audit record.',
-                              expected_record_version: task.record_version ?? 1,
-                            })
-                          }
+                              expected_record_version: task.record_version,
+                            });
+                          }}
                         >
                           Cancel
                         </Button>
@@ -523,7 +527,9 @@ export function CaseWorkflowWorkspacePanel({
                 <input
                   type="text"
                   value={taskTitle}
-                  onChange={(e) => setTaskTitle(e.target.value)}
+                  onChange={(e) => {
+                    setTaskTitle(e.target.value);
+                  }}
                   placeholder="Task title (e.g., Verify merchant UPI KYC)"
                   aria-label="New investigation task title"
                   className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
@@ -531,7 +537,9 @@ export function CaseWorkflowWorkspacePanel({
                 <input
                   type="text"
                   value={taskDescription}
-                  onChange={(e) => setTaskDescription(e.target.value)}
+                  onChange={(e) => {
+                    setTaskDescription(e.target.value);
+                  }}
                   placeholder="Optional description"
                   aria-label="New investigation task description"
                   className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
@@ -541,7 +549,9 @@ export function CaseWorkflowWorkspacePanel({
                     <input
                       type="checkbox"
                       checked={taskRequired}
-                      onChange={(e) => setTaskRequired(e.target.checked)}
+                      onChange={(e) => {
+                        setTaskRequired(e.target.checked);
+                      }}
                     />
                     Required for stage exit
                   </label>
@@ -593,7 +603,7 @@ export function CaseWorkflowWorkspacePanel({
                         <StatusBadge tone="neutral">{note.visibility}</StatusBadge>
                         {(note.revision_history?.length ?? 0) > 0 ? (
                           <StatusBadge tone="warning">
-                            rev {String(note.revision_number ?? 1)}
+                            rev {String(note.revision_number)}
                           </StatusBadge>
                         ) : null}
                       </div>
@@ -602,12 +612,12 @@ export function CaseWorkflowWorkspacePanel({
                           size="sm"
                           variant="secondary"
                           disabled={isMutating}
-                          onClick={() =>
+                          onClick={() => {
                             onReviseNote(note.note_id, {
                               body: `${note.body}\n[Updated observation verified by officer.]`,
-                              expected_record_version: note.record_version ?? 1,
-                            })
-                          }
+                              expected_record_version: note.record_version,
+                            });
+                          }}
                         >
                           Append Addendum
                         </Button>
@@ -629,11 +639,11 @@ export function CaseWorkflowWorkspacePanel({
                 <div className="flex flex-wrap gap-2">
                   <select
                     value={noteType}
-                    onChange={(e) =>
+                    onChange={(e) => {
                       setNoteType(
                         e.target.value as InvestigationNoteCreateRequestApi['note_type'],
-                      )
-                    }
+                      );
+                    }}
                     aria-label="Investigation note type"
                     className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
                   >
@@ -644,11 +654,11 @@ export function CaseWorkflowWorkspacePanel({
                   </select>
                   <select
                     value={noteVisibility}
-                    onChange={(e) =>
+                    onChange={(e) => {
                       setNoteVisibility(
                         e.target.value as InvestigationNoteCreateRequestApi['visibility'],
-                      )
-                    }
+                      );
+                    }}
                     aria-label="Investigation note visibility"
                     className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
                   >
@@ -660,7 +670,9 @@ export function CaseWorkflowWorkspacePanel({
                 <textarea
                   rows={2}
                   value={noteBody}
-                  onChange={(e) => setNoteBody(e.target.value)}
+                  onChange={(e) => {
+                    setNoteBody(e.target.value);
+                  }}
                   placeholder="Record factual investigation observation (min 5 chars)"
                   aria-label="Investigation note content"
                   className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
@@ -710,7 +722,7 @@ export function CaseWorkflowWorkspacePanel({
                             : 'neutral'
                       }
                     >
-                      {req.status ?? 'OPEN'}
+                      {req.status}
                     </StatusBadge>
                   </div>
                   {req.status === 'OPEN' && canSupervise && onDecideCoordination ? (
@@ -719,14 +731,14 @@ export function CaseWorkflowWorkspacePanel({
                         size="sm"
                         variant="primary"
                         disabled={isMutating}
-                        onClick={() =>
+                        onClick={() => {
                           onDecideCoordination(req.request_id, {
                             decision: 'APPROVED',
                             decision_note:
                               'Approved by supervisor for interdepartmental action.',
-                            expected_record_version: req.record_version ?? 1,
-                          })
-                        }
+                            expected_record_version: req.record_version,
+                          });
+                        }}
                       >
                         Approve
                       </Button>
@@ -734,14 +746,14 @@ export function CaseWorkflowWorkspacePanel({
                         size="sm"
                         variant="secondary"
                         disabled={isMutating}
-                        onClick={() =>
+                        onClick={() => {
                           onDecideCoordination(req.request_id, {
                             decision: 'REJECTED',
                             decision_note:
                               'Rejected by supervisor after workload review.',
-                            expected_record_version: req.record_version ?? 1,
-                          })
-                        }
+                            expected_record_version: req.record_version,
+                          });
+                        }}
                       >
                         Reject
                       </Button>
@@ -764,11 +776,11 @@ export function CaseWorkflowWorkspacePanel({
               <div className="space-y-2 rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] p-2.5">
                 <select
                   value={coordType}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setCoordType(
                       e.target.value as CoordinationRequestCreateApi['request_type'],
-                    )
-                  }
+                    );
+                  }}
                   aria-label="Coordination request type"
                   className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
                 >
@@ -783,7 +795,9 @@ export function CaseWorkflowWorkspacePanel({
                 <input
                   type="text"
                   value={coordTargetDept}
-                  onChange={(e) => setCoordTargetDept(e.target.value)}
+                  onChange={(e) => {
+                    setCoordTargetDept(e.target.value);
+                  }}
                   placeholder="Target department ID"
                   aria-label="Target department ID"
                   className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
@@ -791,7 +805,9 @@ export function CaseWorkflowWorkspacePanel({
                 <input
                   type="text"
                   value={coordReason}
-                  onChange={(e) => setCoordReason(e.target.value)}
+                  onChange={(e) => {
+                    setCoordReason(e.target.value);
+                  }}
                   placeholder="Coordination rationale (min 10 chars)"
                   aria-label="Coordination rationale"
                   className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
@@ -818,10 +834,7 @@ export function CaseWorkflowWorkspacePanel({
 
         <InformationCard
           title="Info Request & Resolution Proposals (M16)"
-          description={
-            workflow.citizen_communication_boundary_notice ??
-            'Request citizen clarification or propose case resolution for supervisory review.'
-          }
+          description={workflow.citizen_communication_boundary_notice}
         >
           <div className="space-y-4">
             {resolutionProposals.map((prop) => (
@@ -841,7 +854,7 @@ export function CaseWorkflowWorkspacePanel({
                             : 'neutral'
                       }
                     >
-                      {prop.status ?? 'PROPOSED'}
+                      {prop.status}
                     </StatusBadge>
                   </div>
                   {prop.status === 'PROPOSED' &&
@@ -852,15 +865,15 @@ export function CaseWorkflowWorkspacePanel({
                         size="sm"
                         variant="primary"
                         disabled={isMutating}
-                        onClick={() =>
+                        onClick={() => {
                           onDecideResolutionProposal(prop.proposal_id, {
                             decision: 'APPROVED',
                             review_note:
                               'Supervisory review approved resolution proposal.',
-                            expected_record_version: prop.record_version ?? 1,
+                            expected_record_version: prop.record_version,
                             expected_grievance_version: grievanceVersion,
-                          })
-                        }
+                          });
+                        }}
                       >
                         Approve Resolution
                       </Button>
@@ -868,15 +881,15 @@ export function CaseWorkflowWorkspacePanel({
                         size="sm"
                         variant="secondary"
                         disabled={isMutating}
-                        onClick={() =>
+                        onClick={() => {
                           onDecideResolutionProposal(prop.proposal_id, {
                             decision: 'REJECTED',
                             review_note:
                               'Returned to officer for additional evidence verification.',
-                            expected_record_version: prop.record_version ?? 1,
+                            expected_record_version: prop.record_version,
                             expected_grievance_version: grievanceVersion,
-                          })
-                        }
+                          });
+                        }}
                       >
                         Return
                       </Button>
@@ -899,11 +912,11 @@ export function CaseWorkflowWorkspacePanel({
                 </p>
                 <select
                   value={resOutcome}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setResOutcome(
                       e.target.value as ResolutionProposalCreateApi['outcome_category'],
-                    )
-                  }
+                    );
+                  }}
                   aria-label="Resolution outcome category"
                   className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
                 >
@@ -916,7 +929,9 @@ export function CaseWorkflowWorkspacePanel({
                 <input
                   type="text"
                   value={resFindings}
-                  onChange={(e) => setResFindings(e.target.value)}
+                  onChange={(e) => {
+                    setResFindings(e.target.value);
+                  }}
                   placeholder="Findings summary (min 15 chars)"
                   aria-label="Resolution findings summary"
                   className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
@@ -924,7 +939,9 @@ export function CaseWorkflowWorkspacePanel({
                 <input
                   type="text"
                   value={resActionTaken}
-                  onChange={(e) => setResActionTaken(e.target.value)}
+                  onChange={(e) => {
+                    setResActionTaken(e.target.value);
+                  }}
                   placeholder="Action taken (min 10 chars)"
                   aria-label="Resolution action taken"
                   className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
@@ -961,7 +978,9 @@ export function CaseWorkflowWorkspacePanel({
                 <input
                   type="text"
                   value={infoRequestedItems}
-                  onChange={(e) => setInfoRequestedItems(e.target.value)}
+                  onChange={(e) => {
+                    setInfoRequestedItems(e.target.value);
+                  }}
                   placeholder="Requested documents/details (min 10 chars)"
                   aria-label="Information request items"
                   className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
@@ -969,7 +988,9 @@ export function CaseWorkflowWorkspacePanel({
                 <input
                   type="text"
                   value={infoReason}
-                  onChange={(e) => setInfoReason(e.target.value)}
+                  onChange={(e) => {
+                    setInfoReason(e.target.value);
+                  }}
                   placeholder="Reason for clarification (min 10 chars)"
                   aria-label="Information request reason"
                   className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
