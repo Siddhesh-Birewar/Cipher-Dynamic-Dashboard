@@ -12,6 +12,8 @@
 
 ## 2. Planned T14 Execution Scope
 
-1. Execute single-shot sealed `TEST` benchmark (`intake` & `checkpoint`) measuring Uno C-index, IPCW Brier/IBS, Aalen-Johansen / competing-risk conservation error, out-of-sample calibration `ECE`, interval coverage (`p25-p75`, `p10-p90`), subgroup parity, and strict safeguarding abstention (`0` leakage).
-2. Freeze final V2.1 Dataset & Model Cards (`V2_1_DATASET_CARD.md`, `V2_1_MODEL_CARD.md`) documenting synthetic simulation assumptions, NYC 311 TLS network CA limitation, `CHILD_PROTECTION` / `WOMEN_SAFETY` exclusions, and real-world deployment prerequisites.
-3. Produce `T14_TEST_EVALUATION_REPORT.md`, `T14-SUMMARY.md`, and final `STATE.md` + `ROADMAP_T00_T14.md`.
+- **Execution Status:** **COMPLETE** (`2.1.0-t14` single-shot sealed `TEST` evaluation completed under `T14_FINAL_EVALUATION_PROTOCOL.md` `66de04a`; Operational Stage B **`BLOCKED`**; Gate A = `FAIL` due to `RuntimeFeatureTransformer` sorted-key bug, Track A Gates B/C/D = `PASS`, Gate E = `PARTIAL`).
+
+1. Execute single-shot sealed `TEST` benchmark (`intake` & `checkpoint`) measuring Uno C-index, IPCW Brier/IBS, Aalen-Johansen / competing-risk conservation error, out-of-sample calibration `ECE`, interval coverage (`p25-p75`, `p10-p90`), subgroup parity, and strict safeguarding abstention (`0` leakage). — **Done** (`T14_FINAL_METRICS.json`).
+2. Freeze final V2.1 Dataset & Model Cards (`V2_1_DATASET_CARD.md`, `V2_1_MODEL_CARD.md`) documenting synthetic simulation assumptions, NYC 311 TLS network CA limitation, `CHILD_PROTECTION` / `WOMEN_SAFETY` exclusions, and real-world deployment prerequisites. — **Done**.
+3. Produce `T14_TEST_EVALUATION_REPORT.md`, `T14_RUNTIME_VALIDATION_REPORT.md`, `RESOLUTION_PREDICTION_HANDOVER.md`, `T14-SUMMARY.md`, and final `STATE.md` + `ROADMAP_T00_T14.md`. — **Done**.

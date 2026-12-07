@@ -10,6 +10,7 @@ from ml.resolution_prediction.calibration import run_t10_calibration
 from ml.resolution_prediction.comparison import run_t09_unified_comparison
 from ml.resolution_prediction.eda import run_full_eda_and_audit
 from ml.resolution_prediction.features import build_and_export_feature_matrices
+from ml.resolution_prediction.final_evaluation import run_t14_sealed_test_evaluation
 from ml.resolution_prediction.generator import generate_v2_cohort
 from ml.resolution_prediction.nonlinear import run_t07_experiments
 from ml.resolution_prediction.preprocessing import (
@@ -242,6 +243,35 @@ def main() -> None:
     )
     rt_cmd.add_argument("--quick", action="store_true")
 
+    t14_cmd = sub.add_parser(
+        "t14-eval",
+        help="Run authorized T14 single-shot independent sealed TEST evaluation",
+    )
+    t14_cmd.add_argument("--v2-1-dir", type=Path, default=_v2_1_default)
+    t14_cmd.add_argument(
+        "--metrics-out",
+        type=Path,
+        default=Path(__file__).resolve().parents[2]
+        / ".planning"
+        / "tracks"
+        / "resolution-prediction"
+        / "T14_FINAL_METRICS.json",
+    )
+    t14_cmd.add_argument(
+        "--release-pin",
+        type=Path,
+        default=Path(__file__).resolve().parents[2]
+        / "scripts"
+        / "resolution_prediction_release_pin.json",
+    )
+    t14_cmd.add_argument("--n-boot", type=int, default=500)
+    t14_cmd.add_argument("--boot-seed", type=int, default=202614)
+    t14_cmd.add_argument(
+        "--authorize-sealed-test",
+        action="store_true",
+        help="Explicit safeguard flag required to open sealed TEST outcomes",
+    )
+
     args = parser.parse_args()
     if args.command == "generate":
         res = run_v2_generation(
@@ -436,6 +466,27 @@ def main() -> None:
                     "operational_status": rt_rep["operational_status"],
                     "parity": rt_rep["parity_verification"],
                     "latency_ms": rt_rep["latency_benchmarks_ms"],
+                },
+                indent=2,
+            )
+        )
+    elif args.command == "t14-eval":
+        t14_rep = run_t14_sealed_test_evaluation(
+            v2_1_dir=args.v2_1_dir,
+            metrics_output_path=args.metrics_out,
+            authorize_sealed_test_evaluation=args.authorize_sealed_test,
+            release_pin_path=args.release_pin,
+            n_boot=args.n_boot,
+            boot_seed=args.boot_seed,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "OK",
+                    "evaluation_version": t14_rep["evaluation_version"],
+                    "metrics_output_path": t14_rep["metrics_output_path"],
+                    "metrics_sha256": t14_rep["metrics_sha256"],
+                    "acceptance_gates": t14_rep["acceptance_gates"],
                 },
                 indent=2,
             )
