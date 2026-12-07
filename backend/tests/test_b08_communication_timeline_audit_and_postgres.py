@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 
 import pytest
 from fastapi.testclient import TestClient
@@ -266,12 +267,12 @@ def test_b08_contact_permissions_masking_templates_and_security(
 
 
 def test_b08_simulated_provider_retry_limits_hmac_ack_and_citizen_portal() -> None:
-    webhook_secret = "test-webhook-hmac-secret-001"
-    portal_secret = "test-portal-hmac-secret-001"
+    webhook_key = secrets.token_hex(16)
+    portal_key = secrets.token_hex(16)
     with _custom_client(
         comm_provider_mode="local_test",
-        webhook_secret=webhook_secret,
-        portal_secret=portal_secret,
+        webhook_secret=webhook_key,
+        portal_secret=portal_key,
         max_retries=2,
     ) as client:
         csrf_admin = _login(client, "DEV_CYBER_ADMIN")
@@ -360,7 +361,7 @@ def test_b08_simulated_provider_retry_limits_hmac_ack_and_citizen_portal() -> No
             content=ack_bytes,
             headers={
                 "Content-Type": "application/json",
-                "X-Cipher-Webhook-Signature": _sign(webhook_secret, ack_bytes),
+                "X-Cipher-Webhook-Signature": _sign(webhook_key, ack_bytes),
             },
         )
         assert valid_ack.status_code == 200, valid_ack.text
@@ -382,7 +383,7 @@ def test_b08_simulated_provider_retry_limits_hmac_ack_and_citizen_portal() -> No
             content=bad_bytes,
             headers={
                 "Content-Type": "application/json",
-                "X-Cipher-Portal-Signature": _sign(portal_secret, bad_bytes),
+                "X-Cipher-Portal-Signature": _sign(portal_key, bad_bytes),
             },
         )
         assert bad_c_res.status_code == 403
@@ -403,7 +404,7 @@ def test_b08_simulated_provider_retry_limits_hmac_ack_and_citizen_portal() -> No
             content=ok_bytes,
             headers={
                 "Content-Type": "application/json",
-                "X-Cipher-Portal-Signature": _sign(portal_secret, ok_bytes),
+                "X-Cipher-Portal-Signature": _sign(portal_key, ok_bytes),
             },
         )
         assert ok_c_res.status_code == 200, ok_c_res.text
