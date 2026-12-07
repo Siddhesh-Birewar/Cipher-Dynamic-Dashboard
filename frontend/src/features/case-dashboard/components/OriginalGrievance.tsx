@@ -223,7 +223,7 @@ export function OriginalGrievance({
                   <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--cipher-text-secondary)]">
                     Original ({intake?.original_language ?? 'Source'})
                   </p>
-                  <blockquote className="whitespace-pre-wrap text-sm text-[var(--cipher-text-primary)]">
+                  <blockquote className="devanagari-safe whitespace-pre-wrap text-sm text-[var(--cipher-text-primary)]">
                     {originalText}
                   </blockquote>
                 </div>
@@ -231,7 +231,7 @@ export function OriginalGrievance({
                   <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--cipher-info)]">
                     Translated ({intake?.translation_target_language ?? 'Target'})
                   </p>
-                  <p className="whitespace-pre-wrap text-sm text-[var(--cipher-text-primary)]">
+                  <p className="devanagari-safe whitespace-pre-wrap text-sm text-[var(--cipher-text-primary)]">
                     {intake?.translated_complaint_text}
                   </p>
                 </div>
@@ -242,12 +242,12 @@ export function OriginalGrievance({
                   Translated Narrative ({intake?.translation_target_language ?? 'Target'}
                   {intake?.translation_method ? ` · ${intake.translation_method}` : ''})
                 </p>
-                <p className="whitespace-pre-wrap text-sm text-[var(--cipher-text-primary)]">
+                <p className="devanagari-safe whitespace-pre-wrap text-sm text-[var(--cipher-text-primary)]">
                   {intake?.translated_complaint_text}
                 </p>
               </div>
             ) : (
-              <blockquote className="whitespace-pre-wrap pt-1 text-sm text-[var(--cipher-text-primary)]">
+              <blockquote className="devanagari-safe whitespace-pre-wrap pt-1 text-sm text-[var(--cipher-text-primary)]">
                 {originalText}
               </blockquote>
             )}

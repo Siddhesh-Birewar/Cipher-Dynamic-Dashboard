@@ -5,7 +5,7 @@
 - **Siddhesh Birewar** — Individual Case Intelligence Dashboard & ML Owner
 - **Swaroop Maluskar** — Administrator Dashboard Owner
 
-**Current Approval Status:** **PENDING DUAL-OWNER AUTHORIZATION** *(No approval has been fabricated; zero shared or teammate-owned runtime files have been modified in this commit.)*
+**Current Approval Status:** **AUTHORIZED FOR FEATURE-BRANCH IMPLEMENTATION BY SIDDHESH BIREWAR** *(Recorded 2026-12-07: Siddhesh Birewar authorized full DS01 frontend migration across shared foundation, Admin Dashboard, and Case Dashboard on `feature/ds01-canonical-design-system` under confirmed team development access. No separate approval statement from Swaroop Maluskar has been fabricated; under `AGENTS.md` Rule 13 & `CONTRIBUTING.md` Section 1.5, independent PR review from Swaroop Maluskar remains required before merging into `main`.)*
 
 ---
 

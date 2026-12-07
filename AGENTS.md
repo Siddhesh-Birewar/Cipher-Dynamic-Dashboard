@@ -5,7 +5,7 @@ This repository builds **CIPHER**, an Agentic AI-Powered Multi-Domain Grievance 
 These rules apply permanently to all coding agents and human contributors working in this repository.
 
 ## 1. Grounding & State First
-1. **Read current project state first**: Before planning or editing, read `.planning/STATE.md`, `.planning/ROADMAP.md`, and `.planning/REQUIREMENTS.md`.
+1. **Read current project state first**: Before planning or editing, read `.planning/STATE.md`, `.planning/ROADMAP.md`, `.planning/REQUIREMENTS.md`, and [DESIGN.md](DESIGN.md) (canonical visual and product-design specification for all frontend work; see also [DESIGN_IMPLEMENTATION.md](DESIGN_IMPLEMENTATION.md) and [DESIGN_HANDOVER.md](DESIGN_HANDOVER.md)).
 2. **Inspect before editing**: Read target files, callers, configs, and tests before modifying anything. Never act on assumed file state.
 3. **Work only within the authorized phase**: Do not start future phases (e.g., D02+ implementation, dependency installation, or ML training) unless explicitly authorized.
 4. **Update GSD project state**: Update `.planning/STATE.md` (and requirement statuses in `.planning/REQUIREMENTS.md` / `.planning/ROADMAP.md`) after each completed phase or milestone.

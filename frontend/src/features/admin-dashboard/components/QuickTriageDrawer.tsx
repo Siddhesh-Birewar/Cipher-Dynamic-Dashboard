@@ -273,7 +273,7 @@ export function QuickTriageDrawer({
       <div
         data-testid="quick-triage-backdrop"
         aria-hidden="true"
-        className="fixed inset-0 bg-black/60"
+        className="fixed inset-0 bg-[var(--cipher-backdrop)]"
         onClick={onClose}
       />
 

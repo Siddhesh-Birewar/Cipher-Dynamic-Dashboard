@@ -7,7 +7,7 @@ import {
 import { cn } from '@/shared/utils/cn';
 
 const controlBase =
-  'w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)] text-sm text-[var(--cipher-text-primary)] placeholder:text-[var(--cipher-text-muted)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cipher-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50';
+  'w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)] text-sm text-[var(--cipher-text-primary)] placeholder:text-[var(--cipher-text-muted)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cipher-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   ({ className, type = 'text', ...props }, ref) => (

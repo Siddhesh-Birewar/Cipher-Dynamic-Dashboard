@@ -63,5 +63,6 @@ Do **not** alter GitHub branch protections during `D01`. Once GitHub Actions CI 
 - Before committing:
   - Inspect `git status` and `git diff --cached` to ensure zero secrets, raw datasets, PII, or unredacted logs are staged.
   - Run `git diff --check` to verify clean whitespace.
-  - Run all applicable automated checks for the current phase.
+  - Run all applicable automated checks for the current phase (including `npm run lint:design` for frontend design-token compliance).
+- All frontend contributions must follow the canonical design system in [DESIGN.md](DESIGN.md) and token usage rules in [DESIGN_HANDOVER.md](DESIGN_HANDOVER.md).
 - See [AGENTS.md](AGENTS.md) for permanent contributor and AI agent rules.

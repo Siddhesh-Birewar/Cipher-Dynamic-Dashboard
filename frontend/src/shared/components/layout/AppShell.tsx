@@ -47,12 +47,12 @@ export function Sidebar({
       <div className="flex h-full flex-col bg-[var(--cipher-surface)]">
         <div className="flex h-[var(--cipher-header-height)] items-center justify-between border-b border-[var(--cipher-border)] px-3">
           <div className="flex min-w-0 items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-accent)]/50 bg-[var(--cipher-accent-subtle)] text-[var(--cipher-accent)]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-brass)]/50 bg-[var(--cipher-accent-subtle)] text-[var(--cipher-accent)]">
               <Shield className="h-4 w-4" aria-hidden="true" />
             </div>
             {!isCompact ? (
               <div className="min-w-0">
-                <span className="block truncate text-sm font-bold tracking-wide text-[var(--cipher-text-primary)]">
+                <span className="block truncate font-[var(--cipher-font-heading)] text-sm font-bold tracking-wide text-[var(--cipher-text-primary)]">
                   CIPHER
                 </span>
                 <span className="block truncate text-[10px] uppercase tracking-wider text-[var(--cipher-text-secondary)]">
@@ -107,7 +107,7 @@ export function Sidebar({
                             'flex items-center gap-2.5 rounded-[var(--cipher-radius-sm)] px-2.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)]',
                             isCompact && 'justify-center px-0',
                             isActive
-                              ? 'border border-[var(--cipher-accent)]/40 bg-[var(--cipher-accent-subtle)] font-semibold text-[var(--cipher-accent)]'
+                              ? 'border border-[var(--cipher-brass)]/45 bg-[var(--cipher-accent-subtle)] font-semibold text-[var(--cipher-accent)]'
                               : 'text-[var(--cipher-text-secondary)] hover:bg-[var(--cipher-surface-elevated)] hover:text-[var(--cipher-text-primary)]',
                           )
                         }
@@ -170,7 +170,7 @@ export function Sidebar({
           className="fixed inset-0 z-[var(--cipher-z-modal)] flex lg:hidden"
         >
           <div
-            className="fixed inset-0 bg-black/70"
+            className="fixed inset-0 bg-[var(--cipher-backdrop)]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

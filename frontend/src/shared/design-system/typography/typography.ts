@@ -1,21 +1,24 @@
 export const typographyScale = {
   pageTitle: {
     label: 'Page Title',
-    className: 'text-xl font-semibold tracking-tight text-[var(--cipher-text-primary)]',
+    className:
+      'font-[var(--cipher-font-heading)] text-xl font-semibold tracking-[-0.015em] text-[var(--cipher-text-primary)]',
     size: '20px / 1.25rem',
     weight: 600,
     lineHeight: '28px',
   },
   sectionTitle: {
     label: 'Section Header',
-    className: 'text-base font-semibold tracking-tight text-[var(--cipher-text-primary)]',
+    className:
+      'font-[var(--cipher-font-heading)] text-base font-semibold tracking-[-0.015em] text-[var(--cipher-text-primary)]',
     size: '16px / 1rem',
     weight: 600,
     lineHeight: '24px',
   },
   cardTitle: {
     label: 'Card Title',
-    className: 'text-sm font-semibold text-[var(--cipher-text-primary)]',
+    className:
+      'font-[var(--cipher-font-heading)] text-sm font-semibold tracking-[-0.015em] text-[var(--cipher-text-primary)]',
     size: '14px / 0.875rem',
     weight: 600,
     lineHeight: '20px',
@@ -52,9 +55,16 @@ export const typographyScale = {
   metricValue: {
     label: 'KPI Metric Value',
     className:
-      'text-2xl font-bold tabular-nums tracking-tight text-[var(--cipher-text-primary)]',
+      'font-[var(--cipher-font-heading)] text-2xl font-bold tabular-nums tracking-[-0.015em] text-[var(--cipher-text-primary)]',
     size: '24px / 1.5rem',
     weight: 700,
     lineHeight: '32px',
+  },
+  devanagariSafe: {
+    label: 'Multilingual Devanagari Body',
+    className: 'devanagari-safe text-sm font-normal text-[var(--cipher-text-primary)]',
+    size: '14px / 0.875rem',
+    weight: 400,
+    lineHeight: '1.72',
   },
 } as const;

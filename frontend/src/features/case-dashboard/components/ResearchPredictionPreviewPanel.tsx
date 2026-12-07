@@ -181,7 +181,7 @@ export function ResearchPredictionPreviewPanel({
       key: 'open',
       label: 'Still Open (Event-Free S_all)',
       value: typeof sAllAtH === 'number' ? sAllAtH : null,
-      color: '#64748B',
+      color: 'var(--cipher-text-muted)',
     },
   ];
 
@@ -366,7 +366,7 @@ export function ResearchPredictionPreviewPanel({
                 },
                 {
                   label: 'Event-Free S_all(t|X)',
-                  colorToken: '#64748B',
+                  colorToken: 'var(--cipher-text-muted)',
                   value: formatPct(sAllAtH),
                 },
               ]}
@@ -552,7 +552,7 @@ export function ResearchPredictionPreviewPanel({
 
           {/* Separated Quantiles & Uncertainty Intervals (Section F/G) */}
           <ContentGrid columns={2}>
-            <Card className="border-[var(--cipher-border-default)] bg-[var(--cipher-surface)]">
+            <Card className="border-[var(--cipher-border)] bg-[var(--cipher-surface)]">
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-1.5 text-sm">
                   <Clock
@@ -581,7 +581,7 @@ export function ResearchPredictionPreviewPanel({
                       ).map(([lbl, val]) => (
                         <div
                           key={lbl}
-                          className="rounded-[3px] border border-[var(--cipher-border-default)] bg-[var(--cipher-bg-subtle)] p-1.5"
+                          className="rounded-[3px] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-1.5"
                         >
                           <div className="text-[10px] font-semibold uppercase text-[var(--cipher-text-secondary)]">
                             {lbl}
@@ -592,7 +592,7 @@ export function ResearchPredictionPreviewPanel({
                         </div>
                       ))}
                     </div>
-                    <div className="space-y-1 rounded-[3px] border border-[var(--cipher-border-default)] p-2">
+                    <div className="space-y-1 rounded-[3px] border border-[var(--cipher-border)] p-2">
                       {iqrInterval ? (
                         <div className="flex items-center justify-between gap-2">
                           <span>IQR (p25–p75 · 50% nominal):</span>

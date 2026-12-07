@@ -1,66 +1,96 @@
-/* CIPHER Design System Tokens — Dark Command-Centre Theme (Default)
- * All foreground/surface pairs verified >= 4.5:1 WCAG AA contrast.
- * Extensible for future light/high-contrast themes via [data-theme].
+/* CIPHER Canonical Design System Tokens — Light-Mode-First Institutional Theme (DS01)
+ * Source of truth: DESIGN.md & shared/design-tokens/cipher-tokens.v1.json
+ * All text foreground/surface pairs verified >= 4.5:1 WCAG 2.1 AA contrast.
  */
 
 :root,
-[data-theme='dark'] {
-  color-scheme: dark;
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* === Canonical Palette Tokens (DESIGN.md Section 2.1) === */
+  --color-ivory: #f8f7f3;
+  --color-surface: #ffffff;
+  --color-navy: #17283e;
+  --color-navy-hover: #1f3552;
+  --color-navy-secondary: #293d53;
+  --color-slate-muted: #697586;
+  --color-brass: #b38b52;
+  --color-brass-soft: #f6f1e7;
+  --color-stone-warm: #eae6de;
+  --color-border-warm: #e8e4dc;
+  --color-teal-deep: #287b69;
+  --color-teal-tint: #edf6f4;
+  --color-amber-muted: #c58a25;
+  --color-amber-tint: #fbf5ea;
+  --color-red-signal: #b94b47;
+  --color-red-tint: #fcf3f2;
 
   /* === Core Surfaces & Borders === */
-  --cipher-bg: #0d131b;
-  --cipher-surface: #18232f;
-  --cipher-surface-elevated: #202d3a;
-  --cipher-surface-hover: #263544;
-  --cipher-border: #293645;
-  --cipher-border-strong: #4b5e75;
+  --cipher-bg: var(--color-ivory);
+  --cipher-surface: var(--color-surface);
+  --cipher-surface-elevated: #f3f0e9;
+  --cipher-surface-hover: var(--color-stone-warm);
+  --cipher-border: var(--color-border-warm);
+  --cipher-border-strong: #cfc9bc;
+  --cipher-backdrop: rgba(23, 40, 62, 0.38);
 
-  /* === Text === */
-  --cipher-text-primary: #e4eaf2;
-  --cipher-text-secondary: #95a6b8;
-  --cipher-text-muted: #7b8da1;
-  --cipher-text-inverse: #0d131b;
+  /* === Text (WCAG 2.1 AA Verified on Ivory #F8F7F3 & Surface #FFFFFF) === */
+  --cipher-text-primary: var(--color-navy);
+  --cipher-text-secondary: #556274;
+  --cipher-text-muted: #5e6a7b;
+  --cipher-text-inverse: #ffffff;
 
   /* === Brand & Semantic Accents === */
-  --cipher-accent: #d8b67c;
-  --cipher-accent-hover: #e2c593;
-  --cipher-accent-subtle: rgba(216, 182, 124, 0.12);
+  --cipher-accent: var(--color-navy);
+  --cipher-accent-hover: var(--color-navy-hover);
+  --cipher-accent-subtle: var(--color-brass-soft);
+  --cipher-brass: var(--color-brass);
+  --cipher-brass-text: #7d5d2e;
 
-  --cipher-critical: #f17d85;
-  --cipher-critical-subtle: rgba(241, 125, 133, 0.14);
+  --cipher-critical: var(--color-red-signal);
+  --cipher-critical-subtle: var(--color-red-tint);
 
-  --cipher-warning: #d8b67c;
-  --cipher-warning-subtle: rgba(216, 182, 124, 0.14);
+  /* Darker AA foreground (#8A5D12 = 5.29:1 on #FBF5EA) while preserving #C58A25 for borders/accents */
+  --cipher-warning: #8a5d12;
+  --cipher-warning-accent: var(--color-amber-muted);
+  --cipher-warning-subtle: var(--color-amber-tint);
 
-  --cipher-success: #67c3a4;
-  --cipher-success-subtle: rgba(103, 195, 164, 0.14);
+  --cipher-success: var(--color-teal-deep);
+  --cipher-success-subtle: var(--color-teal-tint);
 
-  --cipher-info: #76a8e5;
-  --cipher-info-subtle: rgba(118, 168, 229, 0.14);
+  --cipher-info: var(--color-navy-secondary);
+  --cipher-info-subtle: #eef2f6;
 
-  /* === Chart Data Series Palette (Colorblind-Safe + High Contrast on #18232F) === */
-  --cipher-chart-1: #76a8e5;
-  --cipher-chart-2: #67c3a4;
-  --cipher-chart-3: #d8b67c;
-  --cipher-chart-4: #f17d85;
-  --cipher-chart-5: #b49be8;
-  --cipher-chart-grid: #293645;
-  --cipher-chart-axis: #95a6b8;
+  /* === Chart Data Series Palette (Accessible Light-Mode Institutional) === */
+  --cipher-chart-1: #17283e;
+  --cipher-chart-2: #287b69;
+  --cipher-chart-3: #b38b52;
+  --cipher-chart-4: #b94b47;
+  --cipher-chart-5: #4e6785;
+  --cipher-chart-grid: var(--color-border-warm);
+  --cipher-chart-axis: #556274;
 
-  /* === Typography (System-First, Zero External Font Network Calls) === */
-  --cipher-font-sans:
-    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
-    Arial, sans-serif;
-  --cipher-font-mono:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Monaco, Consolas, 'Liberation Mono',
+  /* === Typography (Self-Hosted OFL Fonts via @fontsource, Zero Runtime CDN Calls) === */
+  --font-heading:
+    'Manrope', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+  --font-sans:
+    'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    'IBM Plex Mono', ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Monaco, Consolas,
     monospace;
+
+  --cipher-font-heading: var(--font-heading);
+  --cipher-font-sans: var(--font-sans);
+  --cipher-font-mono: var(--font-mono);
 
   --cipher-weight-regular: 400;
   --cipher-weight-medium: 500;
   --cipher-weight-semibold: 600;
   --cipher-weight-bold: 700;
 
-  /* === Spacing Scale === */
+  /* === Spacing Scale (4px Base Grid) === */
   --cipher-space-1: 0.25rem;
   --cipher-space-2: 0.5rem;
   --cipher-space-3: 0.75rem;
@@ -69,19 +99,19 @@
   --cipher-space-6: 1.5rem;
   --cipher-space-8: 2rem;
 
-  /* === Border Radius (Restrained Operational Geometry) === */
+  /* === Border Radius (Restrained Institutional Geometry) === */
   --cipher-radius-xs: 2px;
   --cipher-radius-sm: 4px;
   --cipher-radius-md: 6px;
   --cipher-radius-lg: 8px;
 
-  /* === Shadows (Subtle Depth Only) === */
-  --cipher-shadow-sm: 0 1px 2px 0 rgba(5, 9, 14, 0.35);
-  --cipher-shadow-md: 0 4px 12px -2px rgba(5, 9, 14, 0.45);
-  --cipher-shadow-lg: 0 10px 24px -4px rgba(5, 9, 14, 0.6);
+  /* === Shadows (Subtle Warm Institutional Depth Only) === */
+  --cipher-shadow-sm: 0 1px 2px 0 rgba(23, 40, 62, 0.05);
+  --cipher-shadow-md: 0 4px 12px -2px rgba(23, 40, 62, 0.08);
+  --cipher-shadow-lg: 0 10px 24px -4px rgba(23, 40, 62, 0.14);
 
-  /* === Focus Indicators === */
-  --cipher-focus-ring: #d8b67c;
+  /* === Focus Indicators (Canonical Brass Ring) === */
+  --cipher-focus-ring: var(--color-brass);
   --cipher-focus-width: 2px;
   --cipher-focus-offset: 2px;
 
@@ -108,7 +138,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root,
-  [data-theme='dark'] {
+  [data-theme='light'] {
     --cipher-duration-fast: 0ms;
     --cipher-duration-normal: 0ms;
   }

@@ -307,9 +307,9 @@ export function LocationMapViewer({
               style={{ left: `${String(clampedX)}%`, top: `${String(clampedY)}%` }}
               className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border px-2 py-0.5 text-[11px] font-semibold shadow-sm transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--cipher-accent)] ${
                 marker.isPrimary
-                  ? 'z-20 border-[var(--cipher-critical)] bg-[var(--cipher-critical)] text-white'
+                  ? 'z-20 border-[var(--cipher-critical)] bg-[var(--cipher-critical)] text-[var(--cipher-text-inverse)]'
                   : isSelected
-                    ? 'z-10 border-[var(--cipher-accent)] bg-[var(--cipher-accent)] text-white'
+                    ? 'z-10 border-[var(--cipher-accent)] bg-[var(--cipher-accent)] text-[var(--cipher-text-inverse)]'
                     : 'z-10 border-[var(--cipher-info)] bg-[var(--cipher-surface-elevated)] text-[var(--cipher-text-primary)] hover:scale-105'
               }`}
             >

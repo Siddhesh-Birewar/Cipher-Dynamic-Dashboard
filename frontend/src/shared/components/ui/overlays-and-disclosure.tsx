@@ -26,7 +26,7 @@ export function TooltipContent({
       <RadixTooltip.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-[var(--cipher-z-tooltip)] max-w-xs rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] px-2.5 py-1.5 text-xs text-[var(--cipher-text-primary)] shadow-[var(--cipher-shadow-md)]',
+          'z-[var(--cipher-z-tooltip)] max-w-xs rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)] px-2.5 py-1.5 text-xs text-[var(--cipher-text-primary)] shadow-[var(--cipher-shadow-md)]',
           className,
         )}
         {...props}
@@ -47,7 +47,7 @@ export function DialogContent({
 }: ComponentPropsWithoutRef<typeof RadixDialog.Content>) {
   return (
     <RadixDialog.Portal>
-      <RadixDialog.Overlay className="fixed inset-0 z-[var(--cipher-z-modal)] bg-black/65" />
+      <RadixDialog.Overlay className="fixed inset-0 z-[var(--cipher-z-modal)] bg-[var(--cipher-backdrop)]" />
       <RadixDialog.Content
         className={cn(
           'fixed top-1/2 left-1/2 z-[var(--cipher-z-modal)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)] p-5 shadow-[var(--cipher-shadow-lg)] focus:outline-none',
@@ -131,7 +131,7 @@ export function ConfirmationDialog({
   return (
     <RadixAlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixAlertDialog.Portal>
-        <RadixAlertDialog.Overlay className="fixed inset-0 z-[var(--cipher-z-modal)] bg-black/70" />
+        <RadixAlertDialog.Overlay className="fixed inset-0 z-[var(--cipher-z-modal)] bg-[var(--cipher-backdrop)]" />
         <RadixAlertDialog.Content className="fixed top-1/2 left-1/2 z-[var(--cipher-z-modal)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)] p-5 shadow-[var(--cipher-shadow-lg)]">
           <RadixAlertDialog.Title className="text-base font-semibold text-[var(--cipher-text-primary)]">
             {title}
@@ -173,7 +173,7 @@ export function DropdownMenuContent({
       <RadixDropdownMenu.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-[var(--cipher-z-popover)] min-w-[12rem] rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] p-1 text-[var(--cipher-text-primary)] shadow-[var(--cipher-shadow-md)]',
+          'z-[var(--cipher-z-popover)] min-w-[12rem] rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)] p-1 text-[var(--cipher-text-primary)] shadow-[var(--cipher-shadow-md)]',
           className,
         )}
         {...props}
@@ -249,7 +249,7 @@ export function TabsTrigger({
   return (
     <RadixTabs.Trigger
       className={cn(
-        'cursor-pointer rounded-[var(--cipher-radius-sm)] px-3 py-1.5 text-xs font-medium text-[var(--cipher-text-secondary)] transition-colors hover:text-[var(--cipher-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)] data-[state=active]:bg-[var(--cipher-surface-elevated)] data-[state=active]:text-[var(--cipher-accent)]',
+        'cursor-pointer rounded-[var(--cipher-radius-sm)] px-3 py-1.5 text-xs font-medium text-[var(--cipher-text-secondary)] transition-colors hover:text-[var(--cipher-text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)] data-[state=active]:bg-[var(--cipher-surface)] data-[state=active]:font-semibold data-[state=active]:text-[var(--cipher-accent)] data-[state=active]:shadow-[var(--cipher-shadow-sm)]',
         className,
       )}
       {...props}

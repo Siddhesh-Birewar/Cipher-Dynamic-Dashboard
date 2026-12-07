@@ -51,6 +51,9 @@ jobs:
       - name: ESLint check
         run: npm run lint
 
+      - name: Design token check
+        run: npm run lint:design
+
       - name: Prettier format check
         run: npm run format:check
 

@@ -1,63 +1,71 @@
 export const colorTokens = {
   background: {
     cssVar: '--cipher-bg',
-    hex: '#0D131B',
-    usage: 'Primary application canvas',
+    hex: '#F8F7F3',
+    usage: 'Primary ivory page canvas (--color-ivory)',
   },
   surface: {
     cssVar: '--cipher-surface',
-    hex: '#18232F',
-    usage: 'Cards, panels, sidebar, table containers',
+    hex: '#FFFFFF',
+    usage: 'Cards, panels, sidebar, table containers (--color-surface)',
   },
   elevatedSurface: {
     cssVar: '--cipher-surface-elevated',
-    hex: '#202D3A',
-    usage: 'Headers, dialogs, dropdowns, active rows',
+    hex: '#F3F0E9',
+    usage: 'Subtle warm stone surfaces, table headers, secondary controls',
   },
   border: {
     cssVar: '--cipher-border',
-    hex: '#293645',
-    usage: 'Hairline structural dividers & card borders',
+    hex: '#E8E4DC',
+    usage: 'Hairline 1px warm borders across cards and tables (--color-border-warm)',
   },
   borderStrong: {
     cssVar: '--cipher-border-strong',
-    hex: '#4B5E75',
-    usage: 'Interactive input & control boundaries (contrast >= 3:1 on surface)',
+    hex: '#CFC9BC',
+    usage: 'Interactive input & control boundaries (contrast >= 3:1)',
   },
   primaryAccent: {
     cssVar: '--cipher-accent',
-    hex: '#D8B67C',
-    usage: 'Primary actions, active navigation, focus rings',
+    hex: '#17283E',
+    usage: 'Primary headings, primary actions, active navigation (--color-navy)',
+  },
+  brassAccent: {
+    cssVar: '--cipher-brass',
+    hex: '#B38B52',
+    usage: 'Subtle Indian architectural accents, focus highlights (--color-brass)',
   },
   textPrimary: {
     cssVar: '--cipher-text-primary',
-    hex: '#E4EAF2',
-    usage: 'Primary headings, body copy, table values',
+    hex: '#17283E',
+    usage: 'Primary headings, body copy, table values (--color-navy)',
   },
   textSecondary: {
     cssVar: '--cipher-text-secondary',
-    hex: '#95A6B8',
-    usage: 'Field labels, metadata, timestamps',
+    hex: '#556274',
+    usage:
+      'WCAG AA secondary copy, metadata, timestamps (paired with --color-slate-muted #697586)',
   },
   critical: {
     cssVar: '--cipher-critical',
-    hex: '#F17D85',
-    usage: 'Emergency alerts, SLA breach, critical severity, errors',
+    hex: '#B94B47',
+    usage: 'High priority, SLA breach, validation errors (--color-red-signal)',
   },
   warning: {
     cssVar: '--cipher-warning',
-    hex: '#D8B67C',
-    usage: 'SLA at-risk, human review required, limited prediction',
+    hex: '#8A5D12',
+    usage:
+      'WCAG AA human-review, abstention, SLA-at-risk text (paired with --color-amber-muted #C58A25)',
   },
   success: {
     cssVar: '--cipher-success',
-    hex: '#67C3A4',
-    usage: 'Resolved cases, SLA on-track, verified evidence',
+    hex: '#287B69',
+    usage:
+      'Verified/confirmed states, SLA on-track, success feedback (--color-teal-deep)',
   },
   info: {
     cssVar: '--cipher-info',
-    hex: '#76A8E5',
-    usage: 'Informational notices, in-progress states, AI advisory tags',
+    hex: '#293D53',
+    usage: 'Informational notices, secondary navy accents (--color-navy-secondary)',
   },
 } as const;
 
