@@ -409,3 +409,106 @@ class PostgresGrievanceRepository:
             session.commit()
             timeline, lifecycle = self._load_children(session, grievance_id)
             return _model_to_stored(updated_row, timeline=timeline, lifecycle_events=lifecycle)
+
+    def get_officer_workloads(
+        self, officer_ids: list[str] | None = None
+    ) -> dict[str, tuple[int, int]]:
+        """Return (open_case_count, emergency_case_count) keyed by assigned_officer_id."""
+        is_open = GrievanceModel.status.notin_(("RESOLVED", "CLOSED"))
+        open_expr = func.coalesce(func.sum(case((is_open, 1), else_=0)), 0)
+        emergency_expr = func.coalesce(
+            func.sum(
+                case(
+                    (and_(is_open, GrievanceModel.is_emergency.is_(True)), 1),
+                    else_=0,
+                )
+            ),
+            0,
+        )
+        stmt = (
+            select(
+                GrievanceModel.assigned_officer_id,
+                open_expr.label("open_case_count"),
+                emergency_expr.label("emergency_case_count"),
+            )
+            .where(GrievanceModel.assigned_officer_id.is_not(None))
+            .group_by(GrievanceModel.assigned_officer_id)
+        )
+        if officer_ids is not None:
+            if not officer_ids:
+                return {}
+            stmt = stmt.where(GrievanceModel.assigned_officer_id.in_(officer_ids))
+
+        with self._db_manager.session_factory() as session:
+            rows = session.execute(stmt).all()
+            return {
+                str(row.assigned_officer_id): (
+                    int(row.open_case_count),
+                    int(row.emergency_case_count),
+                )
+                for row in rows
+                if row.assigned_officer_id is not None
+            }
+
+    def update_assignment(
+        self,
+        *,
+        grievance_id: str,
+        assigned_officer_id: str | None,
+        assigned_officer_name: str | None,
+        department_id: str | None,
+        updated_at: datetime,
+        event: CaseTimelineEvent,
+        expected_version: int | None = None,
+    ) -> StoredGrievance:
+        """Atomically assign or unassign a grievance with optimistic version locking."""
+        with self._db_manager.session_factory() as session:
+            values: dict[str, Any] = {
+                "assigned_officer_id": assigned_officer_id,
+                "assigned_officer_name": assigned_officer_name,
+                "updated_at": updated_at,
+                "version": GrievanceModel.version + 1,
+            }
+            if department_id is not None:
+                values["department_id"] = department_id
+            if assigned_officer_id is not None:
+                values["first_assigned_at"] = func.coalesce(
+                    GrievanceModel.first_assigned_at, updated_at
+                )
+
+            stmt = update(GrievanceModel).where(GrievanceModel.grievance_id == grievance_id)
+            if expected_version is not None:
+                stmt = stmt.where(GrievanceModel.version == expected_version)
+
+            updated_row = session.scalars(
+                stmt.values(**values).returning(GrievanceModel)
+            ).first()
+            if updated_row is None:
+                existing = session.scalar(
+                    select(GrievanceModel.version).where(
+                        GrievanceModel.grievance_id == grievance_id
+                    )
+                )
+                if existing is None:
+                    raise KeyError(grievance_id)
+                raise VersionConflictError(
+                    f"Expected version {expected_version}, found {existing}."
+                )
+
+            session.add(
+                CaseTimelineEventModel(
+                    event_id=event.event_id,
+                    grievance_id=grievance_id,
+                    event_type=event.event_type,
+                    title=event.title,
+                    description=event.description,
+                    actor_id=event.actor_id,
+                    actor_name=event.actor_name,
+                    actor_role=event.actor_role,
+                    metadata_json=dict(event.metadata),
+                    created_at=event.created_at,
+                )
+            )
+            session.commit()
+            timeline, lifecycle = self._load_children(session, grievance_id)
+            return _model_to_stored(updated_row, timeline=timeline, lifecycle_events=lifecycle)

@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.api.v1.admin.router import admin_router
 from app.api.v1.shared.auth import auth_router
 from app.api.v1.shared.grievances import dashboard_router, grievances_router
 from app.api.v1.shared.health import system_router
@@ -9,3 +10,4 @@ api_v1_router.include_router(system_router)
 api_v1_router.include_router(auth_router)
 api_v1_router.include_router(dashboard_router)
 api_v1_router.include_router(grievances_router)
+api_v1_router.include_router(admin_router)
