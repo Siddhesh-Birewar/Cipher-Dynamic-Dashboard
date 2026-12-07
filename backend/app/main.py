@@ -49,6 +49,9 @@ from app.services.resolution_prediction_service import ResolutionPredictionServi
 from app.services.sla_policy_engine import SlaPolicyEngine
 from app.services.sla_service import SlaMonitoringService
 from app.services.sla_store import InMemorySlaStore, PostgresSlaStore
+from app.services.workflow_engine import InvestigationWorkflowEngine
+from app.services.workflow_service import InvestigationWorkflowService
+from app.services.workflow_store import InMemoryWorkflowStore, PostgresWorkflowStore
 
 logger = logging.getLogger("cipher.http")
 
@@ -159,6 +162,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             audit_log=app.state.audit_log,
             policy_engine=sla_policy_engine,
             store=sla_store,
+        )
+        workflow_engine = InvestigationWorkflowEngine(
+            resolved_settings.shared_configs_dir
+            / "workflows"
+            / "investigation_workflows.v1.json"
+        )
+        workflow_store: PostgresWorkflowStore | InMemoryWorkflowStore = (
+            PostgresWorkflowStore(db_manager) if use_pg else InMemoryWorkflowStore()
+        )
+        app.state.workflow_engine = workflow_engine
+        app.state.workflow_store = workflow_store
+        app.state.workflow_service = InvestigationWorkflowService(
+            repo=app.state.grievance_repo,
+            grievance_service=app.state.grievance_service,
+            audit_log=app.state.audit_log,
+            engine=workflow_engine,
+            store=workflow_store,
+            duplicate_store=duplicate_store,
+            sla_service=app.state.sla_service,
         )
         logger.info(
             "CIPHER backend foundation initialized (env=%s, auth_mode=%s, persistence=%s)",

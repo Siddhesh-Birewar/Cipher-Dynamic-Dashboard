@@ -2734,6 +2734,153 @@
         "title": "CaseTimelineResponse",
         "type": "object"
       },
+      "CaseWorkflowResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "can_approve_checkpoints_and_resolutions": {
+            "default": false,
+            "title": "Can Approve Checkpoints And Resolutions",
+            "type": "boolean"
+          },
+          "can_mutate_workflow": {
+            "default": false,
+            "title": "Can Mutate Workflow",
+            "type": "boolean"
+          },
+          "citizen_communication_boundary_notice": {
+            "default": "Info requests are persisted in B07 workflow state only (NOT_DELIVERED_PENDING_B08); external SMS/email delivery arrives in B08.",
+            "title": "Citizen Communication Boundary Notice",
+            "type": "string"
+          },
+          "coordination_requests": {
+            "items": {
+              "$ref": "#/components/schemas/CoordinationRequestModel"
+            },
+            "title": "Coordination Requests",
+            "type": "array"
+          },
+          "current_stage_id": {
+            "title": "Current Stage Id",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_verified_official_procedure": {
+            "default": false,
+            "title": "Is Verified Official Procedure",
+            "type": "boolean"
+          },
+          "next_recommended_action": {
+            "title": "Next Recommended Action",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationNoteModel"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "progress_pct": {
+            "title": "Progress Pct",
+            "type": "number"
+          },
+          "provenance_notice": {
+            "title": "Provenance Notice",
+            "type": "string"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/IntelligentRecommendationModel"
+            },
+            "title": "Recommendations",
+            "type": "array"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "resolution_proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ResolutionProposalModel"
+            },
+            "title": "Resolution Proposals",
+            "type": "array"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowStageStateModel"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationTaskModel"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "workflow_id": {
+            "title": "Workflow Id",
+            "type": "string"
+          },
+          "workflow_label": {
+            "title": "Workflow Label",
+            "type": "string"
+          },
+          "workflow_provenance": {
+            "default": "DEMONSTRATION",
+            "enum": [
+              "DEMONSTRATION",
+              "VERIFIED_OFFICIAL"
+            ],
+            "title": "Workflow Provenance",
+            "type": "string"
+          },
+          "workflow_version": {
+            "title": "Workflow Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "workflow_id",
+          "workflow_version",
+          "workflow_label",
+          "provenance_notice",
+          "current_stage_id",
+          "progress_pct",
+          "next_recommended_action"
+        ],
+        "title": "CaseWorkflowResponse",
+        "type": "object"
+      },
+      "CheckpointApprovalRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "expected_record_version"
+        ],
+        "title": "CheckpointApprovalRequest",
+        "type": "object"
+      },
       "ConfigurationProvenance": {
         "properties": {
           "registry_version": {
@@ -2766,6 +2913,425 @@
           "taxonomy_version"
         ],
         "title": "ConfigurationProvenance",
+        "type": "object"
+      },
+      "CoordinationRequestModel": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Actor Id"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "request_type": {
+            "enum": [
+              "REASSIGNMENT_REQUEST",
+              "INTERDEPARTMENTAL_COORDINATION",
+              "JURISDICTION_TRANSFER"
+            ],
+            "title": "Request Type",
+            "type": "string"
+          },
+          "requested_by_actor_id": {
+            "title": "Requested By Actor Id",
+            "type": "string"
+          },
+          "requested_by_name": {
+            "title": "Requested By Name",
+            "type": "string"
+          },
+          "status": {
+            "default": "OPEN",
+            "enum": [
+              "OPEN",
+              "APPROVED",
+              "REJECTED",
+              "COMPLETED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_department_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Department Id"
+          },
+          "target_jurisdiction_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Jurisdiction Id"
+          },
+          "target_officer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Officer Id"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "grievance_id",
+          "request_type",
+          "reason",
+          "requested_by_actor_id",
+          "requested_by_name",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CoordinationRequestModel",
+        "type": "object"
+      },
+      "CreateCoordinationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          },
+          "request_type": {
+            "enum": [
+              "REASSIGNMENT_REQUEST",
+              "INTERDEPARTMENTAL_COORDINATION",
+              "JURISDICTION_TRANSFER"
+            ],
+            "title": "Request Type",
+            "type": "string"
+          },
+          "target_department_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Department Id"
+          },
+          "target_jurisdiction_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Jurisdiction Id"
+          },
+          "target_officer_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Officer Id"
+          }
+        },
+        "required": [
+          "request_type",
+          "reason"
+        ],
+        "title": "CreateCoordinationRequest",
+        "type": "object"
+      },
+      "CreateNoteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "maxLength": 4000,
+            "minLength": 5,
+            "title": "Body",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "note_type": {
+            "default": "OBSERVATION",
+            "enum": [
+              "OBSERVATION",
+              "INTERNAL",
+              "ACTION_RECORD",
+              "FOLLOW_UP",
+              "INFO_REQUEST"
+            ],
+            "title": "Note Type",
+            "type": "string"
+          },
+          "visibility": {
+            "default": "INTERNAL_ONLY",
+            "enum": [
+              "INTERNAL_ONLY",
+              "SUPERVISOR_ONLY",
+              "CITIZEN_PREPARED_DRAFT"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "CreateNoteRequest",
+        "type": "object"
+      },
+      "CreateResolutionProposalRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "action_taken": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Action Taken",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "findings_summary": {
+            "maxLength": 3000,
+            "minLength": 15,
+            "title": "Findings Summary",
+            "type": "string"
+          },
+          "outcome_category": {
+            "enum": [
+              "SUBSTANTIVE_RESOLUTION",
+              "ADMINISTRATIVE_DISPOSAL",
+              "DUPLICATE_LINKAGE",
+              "CITIZEN_WITHDRAWAL",
+              "JURISDICTION_TRANSFER"
+            ],
+            "title": "Outcome Category",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome_category",
+          "findings_summary",
+          "action_taken"
+        ],
+        "title": "CreateResolutionProposalRequest",
+        "type": "object"
+      },
+      "CreateTaskRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "assigned_officer_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Id"
+          },
+          "assigned_officer_name": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Name"
+          },
+          "depends_on_task_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Depends On Task Ids",
+            "type": "array"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 1500,
+            "title": "Description",
+            "type": "string"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "is_followup": {
+            "default": false,
+            "title": "Is Followup",
+            "type": "boolean"
+          },
+          "is_required": {
+            "default": false,
+            "title": "Is Required",
+            "type": "boolean"
+          },
+          "priority": {
+            "default": "MEDIUM",
+            "enum": [
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          },
+          "workflow_stage_id": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Workflow Stage Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow_stage_id",
+          "title"
+        ],
+        "title": "CreateTaskRequest",
+        "type": "object"
+      },
+      "DecideCoordinationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "APPROVED",
+              "REJECTED",
+              "COMPLETED"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "decision_note": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Decision Note",
+            "type": "string"
+          },
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "decision",
+          "decision_note",
+          "expected_record_version"
+        ],
+        "title": "DecideCoordinationRequest",
         "type": "object"
       },
       "DepartmentOverviewResponse": {
@@ -6231,6 +6797,35 @@
         "title": "IncidentLocationSummaryModel",
         "type": "object"
       },
+      "InfoRequestPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_grievance_version": {
+            "minimum": 1.0,
+            "title": "Expected Grievance Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          },
+          "requested_items": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Requested Items",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requested_items",
+          "reason",
+          "expected_grievance_version"
+        ],
+        "title": "InfoRequestPayload",
+        "type": "object"
+      },
       "IntakeFieldVisibility": {
         "description": "Per-field server-side projection policy evaluated for the active caller.",
         "properties": {
@@ -6322,6 +6917,405 @@
           "media_reference"
         ],
         "title": "IntakeFieldVisibility",
+        "type": "object"
+      },
+      "IntelligentRecommendationModel": {
+        "additionalProperties": false,
+        "properties": {
+          "applicable_stage_id": {
+            "title": "Applicable Stage Id",
+            "type": "string"
+          },
+          "availability_status": {
+            "default": "AVAILABLE",
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "INVESTIGATION_STEP",
+              "MISSING_EVIDENCE",
+              "DEPARTMENT_COORDINATION",
+              "AUTHORIZED_RESOURCE"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "human_review_required": {
+            "const": true,
+            "default": true,
+            "title": "Human Review Required",
+            "type": "boolean"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "recommendation_key": {
+            "title": "Recommendation Key",
+            "type": "string"
+          },
+          "review_decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ACCEPTED",
+                  "MODIFIED",
+                  "DISMISSED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Decision"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By Name"
+          },
+          "source_provenance": {
+            "title": "Source Provenance",
+            "type": "string"
+          },
+          "suggested_action": {
+            "title": "Suggested Action",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recommendation_key",
+          "category",
+          "suggested_action",
+          "reason",
+          "source_provenance",
+          "applicable_stage_id"
+        ],
+        "title": "IntelligentRecommendationModel",
+        "type": "object"
+      },
+      "InvestigationNoteModel": {
+        "additionalProperties": false,
+        "properties": {
+          "author_actor_id": {
+            "title": "Author Actor Id",
+            "type": "string"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "author_role": {
+            "title": "Author Role",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "note_id": {
+            "title": "Note Id",
+            "type": "string"
+          },
+          "note_type": {
+            "enum": [
+              "OBSERVATION",
+              "INTERNAL",
+              "ACTION_RECORD",
+              "FOLLOW_UP",
+              "INFO_REQUEST"
+            ],
+            "title": "Note Type",
+            "type": "string"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "revision_history": {
+            "items": {
+              "$ref": "#/components/schemas/NoteRevisionEntryModel"
+            },
+            "title": "Revision History",
+            "type": "array"
+          },
+          "revision_number": {
+            "default": 1,
+            "title": "Revision Number",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "INTERNAL_ONLY",
+              "SUPERVISOR_ONLY",
+              "CITIZEN_PREPARED_DRAFT"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note_id",
+          "grievance_id",
+          "note_type",
+          "visibility",
+          "body",
+          "author_actor_id",
+          "author_name",
+          "author_role",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "InvestigationNoteModel",
+        "type": "object"
+      },
+      "InvestigationTaskModel": {
+        "additionalProperties": false,
+        "properties": {
+          "assigned_officer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Id"
+          },
+          "assigned_officer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Name"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "cancelled_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled Reason"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "completion_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Notes"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_actor_id": {
+            "title": "Created By Actor Id",
+            "type": "string"
+          },
+          "depends_on_task_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Depends On Task Ids",
+            "type": "array"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_followup": {
+            "default": false,
+            "title": "Is Followup",
+            "type": "boolean"
+          },
+          "is_required": {
+            "default": false,
+            "title": "Is Required",
+            "type": "boolean"
+          },
+          "priority": {
+            "default": "MEDIUM",
+            "enum": [
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "status": {
+            "default": "PENDING",
+            "enum": [
+              "PENDING",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "workflow_stage_id": {
+            "title": "Workflow Stage Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "grievance_id",
+          "workflow_stage_id",
+          "title",
+          "created_by_actor_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "InvestigationTaskModel",
         "type": "object"
       },
       "LivenessResponse": {
@@ -7158,6 +8152,41 @@
           "rule"
         ],
         "title": "NotCondition",
+        "type": "object"
+      },
+      "NoteRevisionEntryModel": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "edited_at": {
+            "format": "date-time",
+            "title": "Edited At",
+            "type": "string"
+          },
+          "edited_by_actor_id": {
+            "title": "Edited By Actor Id",
+            "type": "string"
+          },
+          "edited_by_name": {
+            "title": "Edited By Name",
+            "type": "string"
+          },
+          "revision_number": {
+            "title": "Revision Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision_number",
+          "body",
+          "edited_by_actor_id",
+          "edited_by_name",
+          "edited_at"
+        ],
+        "title": "NoteRevisionEntryModel",
         "type": "object"
       },
       "OfficerAiReviewResponse": {
@@ -8502,6 +9531,229 @@
         "title": "ResolutionPredictionContract",
         "type": "object"
       },
+      "ResolutionProposalModel": {
+        "additionalProperties": false,
+        "properties": {
+          "action_taken": {
+            "title": "Action Taken",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "findings_summary": {
+            "title": "Findings Summary",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "outcome_category": {
+            "enum": [
+              "SUBSTANTIVE_RESOLUTION",
+              "ADMINISTRATIVE_DISPOSAL",
+              "DUPLICATE_LINKAGE",
+              "CITIZEN_WITHDRAWAL",
+              "JURISDICTION_TRANSFER"
+            ],
+            "title": "Outcome Category",
+            "type": "string"
+          },
+          "proposal_id": {
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "proposed_at": {
+            "format": "date-time",
+            "title": "Proposed At",
+            "type": "string"
+          },
+          "proposed_by_actor_id": {
+            "title": "Proposed By Actor Id",
+            "type": "string"
+          },
+          "proposed_by_name": {
+            "title": "Proposed By Name",
+            "type": "string"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by_actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By Actor Id"
+          },
+          "reviewed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By Name"
+          },
+          "status": {
+            "default": "PROPOSED",
+            "enum": [
+              "PROPOSED",
+              "APPROVED",
+              "REJECTED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "grievance_id",
+          "outcome_category",
+          "findings_summary",
+          "action_taken",
+          "proposed_by_actor_id",
+          "proposed_by_name",
+          "proposed_at"
+        ],
+        "title": "ResolutionProposalModel",
+        "type": "object"
+      },
+      "ReviewRecommendationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "ACCEPTED",
+              "MODIFIED",
+              "DISMISSED"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          },
+          "recommendation_key": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Recommendation Key",
+            "type": "string"
+          },
+          "suggested_action": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Suggested Action",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recommendation_key",
+          "suggested_action",
+          "decision",
+          "reason"
+        ],
+        "title": "ReviewRecommendationRequest",
+        "type": "object"
+      },
+      "ReviewResolutionProposalRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "APPROVED",
+              "REJECTED"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "expected_grievance_version": {
+            "minimum": 1.0,
+            "title": "Expected Grievance Version",
+            "type": "integer"
+          },
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          },
+          "review_note": {
+            "maxLength": 1500,
+            "minLength": 10,
+            "title": "Review Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "review_note",
+          "expected_record_version",
+          "expected_grievance_version"
+        ],
+        "title": "ReviewResolutionProposalRequest",
+        "type": "object"
+      },
+      "ReviseNoteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "maxLength": 4000,
+            "minLength": 5,
+            "title": "Body",
+            "type": "string"
+          },
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "body",
+          "expected_record_version"
+        ],
+        "title": "ReviseNoteRequest",
+        "type": "object"
+      },
       "SlaAvailableActionsModel": {
         "additionalProperties": false,
         "description": "Server-computed capability flags for the active caller on this case's SLA.",
@@ -9177,6 +10429,35 @@
         "title": "SourceReferenceItem",
         "type": "object"
       },
+      "StageTransitionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          },
+          "target_stage_id": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Target Stage Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_stage_id",
+          "reason",
+          "expected_record_version"
+        ],
+        "title": "StageTransitionRequest",
+        "type": "object"
+      },
       "SystemInfoResponse": {
         "description": "Public-safe system foundation metadata (zero secrets, paths, or DSNs).",
         "properties": {
@@ -9246,6 +10527,128 @@
         "title": "SystemInfoResponse",
         "type": "object"
       },
+      "UpdateTaskRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "assigned_officer_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Id"
+          },
+          "assigned_officer_name": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Name"
+          },
+          "cancelled_reason": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled Reason"
+          },
+          "completion_notes": {
+            "anyOf": [
+              {
+                "maxLength": 1500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Notes"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "evidence_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Ids"
+          },
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "enum": [
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PENDING",
+                  "IN_PROGRESS",
+                  "COMPLETED",
+                  "CANCELLED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "expected_record_version"
+        ],
+        "title": "UpdateTaskRequest",
+        "type": "object"
+      },
       "UrgencyAssessmentItem": {
         "additionalProperties": false,
         "description": "Advisory urgency signal returned strictly from documented policy or provider.",
@@ -9279,6 +10682,67 @@
           "basis"
         ],
         "title": "UrgencyAssessmentItem",
+        "type": "object"
+      },
+      "WorkflowStageStateModel": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_next_stages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Next Stages",
+            "type": "array"
+          },
+          "checkpoint_approved": {
+            "title": "Checkpoint Approved",
+            "type": "boolean"
+          },
+          "is_active_condition": {
+            "title": "Is Active Condition",
+            "type": "boolean"
+          },
+          "is_completed": {
+            "title": "Is Completed",
+            "type": "boolean"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "requires_approval": {
+            "title": "Requires Approval",
+            "type": "boolean"
+          },
+          "stage_id": {
+            "title": "Stage Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage_id",
+          "label",
+          "order",
+          "required",
+          "is_active_condition",
+          "is_current",
+          "is_completed",
+          "requires_approval",
+          "checkpoint_approved"
+        ],
+        "title": "WorkflowStageStateModel",
         "type": "object"
       },
       "WorkspaceDashboardDefinitionResponse": {
@@ -12353,6 +13817,847 @@
         "summary": "Retrieve workflow and security timeline events for an authorized grievance",
         "tags": [
           "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow": {
+      "get": {
+        "operationId": "get_grievance_workflow_api_v1_grievances__grievance_id__workflow_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve dynamic workflow state, tasks, notes, recommendations, and proposals",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/checkpoints/{stage_id}/approve": {
+      "post": {
+        "operationId": "approve_grievance_workflow_checkpoint_api_v1_grievances__grievance_id__workflow_checkpoints__stage_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stage_id",
+            "required": true,
+            "schema": {
+              "title": "Stage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckpointApprovalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Supervisory approval of a mandatory workflow checkpoint",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/coordination": {
+      "post": {
+        "operationId": "create_grievance_coordination_request_api_v1_grievances__grievance_id__workflow_coordination_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCoordinationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Create a reassignment, cross-department coordination, or transfer request",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/coordination/{request_id}/decision": {
+      "post": {
+        "operationId": "decide_grievance_coordination_request_api_v1_grievances__grievance_id__workflow_coordination__request_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideCoordinationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Supervisory decision on a coordination or jurisdiction transfer request",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/info-requests": {
+      "post": {
+        "operationId": "request_grievance_additional_info_api_v1_grievances__grievance_id__workflow_info_requests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InfoRequestPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Persist a request for additional citizen information (B08 delivery boundary)",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/notes": {
+      "post": {
+        "operationId": "create_grievance_workflow_note_api_v1_grievances__grievance_id__workflow_notes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Add an internal or action investigation note",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/notes/{note_id}": {
+      "patch": {
+        "operationId": "revise_grievance_workflow_note_api_v1_grievances__grievance_id__workflow_notes__note_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviseNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Revise an investigation note preserving append-only revision history",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/recommendations/review": {
+      "post": {
+        "operationId": "review_grievance_workflow_recommendation_api_v1_grievances__grievance_id__workflow_recommendations_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRecommendationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Accept, modify, or dismiss an M14 intelligent recommendation",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/resolutions": {
+      "post": {
+        "operationId": "propose_grievance_resolution_api_v1_grievances__grievance_id__workflow_resolutions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateResolutionProposalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Submit a structured resolution proposal distinguishing outcome category",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/resolutions/{proposal_id}/decision": {
+      "post": {
+        "operationId": "review_grievance_resolution_proposal_api_v1_grievances__grievance_id__workflow_resolutions__proposal_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewResolutionProposalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Supervisory approval or rejection of a resolution proposal",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/tasks": {
+      "post": {
+        "operationId": "create_grievance_workflow_task_api_v1_grievances__grievance_id__workflow_tasks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Create an investigation or follow-up task",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/tasks/{task_id}": {
+      "patch": {
+        "operationId": "update_grievance_workflow_task_api_v1_grievances__grievance_id__workflow_tasks__task_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTaskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Update, assign, complete, or cancel an investigation task",
+        "tags": [
+          "Investigation Workflow & Actions"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/workflow/transition": {
+      "post": {
+        "operationId": "transition_grievance_workflow_stage_api_v1_grievances__grievance_id__workflow_transition_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageTransitionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWorkflowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Transition case to next allowed investigation workflow stage",
+        "tags": [
+          "Investigation Workflow & Actions"
         ]
       }
     },

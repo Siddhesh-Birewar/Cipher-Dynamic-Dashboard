@@ -687,6 +687,227 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/workflow': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve dynamic workflow state, tasks, notes, recommendations, and proposals */
+    get: operations['get_grievance_workflow_api_v1_grievances__grievance_id__workflow_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/checkpoints/{stage_id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Supervisory approval of a mandatory workflow checkpoint */
+    post: operations['approve_grievance_workflow_checkpoint_api_v1_grievances__grievance_id__workflow_checkpoints__stage_id__approve_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/coordination': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create a reassignment, cross-department coordination, or transfer request */
+    post: operations['create_grievance_coordination_request_api_v1_grievances__grievance_id__workflow_coordination_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/coordination/{request_id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Supervisory decision on a coordination or jurisdiction transfer request */
+    post: operations['decide_grievance_coordination_request_api_v1_grievances__grievance_id__workflow_coordination__request_id__decision_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/info-requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Persist a request for additional citizen information (B08 delivery boundary) */
+    post: operations['request_grievance_additional_info_api_v1_grievances__grievance_id__workflow_info_requests_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/notes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add an internal or action investigation note */
+    post: operations['create_grievance_workflow_note_api_v1_grievances__grievance_id__workflow_notes_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/notes/{note_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Revise an investigation note preserving append-only revision history */
+    patch: operations['revise_grievance_workflow_note_api_v1_grievances__grievance_id__workflow_notes__note_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/recommendations/review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Accept, modify, or dismiss an M14 intelligent recommendation */
+    post: operations['review_grievance_workflow_recommendation_api_v1_grievances__grievance_id__workflow_recommendations_review_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/resolutions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit a structured resolution proposal distinguishing outcome category */
+    post: operations['propose_grievance_resolution_api_v1_grievances__grievance_id__workflow_resolutions_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/resolutions/{proposal_id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Supervisory approval or rejection of a resolution proposal */
+    post: operations['review_grievance_resolution_proposal_api_v1_grievances__grievance_id__workflow_resolutions__proposal_id__decision_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/tasks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create an investigation or follow-up task */
+    post: operations['create_grievance_workflow_task_api_v1_grievances__grievance_id__workflow_tasks_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/tasks/{task_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update, assign, complete, or cancel an investigation task */
+    patch: operations['update_grievance_workflow_task_api_v1_grievances__grievance_id__workflow_tasks__task_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/workflow/transition': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Transition case to next allowed investigation workflow stage */
+    post: operations['transition_grievance_workflow_stage_api_v1_grievances__grievance_id__workflow_transition_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/system/info': {
     parameters: {
       query?: never;
@@ -1823,6 +2044,75 @@ export interface components {
       /** Grievance Id */
       grievance_id: string;
     };
+    /** CaseWorkflowResponse */
+    CaseWorkflowResponse: {
+      /**
+       * Can Approve Checkpoints And Resolutions
+       * @default false
+       */
+      can_approve_checkpoints_and_resolutions: boolean;
+      /**
+       * Can Mutate Workflow
+       * @default false
+       */
+      can_mutate_workflow: boolean;
+      /**
+       * Citizen Communication Boundary Notice
+       * @default Info requests are persisted in B07 workflow state only (NOT_DELIVERED_PENDING_B08); external SMS/email delivery arrives in B08.
+       */
+      citizen_communication_boundary_notice: string;
+      /** Coordination Requests */
+      coordination_requests?: components['schemas']['CoordinationRequestModel'][];
+      /** Current Stage Id */
+      current_stage_id: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Verified Official Procedure
+       * @default false
+       */
+      is_verified_official_procedure: boolean;
+      /** Next Recommended Action */
+      next_recommended_action: string;
+      /** Notes */
+      notes?: components['schemas']['InvestigationNoteModel'][];
+      /** Progress Pct */
+      progress_pct: number;
+      /** Provenance Notice */
+      provenance_notice: string;
+      /** Recommendations */
+      recommendations?: components['schemas']['IntelligentRecommendationModel'][];
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /** Resolution Proposals */
+      resolution_proposals?: components['schemas']['ResolutionProposalModel'][];
+      /** Stages */
+      stages?: components['schemas']['WorkflowStageStateModel'][];
+      /** Tasks */
+      tasks?: components['schemas']['InvestigationTaskModel'][];
+      /** Workflow Id */
+      workflow_id: string;
+      /** Workflow Label */
+      workflow_label: string;
+      /**
+       * Workflow Provenance
+       * @default DEMONSTRATION
+       * @enum {string}
+       */
+      workflow_provenance: 'DEMONSTRATION' | 'VERIFIED_OFFICIAL';
+      /** Workflow Version */
+      workflow_version: string;
+    };
+    /** CheckpointApprovalRequest */
+    CheckpointApprovalRequest: {
+      /** Expected Record Version */
+      expected_record_version: number;
+      /** Reason */
+      reason: string;
+    };
     /** ConfigurationProvenance */
     ConfigurationProvenance: {
       /** Registry Version */
@@ -1840,6 +2130,168 @@ export interface components {
       source_filename: string;
       /** Taxonomy Version */
       taxonomy_version: string;
+    };
+    /** CoordinationRequestModel */
+    CoordinationRequestModel: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Decided At */
+      decided_at?: string | null;
+      /** Decided By Actor Id */
+      decided_by_actor_id?: string | null;
+      /** Decision Note */
+      decision_note?: string | null;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Reason */
+      reason: string;
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /** Request Id */
+      request_id: string;
+      /**
+       * Request Type
+       * @enum {string}
+       */
+      request_type:
+        | 'REASSIGNMENT_REQUEST'
+        | 'INTERDEPARTMENTAL_COORDINATION'
+        | 'JURISDICTION_TRANSFER';
+      /** Requested By Actor Id */
+      requested_by_actor_id: string;
+      /** Requested By Name */
+      requested_by_name: string;
+      /**
+       * Status
+       * @default OPEN
+       * @enum {string}
+       */
+      status: 'OPEN' | 'APPROVED' | 'REJECTED' | 'COMPLETED';
+      /** Target Department Id */
+      target_department_id?: string | null;
+      /** Target Jurisdiction Id */
+      target_jurisdiction_id?: string | null;
+      /** Target Officer Id */
+      target_officer_id?: string | null;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** CreateCoordinationRequest */
+    CreateCoordinationRequest: {
+      /** Reason */
+      reason: string;
+      /**
+       * Request Type
+       * @enum {string}
+       */
+      request_type:
+        | 'REASSIGNMENT_REQUEST'
+        | 'INTERDEPARTMENTAL_COORDINATION'
+        | 'JURISDICTION_TRANSFER';
+      /** Target Department Id */
+      target_department_id?: string | null;
+      /** Target Jurisdiction Id */
+      target_jurisdiction_id?: string | null;
+      /** Target Officer Id */
+      target_officer_id?: string | null;
+    };
+    /** CreateNoteRequest */
+    CreateNoteRequest: {
+      /** Body */
+      body: string;
+      /** Evidence Ids */
+      evidence_ids?: string[];
+      /**
+       * Note Type
+       * @default OBSERVATION
+       * @enum {string}
+       */
+      note_type:
+        'OBSERVATION' | 'INTERNAL' | 'ACTION_RECORD' | 'FOLLOW_UP' | 'INFO_REQUEST';
+      /**
+       * Visibility
+       * @default INTERNAL_ONLY
+       * @enum {string}
+       */
+      visibility: 'INTERNAL_ONLY' | 'SUPERVISOR_ONLY' | 'CITIZEN_PREPARED_DRAFT';
+    };
+    /** CreateResolutionProposalRequest */
+    CreateResolutionProposalRequest: {
+      /** Action Taken */
+      action_taken: string;
+      /** Evidence Ids */
+      evidence_ids?: string[];
+      /** Findings Summary */
+      findings_summary: string;
+      /**
+       * Outcome Category
+       * @enum {string}
+       */
+      outcome_category:
+        | 'SUBSTANTIVE_RESOLUTION'
+        | 'ADMINISTRATIVE_DISPOSAL'
+        | 'DUPLICATE_LINKAGE'
+        | 'CITIZEN_WITHDRAWAL'
+        | 'JURISDICTION_TRANSFER';
+    };
+    /** CreateTaskRequest */
+    CreateTaskRequest: {
+      /** Assigned Officer Id */
+      assigned_officer_id?: string | null;
+      /** Assigned Officer Name */
+      assigned_officer_name?: string | null;
+      /** Depends On Task Ids */
+      depends_on_task_ids?: string[];
+      /**
+       * Description
+       * @default
+       */
+      description: string;
+      /** Due At */
+      due_at?: string | null;
+      /** Evidence Ids */
+      evidence_ids?: string[];
+      /**
+       * Is Followup
+       * @default false
+       */
+      is_followup: boolean;
+      /**
+       * Is Required
+       * @default false
+       */
+      is_required: boolean;
+      /**
+       * Priority
+       * @default MEDIUM
+       * @enum {string}
+       */
+      priority: 'HIGH' | 'MEDIUM' | 'LOW';
+      /** Title */
+      title: string;
+      /** Workflow Stage Id */
+      workflow_stage_id: string;
+    };
+    /** DecideCoordinationRequest */
+    DecideCoordinationRequest: {
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'APPROVED' | 'REJECTED' | 'COMPLETED';
+      /** Decision Note */
+      decision_note: string;
+      /** Expected Record Version */
+      expected_record_version: number;
     };
     /**
      * DepartmentOverviewResponse
@@ -3315,6 +3767,15 @@ export interface components {
       verification_status:
         'UNVERIFIED' | 'GEOCODER_SUGGESTED' | 'OFFICER_VERIFIED' | 'DISPUTED';
     };
+    /** InfoRequestPayload */
+    InfoRequestPayload: {
+      /** Expected Grievance Version */
+      expected_grievance_version: number;
+      /** Reason */
+      reason: string;
+      /** Requested Items */
+      requested_items: string;
+    };
     /**
      * IntakeFieldVisibility
      * @description Per-field server-side projection policy evaluated for the active caller.
@@ -3356,6 +3817,173 @@ export interface components {
        * @enum {string}
        */
       voice_transcript: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+    };
+    /** IntelligentRecommendationModel */
+    IntelligentRecommendationModel: {
+      /** Applicable Stage Id */
+      applicable_stage_id: string;
+      /**
+       * Availability Status
+       * @default AVAILABLE
+       * @enum {string}
+       */
+      availability_status: 'AVAILABLE' | 'UNAVAILABLE';
+      /**
+       * Category
+       * @enum {string}
+       */
+      category:
+        | 'INVESTIGATION_STEP'
+        | 'MISSING_EVIDENCE'
+        | 'DEPARTMENT_COORDINATION'
+        | 'AUTHORIZED_RESOURCE';
+      /** Confidence */
+      confidence?: number | null;
+      /**
+       * Human Review Required
+       * @default true
+       * @constant
+       */
+      human_review_required: true;
+      /** Reason */
+      reason: string;
+      /** Recommendation Key */
+      recommendation_key: string;
+      /** Review Decision */
+      review_decision?: ('ACCEPTED' | 'MODIFIED' | 'DISMISSED') | null;
+      /** Review Note */
+      review_note?: string | null;
+      /** Reviewed At */
+      reviewed_at?: string | null;
+      /** Reviewed By Name */
+      reviewed_by_name?: string | null;
+      /** Source Provenance */
+      source_provenance: string;
+      /** Suggested Action */
+      suggested_action: string;
+    };
+    /** InvestigationNoteModel */
+    InvestigationNoteModel: {
+      /** Author Actor Id */
+      author_actor_id: string;
+      /** Author Name */
+      author_name: string;
+      /** Author Role */
+      author_role: string;
+      /** Body */
+      body: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Evidence Ids */
+      evidence_ids?: string[];
+      /** Grievance Id */
+      grievance_id: string;
+      /** Note Id */
+      note_id: string;
+      /**
+       * Note Type
+       * @enum {string}
+       */
+      note_type:
+        'OBSERVATION' | 'INTERNAL' | 'ACTION_RECORD' | 'FOLLOW_UP' | 'INFO_REQUEST';
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /** Revision History */
+      revision_history?: components['schemas']['NoteRevisionEntryModel'][];
+      /**
+       * Revision Number
+       * @default 1
+       */
+      revision_number: number;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /**
+       * Visibility
+       * @enum {string}
+       */
+      visibility: 'INTERNAL_ONLY' | 'SUPERVISOR_ONLY' | 'CITIZEN_PREPARED_DRAFT';
+    };
+    /** InvestigationTaskModel */
+    InvestigationTaskModel: {
+      /** Assigned Officer Id */
+      assigned_officer_id?: string | null;
+      /** Assigned Officer Name */
+      assigned_officer_name?: string | null;
+      /** Cancelled At */
+      cancelled_at?: string | null;
+      /** Cancelled Reason */
+      cancelled_reason?: string | null;
+      /** Completed At */
+      completed_at?: string | null;
+      /** Completion Notes */
+      completion_notes?: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Created By Actor Id */
+      created_by_actor_id: string;
+      /** Depends On Task Ids */
+      depends_on_task_ids?: string[];
+      /**
+       * Description
+       * @default
+       */
+      description: string;
+      /** Due At */
+      due_at?: string | null;
+      /** Evidence Ids */
+      evidence_ids?: string[];
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Followup
+       * @default false
+       */
+      is_followup: boolean;
+      /**
+       * Is Required
+       * @default false
+       */
+      is_required: boolean;
+      /**
+       * Priority
+       * @default MEDIUM
+       * @enum {string}
+       */
+      priority: 'HIGH' | 'MEDIUM' | 'LOW';
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /**
+       * Status
+       * @default PENDING
+       * @enum {string}
+       */
+      status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+      /** Task Id */
+      task_id: string;
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Workflow Stage Id */
+      workflow_stage_id: string;
     };
     /**
      * LivenessResponse
@@ -3706,6 +4334,22 @@ export interface components {
         | components['schemas']['AllCondition']
         | components['schemas']['AnyCondition']
         | components['schemas']['NotCondition'];
+    };
+    /** NoteRevisionEntryModel */
+    NoteRevisionEntryModel: {
+      /** Body */
+      body: string;
+      /**
+       * Edited At
+       * Format: date-time
+       */
+      edited_at: string;
+      /** Edited By Actor Id */
+      edited_by_actor_id: string;
+      /** Edited By Name */
+      edited_by_name: string;
+      /** Revision Number */
+      revision_number: number;
     };
     /**
      * OfficerAiReviewResponse
@@ -4236,6 +4880,92 @@ export interface components {
       /** Uncertainty Info */
       uncertainty_info?: string | null;
     };
+    /** ResolutionProposalModel */
+    ResolutionProposalModel: {
+      /** Action Taken */
+      action_taken: string;
+      /** Evidence Ids */
+      evidence_ids?: string[];
+      /** Findings Summary */
+      findings_summary: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Outcome Category
+       * @enum {string}
+       */
+      outcome_category:
+        | 'SUBSTANTIVE_RESOLUTION'
+        | 'ADMINISTRATIVE_DISPOSAL'
+        | 'DUPLICATE_LINKAGE'
+        | 'CITIZEN_WITHDRAWAL'
+        | 'JURISDICTION_TRANSFER';
+      /** Proposal Id */
+      proposal_id: string;
+      /**
+       * Proposed At
+       * Format: date-time
+       */
+      proposed_at: string;
+      /** Proposed By Actor Id */
+      proposed_by_actor_id: string;
+      /** Proposed By Name */
+      proposed_by_name: string;
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /** Review Note */
+      review_note?: string | null;
+      /** Reviewed At */
+      reviewed_at?: string | null;
+      /** Reviewed By Actor Id */
+      reviewed_by_actor_id?: string | null;
+      /** Reviewed By Name */
+      reviewed_by_name?: string | null;
+      /**
+       * Status
+       * @default PROPOSED
+       * @enum {string}
+       */
+      status: 'PROPOSED' | 'APPROVED' | 'REJECTED';
+    };
+    /** ReviewRecommendationRequest */
+    ReviewRecommendationRequest: {
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'ACCEPTED' | 'MODIFIED' | 'DISMISSED';
+      /** Reason */
+      reason: string;
+      /** Recommendation Key */
+      recommendation_key: string;
+      /** Suggested Action */
+      suggested_action: string;
+    };
+    /** ReviewResolutionProposalRequest */
+    ReviewResolutionProposalRequest: {
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'APPROVED' | 'REJECTED';
+      /** Expected Grievance Version */
+      expected_grievance_version: number;
+      /** Expected Record Version */
+      expected_record_version: number;
+      /** Review Note */
+      review_note: string;
+    };
+    /** ReviseNoteRequest */
+    ReviseNoteRequest: {
+      /** Body */
+      body: string;
+      /** Expected Record Version */
+      expected_record_version: number;
+    };
     /**
      * SlaAvailableActionsModel
      * @description Server-computed capability flags for the active caller on this case's SLA.
@@ -4500,6 +5230,15 @@ export interface components {
        */
       source_kind: 'INTAKE_NARRATIVE' | 'TRANSLATION' | 'TRANSCRIPT' | 'EVIDENCE_REF';
     };
+    /** StageTransitionRequest */
+    StageTransitionRequest: {
+      /** Expected Record Version */
+      expected_record_version: number;
+      /** Reason */
+      reason: string;
+      /** Target Stage Id */
+      target_stage_id: string;
+    };
     /**
      * SystemInfoResponse
      * @description Public-safe system foundation metadata (zero secrets, paths, or DSNs).
@@ -4531,6 +5270,27 @@ export interface components {
       /** Workspace Config Count */
       workspace_config_count: number;
     };
+    /** UpdateTaskRequest */
+    UpdateTaskRequest: {
+      /** Assigned Officer Id */
+      assigned_officer_id?: string | null;
+      /** Assigned Officer Name */
+      assigned_officer_name?: string | null;
+      /** Cancelled Reason */
+      cancelled_reason?: string | null;
+      /** Completion Notes */
+      completion_notes?: string | null;
+      /** Due At */
+      due_at?: string | null;
+      /** Evidence Ids */
+      evidence_ids?: string[] | null;
+      /** Expected Record Version */
+      expected_record_version: number;
+      /** Priority */
+      priority?: ('HIGH' | 'MEDIUM' | 'LOW') | null;
+      /** Status */
+      status?: ('PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED') | null;
+    };
     /**
      * UrgencyAssessmentItem
      * @description Advisory urgency signal returned strictly from documented policy or provider.
@@ -4545,6 +5305,29 @@ export interface components {
       level: 'IMMEDIATE' | 'HIGH' | 'MODERATE' | 'STANDARD';
       /** Summary */
       summary: string;
+    };
+    /** WorkflowStageStateModel */
+    WorkflowStageStateModel: {
+      /** Allowed Next Stages */
+      allowed_next_stages?: string[];
+      /** Checkpoint Approved */
+      checkpoint_approved: boolean;
+      /** Is Active Condition */
+      is_active_condition: boolean;
+      /** Is Completed */
+      is_completed: boolean;
+      /** Is Current */
+      is_current: boolean;
+      /** Label */
+      label: string;
+      /** Order */
+      order: number;
+      /** Required */
+      required: boolean;
+      /** Requires Approval */
+      requires_approval: boolean;
+      /** Stage Id */
+      stage_id: string;
     };
     /**
      * WorkspaceDashboardDefinitionResponse
@@ -6410,6 +7193,579 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CaseTimelineResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_workflow_api_v1_grievances__grievance_id__workflow_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  approve_grievance_workflow_checkpoint_api_v1_grievances__grievance_id__workflow_checkpoints__stage_id__approve_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        stage_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CheckpointApprovalRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  create_grievance_coordination_request_api_v1_grievances__grievance_id__workflow_coordination_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateCoordinationRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  decide_grievance_coordination_request_api_v1_grievances__grievance_id__workflow_coordination__request_id__decision_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        request_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DecideCoordinationRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  request_grievance_additional_info_api_v1_grievances__grievance_id__workflow_info_requests_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InfoRequestPayload'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  create_grievance_workflow_note_api_v1_grievances__grievance_id__workflow_notes_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateNoteRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  revise_grievance_workflow_note_api_v1_grievances__grievance_id__workflow_notes__note_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        note_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviseNoteRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  review_grievance_workflow_recommendation_api_v1_grievances__grievance_id__workflow_recommendations_review_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewRecommendationRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  propose_grievance_resolution_api_v1_grievances__grievance_id__workflow_resolutions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateResolutionProposalRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  review_grievance_resolution_proposal_api_v1_grievances__grievance_id__workflow_resolutions__proposal_id__decision_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        proposal_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewResolutionProposalRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  create_grievance_workflow_task_api_v1_grievances__grievance_id__workflow_tasks_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateTaskRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  update_grievance_workflow_task_api_v1_grievances__grievance_id__workflow_tasks__task_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateTaskRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  transition_grievance_workflow_stage_api_v1_grievances__grievance_id__workflow_transition_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StageTransitionRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseWorkflowResponse'];
         };
       };
       /** @description Validation Error */

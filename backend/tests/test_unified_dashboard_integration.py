@@ -141,8 +141,8 @@ def test_unified_openapi_baseline_paths_and_operations(client: TestClient) -> No
     operations = sum(
         len([m for m in methods if m in http_methods]) for methods in paths.values()
     )
-    assert len(paths) == 43
-    assert operations == 46
+    assert len(paths) == 56
+    assert operations == 59
     assert "/api/v1/admin/grievances" in paths
     assert "/api/v1/admin/officers" in paths
     assert "/api/v1/admin/grievances/{grievance_id}/assignment" in paths

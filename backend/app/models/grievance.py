@@ -1100,3 +1100,240 @@ class CaseSlaEscalationModel(Base):
     resolution_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseWorkflowStateModel(Base):
+    """Persisted applied workflow version, current stage, and checkpoint approvals."""
+
+    __tablename__ = "case_workflow_states"
+    __table_args__ = (
+        CheckConstraint(
+            "workflow_provenance IN ('DEMONSTRATION','VERIFIED_OFFICIAL')",
+            name="valid_wf_state_provenance",
+        ),
+        CheckConstraint("record_version >= 1", name="valid_wf_state_version"),
+        UniqueConstraint("grievance_id", name="uq_case_wf_state_grievance"),
+    )
+
+    state_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    workflow_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    workflow_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    workflow_provenance: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="DEMONSTRATION"
+    )
+    current_stage_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    completed_stage_ids_json: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list
+    )
+    approved_checkpoints_json: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list
+    )
+    record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    initialized_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseInvestigationTaskModel(Base):
+    """Persistent investigation tasks (cancelled tasks preserved, never hard-deleted)."""
+
+    __tablename__ = "case_investigation_tasks"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('PENDING','IN_PROGRESS','COMPLETED','CANCELLED')",
+            name="valid_wf_task_status",
+        ),
+        CheckConstraint("priority IN ('HIGH','MEDIUM','LOW')", name="valid_wf_task_priority"),
+        CheckConstraint("record_version >= 1", name="valid_wf_task_version"),
+        Index("ix_case_wf_tasks_grievance_stage", "grievance_id", "workflow_stage_id"),
+    )
+
+    task_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    workflow_stage_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    assigned_officer_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    assigned_officer_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    priority: Mapped[str] = mapped_column(String(16), nullable=False, default="MEDIUM")
+    due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="PENDING")
+    is_required: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_followup: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    depends_on_task_ids_json: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list
+    )
+    evidence_ids_json: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    completion_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    cancelled_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    cancelled_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_by_actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseInvestigationNoteModel(Base):
+    """Persistent officer investigation notes with append-only revision history."""
+
+    __tablename__ = "case_investigation_notes"
+    __table_args__ = (
+        CheckConstraint(
+            (
+                "note_type IN "
+                "('OBSERVATION','INTERNAL','ACTION_RECORD','FOLLOW_UP','INFO_REQUEST')"
+            ),
+            name="valid_wf_note_type",
+        ),
+        CheckConstraint(
+            "visibility IN ('INTERNAL_ONLY','SUPERVISOR_ONLY','CITIZEN_PREPARED_DRAFT')",
+            name="valid_wf_note_visibility",
+        ),
+        CheckConstraint("revision_number >= 1", name="valid_wf_note_rev"),
+        CheckConstraint("record_version >= 1", name="valid_wf_note_version"),
+        Index("ix_case_wf_notes_grievance_created", "grievance_id", "created_at"),
+    )
+
+    note_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    note_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    visibility: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="INTERNAL_ONLY"
+    )
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence_ids_json: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    author_actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    author_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    author_role: Mapped[str] = mapped_column(String(80), nullable=False)
+    revision_number: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    revision_history_json: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False, default=list
+    )
+    record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseRecommendationReviewModel(Base):
+    """Persisted officer feedback on M14 intelligent recommendations."""
+
+    __tablename__ = "case_recommendation_reviews"
+    __table_args__ = (
+        CheckConstraint(
+            "decision IN ('ACCEPTED','MODIFIED','DISMISSED')",
+            name="valid_wf_rec_decision",
+        ),
+        UniqueConstraint("grievance_id", "recommendation_key", name="uq_wf_rec_grievance_key"),
+    )
+
+    review_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    recommendation_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    suggested_action: Mapped[str] = mapped_column(String(300), nullable=False)
+    decision: Mapped[str] = mapped_column(String(24), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    actor_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseCoordinationRequestModel(Base):
+    """Reassignment, interdepartmental coordination, and jurisdiction transfer requests."""
+
+    __tablename__ = "case_coordination_requests"
+    __table_args__ = (
+        CheckConstraint(
+            "request_type IN ('REASSIGNMENT_REQUEST',"
+            "'INTERDEPARTMENTAL_COORDINATION','JURISDICTION_TRANSFER')",
+            name="valid_wf_coord_type",
+        ),
+        CheckConstraint(
+            "status IN ('OPEN','APPROVED','REJECTED','COMPLETED')",
+            name="valid_wf_coord_status",
+        ),
+        CheckConstraint("record_version >= 1", name="valid_wf_coord_version"),
+        Index("ix_case_wf_coord_grievance_status", "grievance_id", "status"),
+    )
+
+    request_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    request_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    target_department_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    target_officer_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    target_jurisdiction_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="OPEN")
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    requested_by_actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    requested_by_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    decided_by_actor_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    decision_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseResolutionProposalModel(Base):
+    """Resolution proposals & supervisory decisions by outcome category."""
+
+    __tablename__ = "case_resolution_proposals"
+    __table_args__ = (
+        CheckConstraint(
+            "outcome_category IN ('SUBSTANTIVE_RESOLUTION','ADMINISTRATIVE_DISPOSAL',"
+            "'DUPLICATE_LINKAGE','CITIZEN_WITHDRAWAL','JURISDICTION_TRANSFER')",
+            name="valid_wf_res_outcome",
+        ),
+        CheckConstraint(
+            "status IN ('PROPOSED','APPROVED','REJECTED')",
+            name="valid_wf_res_status",
+        ),
+        CheckConstraint("record_version >= 1", name="valid_wf_res_version"),
+        Index("ix_case_wf_res_grievance_status", "grievance_id", "status"),
+    )
+
+    proposal_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    outcome_category: Mapped[str] = mapped_column(String(32), nullable=False)
+    findings_summary: Mapped[str] = mapped_column(Text, nullable=False)
+    action_taken: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence_ids_json: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="PROPOSED")
+    proposed_by_actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    proposed_by_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    proposed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    reviewed_by_actor_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    reviewed_by_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)

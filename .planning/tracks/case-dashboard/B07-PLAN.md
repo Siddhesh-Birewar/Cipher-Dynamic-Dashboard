@@ -1,0 +1,12 @@
+# B07-PLAN.md — Dynamic Investigation Workflow & Officer Actions (`M13`–`M16`)
+
+- **Branch:** `feature/b07-investigation-workflow` (created from verified B06 commit `a2adf52426fff7f2618bb54f3413329168f2d8ff`)
+- **Strategy:** Backend-first (PostgreSQL 16 + Alembic `0009` + OpenAPI/TS contract sync + minimal functional DS01 UI panel on `Workflow & Actions` tab). DS02 remains deferred.
+- **Authorization Note:** Executed on feature branch `feature/b07-investigation-workflow` under Siddhesh Birewar's confirmed development access; independent PR review from Swaroop Maluskar remains required before merging shared changes into `main`.
+
+## Scope & Architecture
+1. **Config-Driven Workflows (`M13`):** `shared/configs/workflows/investigation_workflows.v1.json` with explicit `DEMONSTRATION` provenance (`is_verified_official_procedure: false`), category -> domain -> generic fallback resolution, conditional stages (`STAGE_NODAL_FREEZE`), required tasks, approval checkpoints (`STAGE_SUPERVISORY_APPROVAL`), progress %, and next recommended action.
+2. **PostgreSQL 16 Persistence (`0009_case_investigation_workflow`):** 6 new tables (`case_workflow_states`, `case_investigation_tasks`, `case_investigation_notes`, `case_recommendation_reviews`, `case_coordination_requests`, `case_resolution_proposals`) bringing total application tables from `20` to `26`, with `SELECT ... FOR UPDATE`, optimistic `record_version`, append-only note `revision_history`, and fail-closed `grievance_lifecycle_events.is_training_eligible = false`.
+3. **Deterministic Assistive Recommendations (`M14`):** Rule-based recommendations derived from classification, missing evidence, stage, SLA, and B05 duplicates; zero fabricated confidence scores (`confidence: null`); mandatory human review (`ACCEPTED`/`MODIFIED`/`DISMISSED`); zero autonomous execution.
+4. **Officer Coordination & Resolution (`M15`–`M16`):** Reassignment, interdepartmental coordination, and jurisdiction transfer requests + supervisory decisions; info requests (`CLARIFICATION_REQUESTED` + `INFO_REQUEST` note with `NOT_DELIVERED_PENDING_B08` boundary); resolution proposals & supervisory approval (`SUBSTANTIVE_RESOLUTION`, `ADMINISTRATIVE_DISPOSAL`, `DUPLICATE_LINKAGE`, `CITIZEN_WITHDRAWAL`, `JURISDICTION_TRANSFER`).
+5. **Functional DS01 Frontend:** `CaseWorkflowWorkspacePanel.tsx` on the `Workflow & Actions` tab using `--cipher-*` tokens (zero hardcoded hex) with defensive shape guard preserving all legacy Vitest tests.

@@ -5,8 +5,15 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import {
   actOnGrievanceSlaEscalation,
   ApiClientError,
+  approveWorkflowCheckpoint,
   cipherQueryKeys,
+  createWorkflowCoordinationRequest,
+  createWorkflowNote,
+  createWorkflowResolutionProposal,
+  createWorkflowTask,
   decideGrievanceSlaExtension,
+  decideWorkflowCoordinationRequest,
+  decideWorkflowResolutionProposal,
   fetchCaseDashboardDefinition,
   fetchEvidenceAccessHistory,
   fetchEvidenceOcr,
@@ -19,6 +26,7 @@ import {
   fetchGrievanceLocation,
   fetchGrievancePriorityAssessment,
   fetchGrievanceSla,
+  fetchGrievanceWorkflow,
   fetchResolutionPrediction,
   fetchResolutionPredictionResearchPreview,
   invalidateCrossDashboardCaseQueries,
@@ -29,14 +37,31 @@ import {
   resumeGrievanceSla,
   reviewDuplicateRelationship,
   reviewLocationRecurrence,
+  reviewWorkflowRecommendation,
+  reviseWorkflowNote,
   runEvidenceOcr,
   sanitizeAdminReturnToPath,
   submitOfficerAiReview,
+  submitWorkflowInfoRequest,
+  transitionWorkflowStage,
   updateGrievanceDynamicFields,
   updateGrievanceLocation,
   updateGrievanceStatus,
+  updateWorkflowTask,
   uploadGrievanceEvidence,
+  type CoordinationRequestCreateApi,
+  type CoordinationRequestDecisionApi,
+  type InfoRequestCreateApi,
+  type InvestigationNoteCreateRequestApi,
+  type InvestigationNoteReviseRequestApi,
+  type InvestigationTaskCreateRequestApi,
+  type InvestigationTaskUpdateRequestApi,
   type KnownGrievanceStatusApi,
+  type RecommendationReviewRequestApi,
+  type ResolutionProposalCreateApi,
+  type ResolutionProposalDecisionApi,
+  type WorkflowCheckpointApprovalRequestApi,
+  type WorkflowStageTransitionRequestApi,
 } from '@/shared/api';
 import { useAuthSession } from '@/shared/auth';
 import { InformationCard } from '@/shared/components/data-display';
@@ -853,6 +878,111 @@ export function CaseDetailPage() {
     },
   });
 
+  const [caseWorkflowFeedback, setCaseWorkflowFeedback] = useState<string | null>(null);
+  const [caseWorkflowActionError, setCaseWorkflowActionError] = useState<string | null>(
+    null,
+  );
+
+  const caseWorkflowQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceWorkflow(grievanceId),
+    queryFn: ({ signal }) => fetchGrievanceWorkflow(grievanceId, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'workflow',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const workflowMutation = useMutation({
+    mutationFn: async (
+      req:
+        | { kind: 'transition'; payload: WorkflowStageTransitionRequestApi }
+        | {
+            kind: 'approve_checkpoint';
+            stageId: string;
+            payload: WorkflowCheckpointApprovalRequestApi;
+          }
+        | { kind: 'create_task'; payload: InvestigationTaskCreateRequestApi }
+        | {
+            kind: 'update_task';
+            taskId: string;
+            payload: InvestigationTaskUpdateRequestApi;
+          }
+        | { kind: 'create_note'; payload: InvestigationNoteCreateRequestApi }
+        | {
+            kind: 'revise_note';
+            noteId: string;
+            payload: InvestigationNoteReviseRequestApi;
+          }
+        | {
+            kind: 'review_rec';
+            payload: RecommendationReviewRequestApi;
+          }
+        | { kind: 'create_coord'; payload: CoordinationRequestCreateApi }
+        | {
+            kind: 'decide_coord';
+            requestId: string;
+            payload: CoordinationRequestDecisionApi;
+          }
+        | { kind: 'info_request'; payload: InfoRequestCreateApi }
+        | { kind: 'create_res'; payload: ResolutionProposalCreateApi }
+        | {
+            kind: 'decide_res';
+            proposalId: string;
+            payload: ResolutionProposalDecisionApi;
+          },
+    ) => {
+      switch (req.kind) {
+        case 'transition':
+          return transitionWorkflowStage(grievanceId, req.payload);
+        case 'approve_checkpoint':
+          return approveWorkflowCheckpoint(grievanceId, req.stageId, req.payload);
+        case 'create_task':
+          return createWorkflowTask(grievanceId, req.payload);
+        case 'update_task':
+          return updateWorkflowTask(grievanceId, req.taskId, req.payload);
+        case 'create_note':
+          return createWorkflowNote(grievanceId, req.payload);
+        case 'revise_note':
+          return reviseWorkflowNote(grievanceId, req.noteId, req.payload);
+        case 'review_rec':
+          return reviewWorkflowRecommendation(grievanceId, req.payload);
+        case 'create_coord':
+          return createWorkflowCoordinationRequest(grievanceId, req.payload);
+        case 'decide_coord':
+          return decideWorkflowCoordinationRequest(
+            grievanceId,
+            req.requestId,
+            req.payload,
+          );
+        case 'info_request':
+          return submitWorkflowInfoRequest(grievanceId, req.payload);
+        case 'create_res':
+          return createWorkflowResolutionProposal(grievanceId, req.payload);
+        case 'decide_res':
+          return decideWorkflowResolutionProposal(
+            grievanceId,
+            req.proposalId,
+            req.payload,
+          );
+      }
+    },
+    onSuccess: (updated) => {
+      setCaseWorkflowActionError(null);
+      setCaseWorkflowFeedback(
+        'Investigation workflow action persisted and synchronized.',
+      );
+      queryClient.setQueryData(cipherQueryKeys.grievanceWorkflow(grievanceId), updated);
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
+    },
+    onError: (err: unknown) => {
+      setCaseWorkflowFeedback(null);
+      setCaseWorkflowActionError(
+        err instanceof ApiClientError
+          ? err.message
+          : 'Unable to execute workflow action.',
+      );
+    },
+  });
+
   if (detailQuery.isPending) {
     return (
       <PageContainer>
@@ -1227,6 +1357,60 @@ export function CaseDetailPage() {
         isMutatingCaseSla={slaMutation.isPending}
         caseSlaFeedback={caseSlaFeedback}
         caseSlaActionError={caseSlaActionError}
+        caseWorkflow={caseWorkflowQuery.data ?? null}
+        caseWorkflowLoading={caseWorkflowQuery.isPending}
+        caseWorkflowErrorMessage={
+          caseWorkflowQuery.error instanceof ApiClientError
+            ? caseWorkflowQuery.error.message
+            : caseWorkflowQuery.isError
+              ? 'Unable to load dynamic investigation workflow.'
+              : null
+        }
+        onRetryCaseWorkflow={() => {
+          void caseWorkflowQuery.refetch();
+        }}
+        onTransitionWorkflowStage={(payload) => {
+          workflowMutation.mutate({ kind: 'transition', payload });
+        }}
+        onApproveWorkflowCheckpoint={(stageId, payload) => {
+          workflowMutation.mutate({ kind: 'approve_checkpoint', stageId, payload });
+        }}
+        onCreateWorkflowTask={(payload) => {
+          workflowMutation.mutate({ kind: 'create_task', payload });
+        }}
+        onUpdateWorkflowTask={(taskId, payload) => {
+          workflowMutation.mutate({ kind: 'update_task', taskId, payload });
+        }}
+        onCreateWorkflowNote={(payload) => {
+          workflowMutation.mutate({ kind: 'create_note', payload });
+        }}
+        onReviseWorkflowNote={(noteId, payload) => {
+          workflowMutation.mutate({ kind: 'revise_note', noteId, payload });
+        }}
+        onReviewWorkflowRecommendation={(payload) => {
+          workflowMutation.mutate({
+            kind: 'review_rec',
+            payload,
+          });
+        }}
+        onCreateWorkflowCoordination={(payload) => {
+          workflowMutation.mutate({ kind: 'create_coord', payload });
+        }}
+        onDecideWorkflowCoordination={(requestId, payload) => {
+          workflowMutation.mutate({ kind: 'decide_coord', requestId, payload });
+        }}
+        onSubmitWorkflowInfoRequest={(payload) => {
+          workflowMutation.mutate({ kind: 'info_request', payload });
+        }}
+        onCreateWorkflowResolutionProposal={(payload) => {
+          workflowMutation.mutate({ kind: 'create_res', payload });
+        }}
+        onDecideWorkflowResolutionProposal={(proposalId, payload) => {
+          workflowMutation.mutate({ kind: 'decide_res', proposalId, payload });
+        }}
+        isMutatingCaseWorkflow={workflowMutation.isPending}
+        caseWorkflowFeedback={caseWorkflowFeedback}
+        caseWorkflowActionError={caseWorkflowActionError}
         canViewResearchPreview={canViewResearchPreview}
         researchPreview={researchPreviewQuery.data ?? null}
         researchPreviewLoading={researchPreviewQuery.isPending}

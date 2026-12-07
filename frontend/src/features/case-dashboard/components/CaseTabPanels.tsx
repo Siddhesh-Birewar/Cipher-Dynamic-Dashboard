@@ -9,8 +9,21 @@ import {
 import type {
   CaseIntakeResponse,
   CaseSlaStatusApiResponse,
+  CaseWorkflowWorkspaceApiResponse,
+  CoordinationRequestCreateApi,
+  CoordinationRequestDecisionApi,
   GrievanceDetail,
+  InfoRequestCreateApi,
+  InvestigationNoteCreateRequestApi,
+  InvestigationNoteReviseRequestApi,
+  InvestigationTaskCreateRequestApi,
+  InvestigationTaskUpdateRequestApi,
+  RecommendationReviewRequestApi,
   ResearchPreviewContract,
+  ResolutionProposalCreateApi,
+  ResolutionProposalDecisionApi,
+  WorkflowCheckpointApprovalRequestApi,
+  WorkflowStageTransitionRequestApi,
 } from '@/shared/api';
 import {
   InformationCard,
@@ -22,6 +35,7 @@ import { ContentGrid } from '@/shared/components/layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
 import { CaseActionsPanel } from './CaseActionsPanel';
 import { CaseSlaPanel } from './CaseSlaPanel';
+import { CaseWorkflowWorkspacePanel } from './CaseWorkflowWorkspacePanel';
 import { AiCaseSummaryPanel } from './AiCaseSummaryPanel';
 import { ComplainantInformation } from './ComplainantInformation';
 import { CaseUnavailablePanel } from './CaseUnavailablePanel';
@@ -156,6 +170,40 @@ export interface CaseTabPanelsProps {
   isMutatingCaseSla?: boolean;
   caseSlaFeedback?: string | null;
   caseSlaActionError?: string | null;
+  caseWorkflow?: CaseWorkflowWorkspaceApiResponse | null;
+  caseWorkflowLoading?: boolean;
+  caseWorkflowErrorMessage?: string | null;
+  onRetryCaseWorkflow?: () => void;
+  onTransitionWorkflowStage?: (payload: WorkflowStageTransitionRequestApi) => void;
+  onApproveWorkflowCheckpoint?: (
+    stageId: string,
+    payload: WorkflowCheckpointApprovalRequestApi,
+  ) => void;
+  onCreateWorkflowTask?: (payload: InvestigationTaskCreateRequestApi) => void;
+  onUpdateWorkflowTask?: (
+    taskId: string,
+    payload: InvestigationTaskUpdateRequestApi,
+  ) => void;
+  onCreateWorkflowNote?: (payload: InvestigationNoteCreateRequestApi) => void;
+  onReviseWorkflowNote?: (
+    noteId: string,
+    payload: InvestigationNoteReviseRequestApi,
+  ) => void;
+  onReviewWorkflowRecommendation?: (payload: RecommendationReviewRequestApi) => void;
+  onCreateWorkflowCoordination?: (payload: CoordinationRequestCreateApi) => void;
+  onDecideWorkflowCoordination?: (
+    requestId: string,
+    payload: CoordinationRequestDecisionApi,
+  ) => void;
+  onSubmitWorkflowInfoRequest?: (payload: InfoRequestCreateApi) => void;
+  onCreateWorkflowResolutionProposal?: (payload: ResolutionProposalCreateApi) => void;
+  onDecideWorkflowResolutionProposal?: (
+    proposalId: string,
+    payload: ResolutionProposalDecisionApi,
+  ) => void;
+  isMutatingCaseWorkflow?: boolean;
+  caseWorkflowFeedback?: string | null;
+  caseWorkflowActionError?: string | null;
   canViewResearchPreview?: boolean;
   researchPreview?: ResearchPreviewContract | null;
   researchPreviewLoading?: boolean;
@@ -278,6 +326,25 @@ export function CaseTabPanels({
   isMutatingCaseSla = false,
   caseSlaFeedback = null,
   caseSlaActionError = null,
+  caseWorkflow = null,
+  caseWorkflowLoading = false,
+  caseWorkflowErrorMessage = null,
+  onRetryCaseWorkflow,
+  onTransitionWorkflowStage,
+  onApproveWorkflowCheckpoint,
+  onCreateWorkflowTask,
+  onUpdateWorkflowTask,
+  onCreateWorkflowNote,
+  onReviseWorkflowNote,
+  onReviewWorkflowRecommendation,
+  onCreateWorkflowCoordination,
+  onDecideWorkflowCoordination,
+  onSubmitWorkflowInfoRequest,
+  onCreateWorkflowResolutionProposal,
+  onDecideWorkflowResolutionProposal,
+  isMutatingCaseWorkflow = false,
+  caseWorkflowFeedback = null,
+  caseWorkflowActionError = null,
   canViewResearchPreview = false,
   researchPreview = null,
   researchPreviewLoading = false,
@@ -649,55 +716,89 @@ export function CaseTabPanels({
       {/* TAB 4: Workflow, Assignment, AI Recommendations & Actions */}
       <TabsContent value="workflow" className="space-y-4">
         <h2 className="sr-only">Workflow &amp; Actions</h2>
-        <ContentGrid columns={2}>
-          {workflowWidget ? (
-            <WidgetRenderer
-              widget={workflowWidget}
-              grievance={detail}
-              workflow={definition?.workflow}
-              prediction={prediction}
-            />
-          ) : (
+        {caseWorkflow &&
+        'stages' in caseWorkflow &&
+        Array.isArray(caseWorkflow.stages) ? (
+          <CaseWorkflowWorkspacePanel
+            workflow={caseWorkflow}
+            grievanceVersion={detail.version}
+            isLoading={caseWorkflowLoading}
+            errorMessage={caseWorkflowErrorMessage}
+            onRetry={
+              onRetryCaseWorkflow ??
+              (() => {
+                /* noop */
+              })
+            }
+            onTransitionStage={onTransitionWorkflowStage}
+            onApproveCheckpoint={onApproveWorkflowCheckpoint}
+            onCreateTask={onCreateWorkflowTask}
+            onUpdateTask={onUpdateWorkflowTask}
+            onCreateNote={onCreateWorkflowNote}
+            onReviseNote={onReviseWorkflowNote}
+            onReviewRecommendation={onReviewWorkflowRecommendation}
+            onCreateCoordination={onCreateWorkflowCoordination}
+            onDecideCoordination={onDecideWorkflowCoordination}
+            onSubmitInfoRequest={onSubmitWorkflowInfoRequest}
+            onCreateResolutionProposal={onCreateWorkflowResolutionProposal}
+            onDecideResolutionProposal={onDecideWorkflowResolutionProposal}
+            isMutating={isMutatingCaseWorkflow}
+            actionFeedback={caseWorkflowFeedback}
+            actionError={caseWorkflowActionError}
+          />
+        ) : (
+          <>
+            <ContentGrid columns={2}>
+              {workflowWidget ? (
+                <WidgetRenderer
+                  widget={workflowWidget}
+                  grievance={detail}
+                  workflow={definition?.workflow}
+                  prediction={prediction}
+                />
+              ) : (
+                <CaseUnavailablePanel
+                  title="Category Workflow Stages"
+                  moduleCode="M13"
+                  milestone="B07"
+                  reason="Dynamic workflow configuration did not supply stage definitions for this record."
+                />
+              )}
+
+              {assignmentWidget ? (
+                <WidgetRenderer
+                  widget={assignmentWidget}
+                  grievance={detail}
+                  workflow={definition?.workflow}
+                  prediction={prediction}
+                />
+              ) : (
+                <InformationCard
+                  title="Department & Officer Ownership"
+                  description="Current server-authorized owner"
+                >
+                  <KeyValueList
+                    items={[
+                      { label: 'Department ID', value: detail.department_id, mono: true },
+                      {
+                        label: 'Assigned Officer',
+                        value: detail.assigned_officer_name ?? 'Unassigned',
+                      },
+                    ]}
+                  />
+                </InformationCard>
+              )}
+            </ContentGrid>
+
             <CaseUnavailablePanel
-              title="Category Workflow Stages"
-              moduleCode="M13"
+              title="AI Action Recommendations"
+              moduleCode="M14"
               milestone="B07"
-              reason="Dynamic workflow configuration did not supply stage definitions for this record."
+              description="Assistive next-step suggestions requiring explicit human sign-off"
+              reason="AI investigation recommendations and accept/modify/dismiss controls arrive in milestone B07. Autonomous execution remains strictly prohibited."
             />
-          )}
-
-          {assignmentWidget ? (
-            <WidgetRenderer
-              widget={assignmentWidget}
-              grievance={detail}
-              workflow={definition?.workflow}
-              prediction={prediction}
-            />
-          ) : (
-            <InformationCard
-              title="Department & Officer Ownership"
-              description="Current server-authorized owner (reassignment tools arrive in B07)"
-            >
-              <KeyValueList
-                items={[
-                  { label: 'Department ID', value: detail.department_id, mono: true },
-                  {
-                    label: 'Assigned Officer',
-                    value: detail.assigned_officer_name ?? 'Unassigned',
-                  },
-                ]}
-              />
-            </InformationCard>
-          )}
-        </ContentGrid>
-
-        <CaseUnavailablePanel
-          title="AI Action Recommendations"
-          moduleCode="M14"
-          milestone="B07"
-          description="Assistive next-step suggestions requiring explicit human sign-off"
-          reason="AI investigation recommendations and accept/modify/dismiss controls arrive in milestone B07. Autonomous execution remains strictly prohibited."
-        />
+          </>
+        )}
 
         <PriorityAssessmentPanel
           detail={detail}

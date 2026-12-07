@@ -90,6 +90,8 @@ export const cipherQueryKeys = {
   grievanceDuplicates: (grievanceId: string) =>
     ['grievances', 'duplicates', grievanceId] as const,
   grievanceSla: (grievanceId: string) => ['grievances', 'sla', grievanceId] as const,
+  grievanceWorkflow: (grievanceId: string) =>
+    ['grievances', 'workflow', grievanceId] as const,
 };
 
 /**
@@ -113,6 +115,7 @@ export function invalidateCrossDashboardCaseQueries(
     cipherQueryKeys.resolutionPrediction(grievanceId),
     cipherQueryKeys.resolutionPredictionResearchPreviewPrefix(grievanceId),
     cipherQueryKeys.grievanceSla(grievanceId),
+    cipherQueryKeys.grievanceWorkflow(grievanceId),
   ] as const;
 
   for (const queryKey of keysToInvalidate) {

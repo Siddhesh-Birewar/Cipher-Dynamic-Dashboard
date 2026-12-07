@@ -1,0 +1,252 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "cipher_demo_investigation_workflows_v1",
+  "workflow_provenance": "DEMONSTRATION",
+  "is_verified_official_procedure": false,
+  "provenance_notice": "Demonstration investigation workflows for engineering validation only. Verify against official department SOPs before operational deployment.",
+  "workflows": [
+    {
+      "workflow_id": "WF-DEMO-CYBER-FIN-FRAUD",
+      "workflow_version": "1.0.0-demo",
+      "domain_id": "CYBERCRIME",
+      "category_id": "CYBER_FINANCIAL_FRAUD",
+      "label": "Cyber Financial Fraud Investigation Workflow (Demo)",
+      "stages": [
+        {
+          "stage_id": "STAGE_INTAKE",
+          "label": "Intake & Transaction Verification",
+          "order": 1,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": [],
+          "requires_approval": false,
+          "allowed_next_stages": ["STAGE_NODAL_FREEZE", "STAGE_INVESTIGATION"],
+          "required_tasks": [
+            "Verify citizen transaction UTR / bank reference numbers",
+            "Confirm incident timestamp and reporting channel"
+          ]
+        },
+        {
+          "stage_id": "STAGE_NODAL_FREEZE",
+          "label": "Nodal Bank Freeze & Fund Trace",
+          "order": 2,
+          "required": true,
+          "condition_rule": "EMERGENCY_OR_HIGH_PRIORITY",
+          "depends_on_stages": ["STAGE_INTAKE"],
+          "requires_approval": false,
+          "allowed_next_stages": ["STAGE_INVESTIGATION"],
+          "required_tasks": [
+            "Issue beneficiary bank nodal lien / freeze request",
+            "Record bank acknowledgement reference"
+          ]
+        },
+        {
+          "stage_id": "STAGE_INVESTIGATION",
+          "label": "Digital Evidence & Account Trail Analysis",
+          "order": 3,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": ["STAGE_INTAKE"],
+          "requires_approval": false,
+          "allowed_next_stages": ["STAGE_SUPERVISORY_APPROVAL"],
+          "required_tasks": [
+            "Review uploaded financial statements and screenshots",
+            "Document investigative findings in internal case notes"
+          ]
+        },
+        {
+          "stage_id": "STAGE_SUPERVISORY_APPROVAL",
+          "label": "Supervisory Review Checkpoint",
+          "order": 4,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": ["STAGE_INVESTIGATION"],
+          "requires_approval": true,
+          "allowed_next_stages": ["STAGE_RESOLUTION"],
+          "required_tasks": [
+            "Prepare resolution proposal with outcome classification"
+          ]
+        },
+        {
+          "stage_id": "STAGE_RESOLUTION",
+          "label": "Resolution & Closure Verification",
+          "order": 5,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": ["STAGE_SUPERVISORY_APPROVAL"],
+          "requires_approval": false,
+          "allowed_next_stages": [],
+          "required_tasks": []
+        }
+      ]
+    },
+    {
+      "workflow_id": "WF-DEMO-CYBER-DEFAULT",
+      "workflow_version": "1.0.0-demo",
+      "domain_id": "CYBERCRIME",
+      "category_id": null,
+      "label": "Cybercrime Investigation Workflow (Demo)",
+      "stages": [
+        {
+          "stage_id": "STAGE_INTAKE",
+          "label": "Intake & Technical Triage",
+          "order": 1,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": [],
+          "requires_approval": false,
+          "allowed_next_stages": ["STAGE_INVESTIGATION"],
+          "required_tasks": ["Validate digital complaint indicators and jurisdiction"]
+        },
+        {
+          "stage_id": "STAGE_INVESTIGATION",
+          "label": "Technical Investigation",
+          "order": 2,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": ["STAGE_INTAKE"],
+          "requires_approval": true,
+          "allowed_next_stages": ["STAGE_RESOLUTION"],
+          "required_tasks": ["Review digital evidence and record findings"]
+        },
+        {
+          "stage_id": "STAGE_RESOLUTION",
+          "label": "Resolution & Disposal",
+          "order": 3,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": ["STAGE_INVESTIGATION"],
+          "requires_approval": false,
+          "allowed_next_stages": [],
+          "required_tasks": []
+        }
+      ]
+    },
+    {
+      "workflow_id": "WF-DEMO-WOMEN-SAFETY",
+      "workflow_version": "1.0.0-demo",
+      "domain_id": "WOMEN_SAFETY",
+      "category_id": null,
+      "label": "Women Safety Special Cell Workflow (Demo)",
+      "stages": [
+        {
+          "stage_id": "STAGE_INTAKE",
+          "label": "Confidential Intake & Safety Triage",
+          "order": 1,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": [],
+          "requires_approval": false,
+          "allowed_next_stages": ["STAGE_INVESTIGATION"],
+          "required_tasks": ["Verify survivor safety and restricted access scope"]
+        },
+        {
+          "stage_id": "STAGE_INVESTIGATION",
+          "label": "Special Cell Inquiry",
+          "order": 2,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": ["STAGE_INTAKE"],
+          "requires_approval": true,
+          "allowed_next_stages": ["STAGE_RESOLUTION"],
+          "required_tasks": ["Collect protected evidence and supervisor sign-off"]
+        },
+        {
+          "stage_id": "STAGE_RESOLUTION",
+          "label": "Verified Resolution & Safeguarding Closeout",
+          "order": 3,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": ["STAGE_INVESTIGATION"],
+          "requires_approval": false,
+          "allowed_next_stages": [],
+          "required_tasks": []
+        }
+      ]
+    },
+    {
+      "workflow_id": "WF-DEMO-PROPERTY-DEFAULT",
+      "workflow_version": "1.0.0-demo",
+      "domain_id": "PROPERTY_THEFT",
+      "category_id": null,
+      "label": "Property Theft Investigation Workflow (Demo)",
+      "stages": [
+        {
+          "stage_id": "STAGE_INTAKE",
+          "label": "Intake & Asset Verification",
+          "order": 1,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": [],
+          "requires_approval": false,
+          "allowed_next_stages": ["STAGE_INVESTIGATION"],
+          "required_tasks": ["Verify ownership proof and incident location"]
+        },
+        {
+          "stage_id": "STAGE_INVESTIGATION",
+          "label": "Field Inquiry & Evidence Review",
+          "order": 2,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": ["STAGE_INTAKE"],
+          "requires_approval": true,
+          "allowed_next_stages": ["STAGE_RESOLUTION"],
+          "required_tasks": ["Document field verification findings"]
+        },
+        {
+          "stage_id": "STAGE_RESOLUTION",
+          "label": "Disposal & Closure",
+          "order": 3,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": ["STAGE_INVESTIGATION"],
+          "requires_approval": false,
+          "allowed_next_stages": [],
+          "required_tasks": []
+        }
+      ]
+    },
+    {
+      "workflow_id": "WF-DEMO-GENERIC-FALLBACK",
+      "workflow_version": "1.0.0-demo",
+      "domain_id": "*",
+      "category_id": null,
+      "label": "Generic Multi-Domain Fallback Workflow (Demo)",
+      "stages": [
+        {
+          "stage_id": "STAGE_INTAKE",
+          "label": "Initial Triage & Scope Assessment",
+          "order": 1,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": [],
+          "requires_approval": false,
+          "allowed_next_stages": ["STAGE_INVESTIGATION"],
+          "required_tasks": ["Confirm domain classification and responsible unit"]
+        },
+        {
+          "stage_id": "STAGE_INVESTIGATION",
+          "label": "Case Investigation",
+          "order": 2,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": ["STAGE_INTAKE"],
+          "requires_approval": true,
+          "allowed_next_stages": ["STAGE_RESOLUTION"],
+          "required_tasks": ["Record investigation notes and supporting evidence"]
+        },
+        {
+          "stage_id": "STAGE_RESOLUTION",
+          "label": "Resolution & Case Closure",
+          "order": 3,
+          "required": true,
+          "condition_rule": "ALWAYS",
+          "depends_on_stages": ["STAGE_INVESTIGATION"],
+          "requires_approval": false,
+          "allowed_next_stages": [],
+          "required_tasks": []
+        }
+      ]
+    }
+  ]
+}

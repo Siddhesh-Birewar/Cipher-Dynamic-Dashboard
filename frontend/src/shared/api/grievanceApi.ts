@@ -518,3 +518,165 @@ export function reviewLocationRecurrence(
     },
   );
 }
+
+// B07 Dynamic Investigation Workflow & Officer Actions
+export type CaseWorkflowWorkspaceApiResponse =
+  components['schemas']['CaseWorkflowResponse'];
+export type WorkflowStageTransitionRequestApi =
+  components['schemas']['StageTransitionRequest'];
+export type WorkflowCheckpointApprovalRequestApi =
+  components['schemas']['CheckpointApprovalRequest'];
+export type InvestigationTaskCreateRequestApi =
+  components['schemas']['CreateTaskRequest'];
+export type InvestigationTaskUpdateRequestApi =
+  components['schemas']['UpdateTaskRequest'];
+export type InvestigationNoteCreateRequestApi =
+  components['schemas']['CreateNoteRequest'];
+export type InvestigationNoteReviseRequestApi =
+  components['schemas']['ReviseNoteRequest'];
+export type RecommendationReviewRequestApi =
+  components['schemas']['ReviewRecommendationRequest'];
+export type CoordinationRequestCreateApi =
+  components['schemas']['CreateCoordinationRequest'];
+export type CoordinationRequestDecisionApi =
+  components['schemas']['DecideCoordinationRequest'];
+export type InfoRequestCreateApi = components['schemas']['InfoRequestPayload'];
+export type ResolutionProposalCreateApi =
+  components['schemas']['CreateResolutionProposalRequest'];
+export type ResolutionProposalDecisionApi =
+  components['schemas']['ReviewResolutionProposalRequest'];
+
+export function fetchGrievanceWorkflow(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow`,
+    { signal },
+  );
+}
+
+export function transitionWorkflowStage(
+  grievanceId: string,
+  payload: WorkflowStageTransitionRequestApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/transition`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function approveWorkflowCheckpoint(
+  grievanceId: string,
+  stageId: string,
+  payload: WorkflowCheckpointApprovalRequestApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/checkpoints/${encodeURIComponent(stageId)}/approve`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function createWorkflowTask(
+  grievanceId: string,
+  payload: InvestigationTaskCreateRequestApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/tasks`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function updateWorkflowTask(
+  grievanceId: string,
+  taskId: string,
+  payload: InvestigationTaskUpdateRequestApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/tasks/${encodeURIComponent(taskId)}`,
+    { method: 'PATCH', body: payload },
+  );
+}
+
+export function createWorkflowNote(
+  grievanceId: string,
+  payload: InvestigationNoteCreateRequestApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/notes`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function reviseWorkflowNote(
+  grievanceId: string,
+  noteId: string,
+  payload: InvestigationNoteReviseRequestApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/notes/${encodeURIComponent(noteId)}`,
+    { method: 'PATCH', body: payload },
+  );
+}
+
+export function reviewWorkflowRecommendation(
+  grievanceId: string,
+  payload: RecommendationReviewRequestApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/recommendations/review`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function createWorkflowCoordinationRequest(
+  grievanceId: string,
+  payload: CoordinationRequestCreateApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/coordination`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function decideWorkflowCoordinationRequest(
+  grievanceId: string,
+  requestId: string,
+  payload: CoordinationRequestDecisionApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/coordination/${encodeURIComponent(requestId)}/decision`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function submitWorkflowInfoRequest(
+  grievanceId: string,
+  payload: InfoRequestCreateApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/info-requests`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function createWorkflowResolutionProposal(
+  grievanceId: string,
+  payload: ResolutionProposalCreateApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/resolutions`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function decideWorkflowResolutionProposal(
+  grievanceId: string,
+  proposalId: string,
+  payload: ResolutionProposalDecisionApi,
+): Promise<CaseWorkflowWorkspaceApiResponse> {
+  return apiRequest<CaseWorkflowWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/workflow/resolutions/${encodeURIComponent(proposalId)}/decision`,
+    { method: 'POST', body: payload },
+  );
+}
