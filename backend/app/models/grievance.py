@@ -821,3 +821,129 @@ class LocationRecurrenceReviewModel(Base):
     actor_role: Mapped[str] = mapped_column(String(80), nullable=False)
     reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class GrievanceRelationshipLinkModel(Base):
+    """Canonical pair relationship state for B05 duplicate and related incident links."""
+
+    __tablename__ = "grievance_relationship_links"
+    __table_args__ = (
+        CheckConstraint(
+            "canonical_low_grievance_id < canonical_high_grievance_id",
+            name="ck_grievance_rel_no_self_or_swap",
+        ),
+        CheckConstraint(
+            "relationship_type IN ('POTENTIAL_DUPLICATE','CONFIRMED_DUPLICATE',"
+            "'RELATED_INCIDENT','DISMISSED','INSUFFICIENT_INFORMATION')",
+            name="valid_grievance_rel_type",
+        ),
+        CheckConstraint(
+            "review_status IN ('UNREVIEWED_CANDIDATE','CONFIRMED_DUPLICATE',"
+            "'CONFIRMED_RELATED','DISMISSED','REVERSED')",
+            name="valid_grievance_rel_review_status",
+        ),
+        CheckConstraint(
+            "candidate_provenance IN ('RULE_BASED_SIGNALS','RAG_SEMANTIC_PROVIDER',"
+            "'OFFICER_MANUAL_LINK')",
+            name="valid_grievance_rel_candidate_provenance",
+        ),
+        CheckConstraint(
+            "data_provenance IN ('NONE','DEMONSTRATION','SYNTHETIC','VERIFIED_REAL')",
+            name="valid_grievance_rel_data_provenance",
+        ),
+        CheckConstraint("link_version >= 1", name="valid_grievance_rel_link_version"),
+        UniqueConstraint(
+            "canonical_low_grievance_id",
+            "canonical_high_grievance_id",
+            name="uq_grievance_rel_pair",
+        ),
+        Index(
+            "ix_grievance_rel_low_type",
+            "canonical_low_grievance_id",
+            "relationship_type",
+        ),
+        Index(
+            "ix_grievance_rel_high_type",
+            "canonical_high_grievance_id",
+            "relationship_type",
+        ),
+    )
+
+    link_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    canonical_low_grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    canonical_high_grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    relationship_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    review_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    candidate_provenance: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="RULE_BASED_SIGNALS"
+    )
+    data_provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="NONE")
+    signals_snapshot_json: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, default=dict
+    )
+    source_grievance_version_snapshot: Mapped[int] = mapped_column(Integer, nullable=False)
+    target_grievance_version_snapshot: Mapped[int] = mapped_column(Integer, nullable=False)
+    link_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    last_reviewed_by_actor_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    last_reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    last_review_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class GrievanceRelationshipReviewModel(Base):
+    """Append-only human review & reversal history for duplicate/related links."""
+
+    __tablename__ = "grievance_relationship_reviews"
+    __table_args__ = (
+        CheckConstraint(
+            "previous_relationship_type IS NULL OR previous_relationship_type IN "
+            "('POTENTIAL_DUPLICATE','CONFIRMED_DUPLICATE','RELATED_INCIDENT',"
+            "'DISMISSED','INSUFFICIENT_INFORMATION')",
+            name="valid_grievance_rel_rev_prev_type",
+        ),
+        CheckConstraint(
+            "new_relationship_type IN ('POTENTIAL_DUPLICATE','CONFIRMED_DUPLICATE',"
+            "'RELATED_INCIDENT','DISMISSED','INSUFFICIENT_INFORMATION')",
+            name="valid_grievance_rel_rev_new_type",
+        ),
+        CheckConstraint("length(trim(reason)) > 0", name="valid_grievance_rel_rev_reason"),
+        CheckConstraint("link_version_after >= 1", name="valid_grievance_rel_rev_version"),
+        Index("ix_grievance_rel_rev_link_time", "link_id", "reviewed_at"),
+        Index(
+            "ix_grievance_rel_rev_initiated_time",
+            "initiated_from_grievance_id",
+            "reviewed_at",
+        ),
+    )
+
+    review_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    link_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievance_relationship_links.link_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    initiated_from_grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    previous_relationship_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    new_relationship_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    actor_role: Mapped[str] = mapped_column(String(80), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    source_version_at_review: Mapped[int] = mapped_column(Integer, nullable=False)
+    target_version_at_review: Mapped[int] = mapped_column(Integer, nullable=False)
+    link_version_after: Mapped[int] = mapped_column(Integer, nullable=False)
+    reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

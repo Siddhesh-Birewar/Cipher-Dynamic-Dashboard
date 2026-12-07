@@ -12,6 +12,7 @@ on:
       - feature/unified-dashboard-integration
       - feature/unified-case-dashboard-development
       - feature/ds01-canonical-design-system
+      - feature/b05-historical-duplicate-backend
   push:
     branches:
       - feature/dashboard-foundation
@@ -22,6 +23,7 @@ on:
       - feature/unified-dashboard-integration
       - feature/unified-case-dashboard-development
       - feature/ds01-canonical-design-system
+      - feature/b05-historical-duplicate-backend
 
 permissions:
   contents: read

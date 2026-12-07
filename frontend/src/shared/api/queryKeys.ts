@@ -17,6 +17,16 @@ export interface LocationQueryFilters {
   category_filter?: string | null;
 }
 
+export interface HistoricalCasesQueryFilters {
+  domain_id?: string | null;
+  category_id?: string | null;
+  source_kind?: 'OPERATIONAL_CASE' | 'DATASET_CORPUS' | 'SOP_DOCUMENT' | null;
+  verified_resolution_only?: boolean;
+  time_window_days?: number | null;
+  jurisdiction_scope?: 'SAME_JURISDICTION' | 'ALL_AUTHORIZED';
+  limit?: number;
+}
+
 export const cipherQueryKeys = {
   authMe: ['auth', 'me'] as const,
   devPersonas: ['auth', 'personas'] as const,
@@ -71,6 +81,14 @@ export const cipherQueryKeys = {
     ['grievances', 'location', grievanceId] as const,
   grievanceLocation: (grievanceId: string, filters: LocationQueryFilters = {}) =>
     ['grievances', 'location', grievanceId, filters] as const,
+  grievanceHistoricalCasesRoot: (grievanceId: string) =>
+    ['grievances', 'historical-cases', grievanceId] as const,
+  grievanceHistoricalCases: (
+    grievanceId: string,
+    filters: HistoricalCasesQueryFilters = {},
+  ) => ['grievances', 'historical-cases', grievanceId, filters] as const,
+  grievanceDuplicates: (grievanceId: string) =>
+    ['grievances', 'duplicates', grievanceId] as const,
 };
 
 /**

@@ -99,6 +99,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=True,
             can_edit_location=True,
             can_review_location_recurrence=True,
+            can_review_duplicates=True,
             can_view_research_preview=True,
         ),
     ),
@@ -135,6 +136,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=False,
             can_edit_location=True,
             can_review_location_recurrence=True,
+            can_review_duplicates=True,
             can_view_research_preview=True,
         ),
     ),
@@ -165,6 +167,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=False,
             can_edit_location=False,
             can_review_location_recurrence=True,
+            can_review_duplicates=True,
         ),
     ),
     "DEV_WOMEN_SAFETY_OFFICER": PersonaDefinition(
@@ -194,6 +197,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=False,
             can_edit_location=True,
             can_review_location_recurrence=True,
+            can_review_duplicates=True,
         ),
     ),
     "DEV_CHILD_PROTECTION_OFFICER": PersonaDefinition(
@@ -223,6 +227,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=False,
             can_edit_location=True,
             can_review_location_recurrence=True,
+            can_review_duplicates=True,
         ),
     ),
     "DEV_GENERAL_ADMIN": PersonaDefinition(
@@ -252,6 +257,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=False,
             can_edit_location=True,
             can_review_location_recurrence=True,
+            can_review_duplicates=True,
             can_view_research_preview=True,
         ),
     ),
@@ -286,6 +292,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=False,
             can_edit_location=True,
             can_review_location_recurrence=True,
+            can_review_duplicates=True,
         ),
     ),
     "DEV_READONLY_AUDITOR": PersonaDefinition(
@@ -323,6 +330,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=True,
             can_edit_location=False,
             can_review_location_recurrence=False,
+            can_review_duplicates=False,
         ),
     ),
     "DEV_INACTIVE_OFFICER": PersonaDefinition(
@@ -349,6 +357,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_export_masked=False,
             can_edit_location=False,
             can_review_location_recurrence=False,
+            can_review_duplicates=False,
         ),
     ),
 }

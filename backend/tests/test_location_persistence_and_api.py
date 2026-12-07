@@ -401,7 +401,7 @@ def test_postgres_b04_location_persistence_and_migration() -> None:
         assert "case_location_records" in tables
         assert "location_recurrence_reviews" in tables
         app_tables = {t for t in tables if t != "alembic_version"}
-        assert len(app_tables) == 15
+        assert len(app_tables) == 17
 
         registry = BackendConfigRegistry(settings.shared_configs_dir)
         seed_development_data(settings=settings, db_manager=db_manager, registry=registry)

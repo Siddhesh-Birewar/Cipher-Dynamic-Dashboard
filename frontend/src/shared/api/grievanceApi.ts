@@ -370,6 +370,72 @@ export function updateGrievanceLocation(
   );
 }
 
+export type CaseHistoricalMemoryApiResponse =
+  components['schemas']['CaseHistoricalMemoryResponse'];
+export type CaseDuplicateDetectionApiResponse =
+  components['schemas']['CaseDuplicateDetectionResponse'];
+export type DuplicateReviewRequestApi = components['schemas']['DuplicateReviewRequest'];
+
+export function fetchGrievanceHistoricalCases(
+  grievanceId: string,
+  filters: {
+    domain_id?: string | null;
+    category_id?: string | null;
+    source_kind?: 'OPERATIONAL_CASE' | 'DATASET_CORPUS' | 'SOP_DOCUMENT' | null;
+    verified_resolution_only?: boolean;
+    time_window_days?: number | null;
+    jurisdiction_scope?: 'SAME_JURISDICTION' | 'ALL_AUTHORIZED';
+    limit?: number;
+  } = {},
+  signal?: AbortSignal,
+): Promise<CaseHistoricalMemoryApiResponse> {
+  const params = new URLSearchParams();
+  if (filters.domain_id) params.set('domain_id', filters.domain_id);
+  if (filters.category_id) params.set('category_id', filters.category_id);
+  if (filters.source_kind) params.set('source_kind', filters.source_kind);
+  if (filters.verified_resolution_only) {
+    params.set('verified_resolution_only', 'true');
+  }
+  if (typeof filters.time_window_days === 'number') {
+    params.set('time_window_days', String(filters.time_window_days));
+  }
+  if (filters.jurisdiction_scope) {
+    params.set('jurisdiction_scope', filters.jurisdiction_scope);
+  }
+  if (typeof filters.limit === 'number') {
+    params.set('limit', String(filters.limit));
+  }
+  const query = params.toString();
+  const suffix = query ? `?${query}` : '';
+  return apiRequest<CaseHistoricalMemoryApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/historical-cases${suffix}`,
+    { signal },
+  );
+}
+
+export function fetchGrievanceDuplicates(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CaseDuplicateDetectionApiResponse> {
+  return apiRequest<CaseDuplicateDetectionApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/duplicates`,
+    { signal },
+  );
+}
+
+export function reviewDuplicateRelationship(
+  grievanceId: string,
+  payload: DuplicateReviewRequestApi,
+): Promise<CaseDuplicateDetectionApiResponse> {
+  return apiRequest<CaseDuplicateDetectionApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/duplicates/review`,
+    {
+      method: 'POST',
+      body: payload,
+    },
+  );
+}
+
 export function reviewLocationRecurrence(
   grievanceId: string,
   payload: LocationRecurrenceReviewRequestApi,

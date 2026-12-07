@@ -181,10 +181,12 @@ class LocationService:
         repo: GrievanceRepository,
         audit_log: InMemoryAuditLog,
         settings: Settings,
+        duplicate_store: object | None = None,
     ) -> None:
         self._repo = repo
         self._audit_log = audit_log
         self._settings = settings
+        self._duplicate_store = duplicate_store
 
     def _compute_assessment_ids(
         self,
@@ -530,6 +532,31 @@ class LocationService:
                 items=nearby_items,
             )
 
+            matched_count_out = len(nearby_items)
+            if self._duplicate_store is not None and nearby_items:
+                from app.services.duplicate_detection_provider import (
+                    deduplicate_authorized_recurrence_incidents,
+                )
+
+                accessible_ids = {
+                    grievance.grievance_id,
+                    *(item.grievance_id for item in nearby_items),
+                }
+                confirmed_pairs = self._duplicate_store.get_confirmed_duplicate_pairs(  # type: ignore[attr-defined]
+                    accessible_ids
+                )
+                if confirmed_pairs:
+                    distinct_total, _raw_total, _cluster_map = (
+                        deduplicate_authorized_recurrence_incidents(
+                            active_grievance_id=grievance.grievance_id,
+                            authorized_nearby_ids={item.grievance_id for item in nearby_items},
+                            confirmed_duplicate_edges=confirmed_pairs,
+                        )
+                    )
+                    matched_count_out = max(0, distinct_total - 1)
+                    for low_id, high_id in sorted(confirmed_pairs):
+                        cohort_tokens.append(f"dup:{low_id}<->{high_id}")
+
             assessment_id, assessment_fp = self._compute_assessment_ids(
                 grievance_id=grievance.grievance_id,
                 location_version=loc.record_version,
@@ -540,7 +567,6 @@ class LocationService:
                 cohort_tokens=cohort_tokens,
             )
 
-            matched_count_out = len(nearby_items)
             min_required = self._settings.location_recurrence_min_count
             if matched_count_out >= min_required:
                 rec_status = "RECURRENT_LOCATION_PATTERN"

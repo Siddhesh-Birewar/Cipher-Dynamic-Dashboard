@@ -8,14 +8,14 @@
 
 ## 1. Revised Individual Dashboard Requirement Summary (`142` Total Preserved)
 
-| Classification | Post-ML Baseline | Post-Unified Integration | Delta |
-|---|---|---|---|
-| **`IMPLEMENTED`** | `52` | **`53`** | **`+1`** (`CASE-M18-04`) |
-| **`PARTIAL`** | `32` | **`32`** | `0` |
-| **`FOUNDATION_AVAILABLE`** | `16` | **`16`** | `0` |
-| **`BLOCKED`** | `1` (`CASE-M12-04`) | **`1`** (`CASE-M12-04`) | `0` |
-| **`NOT_IMPLEMENTED`** | `41` | **`40`** | **`-1`** (`CASE-M18-04`) |
-| **Total Approved (`M01`–`M22`)** | **`142`** | **`142`** | **`0`** |
+| Classification | Post-ML Baseline | Post-Unified Integration | Post-B05 Completion | Delta (B05) |
+|---|---|---|---|---|
+| **`IMPLEMENTED`** | `52` | `53` | **`66`** | **`+13`** (`CASE-M09-01..07`, `CASE-M10-01..06`) |
+| **`PARTIAL`** | `32` | `32` | **`32`** | `0` |
+| **`FOUNDATION_AVAILABLE`** | `16` | `16` | **`3`** | **`-13`** |
+| **`BLOCKED`** | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | **`1`** (`CASE-M12-04`) | `0` |
+| **`NOT_IMPLEMENTED`** | `41` | `40` | **`40`** | `0` |
+| **Total Approved (`M01`–`M22`)** | **`142`** | **`142`** | **`142`** | **`0`** |
 
 ---
 

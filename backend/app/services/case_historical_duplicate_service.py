@@ -126,7 +126,10 @@ class InMemoryDuplicateRelationshipStore:
         candidate_provenance: str,
         signals_snapshot: dict[str, Any],
         reviewed_at: datetime,
+        data_provenance: str = "NONE",
+        audit_entry: Any | None = None,
     ) -> tuple[StoredDuplicateLink, DuplicateReviewHistoryItemModel]:
+        _ = (data_provenance, audit_entry)
         low_id, high_id = canonical_relationship_pair(source_grievance_id, target_grievance_id)
         pair = (low_id, high_id)
         existing = self._links.get(pair)
@@ -183,7 +186,7 @@ class CaseHistoricalDuplicateService:
         audit_log: InMemoryAuditLog,
         historical_provider: HistoricalCaseProvider | None = None,
         semantic_duplicate_provider: DuplicateCandidateProvider | None = None,
-        relationship_store: InMemoryDuplicateRelationshipStore | None = None,
+        relationship_store: Any | None = None,
         temporal_window_hours: float = 72.0,
         geographic_window_meters: float = 2000.0,
     ) -> None:
@@ -239,6 +242,15 @@ class CaseHistoricalDuplicateService:
             audit_log=self._audit_log,
             request_id=request_id,
         )
+        self._audit_log.record(
+            event_type="HISTORICAL_CASES_ACCESSED",
+            actor_id=actor.actor_id,
+            persona_id=actor.persona_id,
+            target_resource=f"grievance:{grievance_id}:historical-cases",
+            outcome="SUCCESS",
+            reason_code="AUTHORIZED_HISTORICAL_RETRIEVAL",
+            request_id=request_id,
+        )
         applied = filters or HistoricalRetrievalFilterModel()
         intake = self._repo.get_intake_by_grievance_id(item.grievance_id)
         has_pii = bool(intake is not None and intake.narrative_has_sensitive_pii)
@@ -279,6 +291,7 @@ class CaseHistoricalDuplicateService:
         actor: AdministratorIdentity,
         grievance_id: str,
         request_id: str = "req_b05_dup",
+        emit_audit: bool = True,
     ) -> CaseDuplicateDetectionResponse:
         source = self._require_existing(grievance_id)
         authorize_case_read(
@@ -287,6 +300,16 @@ class CaseHistoricalDuplicateService:
             audit_log=self._audit_log,
             request_id=request_id,
         )
+        if emit_audit:
+            self._audit_log.record(
+                event_type="DUPLICATE_CANDIDATES_ACCESSED",
+                actor_id=actor.actor_id,
+                persona_id=actor.persona_id,
+                target_resource=f"grievance:{grievance_id}:duplicates",
+                outcome="SUCCESS",
+                reason_code="AUTHORIZED_DUPLICATE_DETECTION",
+                request_id=request_id,
+            )
         can_view_sensitive = self._has_sensitive_clearance(actor)
         source_text = self._get_narrative_text(source)
         source_tokens = extract_authorized_reference_tokens(
@@ -516,9 +539,14 @@ class CaseHistoricalDuplicateService:
         actor: AdministratorIdentity,
         grievance_id: str,
         payload: DuplicateReviewRequest,
-        can_review_duplicates: bool = True,
+        can_review_duplicates: bool | None = None,
         request_id: str = "req_b05_rev",
     ) -> CaseDuplicateDetectionResponse:
+        effective_can_review = (
+            bool(actor.permissions.can_review_duplicates)
+            if can_review_duplicates is None
+            else can_review_duplicates
+        )
         source = self._require_existing(grievance_id)
         authorize_case_read(
             actor=actor,
@@ -548,7 +576,7 @@ class CaseHistoricalDuplicateService:
                 source_subject=source,
                 target_subject=target,
                 require_explicit_duplicate_permission=True,
-                can_review_duplicates=can_review_duplicates,
+                can_review_duplicates=effective_can_review,
                 now=now,
             )
         except PermissionError as exc:
@@ -581,6 +609,16 @@ class CaseHistoricalDuplicateService:
             if c.canonical_low_grievance_id == low_id
             and c.canonical_high_grievance_id == high_id
         )
+        audit_entry = self._audit_log.build_entry(
+            event_type="DUPLICATE_RELATIONSHIP_REVIEWED",
+            actor_id=actor.actor_id,
+            persona_id=actor.persona_id,
+            target_resource=f"grievance:{source.grievance_id}:duplicates:{target.grievance_id}",
+            outcome="SUCCESS",
+            reason_code=f"DUPLICATE_REVIEW_{matched.relationship_type}",
+            request_id=request_id,
+            created_at=now,
+        )
         try:
             self._store.upsert_review(
                 source_grievance_id=source.grievance_id,
@@ -595,6 +633,8 @@ class CaseHistoricalDuplicateService:
                 candidate_provenance=matched.candidate_provenance,
                 signals_snapshot=matched.signals.model_dump(mode="json"),
                 reviewed_at=now,
+                data_provenance="DEMONSTRATION" if source.is_demo else "VERIFIED_REAL",
+                audit_entry=audit_entry,
             )
         except VersionConflictError as exc:
             raise AppError(
@@ -604,8 +644,11 @@ class CaseHistoricalDuplicateService:
                 message=str(exc),
             ) from exc
 
+        self._audit_log.append_committed_entry(audit_entry)
+
         return self.get_duplicate_candidates(
             actor=actor,
             grievance_id=grievance_id,
             request_id=request_id,
+            emit_audit=False,
         )

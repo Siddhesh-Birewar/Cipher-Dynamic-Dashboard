@@ -1181,6 +1181,275 @@
         "title": "CaseDashboardDefinitionResponse",
         "type": "object"
       },
+      "CaseDuplicateDetectionResponse": {
+        "additionalProperties": false,
+        "description": "Validated B05 duplicate & related-incident detection response envelope.",
+        "properties": {
+          "auto_mutation_prohibited": {
+            "const": true,
+            "default": true,
+            "title": "Auto Mutation Prohibited",
+            "type": "boolean"
+          },
+          "availability_status": {
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "INSUFFICIENT_INFORMATION",
+              "RESTRICTED_REDACTION",
+              "PROVIDER_ERROR"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "b04_recurrence_deduplication_note": {
+            "default": "Confirmed duplicate links inside an authorized caller's scope collapse to a single incident cluster in deduplicated recurrence counts; suspected candidates are never excluded and unauthorized links never leak existence.",
+            "maxLength": 400,
+            "title": "B04 Recurrence Deduplication Note",
+            "type": "string"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/DuplicateCandidateItemModel"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "confirmed_duplicate_cluster_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed Duplicate Cluster Id"
+          },
+          "confirmed_duplicate_cluster_size": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Confirmed Duplicate Cluster Size",
+            "type": "integer"
+          },
+          "data_provenance": {
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "grievance_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "original_records_preserved": {
+            "const": true,
+            "default": true,
+            "title": "Original Records Preserved",
+            "type": "boolean"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "review_history": {
+            "items": {
+              "$ref": "#/components/schemas/DuplicateReviewHistoryItemModel"
+            },
+            "title": "Review History",
+            "type": "array"
+          },
+          "source_grievance_version": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Source Grievance Version",
+            "type": "integer"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "availability_status",
+          "data_provenance"
+        ],
+        "title": "CaseDuplicateDetectionResponse",
+        "type": "object"
+      },
+      "CaseHistoricalMemoryResponse": {
+        "additionalProperties": false,
+        "description": "Validated B05 historical case memory and SOP precedent retrieval envelope.",
+        "properties": {
+          "applied_filters": {
+            "$ref": "#/components/schemas/HistoricalRetrievalFilterModel"
+          },
+          "availability_status": {
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "RESTRICTED_REDACTION",
+              "PROVIDER_ERROR"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "corpus_resolution_limitation_note": {
+            "default": "CIPHER V1 case_memory_corpus.parquet (99,214 rows) contains grievance narratives and taxonomy metadata only; verified case resolutions are absent unless matched against authorized operational historical cases.",
+            "maxLength": 400,
+            "title": "Corpus Resolution Limitation Note",
+            "type": "string"
+          },
+          "data_provenance": {
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "grievance_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/HistoricalCaseMatchItemModel"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "opa_workspace_enforced": {
+            "default": false,
+            "title": "Opa Workspace Enforced",
+            "type": "boolean"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "sop_references": {
+            "items": {
+              "$ref": "#/components/schemas/SopPrecedentReferenceModel"
+            },
+            "title": "Sop References",
+            "type": "array"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "availability_status",
+          "data_provenance"
+        ],
+        "title": "CaseHistoricalMemoryResponse",
+        "type": "object"
+      },
       "CaseIntakeResponse": {
         "description": "Authorized complainant & immutable original grievance intake projection (M02-M03).",
         "properties": {
@@ -2439,6 +2708,571 @@
           "dev_warning"
         ],
         "title": "DevelopmentPersonasResponse",
+        "type": "object"
+      },
+      "DuplicateCandidateItemModel": {
+        "additionalProperties": false,
+        "description": "Authorized operational candidate grievance for duplicate or related-incident review.",
+        "properties": {
+          "can_open_target": {
+            "default": true,
+            "title": "Can Open Target",
+            "type": "boolean"
+          },
+          "candidate_provenance": {
+            "enum": [
+              "RULE_BASED_SIGNALS",
+              "RAG_SEMANTIC_PROVIDER",
+              "OFFICER_MANUAL_LINK"
+            ],
+            "title": "Candidate Provenance",
+            "type": "string"
+          },
+          "canonical_high_grievance_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Canonical High Grievance Id",
+            "type": "string"
+          },
+          "canonical_low_grievance_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Canonical Low Grievance Id",
+            "type": "string"
+          },
+          "cluster_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cluster Id"
+          },
+          "excerpt_is_redacted": {
+            "default": false,
+            "title": "Excerpt Is Redacted",
+            "type": "boolean"
+          },
+          "excerpt_redacted": {
+            "maxLength": 800,
+            "minLength": 1,
+            "title": "Excerpt Redacted",
+            "type": "string"
+          },
+          "last_review_reason": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Review Reason"
+          },
+          "last_reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reviewed At"
+          },
+          "last_reviewed_by_actor_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reviewed By Actor Id"
+          },
+          "link_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Id"
+          },
+          "link_version": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Link Version",
+            "type": "integer"
+          },
+          "relationship_type": {
+            "enum": [
+              "POTENTIAL_DUPLICATE",
+              "CONFIRMED_DUPLICATE",
+              "RELATED_INCIDENT",
+              "DISMISSED",
+              "INSUFFICIENT_INFORMATION"
+            ],
+            "title": "Relationship Type",
+            "type": "string"
+          },
+          "review_status": {
+            "enum": [
+              "UNREVIEWED_CANDIDATE",
+              "CONFIRMED_DUPLICATE",
+              "CONFIRMED_RELATED",
+              "DISMISSED",
+              "REVERSED"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "signals": {
+            "$ref": "#/components/schemas/DuplicateMatchingSignalsModel"
+          },
+          "target_case_reference": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Target Case Reference",
+            "type": "string"
+          },
+          "target_category_label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Target Category Label",
+            "type": "string"
+          },
+          "target_domain_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Target Domain Id",
+            "type": "string"
+          },
+          "target_grievance_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Target Grievance Id",
+            "type": "string"
+          },
+          "target_jurisdiction_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Target Jurisdiction Id",
+            "type": "string"
+          },
+          "target_priority": {
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Target Priority",
+            "type": "string"
+          },
+          "target_status": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Target Status",
+            "type": "string"
+          },
+          "target_title": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Target Title",
+            "type": "string"
+          },
+          "target_version": {
+            "minimum": 1.0,
+            "title": "Target Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "canonical_low_grievance_id",
+          "canonical_high_grievance_id",
+          "target_grievance_id",
+          "target_case_reference",
+          "target_title",
+          "target_domain_id",
+          "target_category_label",
+          "target_status",
+          "target_priority",
+          "target_jurisdiction_id",
+          "target_version",
+          "excerpt_redacted",
+          "relationship_type",
+          "review_status",
+          "candidate_provenance",
+          "signals"
+        ],
+        "title": "DuplicateCandidateItemModel",
+        "type": "object"
+      },
+      "DuplicateGeographicSignalModel": {
+        "additionalProperties": false,
+        "description": "Geographic distance signal reusing B04 Haversine distance & uncertainty bounds.",
+        "properties": {
+          "distance_meters": {
+            "minimum": 0.0,
+            "title": "Distance Meters",
+            "type": "number"
+          },
+          "is_uncertain_distance_match": {
+            "default": false,
+            "title": "Is Uncertain Distance Match",
+            "type": "boolean"
+          },
+          "precision_a": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Precision A",
+            "type": "string"
+          },
+          "precision_b": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Precision B",
+            "type": "string"
+          },
+          "uncertainty_note": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uncertainty Note"
+          }
+        },
+        "required": [
+          "distance_meters",
+          "precision_a",
+          "precision_b"
+        ],
+        "title": "DuplicateGeographicSignalModel",
+        "type": "object"
+      },
+      "DuplicateMatchingSignalsModel": {
+        "additionalProperties": false,
+        "description": "Decoupled observable matching signals without synthetic composite probability.",
+        "properties": {
+          "domain_category_compatibility": {
+            "default": "SAME_DOMAIN_DIFFERENT_CATEGORY",
+            "enum": [
+              "EXACT_CATEGORY_MATCH",
+              "SAME_DOMAIN_DIFFERENT_CATEGORY",
+              "CROSS_DOMAIN_RELATED",
+              "INCOMPATIBLE"
+            ],
+            "title": "Domain Category Compatibility",
+            "type": "string"
+          },
+          "exact_normalized_text_match": {
+            "default": false,
+            "title": "Exact Normalized Text Match",
+            "type": "boolean"
+          },
+          "geographic_proximity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DuplicateGeographicSignalModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "no_composite_probability_note": {
+            "default": "Matching signals are reported individually; CIPHER never blends signals into an uncalibrated duplicate probability.",
+            "maxLength": 240,
+            "title": "No Composite Probability Note",
+            "type": "string"
+          },
+          "semantic_similarity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DuplicateSemanticSignalModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shared_authorized_references": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared Authorized References",
+            "type": "array"
+          },
+          "temporal_proximity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DuplicateTemporalSignalModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "DuplicateMatchingSignalsModel",
+        "type": "object"
+      },
+      "DuplicateReviewHistoryItemModel": {
+        "additionalProperties": false,
+        "description": "Append-only human review and reversal record for candidate grievance pairs.",
+        "properties": {
+          "actor_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "actor_role": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Actor Role",
+            "type": "string"
+          },
+          "link_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Link Id",
+            "type": "string"
+          },
+          "link_version_after": {
+            "minimum": 1.0,
+            "title": "Link Version After",
+            "type": "integer"
+          },
+          "new_relationship_type": {
+            "enum": [
+              "POTENTIAL_DUPLICATE",
+              "CONFIRMED_DUPLICATE",
+              "RELATED_INCIDENT",
+              "DISMISSED",
+              "INSUFFICIENT_INFORMATION"
+            ],
+            "title": "New Relationship Type",
+            "type": "string"
+          },
+          "previous_relationship_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "POTENTIAL_DUPLICATE",
+                  "CONFIRMED_DUPLICATE",
+                  "RELATED_INCIDENT",
+                  "DISMISSED",
+                  "INSUFFICIENT_INFORMATION"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Relationship Type"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          },
+          "review_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Review Id",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "source_version_at_review": {
+            "minimum": 1.0,
+            "title": "Source Version At Review",
+            "type": "integer"
+          },
+          "target_version_at_review": {
+            "minimum": 1.0,
+            "title": "Target Version At Review",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "review_id",
+          "link_id",
+          "new_relationship_type",
+          "actor_id",
+          "actor_name",
+          "actor_role",
+          "reason",
+          "source_version_at_review",
+          "target_version_at_review",
+          "link_version_after",
+          "reviewed_at"
+        ],
+        "title": "DuplicateReviewHistoryItemModel",
+        "type": "object"
+      },
+      "DuplicateReviewRequest": {
+        "additionalProperties": false,
+        "description": "Authorized officer confirmation, dismissal, related linking, or reversal input.",
+        "properties": {
+          "expected_link_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Link Version"
+          },
+          "expected_source_version": {
+            "minimum": 1.0,
+            "title": "Expected Source Version",
+            "type": "integer"
+          },
+          "expected_target_version": {
+            "minimum": 1.0,
+            "title": "Expected Target Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_grievance_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Source Grievance Id",
+            "type": "string"
+          },
+          "target_grievance_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Target Grievance Id",
+            "type": "string"
+          },
+          "target_relationship_type": {
+            "enum": [
+              "POTENTIAL_DUPLICATE",
+              "CONFIRMED_DUPLICATE",
+              "RELATED_INCIDENT",
+              "DISMISSED",
+              "INSUFFICIENT_INFORMATION"
+            ],
+            "title": "Target Relationship Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_grievance_id",
+          "target_grievance_id",
+          "target_relationship_type",
+          "reason",
+          "expected_source_version",
+          "expected_target_version"
+        ],
+        "title": "DuplicateReviewRequest",
+        "type": "object"
+      },
+      "DuplicateSemanticSignalModel": {
+        "additionalProperties": false,
+        "description": "Semantic retrieval signal from an approved retrieval provider only.",
+        "properties": {
+          "model_version": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Model Version",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "format": "date-time",
+            "title": "Retrieved At",
+            "type": "string"
+          },
+          "score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "score_semantics": {
+            "enum": [
+              "COSINE_EMBEDDING_SIMILARITY",
+              "LEXICAL_BM25_RANK",
+              "HYBRID_RANK_UNSPECIFIED",
+              "UNAVAILABLE"
+            ],
+            "title": "Score Semantics",
+            "type": "string"
+          }
+        },
+        "required": [
+          "score",
+          "score_semantics",
+          "model_version",
+          "retrieved_at"
+        ],
+        "title": "DuplicateSemanticSignalModel",
+        "type": "object"
+      },
+      "DuplicateTemporalSignalModel": {
+        "additionalProperties": false,
+        "description": "Temporal proximity signal reusing B04 occurrence vs registration timestamp rules.",
+        "properties": {
+          "delta_hours": {
+            "minimum": 0.0,
+            "title": "Delta Hours",
+            "type": "number"
+          },
+          "time_basis": {
+            "enum": [
+              "INCIDENT_OCCURRED_AT",
+              "REGISTERED_AT"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "within_window": {
+            "title": "Within Window",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "delta_hours",
+          "time_basis",
+          "within_window"
+        ],
+        "title": "DuplicateTemporalSignalModel",
         "type": "object"
       },
       "DynamicFieldValuesUpdateRequest": {
@@ -4364,6 +5198,429 @@
         "title": "GrievanceStatusUpdateResponse",
         "type": "object"
       },
+      "HistoricalCaseMatchItemModel": {
+        "additionalProperties": false,
+        "description": "Single historical grievance or offline corpus precedent item with strict provenance.",
+        "properties": {
+          "can_open_reference": {
+            "default": false,
+            "title": "Can Open Reference",
+            "type": "boolean"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "comparison_rows": {
+            "items": {
+              "$ref": "#/components/schemas/HistoricalComparisonRowModel"
+            },
+            "title": "Comparison Rows",
+            "type": "array"
+          },
+          "data_provenance": {
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "domain_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Domain Id",
+            "type": "string"
+          },
+          "excerpt_is_redacted": {
+            "default": false,
+            "title": "Excerpt Is Redacted",
+            "type": "boolean"
+          },
+          "jurisdiction_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Id"
+          },
+          "match_id": {
+            "maxLength": 96,
+            "minLength": 1,
+            "title": "Match Id",
+            "type": "string"
+          },
+          "outcome_available": {
+            "default": false,
+            "title": "Outcome Available",
+            "type": "boolean"
+          },
+          "precedent_notes": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precedent Notes"
+          },
+          "recorded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded At"
+          },
+          "referenced_case_reference": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenced Case Reference"
+          },
+          "referenced_grievance_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenced Grievance Id"
+          },
+          "relevant_excerpt": {
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "Relevant Excerpt",
+            "type": "string"
+          },
+          "resolution_provenance": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Provenance"
+          },
+          "resolution_status": {
+            "enum": [
+              "VERIFIED_OPERATIONAL_RESOLUTION",
+              "UNAVAILABLE_CORPUS_TEXT_ONLY",
+              "NOT_RECORDED",
+              "NOT_APPLICABLE_SOP"
+            ],
+            "title": "Resolution Status",
+            "type": "string"
+          },
+          "resolution_summary": {
+            "anyOf": [
+              {
+                "maxLength": 800,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Summary"
+          },
+          "sensitivity_flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sensitivity Flags",
+            "type": "array"
+          },
+          "similarity": {
+            "$ref": "#/components/schemas/HistoricalSimilarityIndicatorModel"
+          },
+          "source_dataset_or_system": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Source Dataset Or System",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "OPERATIONAL_CASE",
+              "DATASET_CORPUS"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "source_record_id": {
+            "maxLength": 96,
+            "minLength": 1,
+            "title": "Source Record Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Id"
+          }
+        },
+        "required": [
+          "match_id",
+          "source_record_id",
+          "source_kind",
+          "source_dataset_or_system",
+          "data_provenance",
+          "domain_id",
+          "relevant_excerpt",
+          "similarity",
+          "resolution_status"
+        ],
+        "title": "HistoricalCaseMatchItemModel",
+        "type": "object"
+      },
+      "HistoricalComparisonRowModel": {
+        "additionalProperties": false,
+        "description": "Structured side-by-side comparison separating active facts vs candidate claims.",
+        "properties": {
+          "active_case_value": {
+            "maxLength": 400,
+            "title": "Active Case Value",
+            "type": "string"
+          },
+          "active_claim_status": {
+            "enum": [
+              "OFFICER_VERIFIED",
+              "CITIZEN_REPORTED",
+              "SYSTEM_METADATA"
+            ],
+            "title": "Active Claim Status",
+            "type": "string"
+          },
+          "candidate_provenance": {
+            "enum": [
+              "VERIFIED_OPERATIONAL",
+              "UNVERIFIED_CITIZEN_OR_CORPUS",
+              "SOP_POLICY_REFERENCE"
+            ],
+            "title": "Candidate Provenance",
+            "type": "string"
+          },
+          "candidate_value": {
+            "maxLength": 400,
+            "title": "Candidate Value",
+            "type": "string"
+          },
+          "comparison_note": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparison Note"
+          },
+          "field_label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Field Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field_label",
+          "active_case_value",
+          "active_claim_status",
+          "candidate_value",
+          "candidate_provenance"
+        ],
+        "title": "HistoricalComparisonRowModel",
+        "type": "object"
+      },
+      "HistoricalRetrievalFilterModel": {
+        "additionalProperties": false,
+        "description": "Structured filters supported by historical case memory & precedent search.",
+        "properties": {
+          "category_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "domain_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain Id"
+          },
+          "jurisdiction_scope": {
+            "default": "ALL_AUTHORIZED",
+            "enum": [
+              "ALL_AUTHORIZED",
+              "SAME_JURISDICTION"
+            ],
+            "title": "Jurisdiction Scope",
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "maximum": 25.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "source_kind": {
+            "default": "ALL",
+            "enum": [
+              "ALL",
+              "OPERATIONAL_CASE",
+              "DATASET_CORPUS",
+              "SOP_DOCUMENT"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "time_window_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Window Days"
+          },
+          "verified_resolution_only": {
+            "default": false,
+            "title": "Verified Resolution Only",
+            "type": "boolean"
+          }
+        },
+        "title": "HistoricalRetrievalFilterModel",
+        "type": "object"
+      },
+      "HistoricalSimilarityIndicatorModel": {
+        "additionalProperties": false,
+        "description": "Similarity metric kept strictly distinct from duplicate or correctness probability.",
+        "properties": {
+          "interpretation_note": {
+            "default": "Retrieval similarity reflects vector or lexical closeness only; it is not a probability of correctness or verified resolution.",
+            "maxLength": 320,
+            "title": "Interpretation Note",
+            "type": "string"
+          },
+          "is_probability_of_correctness": {
+            "const": false,
+            "default": false,
+            "title": "Is Probability Of Correctness",
+            "type": "boolean"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "score_semantics": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "COSINE_EMBEDDING_SIMILARITY",
+              "LEXICAL_BM25_RANK",
+              "HYBRID_RANK_UNSPECIFIED",
+              "UNAVAILABLE"
+            ],
+            "title": "Score Semantics",
+            "type": "string"
+          }
+        },
+        "title": "HistoricalSimilarityIndicatorModel",
+        "type": "object"
+      },
       "InCondition": {
         "additionalProperties": false,
         "properties": {
@@ -5923,6 +7180,11 @@
             "title": "Can Export Masked",
             "type": "boolean"
           },
+          "can_review_duplicates": {
+            "default": false,
+            "title": "Can Review Duplicates",
+            "type": "boolean"
+          },
           "can_review_location_recurrence": {
             "default": false,
             "title": "Can Review Location Recurrence",
@@ -6968,6 +8230,84 @@
           "unavailable_reason"
         ],
         "title": "ResolutionPredictionContract",
+        "type": "object"
+      },
+      "SopPrecedentReferenceModel": {
+        "additionalProperties": false,
+        "description": "SOP and policy PDF citation cleanly separated from grievance records.",
+        "properties": {
+          "doc_id": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "domain": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Domain",
+            "type": "string"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 800,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "filename": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "intended_use": {
+            "const": "RAG_POLICY_AND_OPA_GROUNDING",
+            "default": "RAG_POLICY_AND_OPA_GROUNDING",
+            "title": "Intended Use",
+            "type": "string"
+          },
+          "relative_path": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Relative Path",
+            "type": "string"
+          },
+          "section_or_clause": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Or Clause"
+          },
+          "similarity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoricalSimilarityIndicatorModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "doc_id",
+          "domain",
+          "filename",
+          "relative_path"
+        ],
+        "title": "SopPrecedentReferenceModel",
         "type": "object"
       },
       "SourceReferenceItem": {
@@ -8269,6 +9609,120 @@
         ]
       }
     },
+    "/api/v1/grievances/{grievance_id}/duplicates": {
+      "get": {
+        "operationId": "get_grievance_duplicates_api_v1_grievances__grievance_id__duplicates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDuplicateDetectionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve authorized duplicate/related candidates and review history (M10)",
+        "tags": [
+          "Historical Memory & Duplicates"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/duplicates/review": {
+      "post": {
+        "operationId": "review_grievance_duplicate_relationship_api_v1_grievances__grievance_id__duplicates_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDuplicateDetectionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Confirm, dismiss, or reverse a duplicate/related case relationship (M10)",
+        "tags": [
+          "Historical Memory & Duplicates"
+        ]
+      }
+    },
     "/api/v1/grievances/{grievance_id}/dynamic-fields": {
       "patch": {
         "operationId": "update_grievance_dynamic_fields_api_v1_grievances__grievance_id__dynamic_fields_patch",
@@ -8846,6 +10300,167 @@
         "summary": "Stream CLEAN released audio/video evidence with HTTP Range (206) support",
         "tags": [
           "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/historical-cases": {
+      "get": {
+        "operationId": "get_grievance_historical_cases_api_v1_grievances__grievance_id__historical_cases_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "domain_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Domain Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source_kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "OPERATIONAL_CASE",
+                    "DATASET_CORPUS",
+                    "SOP_DOCUMENT"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verified_resolution_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Verified Resolution Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "time_window_days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 3650,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Time Window Days"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jurisdiction_scope",
+            "required": false,
+            "schema": {
+              "default": "ALL_AUTHORIZED",
+              "enum": [
+                "SAME_JURISDICTION",
+                "ALL_AUTHORIZED"
+              ],
+              "title": "Jurisdiction Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 25,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseHistoricalMemoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve authorized historical case references and SOP precedents (M09)",
+        "tags": [
+          "Historical Memory & Duplicates"
         ]
       }
     },

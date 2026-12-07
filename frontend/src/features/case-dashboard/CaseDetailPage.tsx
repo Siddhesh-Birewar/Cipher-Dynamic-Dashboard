@@ -10,7 +10,9 @@ import {
   fetchEvidenceOcr,
   fetchGrievanceAiIntelligence,
   fetchGrievanceDetail,
+  fetchGrievanceDuplicates,
   fetchGrievanceEvidence,
+  fetchGrievanceHistoricalCases,
   fetchGrievanceIntake,
   fetchGrievanceLocation,
   fetchGrievancePriorityAssessment,
@@ -19,6 +21,7 @@ import {
   invalidateCrossDashboardCaseQueries,
   overrideGrievancePriority,
   rescanGrievanceEvidence,
+  reviewDuplicateRelationship,
   reviewLocationRecurrence,
   runEvidenceOcr,
   sanitizeAdminReturnToPath,
@@ -54,6 +57,10 @@ import type {
   LocationIntelligenceFilterState,
   LocationRecurrenceReviewPayload,
 } from './components/locationContracts';
+import type {
+  DuplicateReviewDecisionInput,
+  HistoricalRetrievalFilters,
+} from './components/historicalDuplicateContracts';
 
 function extractBackToQueueTarget(state: unknown): string {
   if (typeof state === 'object' && state !== null && 'returnTo' in state) {
@@ -696,6 +703,72 @@ export function CaseDetailPage() {
     },
   });
 
+  const [historicalFilters, setHistoricalFilters] = useState<HistoricalRetrievalFilters>({
+    domain_id: null,
+    category_id: null,
+    source_kind: 'ALL',
+    verified_resolution_only: false,
+    time_window_days: null,
+    jurisdiction_scope: 'ALL_AUTHORIZED',
+    limit: 10,
+  });
+  const [duplicateReviewFeedback, setDuplicateReviewFeedback] = useState<string | null>(
+    null,
+  );
+  const [duplicateReviewError, setDuplicateReviewError] = useState<string | null>(null);
+
+  const normalizedHistoricalFilters = {
+    domain_id: historicalFilters.domain_id,
+    category_id: historicalFilters.category_id,
+    source_kind:
+      historicalFilters.source_kind === 'ALL' ? null : historicalFilters.source_kind,
+    verified_resolution_only: historicalFilters.verified_resolution_only,
+    time_window_days: historicalFilters.time_window_days,
+    jurisdiction_scope: historicalFilters.jurisdiction_scope,
+    limit: historicalFilters.limit,
+  };
+
+  const historicalCasesQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceHistoricalCases(
+      grievanceId,
+      normalizedHistoricalFilters,
+    ),
+    queryFn: ({ signal }) =>
+      fetchGrievanceHistoricalCases(grievanceId, normalizedHistoricalFilters, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'intelligence',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const duplicateDetectionQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceDuplicates(grievanceId),
+    queryFn: ({ signal }) => fetchGrievanceDuplicates(grievanceId, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'intelligence',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const duplicateReviewMutation = useMutation({
+    mutationFn: (input: DuplicateReviewDecisionInput) =>
+      reviewDuplicateRelationship(grievanceId, input),
+    onSuccess: (updated) => {
+      setDuplicateReviewError(null);
+      setDuplicateReviewFeedback('Duplicate relationship review recorded.');
+      queryClient.setQueryData(cipherQueryKeys.grievanceDuplicates(grievanceId), updated);
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceLocationRoot(grievanceId),
+      });
+    },
+    onError: (error: unknown) => {
+      setDuplicateReviewFeedback(null);
+      setDuplicateReviewError(
+        error instanceof ApiClientError
+          ? error.message
+          : 'Unable to record duplicate relationship review.',
+      );
+    },
+  });
+
   if (detailQuery.isPending) {
     return (
       <PageContainer>
@@ -854,6 +927,20 @@ export function CaseDetailPage() {
         ? 'Unable to retrieve location intelligence record.'
         : null;
 
+  const historicalMemoryErrorMessage =
+    historicalCasesQuery.error instanceof ApiClientError
+      ? historicalCasesQuery.error.message
+      : historicalCasesQuery.isError
+        ? 'Unable to retrieve historical case memory.'
+        : null;
+
+  const duplicateDetectionErrorMessage =
+    duplicateDetectionQuery.error instanceof ApiClientError
+      ? duplicateDetectionQuery.error.message
+      : duplicateDetectionQuery.isError
+        ? 'Unable to retrieve duplicate detection candidates.'
+        : null;
+
   const predictionErrorMessage =
     predictionQuery.error instanceof ApiClientError
       ? predictionQuery.error.message
@@ -931,6 +1018,27 @@ export function CaseDetailPage() {
         isSubmittingPriorityOverride={priorityOverrideMutation.isPending}
         priorityOverrideFeedback={priorityOverrideFeedback}
         priorityOverrideError={priorityOverrideError}
+        historicalMemory={historicalCasesQuery.data ?? null}
+        historicalMemoryLoading={historicalCasesQuery.isPending}
+        historicalMemoryErrorMessage={historicalMemoryErrorMessage}
+        historicalFilters={historicalFilters}
+        onChangeHistoricalFilters={setHistoricalFilters}
+        onRetryHistoricalMemory={() => {
+          void historicalCasesQuery.refetch();
+        }}
+        duplicateDetection={duplicateDetectionQuery.data ?? null}
+        duplicateDetectionLoading={duplicateDetectionQuery.isPending}
+        duplicateDetectionErrorMessage={duplicateDetectionErrorMessage}
+        onRetryDuplicateDetection={() => {
+          void duplicateDetectionQuery.refetch();
+        }}
+        canReviewDuplicates={Boolean(user?.permissions.can_review_duplicates)}
+        onSubmitDuplicateReview={(input) => {
+          duplicateReviewMutation.mutate(input);
+        }}
+        isSubmittingDuplicateReview={duplicateReviewMutation.isPending}
+        duplicateReviewFeedback={duplicateReviewFeedback}
+        duplicateReviewError={duplicateReviewError}
         evidenceInventory={evidenceQuery.data ?? null}
         evidenceLoading={evidenceQuery.isPending}
         evidenceErrorMessage={evidenceErrorMessage}

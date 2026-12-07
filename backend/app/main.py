@@ -28,13 +28,22 @@ from app.core.errors import (
 from app.core.logging import configure_logging, request_id_ctx
 from app.db.seed import seed_development_data
 from app.services.auth import create_auth_service
+from app.services.case_historical_duplicate_service import (
+    CaseHistoricalDuplicateService,
+    InMemoryDuplicateRelationshipStore,
+)
 from app.services.evidence_security import resolve_malware_scanner
 from app.services.evidence_service import EvidenceService
 from app.services.evidence_storage import LocalPrivateEvidenceStorageProvider
 from app.services.grievance_repo import InMemoryMockGrievanceRepository
 from app.services.grievance_service import GrievanceService
+from app.services.historical_case_provider import (
+    CompositeHistoricalCaseProvider,
+    RepositoryHistoricalCaseProvider,
+)
 from app.services.location_service import LocationService
 from app.services.ocr_provider import resolve_ocr_provider
+from app.services.postgres_duplicate_store import PostgresDuplicateRelationshipStore
 from app.services.postgres_grievance_repo import PostgresGrievanceRepository
 from app.services.resolution_prediction_service import ResolutionPredictionService
 
@@ -110,10 +119,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             settings=resolved_settings,
         )
         app.state.evidence_service.reconcile_orphan_quarantine()
+        duplicate_store: (
+            PostgresDuplicateRelationshipStore | InMemoryDuplicateRelationshipStore
+        ) = (
+            PostgresDuplicateRelationshipStore(db_manager)
+            if use_pg
+            else InMemoryDuplicateRelationshipStore()
+        )
+        app.state.duplicate_store = duplicate_store
+        app.state.historical_duplicate_service = CaseHistoricalDuplicateService(
+            repo=app.state.grievance_repo,
+            audit_log=app.state.audit_log,
+            historical_provider=CompositeHistoricalCaseProvider(
+                operational_provider=RepositoryHistoricalCaseProvider(
+                    repo=app.state.grievance_repo
+                ),
+            ),
+            relationship_store=duplicate_store,
+        )
         app.state.location_service = LocationService(
             repo=app.state.grievance_repo,
             audit_log=app.state.audit_log,
             settings=resolved_settings,
+            duplicate_store=duplicate_store,
         )
         logger.info(
             "CIPHER backend foundation initialized (env=%s, auth_mode=%s, persistence=%s)",

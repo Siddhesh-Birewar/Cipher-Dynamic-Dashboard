@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** Authorized multi-domain grievance triage, investigation, and resolution via one schema-driven app with strict server-side access control and honest, human-verified AI assistance.
-**Current focus:** Unified Dashboard Integration (`feature/unified-dashboard-integration`) Complete — Awaiting Dual-Owner PR Review (`Siddhesh Birewar` + `Swaroop Maluskar`) Before Merge to `main`
+**Current focus:** B05 Historical Case Memory & Duplicate Detection (`feature/b05-historical-duplicate-backend`) Complete on DS01 + Unified + ML Baseline — Ready for Coordinated PR Review Before Merge to `main`
 
 ## Current Position
 
-Phase: Post-D06 Unified Integration (D07-A Admin + B00–B04 Case Intelligence + T00–T14-R1 Runtime `2.1.2-t14-r1`)
-Plan: `.planning/UNIFIED_DASHBOARD_INTEGRATION_PLAN.md`
-Status: Final Verification & PR Preparation Complete on `feature/unified-dashboard-integration` (Awaiting Dual-Owner PR Review before `main` or `B05`/`B06`; PR `#2` kept open & untouched)
-Last activity: 2026-12-07 — Restored SHA-256-verified ML runtime bundle (`2.1.2-t14-r1`), enforced fail-closed `is_training_eligible=False` across both assignment (`admin_grievance_service.py`) and status (`grievance_service.py`) lifecycle events under explicit shared-owner authorization, ran full suites, verified live full-stack smoke + research preview (`1440x900` & `390x844`), and reconciled `M01`–`M22` (`53 IMPLEMENTED / 142`)
+Phase: B05 Complete (`M09` Historical Case Memory + `M10` Duplicate Detection + Alembic `0007_case_historical_duplicates` + OpenAPI `37` paths / `40` ops + DS01 Canonical Design System + ML Runtime `2.1.2-t14-r1`)
+Plan: `.planning/tracks/case-dashboard/B05-SUMMARY.md`
+Status: B05 Backend, PostgreSQL 16 Persistence, Shared API Routes, B04 Recurrence Deduplication, OpenAPI/TS Sync, and Frontend Live Wiring Complete on `feature/b05-historical-duplicate-backend` (Awaiting Dual-Owner PR Review before `main`; `PR #2` and source branches untouched)
+Last activity: 2026-12-08 — Completed B05 (`0007_case_historical_duplicates` upgrade/downgrade/upgrade on live PostgreSQL 16.16, `PostgresDuplicateRelationshipStore`, `+3` additive B05 endpoints -> `37` paths / `40` ops, `can_review_duplicates` RBAC, B04 `LocationService` recurrence deduplication, frontend live wiring in `CaseDetailPage.tsx`), reconciled `M01`–`M22` (`66 IMPLEMENTED / 142`).
 
 Progress: [███████░░░] 75%
 
