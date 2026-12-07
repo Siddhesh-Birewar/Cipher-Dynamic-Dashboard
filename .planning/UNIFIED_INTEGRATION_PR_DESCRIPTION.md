@@ -27,7 +27,7 @@
 4. **Complete Authorization-Scoped Officer Workloads**: Scoped `get_officer_workloads` & `_compute_workloads` across `domain`, `category`, `workspace`, `jurisdiction`, `sensitive_clearance`, and `restricted-case visibility`.
 5. **SLA State Compatibility**: Preserved `0006` `valid_sla_state` with safe `PAUSED` filter ordering and `null` ML SLA breach probabilities.
 6. **Cross-Dashboard Query Invalidation & Safe Navigation**: Added `invalidateCrossDashboardCaseQueries` and `sanitizeAdminReturnToPath` (`frontend/src/shared/api/queryKeys.ts`) across `QuickTriageAssignment`, `QuickTriageActions`, and `CaseDetailPage`.
-7. **Targeted Training Eligibility Fix + Shared Policy Note**: Enforced `is_training_eligible=False` on assignment lifecycle events in `admin_grievance_service.py`; flagged pre-existing `is_training_eligible=not item.is_demo` in shared `grievance_service.py:945` (`update_grievance_status`) for explicit dual-owner approval prior to modification.
+7. **Fail-Closed Training Eligibility Enforcement**: Enforced `is_training_eligible=False` across both assignment lifecycle events (`admin_grievance_service.py`) and status transition lifecycle events (`grievance_service.py:947`, updated under explicit shared-owner authorization), backed by demo and non-demo regression tests. Bounded audit of `backend/app/` confirmed zero remaining `is_training_eligible=not item.is_demo` assignments.
 
 ---
 
@@ -48,4 +48,4 @@
 - **CI Workflows (`feature/unified-dashboard-integration`):** Both `CIPHER CI` (live `postgres:16-alpine` Alembic + seed + Pytest, Frontend, OpenAPI sync, Gitleaks) and `CIPHER ML Resolution Prediction V2` verified passing.
 - **Local Verification (with SHA-256-verified ML runtime bundle `0308984b...22da3cdd`):** Backend `100 passed, 11 skipped` (Ollama GLM-OCR + 3 ML bundle tests passed; 10 PG tests + 1 ClamAV test skipped locally); ML `61 passed, 2 skipped`; Frontend `70 passed` (`18` files, typecheck, lint, format, build); live browser smoke verified assignment/unassignment, `returnTo` filter restoration, Evidence & Location panels, Authorized Synthetic Research Preview (`2.1.2-t14-r1`, operational `UNAVAILABLE`), and `390x844` mobile zero horizontal overflow.
 - **Reconciled Case Requirements (`M01`–`M22`):** `53 IMPLEMENTED + 32 PARTIAL + 16 FOUNDATION_AVAILABLE + 1 BLOCKED + 40 NOT_IMPLEMENTED = 142`.
-- **Remaining Limitations:** Local Docker/PostgreSQL & ClamAV unavailable on workstation (`postgres:16-alpine` verified in `CIPHER CI`; ClamAV scanner integration awaits host daemon); pre-existing `grievance_service.py:945` training eligibility awaits dual-owner sign-off; formal dual-owner approval of this PR required before merge to `main`.
+- **Remaining Limitations:** Local Docker/PostgreSQL & ClamAV unavailable on workstation (`postgres:16-alpine` verified in `CIPHER CI`; ClamAV scanner integration awaits host daemon); formal dual-owner approval of this PR required before merge to `main`.

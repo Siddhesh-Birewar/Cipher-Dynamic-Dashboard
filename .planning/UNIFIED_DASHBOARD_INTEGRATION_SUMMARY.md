@@ -34,8 +34,9 @@
 1. **Assignment Lifecycle Events Fixed (`backend/app/services/admin_grievance_service.py`):**
    - Integration Fix 3 initially used `is_training_eligible=not item.is_demo` on `OFFICER_ASSIGNED` / `OFFICER_UNASSIGNED` lifecycle rows, violating the frozen policy that non-demo operational records must **never** be marked eligible solely because `is_demo == False` (without verified operational provenance, data quality checks, privacy review, and explicit authorization).
    - Fixed in `admin_grievance_service.py` to enforce **`is_training_eligible=False`** unambiguously on assignment lifecycle records, backed by a regression assertion in `backend/tests/test_unified_dashboard_integration.py` covering an operational (`is_demo=False`) record.
-2. **Pre-Existing Shared Policy Finding Documented (`backend/app/services/grievance_service.py:945`):**
-   - `GrievanceService.update_grievance_status` (inherited from shared baseline `5c778d1`) also uses `is_training_eligible=not item.is_demo`. Changing `grievance_service.py:945` alters pre-existing shared `D05`/`T00`–`T14` lifecycle policy and is therefore **documented without unapproved modification** so both owners can explicitly approve changing `grievance_service.py` in a coordinated follow-up or PR review.
+2. **Shared Status Transition Lifecycle Policy Corrected (`backend/app/services/grievance_service.py`):**
+   - Under explicit shared-owner authorization, updated `GrievanceService.update_grievance_status` from `is_training_eligible=not item.is_demo` to fail-closed **`is_training_eligible=False`**, backed by demo and non-demo status-transition regression tests in `backend/tests/test_unified_dashboard_integration.py`.
+   - Bounded search across `backend/app/` confirmed zero remaining `is_training_eligible=not item.is_demo` or auto-eligibility assignments.
 
 ---
 

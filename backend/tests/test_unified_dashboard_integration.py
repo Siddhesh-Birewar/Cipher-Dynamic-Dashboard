@@ -357,6 +357,67 @@ def test_unified_cross_dashboard_workflow_syncs_status_priority_and_overview(
     assert queue_after_prio["items"][0]["version"] == v1 + 3
 
 
+def test_status_transition_enforces_fail_closed_training_eligibility_for_demo_and_operational(
+    client: TestClient,
+) -> None:
+    csrf = _login(client, "DEV_CYBER_ADMIN")
+    repo = client.app.state.grievance_repo
+    case = repo.get_by_id("CIP-DEMO-2026-0043")
+    assert case is not None
+    assert case.is_demo is True
+
+    # 1. Demo status transition (is_demo=True) -> provenance=DEMO_SIMULATION, eligible=False
+    v1 = case.version
+    demo_res = client.patch(
+        "/api/v1/grievances/CIP-DEMO-2026-0043/status",
+        headers={"X-CSRF-Token": csrf},
+        json={
+            "new_status": "TRIAGE",
+            "reason": "Demo status transition fail-closed eligibility check",
+            "expected_version": v1,
+        },
+    )
+    assert demo_res.status_code == 200
+    demo_lc_res = client.get("/api/v1/grievances/CIP-DEMO-2026-0043/lifecycle")
+    demo_events = demo_lc_res.json()["events"]
+    demo_status_evts = [
+        e
+        for e in demo_events
+        if e["event_kind"] == "STATUS_TRANSITION"
+        and e["case_status_at_observation"] == "TRIAGE"
+        and e["provenance"] == "DEMO_SIMULATION"
+    ]
+    assert len(demo_status_evts) >= 1
+    assert all(e["is_training_eligible"] is False for e in demo_status_evts)
+
+    # 2. Operational status transition (is_demo=False) -> OPERATIONAL, eligible=False
+    case.is_demo = False
+    try:
+        op_res = client.patch(
+            "/api/v1/grievances/CIP-DEMO-2026-0043/status",
+            headers={"X-CSRF-Token": csrf},
+            json={
+                "new_status": "IN_REVIEW",
+                "reason": "Operational status transition fail-closed eligibility check",
+                "expected_version": v1 + 1,
+            },
+        )
+        assert op_res.status_code == 200
+        op_lc_res = client.get("/api/v1/grievances/CIP-DEMO-2026-0043/lifecycle")
+        op_events = op_lc_res.json()["events"]
+        op_status_evts = [
+            e
+            for e in op_events
+            if e["event_kind"] == "STATUS_TRANSITION"
+            and e["case_status_at_observation"] == "IN_REVIEW"
+            and e["provenance"] == "OPERATIONAL"
+        ]
+        assert len(op_status_evts) == 1
+        assert op_status_evts[0]["is_training_eligible"] is False
+    finally:
+        case.is_demo = True
+
+
 @pytest.mark.skipif(
     not os.getenv("CIPHER_INTEGRATION_DATABASE_URL"),
     reason="CIPHER_INTEGRATION_DATABASE_URL not set for live PostgreSQL unified tests",

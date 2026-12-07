@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-12-04)
 Phase: Post-D06 Unified Integration (D07-A Admin + B00–B04 Case Intelligence + T00–T14-R1 Runtime `2.1.2-t14-r1`)
 Plan: `.planning/UNIFIED_DASHBOARD_INTEGRATION_PLAN.md`
 Status: Final Verification & PR Preparation Complete on `feature/unified-dashboard-integration` (Awaiting Dual-Owner PR Review before `main` or `B05`/`B06`; PR `#2` kept open & untouched)
-Last activity: 2026-12-07 — Restored SHA-256-verified ML runtime bundle (`2.1.2-t14-r1`), fixed assignment lifecycle `is_training_eligible=False`, flagged pre-existing `grievance_service.py:945` policy for dual-owner sign-off, ran full suites (`Backend 100/11`, `ML 61/2`, `Frontend 70`), verified live full-stack smoke + research preview (`1440x900` & `390x844`), and reconciled `M01`–`M22` (`53 IMPLEMENTED / 142`)
+Last activity: 2026-12-07 — Restored SHA-256-verified ML runtime bundle (`2.1.2-t14-r1`), enforced fail-closed `is_training_eligible=False` across both assignment (`admin_grievance_service.py`) and status (`grievance_service.py`) lifecycle events under explicit shared-owner authorization, ran full suites, verified live full-stack smoke + research preview (`1440x900` & `390x844`), and reconciled `M01`–`M22` (`53 IMPLEMENTED / 142`)
 
 Progress: [███████░░░] 75%
 
