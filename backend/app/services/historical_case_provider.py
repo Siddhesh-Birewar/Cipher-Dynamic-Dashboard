@@ -1,15 +1,25 @@
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING, Any, Protocol
 
+import httpx
 from pydantic import ValidationError
 
 from app.core.authz import GrievanceAccessSubject, can_actor_access_grievance
 from app.schemas.auth import AdministratorIdentity
 from app.schemas.historical_duplicate import (
     CaseHistoricalMemoryResponse,
+    HistoricalCaseMatchItemModel,
+    HistoricalComparisonRowModel,
     HistoricalRetrievalFilterModel,
+    HistoricalSimilarityIndicatorModel,
 )
+
+if TYPE_CHECKING:
+    from app.services.grievance_repo import GrievanceRepository, StoredGrievance
 
 _UNSAFE_HTML_RE = re.compile(
     r"<\s*/?\s*script|javascript:|onerror\s*=|onload\s*=|<\s*iframe",
@@ -308,4 +318,330 @@ def safe_retrieve_historical_cases(
             applied_filters=query.filters,
             matches=[],
             sop_references=[],
+        )
+
+
+_TOKEN_RE = re.compile(r"[a-z0-9]{3,}", re.IGNORECASE)
+_STOPWORDS = frozenset(
+    {
+        "the",
+        "and",
+        "for",
+        "with",
+        "from",
+        "that",
+        "this",
+        "was",
+        "are",
+        "have",
+        "has",
+        "not",
+        "via",
+        "case",
+        "grievance",
+    }
+)
+
+
+def _tokenize_for_lexical_similarity(text: str | None) -> set[str]:
+    if not text:
+        return set()
+    return {t.lower() for t in _TOKEN_RE.findall(text) if t.lower() not in _STOPWORDS}
+
+
+def _lexical_jaccard_score(text_a: str | None, text_b: str | None) -> float:
+    toks_a = _tokenize_for_lexical_similarity(text_a)
+    toks_b = _tokenize_for_lexical_similarity(text_b)
+    if not toks_a or not toks_b:
+        return 0.0
+    union = toks_a | toks_b
+    return round(len(toks_a & toks_b) / len(union), 4) if union else 0.0
+
+
+def _extract_verified_resolution(item: StoredGrievance) -> tuple[bool, str | None]:
+    """Return (outcome_available, resolution_summary) ONLY for genuinely resolved cases."""
+    if item.status not in {"RESOLVED", "CLOSED"}:
+        return False, None
+    for evt in sorted(item.timeline, key=lambda e: e.created_at, reverse=True):
+        if evt.metadata.get("to_status") in {"RESOLVED", "CLOSED"} or evt.event_type in {
+            "CASE_RESOLVED",
+            "CASE_CLOSED",
+        }:
+            summary = evt.description.strip()
+            if summary:
+                return True, summary[:800]
+    return False, None
+
+
+class RepositoryHistoricalCaseProvider:
+    """Authorized operational precedent provider querying resolved repository grievances."""
+
+    provider_id = "CIPHER_OPERATIONAL_PRECEDENT_REPO"
+    supports_workspace_filtering = True
+    supports_restricted_cases = True
+    is_external = False
+
+    def __init__(self, repo: GrievanceRepository) -> None:
+        self._repo = repo
+
+    def retrieve_similar_cases(
+        self, query: HistoricalRetrievalQuery
+    ) -> CaseHistoricalMemoryResponse:
+        now = datetime.now(UTC)
+        source = self._repo.get_by_id(query.grievance_id)
+        if source is None:
+            return UnavailableHistoricalCaseProvider().retrieve_similar_cases(query)
+
+        if query.filters.source_kind in {"DATASET_CORPUS", "SOP_DOCUMENT"}:
+            return CaseHistoricalMemoryResponse(
+                grievance_id=query.grievance_id,
+                availability_status="AVAILABLE",
+                unavailable_reason=None,
+                provider_id=self.provider_id,
+                model_version="b05-lexical-v1",
+                retrieved_at=now,
+                data_provenance="DEMONSTRATION" if query.is_demo_case else "VERIFIED_REAL",
+                is_demo=query.is_demo_case,
+                opa_workspace_enforced=True,
+                applied_filters=query.filters,
+                matches=[],
+                sop_references=[],
+            )
+
+        cutoff = (
+            now - timedelta(days=query.filters.time_window_days)
+            if query.filters.time_window_days is not None
+            else None
+        )
+        scored: list[tuple[float, HistoricalCaseMatchItemModel]] = []
+        for candidate in self._repo.list_all():
+            if candidate.grievance_id == query.grievance_id:
+                continue
+            if candidate.workspace_id not in query.allowed_workspaces:
+                continue
+            if candidate.domain_id not in query.allowed_domains:
+                continue
+            if candidate.category_id not in query.allowed_categories:
+                continue
+            if (
+                "ALL" not in query.allowed_jurisdictions
+                and candidate.jurisdiction_id not in query.allowed_jurisdictions
+            ):
+                continue
+            if candidate.is_restricted and not query.actor_sensitive_clearance:
+                continue
+            if query.filters.domain_id and candidate.domain_id != query.filters.domain_id:
+                continue
+            if (
+                query.filters.category_id
+                and candidate.category_id != query.filters.category_id
+            ):
+                continue
+            if (
+                query.filters.jurisdiction_scope == "SAME_JURISDICTION"
+                and candidate.jurisdiction_id != query.jurisdiction_id
+            ):
+                continue
+            if cutoff is not None and candidate.submitted_at < cutoff:
+                continue
+
+            outcome_ok, res_summary = _extract_verified_resolution(candidate)
+            if query.filters.verified_resolution_only and not outcome_ok:
+                continue
+
+            cand_text = f"{candidate.title} {candidate.summary}"
+            score = _lexical_jaccard_score(query.query_narrative_untrusted, cand_text)
+            if score <= 0.0 and candidate.category_id != query.category_id:
+                continue
+
+            excerpt = (
+                "[Redacted summary — sensitive clearance required]"
+                if (candidate.is_restricted and not query.actor_sensitive_clearance)
+                else candidate.summary[:500]
+            )
+            comp_rows = [
+                HistoricalComparisonRowModel(
+                    field_label="Domain & Category",
+                    active_case_value=f"{source.domain_label} / {source.category_label}",
+                    active_claim_status="SYSTEM_METADATA",
+                    candidate_value=f"{candidate.domain_label} / {candidate.category_label}",
+                    candidate_provenance="VERIFIED_OPERATIONAL",
+                    comparison_note=(
+                        "Exact category match"
+                        if candidate.category_id == source.category_id
+                        else "Same-domain or related precedent"
+                    ),
+                ),
+                HistoricalComparisonRowModel(
+                    field_label="Operational Status",
+                    active_case_value=source.status,
+                    active_claim_status="SYSTEM_METADATA",
+                    candidate_value=candidate.status,
+                    candidate_provenance="VERIFIED_OPERATIONAL",
+                    comparison_note=(
+                        "Verified operational resolution recorded"
+                        if outcome_ok
+                        else "No verified resolution summary recorded"
+                    ),
+                ),
+                HistoricalComparisonRowModel(
+                    field_label="Jurisdiction",
+                    active_case_value=source.jurisdiction_id,
+                    active_claim_status="SYSTEM_METADATA",
+                    candidate_value=candidate.jurisdiction_id,
+                    candidate_provenance="VERIFIED_OPERATIONAL",
+                    comparison_note=(
+                        "Same jurisdiction"
+                        if candidate.jurisdiction_id == source.jurisdiction_id
+                        else "Cross-jurisdiction authorized precedent"
+                    ),
+                ),
+            ]
+            match_item = HistoricalCaseMatchItemModel(
+                match_id=f"hist_op_{candidate.grievance_id}",
+                source_record_id=candidate.grievance_id,
+                source_kind="OPERATIONAL_CASE",
+                source_dataset_or_system="CIPHER Operational Grievance Repository",
+                data_provenance="DEMONSTRATION" if candidate.is_demo else "VERIFIED_REAL",
+                domain_id=candidate.domain_id,
+                category_id=candidate.category_id,
+                workspace_id=candidate.workspace_id,
+                jurisdiction_id=candidate.jurisdiction_id,
+                relevant_excerpt=excerpt,
+                excerpt_is_redacted=bool(
+                    candidate.is_restricted and not query.actor_sensitive_clearance
+                ),
+                similarity=HistoricalSimilarityIndicatorModel(
+                    score=score,
+                    score_semantics="LEXICAL_BM25_RANK",
+                    model_version="b05-lexical-v1",
+                    retrieved_at=now,
+                    interpretation_note=(
+                        "Lexical token overlap reflects text similarity only; "
+                        "not a calibrated probability of identical resolution."
+                    ),
+                ),
+                outcome_available=outcome_ok,
+                resolution_status=(
+                    "VERIFIED_OPERATIONAL_RESOLUTION" if outcome_ok else "NOT_RECORDED"
+                ),
+                resolution_summary=res_summary,
+                resolution_provenance=("CIPHER_OPERATIONAL_TIMELINE" if outcome_ok else None),
+                referenced_grievance_id=candidate.grievance_id,
+                referenced_case_reference=candidate.case_reference,
+                can_open_reference=True,
+                recorded_at=candidate.submitted_at,
+                comparison_rows=comp_rows,
+            )
+            scored.append((score, match_item))
+
+        scored.sort(key=lambda pair: (-pair[0], pair[1].source_record_id))
+        limited = [item for _, item in scored[: query.filters.limit]]
+        return CaseHistoricalMemoryResponse(
+            grievance_id=query.grievance_id,
+            availability_status="AVAILABLE",
+            unavailable_reason=None,
+            provider_id=self.provider_id,
+            model_version="b05-lexical-v1",
+            retrieved_at=now,
+            data_provenance="DEMONSTRATION" if query.is_demo_case else "VERIFIED_REAL",
+            is_demo=query.is_demo_case,
+            opa_workspace_enforced=True,
+            applied_filters=query.filters,
+            matches=limited,
+            sop_references=[],
+        )
+
+
+class HttpViewBHistoricalCaseProvider:
+    """Fail-closed HTTP adapter for Teammate 2 View B RAG + OPA service."""
+
+    provider_id = "TEAMMATE_VIEW_B_RAG_HTTP"
+    supports_workspace_filtering = True
+    supports_restricted_cases = False
+    is_external = True
+
+    def __init__(
+        self,
+        *,
+        base_url: str | None = None,
+        timeout_seconds: float = 5.0,
+        max_response_bytes: int = 512_000,
+    ) -> None:
+        self._base_url = base_url.rstrip("/") if base_url else None
+        self._timeout_seconds = timeout_seconds
+        self._max_response_bytes = max_response_bytes
+
+    def retrieve_similar_cases(
+        self, query: HistoricalRetrievalQuery
+    ) -> CaseHistoricalMemoryResponse:
+        if not self._base_url:
+            return UnavailableHistoricalCaseProvider().retrieve_similar_cases(query)
+
+        payload = {
+            "grievance_id": query.grievance_id,
+            "domain_id": query.domain_id,
+            "category_id": query.category_id,
+            "workspace_id": query.workspace_id,
+            "jurisdiction_id": query.jurisdiction_id,
+            "allowed_workspaces": list(query.allowed_workspaces),
+            "allowed_domains": list(query.allowed_domains),
+            "allowed_categories": list(query.allowed_categories),
+            "query_text": (query.query_narrative_untrusted or "")[:2000],
+            "filters": query.filters.model_dump(mode="json"),
+        }
+        with httpx.Client(timeout=self._timeout_seconds) as client:
+            resp = client.post(f"{self._base_url}/api/v1/retrieve", json=payload)
+            resp.raise_for_status()
+            if len(resp.content) > self._max_response_bytes:
+                raise HistoricalProviderValidationError(
+                    "View B RAG response exceeded maximum allowed payload bytes."
+                )
+            return CaseHistoricalMemoryResponse.model_validate(resp.json())
+
+
+class CompositeHistoricalCaseProvider:
+    """Combines operational precedent repository with optional View B RAG/SOP provider."""
+
+    provider_id = "CIPHER_COMPOSITE_HISTORICAL_PROVIDER"
+    supports_workspace_filtering = True
+    supports_restricted_cases = True
+    is_external = False
+
+    def __init__(
+        self,
+        *,
+        operational_provider: HistoricalCaseProvider,
+        view_b_provider: HistoricalCaseProvider | None = None,
+    ) -> None:
+        self._operational = operational_provider
+        self._view_b = view_b_provider
+
+    def retrieve_similar_cases(
+        self, query: HistoricalRetrievalQuery
+    ) -> CaseHistoricalMemoryResponse:
+        op_res = self._operational.retrieve_similar_cases(query)
+        merged_matches = list(op_res.matches)
+        merged_sops = list(op_res.sop_references)
+
+        if (
+            self._view_b is not None
+            and not query.is_restricted
+            and not query.contains_sensitive_pii
+            and query.filters.source_kind != "OPERATIONAL_CASE"
+        ):
+            try:
+                vb_res = self._view_b.retrieve_similar_cases(query)
+                if vb_res.availability_status == "AVAILABLE":
+                    merged_matches.extend(vb_res.matches)
+                    merged_sops.extend(vb_res.sop_references)
+            except Exception:
+                pass
+
+        return op_res.model_copy(
+            update={
+                "provider_id": self.provider_id,
+                "matches": merged_matches[: query.filters.limit],
+                "sop_references": merged_sops[:12],
+            }
         )

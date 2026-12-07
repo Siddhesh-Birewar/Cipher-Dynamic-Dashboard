@@ -1,15 +1,16 @@
 # B05 Shared Contract Coordination Proposal (`M09` Historical Case Memory & `M10` Duplicate / Related Detection)
 
-**Track / Branch:** `feature/case-dashboard` (`32f92d2750454626c6b107aad95e54491fe57f4e` / CI Run `#18` `47531630709` `success`)
-**Approval Checkpoint Status:** **PENDING REVIEW** *(Per B05 checkpoint boundaries, `backend/app/api/v1/`, `shared/openapi/openapi.json` [`30` paths / `33` ops], and `backend/alembic/` [`0006_case_location_intelligence`, `15` tables] remain unmodified until coordinated approval. Isolated provider interfaces, Pydantic schemas, unit validators, and UI components are implemented without changing shared API routes or DB schemas.)*
+**Track / Branch:** `feature/unified-case-dashboard-development` (branched from verified unified integration `6b748dbb5d8ae0a0d4b4d7084b2325a16b30a59d`; CI `47878737763` + `47878737791` `SUCCESS`)
+**Approval Checkpoint Status:** **PENDING DUAL-OWNER APPROVAL (`Siddhesh Birewar` + `Swaroop Maluskar`)** *(Per B05 governance boundaries, `backend/app/api/v1/`, `shared/openapi/openapi.json` [`34` paths / `37` ops], `backend/alembic/` [`0006_case_location_intelligence`], `backend/app/models/`, `backend/app/core/audit.py`, `backend/app/core/personas.py`, and `backend/app/services/location_service.py` remain unmodified until shared-owner approval. All independently owned providers, service orchestration, duplicate relationship store, B04 deduplication helper, UI components, and unit tests are implemented.)*
 
 ---
 
-## 1. Collaboration Boundary, Baseline & Teammate Audit Findings
+## 1. Collaboration Boundary, Unified Baseline & Teammate Audit Findings
 
-- **Baseline Verified:**
-  - `80` backend tests, `48` frontend tests (`128` total), `30` OpenAPI paths (`33` HTTP operations), `15` persistent PostgreSQL tables at Alembic `0006_case_location_intelligence`.
-  - `origin/main` and `origin/feature/admin-dashboard` remain at `02f4cf7bd2097b56ff6ad4197e7895c1ceb72877` (`v0.1.0-foundation`).
+- **Unified Baseline Verified (`6b748dbb5d8a`):**
+  - `34` OpenAPI paths (`37` HTTP operations), `15` persistent PostgreSQL tables at Alembic `0006_case_location_intelligence`, ML runtime `2.1.2-t14-r1` (`UNAVAILABLE` operational), and fail-closed `is_training_eligible=False` lifecycle policy.
+  - **Expected Post-B05 OpenAPI Count (after shared approval):** **`37` paths / `40` operations** (`+3` additive endpoints: `GET /historical-cases`, `GET /duplicates`, `POST /duplicates/review`).
+  - `origin/main`, `origin/feature/unified-dashboard-integration`, and open `PR #2` remain untouched.
 - **PostgreSQL Capability Check (`cipher_postgres_dev`, `postgres:16-alpine`):**
   - `pgvector` (`vector`) is **not** installed (`pg_trgm` `1.6`, `cube` `1.5`, and `earthdistance` `1.2` exist in `pg_available_extensions`). Do **not** install a new vector database or download datasets without team coordination.
 - **Proposed Next Alembic Revision:** **`0007_case_historical_duplicates`** (`down_revision = "0006_case_location_intelligence"`, `30` chars within `alembic_version.version_num` `VARCHAR(32)`).

@@ -166,6 +166,60 @@ def compute_authorized_duplicate_clusters(
     return {gid: f"CLUSTER:{find(gid)}" for gid in accessible_grievance_ids}
 
 
+def deduplicate_authorized_recurrence_incidents(
+    *,
+    active_grievance_id: str,
+    authorized_nearby_ids: set[str],
+    confirmed_duplicate_edges: list[tuple[str, str]],
+) -> tuple[int, int, dict[str, str]]:
+    """Collapse CONFIRMED_DUPLICATE clusters strictly inside the authorized spatial set.
+
+    Returns (distinct_incident_count, raw_accessible_case_count, cluster_map).
+    Edges touching any unauthorized or out-of-scope grievance are ignored before
+    union-find so restricted links can never influence visible counts or leak existence.
+    """
+    scoped_ids = {active_grievance_id} | set(authorized_nearby_ids)
+    cluster_map = compute_authorized_duplicate_clusters(
+        accessible_grievance_ids=scoped_ids,
+        confirmed_links=confirmed_duplicate_edges,
+    )
+    distinct_clusters = set(cluster_map.values())
+    return len(distinct_clusters), len(scoped_ids), cluster_map
+
+
+_REFERENCE_TOKEN_RE = re.compile(
+    r"\b(?:UTR|TXN|FIR|IMEI|NPCI|REF|CASE)[-_:A-Z0-9]{4,32}\b",
+    re.IGNORECASE,
+)
+
+
+def extract_authorized_reference_tokens(
+    *,
+    text: str | None,
+    dynamic_fields: dict[str, Any] | None,
+    can_view_sensitive: bool,
+) -> set[str]:
+    """Extract normalized operational reference tokens only for cleared callers."""
+    if not can_view_sensitive:
+        return set()
+    tokens: set[str] = set()
+    if text:
+        for match in _REFERENCE_TOKEN_RE.findall(text):
+            tokens.add(match.upper())
+    if dynamic_fields:
+        for key, value in dynamic_fields.items():
+            if not isinstance(value, str):
+                continue
+            key_lower = key.lower()
+            if any(k in key_lower for k in ("ref", "utr", "txn", "fir", "imei", "account")):
+                cleaned = value.strip().upper()
+                if len(cleaned) >= 4:
+                    tokens.add(cleaned)
+            for match in _REFERENCE_TOKEN_RE.findall(value):
+                tokens.add(match.upper())
+    return tokens
+
+
 @dataclass(frozen=True, slots=True)
 class DuplicateDetectionQuery:
     """Bounded query context passed to a replaceable duplicate-detection provider."""

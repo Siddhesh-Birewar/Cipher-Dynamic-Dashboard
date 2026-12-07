@@ -10,6 +10,7 @@ on:
       - feature/resolution-prediction
       - feature/case-prediction-integration
       - feature/unified-dashboard-integration
+      - feature/unified-case-dashboard-development
   push:
     branches:
       - feature/dashboard-foundation
@@ -18,6 +19,7 @@ on:
       - feature/resolution-prediction
       - feature/case-prediction-integration
       - feature/unified-dashboard-integration
+      - feature/unified-case-dashboard-development
 
 permissions:
   contents: read
