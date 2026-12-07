@@ -25,13 +25,18 @@ def _default_target_root() -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Install and verify CIPHER V2.1 runtime bundle and trusted release metadata."
+        description=(
+            "Install and verify CIPHER V2.1 runtime bundle and trusted release metadata."
+        )
     )
     parser.add_argument(
         "--source-v2-1-dir",
         type=Path,
         default=None,
-        help="Approved local/mounted v2_1 directory containing t12_runtime_bundle/ and t13_release/.",
+        help=(
+            "Approved local/mounted v2_1 directory containing "
+            "t12_runtime_bundle/ and t13_release/."
+        ),
     )
     parser.add_argument(
         "--target-v2-1-dir",
@@ -66,7 +71,8 @@ def main() -> int:
         src_rel = src_root / "t13_release" / "trusted_release_v2_1_t13.json"
         if not src_bundle.is_dir() or not src_rel.is_file():
             raise FileNotFoundError(
-                f"Expected t12_runtime_bundle/ and t13_release/trusted_release_v2_1_t13.json under {src_root}"
+                "Expected t12_runtime_bundle/ and "
+                f"t13_release/trusted_release_v2_1_t13.json under {src_root}"
             )
         bundle_dir.mkdir(parents=True, exist_ok=True)
         release_path.parent.mkdir(parents=True, exist_ok=True)
@@ -103,6 +109,10 @@ def main() -> int:
                 "status": "VERIFIED",
                 "runtime_version": engine.runtime_version,
                 "bundle_runtime_version": engine.bundle_runtime_version,
+                "transformer_impl_version": engine.transformer_impl_version,
+                "calibrator_version": engine.calibrator_version,
+                "applicability_policy_version": engine.applicability_policy_version,
+                "feature_contract_verified": engine.feature_contract_verified,
                 "release_metadata_sha256": expected_release_sha,
                 "bundle_dir": str(bundle_dir),
                 "trusted_release_path": str(release_path),

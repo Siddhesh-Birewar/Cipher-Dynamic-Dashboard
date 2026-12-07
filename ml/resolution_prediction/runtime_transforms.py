@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 TRANSFORMER_VERSION = "2.1.0-t05"
 FEATURE_SCHEMA_VERSION = "2.1.0-t05"
+RUNTIME_TRANSFORMER_IMPL_VERSION = "2.1.2-t14-r1"
 PredictionModeLiteral = Literal["intake", "checkpoint"]
 AblationNameLiteral = Literal[
     "full",
@@ -244,6 +245,38 @@ def compute_transformer_metadata_sha256(meta: SerializedTransformerMetadata) -> 
     return hashlib.sha256(canon.encode("utf-8")).hexdigest()
 
 
+_REQUIRED_CATEGORICAL_COLUMNS: frozenset[str] = frozenset(
+    {
+        "domain_id",
+        "workspace_id",
+        "category_id",
+        "sub_cohort_tag",
+        "severity_tier",
+        "jurisdiction_tier",
+        "prior_resolution_basis",
+        "intake_channel",
+        "resolved_state",
+    }
+)
+_BASE_NUMERIC_AND_INDICATOR_FEATURES: tuple[str, ...] = (
+    "sub_cohort_tag_is_missing",
+    "resolved_state_is_missing",
+    "severity_is_unknown",
+    "has_initial_evidence",
+    "police_pendency_prior_z",
+    "police_pendency_prior_is_missing",
+    "recovery_rate_prior_z",
+    "recovery_rate_prior_is_missing",
+)
+_CHECKPOINT_EXTRA_FEATURES: tuple[str, ...] = (
+    "elapsed_log1p_z",
+    "stage_count_z",
+    "evidence_supplemented_by_t0",
+    "clarifications_count_z",
+    "clarifications_has_any",
+)
+
+
 class RuntimeFeatureTransformer:
     """Zero-offline-dependency deterministic feature transformer for online inference."""
 
@@ -260,11 +293,137 @@ class RuntimeFeatureTransformer:
             )
         self.metadata = metadata
         self.mode: PredictionModeLiteral = metadata.mode
+        self.transformer_impl_version: str = RUNTIME_TRANSFORMER_IMPL_VERSION
         self.feature_names: tuple[str, ...] = tuple(metadata.output_feature_names)
-        self._vocab_index: dict[str, dict[str, int]] = {
-            col: {cat: idx for idx, cat in enumerate(cats)}
-            for col, cats in metadata.categorical_vocabularies.items()
-        }
+        if not self.feature_names:
+            raise IncompatibleTransformerError("Empty output_feature_names rejected.")
+
+        name_to_idx: dict[str, int] = {}
+        for idx, fname in enumerate(self.feature_names):
+            if not isinstance(fname, str) or not fname:
+                raise IncompatibleTransformerError(
+                    f"Invalid canonical feature name: {fname!r}"
+                )
+            if fname in name_to_idx:
+                raise IncompatibleTransformerError(
+                    f"Duplicate canonical feature name '{fname}' in output_feature_names."
+                )
+            name_to_idx[fname] = idx
+
+        vocab_cols = set(metadata.categorical_vocabularies.keys())
+        if vocab_cols != _REQUIRED_CATEGORICAL_COLUMNS:
+            missing = sorted(_REQUIRED_CATEGORICAL_COLUMNS - vocab_cols)
+            extra = sorted(vocab_cols - _REQUIRED_CATEGORICAL_COLUMNS)
+            raise IncompatibleTransformerError(
+                f"Invalid categorical_vocabularies keys (missing={missing}, extra={extra})."
+            )
+
+        claimed_indices: set[int] = set()
+        self._vocab_index: dict[str, dict[str, int]] = {}
+        self._cat_feature_index: dict[str, dict[str, int]] = {}
+        for col, cats in metadata.categorical_vocabularies.items():
+            if not cats:
+                raise IncompatibleTransformerError(
+                    f"Empty vocabulary for categorical '{col}'."
+                )
+            if len(set(cats)) != len(cats):
+                raise IncompatibleTransformerError(
+                    f"Duplicate category labels in vocabulary for '{col}'."
+                )
+            if "__UNKNOWN__" not in cats:
+                raise IncompatibleTransformerError(
+                    f"Category '{col}' vocabulary missing mandatory '__UNKNOWN__' fallback."
+                )
+            if col in {"sub_cohort_tag", "resolved_state"} and "__MISSING__" not in cats:
+                raise IncompatibleTransformerError(
+                    f"Category '{col}' vocabulary missing mandatory '__MISSING__' sentinel."
+                )
+            if col == "resolved_state" and "__OTHER_STATE__" not in cats:
+                raise IncompatibleTransformerError(
+                    "resolved_state vocabulary missing mandatory '__OTHER_STATE__' sentinel."
+                )
+
+            v_idx: dict[str, int] = {}
+            c_map: dict[str, int] = {}
+            for pos, cat in enumerate(cats):
+                if not isinstance(cat, str) or not cat:
+                    raise IncompatibleTransformerError(
+                        f"Invalid category label {cat!r} in '{col}'."
+                    )
+                canonical = f"{col}__{cat}"
+                if canonical not in name_to_idx:
+                    raise IncompatibleTransformerError(
+                        f"Missing required categorical column '{canonical}' in "
+                        "output_feature_names."
+                    )
+                out_idx = name_to_idx[canonical]
+                if out_idx in claimed_indices:
+                    raise IncompatibleTransformerError(
+                        "Ambiguous feature column ownership at "
+                        f"index {out_idx} ('{canonical}')."
+                    )
+                claimed_indices.add(out_idx)
+                v_idx[cat] = pos
+                c_map[cat] = out_idx
+            self._vocab_index[col] = v_idx
+            self._cat_feature_index[col] = c_map
+
+        expected_num = list(_BASE_NUMERIC_AND_INDICATOR_FEATURES)
+        if self.mode == "checkpoint":
+            expected_num.extend(_CHECKPOINT_EXTRA_FEATURES)
+        elif self.mode != "intake":
+            raise IncompatibleTransformerError(f"Unsupported transformer mode: {self.mode!r}")
+
+        self._num_feature_index: dict[str, int] = {}
+        for num_col in expected_num:
+            if num_col not in name_to_idx:
+                raise IncompatibleTransformerError(
+                    f"Missing required numerical/indicator column '{num_col}' in "
+                    "output_feature_names."
+                )
+            out_idx = name_to_idx[num_col]
+            if out_idx in claimed_indices:
+                raise IncompatibleTransformerError(
+                    f"Ambiguous feature column ownership at index {out_idx} ('{num_col}')."
+                )
+            claimed_indices.add(out_idx)
+            self._num_feature_index[num_col] = out_idx
+
+        if len(claimed_indices) != len(self.feature_names):
+            unclaimed = [
+                f for idx, f in enumerate(self.feature_names) if idx not in claimed_indices
+            ]
+            raise IncompatibleTransformerError(
+                f"Unexpected feature dimension/columns in output_feature_names: {unclaimed}"
+            )
+
+        req_stats = {"police_pendency_prior_pct", "recovery_rate_prior_pct"}
+        if self.mode == "checkpoint":
+            req_stats |= {"elapsed_log1p", "stage_count", "clarifications_count"}
+        for stat_k in sorted(req_stats):
+            st = metadata.numeric_stats.get(stat_k)
+            if not isinstance(st, dict) or "mean" not in st or "std" not in st:
+                raise IncompatibleTransformerError(
+                    f"Missing numeric_stats entry for '{stat_k}'."
+                )
+            mean_v, std_v = st["mean"], st["std"]
+            if (
+                isinstance(mean_v, bool)
+                or isinstance(std_v, bool)
+                or not isinstance(mean_v, (int, float))
+                or not isinstance(std_v, (int, float))
+                or not math.isfinite(float(mean_v))
+                or not math.isfinite(float(std_v))
+                or float(std_v) <= 0.0
+            ):
+                raise IncompatibleTransformerError(
+                    f"Invalid numeric_stats for '{stat_k}': mean={mean_v!r}, std={std_v!r}."
+                )
+
+    def verify_canonical_feature_contract(self) -> bool:
+        """Confirm canonical feature mapping resolves every column cleanly."""
+        total_cat = sum(len(v) for v in self._cat_feature_index.values())
+        return (total_cat + len(self._num_feature_index)) == len(self.feature_names)
 
     def transform_single(
         self,
@@ -290,25 +449,19 @@ class RuntimeFeatureTransformer:
         if n == 0:
             return out, diags
 
-        col_offsets: dict[str, int] = {}
-        cursor = 0
-        for col, cats in self.metadata.categorical_vocabularies.items():
-            col_offsets[col] = cursor
-            cursor += len(cats)
-        num_start = cursor
-
         top_states_set = set(self.metadata.categorical_vocabularies["resolved_state"]) - {
             "__OTHER_STATE__",
             "__MISSING__",
             "__UNKNOWN__",
         }
+        num_idx = self._num_feature_index
 
         def _set_cat(r_idx: int, col_name: str, norm_val: str) -> bool:
-            vocab = self._vocab_index[col_name]
-            if norm_val in vocab:
-                out[r_idx, col_offsets[col_name] + vocab[norm_val]] = 1.0
+            col_indices = self._cat_feature_index[col_name]
+            if norm_val in col_indices:
+                out[r_idx, col_indices[norm_val]] = 1.0
                 return False
-            out[r_idx, col_offsets[col_name] + vocab["__UNKNOWN__"]] = 1.0
+            out[r_idx, col_indices["__UNKNOWN__"]] = 1.0
             return True
 
         for row_i, raw in enumerate(records):
@@ -386,17 +539,14 @@ class RuntimeFeatureTransformer:
             ) and "intake_channel" not in unknown_fields:
                 unknown_fields.append("intake_channel")
 
-            idx = num_start
-            out[row_i, idx] = sub_missing
-            idx += 1
-            out[row_i, idx] = state_missing
-            idx += 1
-            out[row_i, idx] = 1.0 if sev_norm in {"UNKNOWN", "__UNKNOWN__"} else 0.0
-            idx += 1
-            out[row_i, idx] = _validate_bool(
+            out[row_i, num_idx["sub_cohort_tag_is_missing"]] = sub_missing
+            out[row_i, num_idx["resolved_state_is_missing"]] = state_missing
+            out[row_i, num_idx["severity_is_unknown"]] = (
+                1.0 if sev_norm in {"UNKNOWN", "__UNKNOWN__"} else 0.0
+            )
+            out[row_i, num_idx["has_initial_evidence"]] = _validate_bool(
                 raw.get("has_initial_evidence"), "has_initial_evidence"
             )
-            idx += 1
 
             pol_raw = raw.get("police_pendency_prior_pct")
             pol_z, pol_miss = _transform_pct(
@@ -404,10 +554,8 @@ class RuntimeFeatureTransformer:
                 "police_pendency_prior_pct",
                 self.metadata.numeric_stats["police_pendency_prior_pct"],
             )
-            out[row_i, idx] = pol_z
-            idx += 1
-            out[row_i, idx] = pol_miss
-            idx += 1
+            out[row_i, num_idx["police_pendency_prior_z"]] = pol_z
+            out[row_i, num_idx["police_pendency_prior_is_missing"]] = pol_miss
 
             rec_raw = raw.get("recovery_rate_prior_pct")
             rec_z, rec_miss = _transform_pct(
@@ -415,10 +563,8 @@ class RuntimeFeatureTransformer:
                 "recovery_rate_prior_pct",
                 self.metadata.numeric_stats["recovery_rate_prior_pct"],
             )
-            out[row_i, idx] = rec_z
-            idx += 1
-            out[row_i, idx] = rec_miss
-            idx += 1
+            out[row_i, num_idx["recovery_rate_prior_z"]] = rec_z
+            out[row_i, num_idx["recovery_rate_prior_is_missing"]] = rec_miss
 
             if self.mode == "checkpoint":
                 elap = _validate_positive_finite(
@@ -437,24 +583,18 @@ class RuntimeFeatureTransformer:
                     "clarifications_requested_by_t0",
                     min_val=0,
                 )
-                out[row_i, idx] = _apply_z(
+                out[row_i, num_idx["elapsed_log1p_z"]] = _apply_z(
                     math.log1p(elap), self.metadata.numeric_stats["elapsed_log1p"]
                 )
-                idx += 1
-                out[row_i, idx] = _apply_z(
+                out[row_i, num_idx["stage_count_z"]] = _apply_z(
                     float(stg), self.metadata.numeric_stats["stage_count"]
                 )
-                idx += 1
-                out[row_i, idx] = evid_supp
-                idx += 1
-                out[row_i, idx] = _apply_z(
+                out[row_i, num_idx["evidence_supplemented_by_t0"]] = evid_supp
+                out[row_i, num_idx["clarifications_count_z"]] = _apply_z(
                     float(clar_cnt), self.metadata.numeric_stats["clarifications_count"]
                 )
-                idx += 1
-                out[row_i, idx] = 1.0 if clar_cnt > 0 else 0.0
-                idx += 1
+                out[row_i, num_idx["clarifications_has_any"]] = 1.0 if clar_cnt > 0 else 0.0
 
-            assert idx == d
             diags.append(
                 TransformDiagnostics(
                     feature_transform_valid=True,
@@ -464,6 +604,8 @@ class RuntimeFeatureTransformer:
                 )
             )
 
+        if not np.all(np.isfinite(out)):
+            raise FeatureValidationError("Non-finite transformed runtime features detected.")
         return out, diags
 
     def ablation_indices(self, ablation: AblationNameLiteral) -> tuple[int, ...]:

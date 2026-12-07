@@ -21,6 +21,7 @@ from ml.resolution_prediction.applicability import (
 )
 from ml.resolution_prediction.runtime_transforms import (
     CAUSE_CODE_TO_NAME,
+    RUNTIME_TRANSFORMER_IMPL_VERSION,
     SELECTED_INTAKE_INPUT_FIELDS,
     PredictionModeLiteral,
     RuntimeFeatureTransformer,
@@ -38,6 +39,9 @@ if TYPE_CHECKING:
 
 T12_VERSION = "2.1.0-t12"
 T13_RUNTIME_SECURITY_VERSION = "2.1.1-t13-sec"
+T14_R1_RUNTIME_VERSION = "2.1.2-t14-r1"
+RUNTIME_IMPLEMENTATION_VERSION = T14_R1_RUNTIME_VERSION
+REQUIRED_TRANSFORMER_IMPL_VERSION = RUNTIME_TRANSFORMER_IMPL_VERSION
 T12_ALLOWED_VERIFY_SPLITS: tuple[str, ...] = ("VAL", "CAL")
 T12_PRESERVED_UNTOUCHED_SPLITS: tuple[str, ...] = ("TEST",)
 
@@ -311,7 +315,7 @@ class HybridPredictionResult(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    runtime_version: str = T13_RUNTIME_SECURITY_VERSION
+    runtime_version: str = RUNTIME_IMPLEMENTATION_VERSION
     mode: PredictionModeLiteral
     applicability: ApplicabilityDecision
     operational_contract: OperationalContractOutput
@@ -853,14 +857,28 @@ class HybridResolutionEngine:
             raise RuntimeBundleError("Runtime bundle internal SHA-256 tamper check failed")
 
         self.bundle = bundle
-        self.runtime_version = T13_RUNTIME_SECURITY_VERSION
+        self.runtime_version = RUNTIME_IMPLEMENTATION_VERSION
         self.bundle_runtime_version = str(bundle["runtime_version"])
+        self.transformer_impl_version = REQUIRED_TRANSFORMER_IMPL_VERSION
+        self.calibrator_version = str(bundle["calibrators"]["calibrator_version"])
+        self.applicability_policy_version = str(
+            bundle.get("applicability_policy", {}).get("policy_version", "2.1.0-t11")
+        )
         self.transformers: dict[str, RuntimeFeatureTransformer] = {
             m: RuntimeFeatureTransformer(
                 SerializedTransformerMetadata(**bundle["transformers"][m])
             )
             for m in ("intake", "checkpoint")
         }
+        for m_name, tf_obj in self.transformers.items():
+            if (
+                tf_obj.transformer_impl_version != REQUIRED_TRANSFORMER_IMPL_VERSION
+                or not tf_obj.verify_canonical_feature_contract()
+            ):
+                raise RuntimeBundleError(
+                    f"Runtime transformer for '{m_name}' failed T14-R1 feature contract check."
+                )
+        self.feature_contract_verified: bool = True
         up = bundle["upstream_hashes"]
         if (
             self.transformers["intake"].metadata.metadata_sha256
@@ -1014,6 +1032,17 @@ class HybridResolutionEngine:
             raise RuntimeBundleError("predict_batch requires uniform mode across batch items")
 
         if include_research_diagnostics:
+            if (
+                not getattr(self, "feature_contract_verified", False)
+                or self.runtime_version != RUNTIME_IMPLEMENTATION_VERSION
+                or not all(
+                    t.verify_canonical_feature_contract() for t in self.transformers.values()
+                )
+            ):
+                raise OperationalAuthorizationError(
+                    "Containment gate active: numerical research preview blocked on "
+                    "unverified runtime feature transformation contract."
+                )
             bound_gid = inputs[0].grievance_id if len(inputs) == 1 else None
             verify_server_research_authorization(
                 research_authorization,
@@ -1591,8 +1620,9 @@ def run_t12_runtime_packaging_and_benchmark(
         raise RuntimeBundleError("Concurrent inference produced non-deterministic states")
 
     bench_report: dict[str, Any] = {
-        "runtime_version": T13_RUNTIME_SECURITY_VERSION,
+        "runtime_version": RUNTIME_IMPLEMENTATION_VERSION,
         "bundle_runtime_version": T12_VERSION,
+        "transformer_impl_version": REQUIRED_TRANSFORMER_IMPL_VERSION,
         "bundle_sha256": manifest["bundle_sha256"],
         "release_metadata_sha256": rel_doc["release_metadata_sha256"],
         "bundle_size_bytes": manifest["bundle_size_bytes"],

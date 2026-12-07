@@ -41,3 +41,10 @@ The CIPHER V2.1 hybrid architecture separates causal estimands and rejects singl
   - `CRITICAL` severity (`0.0795` / `0.0761`), `HIGH` severity (`0.0680` / `0.0557`)
   - `TIER_AGGREGATE_FALLBACK` (`0.0508` / `0.1098`), checkpoint `SENIOR_CITIZENS` (`0.1013`), checkpoint `GENERAL_GRIEVANCES` (`0.0534`), checkpoint `t0=336h` (`0.0755`).
 - **Known Shipped Software Defect (Track B `Gate A = FAIL`):** `RuntimeFeatureTransformer.transform_batch()` (`ml/resolution_prediction/runtime_transforms.py L293–298`) iterates alphabetically sorted `categorical_vocabularies` keys from `runtime_bundle_v2_1_t12.json` rather than `output_feature_names` order, corrupting online one-hot indices (`0.532–0.545` survival shift). Must be fixed cleanly and re-verified against `*_val_features.parquet` before any downstream rollout.
+
+---
+
+## 3. T14-R1 Runtime Feature Transformation Notice (`2.1.2-t14-r1`)
+
+- **Runtime Implementation Version:** `2.1.2-t14-r1` (`T14_R1_RUNTIME_VERSION` / `RUNTIME_TRANSFORMER_IMPL_VERSION`) over unchanged `2.1.0-t12` JSON bundle (`0308984babf3edaa36b6ecf6476c64012696d422d9b60ea586e8901c22da3cdd`) and `trusted_release_v2_1_t13.json`.
+- **Remediation Status:** `RuntimeFeatureTransformer` now resolves all categorical and numeric feature coordinates strictly from `output_feature_names` with fail-closed containment gates in `HybridResolutionEngine` and `ResolutionPredictionService`. Verified **`0.0` feature parity** across `TRAIN`, `CAL`, and `VAL` and **`<= 5.551e-16` native survival parity** on `VAL`/`CAL` without modifying or re-evaluating sealed `TEST`. Original `T14` sealed `TEST` records remain permanently preserved with `Gate A = FAIL`; Stage B operational rollout remains **`BLOCKED`** pending prospective real-world validation.

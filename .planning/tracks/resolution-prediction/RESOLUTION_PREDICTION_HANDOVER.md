@@ -21,9 +21,9 @@
 
 ## 2. Open Blockers Before Any Real-World or Pre-Rollout Progression
 
-1. **BLOCKER 1 — Fix Shipped `T12/T13` `RuntimeFeatureTransformer` Column Offset Bug (`Gate A = FAIL`):**
-   - `ml/resolution_prediction/runtime_transforms.py` (`L293–298`) builds `col_offsets` by iterating `self.metadata.categorical_vocabularies.items()`, whose dict keys were sorted alphabetically by `json.dumps(..., sort_keys=True)` in `runtime_engine.py`, scrambling one-hot column indices relative to `output_feature_names` and model weights (`0.532–0.545` survival shift on Track B).
-   - **Remediation:** Update `RuntimeFeatureTransformer` to locate exact column indices from `self.feature_names` (`output_feature_names`), add a mandatory assertion comparing `RuntimeFeatureTransformer.transform_batch()` against `features/intake_val_features.parquet` & `checkpoint_val_features.parquet` (`max |diff| <= 1e-12`), and bump runtime bundle patch version (`2.1.2-t13-fix`).
+1. **BLOCKER 1 — Fix Shipped `T12/T13` `RuntimeFeatureTransformer` Column Offset Bug (`RESOLVED IN T14-R1 ON VAL/CAL`):**
+   - Original `T14` (`Gate A = FAIL`): `RuntimeFeatureTransformer` iterated alphabetically sorted `categorical_vocabularies` keys from `runtime_bundle_v2_1_t12.json` (`0.532–0.545` survival shift on `TEST`; historical T14 record preserved unchanged).
+   - **T14-R1 Remediation (`2.1.2-t14-r1`):** Resolved canonical feature & indicator indices strictly from `output_feature_names` (`0.0` feature matrix error across `TRAIN`/`CAL`/`VAL`, `<= 5.551e-16` native survival parity on `CAL`/`VAL`, `1.333e-03`/`1.359e-03` structural diff vs legacy `calibration.py` `cp_tf`-projected shortcut documented), added fail-closed containment gates in `HybridResolutionEngine` & `ResolutionPredictionService`, and verified live `Prediction & SLA` rendering without re-accessing sealed `TEST`.
 2. **BLOCKER 2 — Subgroup Calibration Gaps (`Gate E = PARTIAL`):**
    - Carried-forward slices (`CYBER_*`, `CRITICAL`, `HIGH`, `TIER_AGGREGATE_FALLBACK`, checkpoint `SENIOR_CITIZENS`, `GENERAL_GRIEVANCES`, `t0 = 336h`) retain `168h ECE > 0.05` even in Track A; retain `LIMITED` caution banners and interval suppression for low-ESS slices (`< 50`).
 3. **BLOCKER 3 — Genuine Real-World Operational Data Validation (`Gate F = BLOCKED`, Stage B):**

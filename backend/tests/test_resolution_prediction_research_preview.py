@@ -302,3 +302,38 @@ def test_research_preview_end_to_end_statistical_parity_and_operational_invarian
                 Path("/tmp/test_leak_split.parquet"),
                 allowed_root=Path("/tmp"),
             )
+
+
+def test_t14_r1_research_preview_containment_and_runtime_version(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    if not _has_local_bundle():
+        pytest.skip("Local T12/T13 bundle not present in workspace")
+
+    with _preview_app(enabled=True) as tc:
+        _login(tc, "DEV_CYBER_ADMIN")
+        r_ok = tc.get(
+            "/api/v1/grievances/CIP-DEMO-2026-0042/resolution-prediction/research-preview"
+        )
+        assert r_ok.status_code == 200
+        d_ok = r_ok.json()
+        assert "2.1.2-t14-r1" in d_ok["model_version"]
+
+        svc = tc.app.state.resolution_prediction_service
+        engine = svc._engine
+        assert engine is not None
+        monkeypatch.setattr(engine, "feature_contract_verified", False)
+        r_blocked = tc.get(
+            "/api/v1/grievances/CIP-DEMO-2026-0042/resolution-prediction/research-preview"
+        )
+        assert r_blocked.status_code == 200
+        d_blk = r_blocked.json()
+        assert d_blk["availability_status"] == "UNAVAILABLE"
+        assert "RUNTIME_FEATURE_PARITY_CONTAINED" in d_blk["reason_codes"]
+        assert d_blk["supported_horizons_hours"] == []
+        assert d_blk["overall_event_free_survival"]["24"] is None
+
+        # Operational endpoint remains unaffected and strictly UNAVAILABLE
+        r_op = tc.get("/api/v1/grievances/CIP-DEMO-2026-0042/resolution-prediction")
+        assert r_op.status_code == 200
+        assert r_op.json()["availability_status"] == "UNAVAILABLE"

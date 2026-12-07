@@ -262,6 +262,14 @@ class ResolutionPredictionService:
                 require_trusted_release=True,
                 allowed_root=allowed_root,
             )
+            if (
+                not getattr(engine, "feature_contract_verified", False)
+                or getattr(engine, "transformer_impl_version", None) != "2.1.2-t14-r1"
+            ):
+                self._engine = None
+                self._startup_status = "unavailable"
+                self._startup_error_code = "RUNTIME_FEATURE_PARITY_UNVERIFIED"
+                return
             assert_safe_runtime_imports(
                 ("scipy", "sklearn", "pyarrow", "joblib", "xgboost", "dill")
             )
@@ -850,9 +858,23 @@ class ResolutionPredictionService:
         db_ms = round((time.perf_counter() - t0_db) * 1000.0, 4)
 
         t0_inf = time.perf_counter()
-        if self._engine is None or not causal.eligible or causal.applicability_input is None:
-            reason = causal.abstention_reason or (
-                self._startup_error_code or "RUNTIME_ENGINE_UNAVAILABLE"
+        if (
+            self._engine is None
+            or not getattr(self._engine, "feature_contract_verified", False)
+            or getattr(self._engine, "transformer_impl_version", None) != "2.1.2-t14-r1"
+            or not causal.eligible
+            or causal.applicability_input is None
+        ):
+            reason = (
+                "RUNTIME_FEATURE_PARITY_CONTAINED"
+                if (
+                    self._engine is not None
+                    and not getattr(self._engine, "feature_contract_verified", False)
+                )
+                else (
+                    causal.abstention_reason
+                    or (self._startup_error_code or "RUNTIME_ENGINE_UNAVAILABLE")
+                )
             )
             contract = self._build_unavailable_preview_contract(
                 item=item,
