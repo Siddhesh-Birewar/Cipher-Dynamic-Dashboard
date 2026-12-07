@@ -382,7 +382,10 @@ describe('AdminDashboardPage Milestone 1A', () => {
           }),
         );
       }
-      if (url.includes('/api/v1/grievances')) {
+      if (
+        url.includes('/api/v1/admin/grievances') ||
+        url.includes('/api/v1/grievances')
+      ) {
         grievanceRequests.push(url);
         const parsed = new URL(url, 'http://localhost');
         const emergencyOnly = parsed.searchParams.get('emergency_only') === 'true';
@@ -490,7 +493,10 @@ describe('AdminDashboardPage Milestone 1A', () => {
           }),
         );
       }
-      if (url.includes('/api/v1/grievances')) {
+      if (
+        url.includes('/api/v1/admin/grievances') ||
+        url.includes('/api/v1/grievances')
+      ) {
         if (failQueue) {
           return Promise.resolve(
             jsonResponse(
@@ -544,6 +550,130 @@ describe('AdminDashboardPage Milestone 1A', () => {
         '/dashboard/admin?search=UPI',
       );
     });
+    await user.click(screen.getByRole('button', { name: /Reset Filters/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId('location-spy')).toHaveTextContent('/dashboard/admin');
+    });
+  });
+
+  it('wires /api/v1/admin/grievances sorting, pin_emergency_first, and clickable Unassigned & SLA KPI cards', async () => {
+    const user = userEvent.setup();
+    const adminQueueUrls: string[] = [];
+
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = extractUrl(input);
+      if (url.endsWith('/api/v1/auth/me')) {
+        return Promise.resolve(jsonResponse(MULTI_WORKSPACE_ADMIN_SESSION));
+      }
+      if (url.endsWith('/api/v1/dashboard/overview')) {
+        return Promise.resolve(
+          jsonResponse({
+            total_accessible_cases: 2,
+            emergency_cases: 1,
+            unassigned_cases: 1,
+            sla_at_risk_or_breached: 1,
+            by_domain: [],
+            by_status: [],
+            restricted_aggregate_note: null,
+            generated_at: '2026-12-07T10:00:00Z',
+          }),
+        );
+      }
+      if (url.includes('/api/v1/dashboard/workspace-definition')) {
+        return Promise.resolve(
+          jsonResponse({
+            dashboard_id: 'DASH_DISTRICT_OVERVIEW',
+            workspace_id: 'DISTRICT_OVERVIEW',
+            display_name: 'District Overview',
+            schema_version: '1.1.0',
+            is_restricted: false,
+            sensitivity_restrictions: [],
+            queue_columns: [],
+            available_filters: [],
+            overview_widgets: [],
+            allowed_actions: ['VIEW_QUEUE'],
+            feature_availability: {},
+          }),
+        );
+      }
+      if (url.includes('/api/v1/admin/grievances')) {
+        adminQueueUrls.push(url);
+        return Promise.resolve(
+          jsonResponse({
+            items: SAMPLE_ITEMS,
+            total: 2,
+            page: 1,
+            page_size: 10,
+            has_next: false,
+          }),
+        );
+      }
+      return Promise.resolve(jsonResponse({}));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderAdminPage('/dashboard/admin?page=3');
+
+    await waitFor(() => {
+      expect(adminQueueUrls.some((u) => u.includes('/api/v1/admin/grievances'))).toBe(
+        true,
+      );
+    });
+
+    // Click Unassigned Cases KPI -> sets unassigned_only=true & resets page=1
+    const unassignedKpiBtn = screen.getByRole('button', { name: /Unassigned Cases/i });
+    await user.click(unassignedKpiBtn);
+    await waitFor(() => {
+      expect(unassignedKpiBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByTestId('location-spy')).toHaveTextContent(
+        '/dashboard/admin?unassigned_only=true',
+      );
+      expect(adminQueueUrls.some((u) => u.includes('unassigned_only=true'))).toBe(true);
+    });
+    expect(
+      screen.getByRole('button', { name: /Remove Assignment filter/i }),
+    ).toBeInTheDocument();
+
+    // Click SLA At Risk / Breached KPI -> sets sla_state=AT_RISK_OR_BREACHED
+    const slaKpiBtn = screen.getByRole('button', { name: /SLA At Risk \/ Breached/i });
+    await user.click(slaKpiBtn);
+    await waitFor(() => {
+      expect(slaKpiBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByTestId('location-spy')).toHaveTextContent(
+        '/dashboard/admin?unassigned_only=true&sla_state=AT_RISK_OR_BREACHED',
+      );
+      expect(
+        adminQueueUrls.some((u) => u.includes('sla_state=AT_RISK_OR_BREACHED')),
+      ).toBe(true);
+    });
+    expect(
+      screen.getByRole('button', { name: /Remove SLA filter/i }),
+    ).toBeInTheDocument();
+
+    // Change Sort By -> Priority, toggle Sort Dir -> Desc, toggle Pin Emergencies -> false
+    await user.click(screen.getByRole('combobox', { name: 'Sort' }));
+    await user.click(await screen.findByRole('option', { name: 'Priority' }));
+    await user.click(screen.getByRole('button', { name: /Sort direction/i }));
+    await user.click(
+      screen.getByRole('switch', { name: /Pin emergencies at top of queue/i }),
+    );
+
+    await waitFor(() => {
+      const locText = screen.getByTestId('location-spy').textContent;
+      expect(locText).toContain('sort_by=priority');
+      expect(locText).toContain('sort_dir=desc');
+      expect(locText).toContain('pin_emergency_first=false');
+      expect(
+        adminQueueUrls.some(
+          (u) =>
+            u.includes('sort_by=priority') &&
+            u.includes('sort_dir=desc') &&
+            u.includes('pin_emergency_first=false'),
+        ),
+      ).toBe(true);
+    });
+
+    // Reset Filters clears filters AND restores default sort & pin_emergency_first=true
     await user.click(screen.getByRole('button', { name: /Reset Filters/i }));
     await waitFor(() => {
       expect(screen.getByTestId('location-spy')).toHaveTextContent('/dashboard/admin');

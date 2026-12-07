@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpRight, Info, MapPin, Phone, X } from 'lucide-react';
+import { ArrowUpRight, MapPin, Phone, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   ApiClientError,
@@ -15,7 +15,6 @@ import {
   UnavailableState,
 } from '@/shared/components/feedback';
 import {
-  AssignmentIndicator,
   CaseReference,
   DomainBadge,
   EmergencyIndicator,
@@ -27,6 +26,7 @@ import { Button, IconButton } from '@/shared/components/ui';
 import { formatShortTimestamp, formatSlaHours } from '../utils/adminQueueHelpers';
 import { AdminPriorityBadge } from './AdminPriorityBadge';
 import { QuickTriageActions } from './QuickTriageActions';
+import { QuickTriageAssignment } from './QuickTriageAssignment';
 
 export interface QuickTriageDrawerProps {
   grievanceId: string | null;
@@ -202,25 +202,14 @@ export function QuickTriageDrawer({
           </div>
         </section>
 
-        <section
-          aria-label="Current unit and officer assignment"
-          className="space-y-2 rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)]/40 p-3"
-        >
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--cipher-text-secondary)]">
-            Current Unit &amp; Officer Assignment
-          </p>
-          <AssignmentIndicator
-            department={detail.department_id}
-            officerName={detail.assigned_officer_name}
-          />
-          <p className="flex items-start gap-1.5 text-[11px] text-[var(--cipher-text-secondary)]">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>
-              Unit and officer reassignment requires the upcoming administrator assignment
-              API.
-            </span>
-          </p>
-        </section>
+        <QuickTriageAssignment
+          key={`assign-${detail.grievance_id}`}
+          detail={detail}
+          onRefreshCase={() => {
+            void detailQuery.refetch();
+            void timelineQuery.refetch();
+          }}
+        />
 
         <QuickTriageActions
           key={detail.grievance_id}

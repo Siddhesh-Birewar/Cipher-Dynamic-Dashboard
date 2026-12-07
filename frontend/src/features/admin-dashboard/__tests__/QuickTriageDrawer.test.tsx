@@ -260,6 +260,40 @@ describe('AdminDashboardPage Milestone 1B Quick Triage Drawer', () => {
           }),
         );
       }
+      if (url.includes('/api/v1/admin/officers')) {
+        return Promise.resolve(
+          jsonResponse({
+            grievance_id: 'CIP-DEMO-2026-0042',
+            total: 2,
+            officers: [
+              {
+                officer_id: 'actor_dev_district_admin',
+                persona_id: 'DEV_DISTRICT_ADMIN',
+                display_name: 'A. Deshmukh',
+                role_label: 'District Administrator',
+                roles: ['ROLE_DISTRICT_ADMIN'],
+                department_id: 'DEPT-DISTRICT-COMMAND',
+                jurisdiction_scopes: ['DIST-01'],
+                sensitive_clearance: false,
+                open_case_count: 0,
+                emergency_case_count: 0,
+              },
+              {
+                officer_id: 'actor_dev_fin_fraud_officer',
+                persona_id: 'DEV_FIN_FRAUD_OFFICER',
+                display_name: 'M. Joshi',
+                role_label: 'Financial Fraud Investigator',
+                roles: ['ROLE_FINANCIAL_CELL'],
+                department_id: 'DEPT-CYBER-FIN-FRAUD',
+                jurisdiction_scopes: ['DIST-01', 'DIST-02'],
+                sensitive_clearance: false,
+                open_case_count: 1,
+                emergency_case_count: 1,
+              },
+            ],
+          }),
+        );
+      }
       if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042/timeline')) {
         return Promise.resolve(
           jsonResponse({
@@ -271,7 +305,10 @@ describe('AdminDashboardPage Milestone 1B Quick Triage Drawer', () => {
       if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042')) {
         return Promise.resolve(jsonResponse(makeDetail()));
       }
-      if (url.includes('/api/v1/grievances')) {
+      if (
+        url.includes('/api/v1/admin/grievances') ||
+        url.includes('/api/v1/grievances')
+      ) {
         return Promise.resolve(
           jsonResponse({
             items: [makeListItem()],
@@ -302,7 +339,7 @@ describe('AdminDashboardPage Milestone 1B Quick Triage Drawer', () => {
       within(dialog).getByText('Citizen-Demo-0042 (+91-XXXX-XX4201)'),
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByText(/requires the upcoming administrator assignment API/i),
+      await within(dialog).findByRole('combobox', { name: /Assign Officer/i }),
     ).toBeInTheDocument();
 
     // Latest 5 timeline events shown (Event 6..2, Event 1 excluded)
@@ -440,6 +477,40 @@ describe('AdminDashboardPage Milestone 1B Quick Triage Drawer', () => {
           }),
         );
       }
+      if (url.includes('/api/v1/admin/officers')) {
+        return Promise.resolve(
+          jsonResponse({
+            grievance_id: 'CIP-DEMO-2026-0042',
+            total: 2,
+            officers: [
+              {
+                officer_id: 'actor_dev_district_admin',
+                persona_id: 'DEV_DISTRICT_ADMIN',
+                display_name: 'A. Deshmukh',
+                role_label: 'District Administrator',
+                roles: ['ROLE_DISTRICT_ADMIN'],
+                department_id: 'DEPT-DISTRICT-COMMAND',
+                jurisdiction_scopes: ['DIST-01'],
+                sensitive_clearance: false,
+                open_case_count: 0,
+                emergency_case_count: 0,
+              },
+              {
+                officer_id: 'actor_dev_fin_fraud_officer',
+                persona_id: 'DEV_FIN_FRAUD_OFFICER',
+                display_name: 'M. Joshi',
+                role_label: 'Financial Fraud Investigator',
+                roles: ['ROLE_FINANCIAL_CELL'],
+                department_id: 'DEPT-CYBER-FIN-FRAUD',
+                jurisdiction_scopes: ['DIST-01', 'DIST-02'],
+                sensitive_clearance: false,
+                open_case_count: 1,
+                emergency_case_count: 1,
+              },
+            ],
+          }),
+        );
+      }
       if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042/timeline')) {
         return Promise.resolve(
           jsonResponse({
@@ -453,7 +524,10 @@ describe('AdminDashboardPage Milestone 1B Quick Triage Drawer', () => {
           jsonResponse(makeDetail(currentStatus, currentVersion, true)),
         );
       }
-      if (url.includes('/api/v1/grievances')) {
+      if (
+        url.includes('/api/v1/admin/grievances') ||
+        url.includes('/api/v1/grievances')
+      ) {
         return Promise.resolve(
           jsonResponse({
             items: [makeListItem(currentStatus, currentVersion)],
@@ -563,6 +637,40 @@ describe('AdminDashboardPage Milestone 1B Quick Triage Drawer', () => {
           }),
         );
       }
+      if (url.includes('/api/v1/admin/officers')) {
+        return Promise.resolve(
+          jsonResponse({
+            grievance_id: 'CIP-DEMO-2026-0042',
+            total: 2,
+            officers: [
+              {
+                officer_id: 'actor_dev_district_admin',
+                persona_id: 'DEV_DISTRICT_ADMIN',
+                display_name: 'A. Deshmukh',
+                role_label: 'District Administrator',
+                roles: ['ROLE_DISTRICT_ADMIN'],
+                department_id: 'DEPT-DISTRICT-COMMAND',
+                jurisdiction_scopes: ['DIST-01'],
+                sensitive_clearance: false,
+                open_case_count: 0,
+                emergency_case_count: 0,
+              },
+              {
+                officer_id: 'actor_dev_fin_fraud_officer',
+                persona_id: 'DEV_FIN_FRAUD_OFFICER',
+                display_name: 'M. Joshi',
+                role_label: 'Financial Fraud Investigator',
+                roles: ['ROLE_FINANCIAL_CELL'],
+                department_id: 'DEPT-CYBER-FIN-FRAUD',
+                jurisdiction_scopes: ['DIST-01', 'DIST-02'],
+                sensitive_clearance: false,
+                open_case_count: 1,
+                emergency_case_count: 1,
+              },
+            ],
+          }),
+        );
+      }
       if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042/timeline')) {
         if (return404) {
           return Promise.resolve(
@@ -590,7 +698,10 @@ describe('AdminDashboardPage Milestone 1B Quick Triage Drawer', () => {
         }
         return Promise.resolve(jsonResponse(makeDetail('IN_REVIEW', 1, false)));
       }
-      if (url.includes('/api/v1/grievances')) {
+      if (
+        url.includes('/api/v1/admin/grievances') ||
+        url.includes('/api/v1/grievances')
+      ) {
         return Promise.resolve(
           jsonResponse({
             items: [makeListItem()],
@@ -634,5 +745,330 @@ describe('AdminDashboardPage Milestone 1B Quick Triage Drawer', () => {
     if (!lastTrigger) throw new Error('Expected Quick Triage trigger button');
     await user.click(lastTrigger);
     expect(await screen.findByText(/Case Not Found or Restricted/i)).toBeInTheDocument();
+  });
+
+  it('supports workload-aware officer assignment, unassignment, 409 conflict refresh, and read-only lock when can_assign_cases=false', async () => {
+    const user = userEvent.setup();
+    let assignedOfficerId: string | null = 'actor_dev_fin_fraud_officer';
+    let assignedOfficerName: string | null = 'M. Joshi';
+    let departmentId = 'DEPT-CYBER-FIN-FRAUD';
+    let currentVersion = 2;
+    let triggerConflictOnce = true;
+
+    const buildDetail = () => ({
+      ...makeDetail('IN_REVIEW', currentVersion, true),
+      assigned_officer_id: assignedOfficerId,
+      assigned_officer_name: assignedOfficerName,
+      department_id: departmentId,
+    });
+
+    const buildItem = () => ({
+      ...makeListItem('IN_REVIEW', currentVersion),
+      assigned_officer_id: assignedOfficerId,
+      assigned_officer_name: assignedOfficerName,
+      department_id: departmentId,
+    });
+
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = extractUrl(input);
+      if (url.endsWith('/api/v1/auth/me')) {
+        return Promise.resolve(jsonResponse(ADMIN_SESSION));
+      }
+      if (url.endsWith('/api/v1/dashboard/overview')) {
+        return Promise.resolve(
+          jsonResponse({
+            total_accessible_cases: 1,
+            emergency_cases: 1,
+            unassigned_cases: assignedOfficerId === null ? 1 : 0,
+            sla_at_risk_or_breached: 1,
+            by_domain: [],
+            by_status: [],
+            restricted_aggregate_note: null,
+            generated_at: '2026-12-07T10:00:00Z',
+          }),
+        );
+      }
+      if (url.includes('/api/v1/dashboard/workspace-definition')) {
+        return Promise.resolve(
+          jsonResponse({
+            dashboard_id: 'DASH_CYBERCRIME_OVERVIEW',
+            workspace_id: 'CYBERCRIME_WORKSPACE',
+            display_name: 'Cybercrime Overview',
+            schema_version: '1.1.0',
+            is_restricted: false,
+            sensitivity_restrictions: [],
+            queue_columns: [],
+            available_filters: [],
+            overview_widgets: [],
+            allowed_actions: ['VIEW_QUEUE', 'OPEN_AND_MUTATE_CASES'],
+            feature_availability: {},
+          }),
+        );
+      }
+      if (url.includes('/api/v1/admin/officers')) {
+        return Promise.resolve(
+          jsonResponse({
+            grievance_id: 'CIP-DEMO-2026-0042',
+            total: 2,
+            officers: [
+              {
+                officer_id: 'actor_dev_district_admin',
+                persona_id: 'DEV_DISTRICT_ADMIN',
+                display_name: 'A. Deshmukh',
+                role_label: 'District Administrator',
+                roles: ['ROLE_DISTRICT_ADMIN'],
+                department_id: 'DEPT-DISTRICT-COMMAND',
+                jurisdiction_scopes: ['DIST-01'],
+                sensitive_clearance: false,
+                open_case_count: 0,
+                emergency_case_count: 0,
+              },
+              {
+                officer_id: 'actor_dev_fin_fraud_officer',
+                persona_id: 'DEV_FIN_FRAUD_OFFICER',
+                display_name: 'M. Joshi',
+                role_label: 'Financial Fraud Investigator',
+                roles: ['ROLE_FINANCIAL_CELL'],
+                department_id: 'DEPT-CYBER-FIN-FRAUD',
+                jurisdiction_scopes: ['DIST-01', 'DIST-02'],
+                sensitive_clearance: false,
+                open_case_count: 1,
+                emergency_case_count: 1,
+              },
+            ],
+          }),
+        );
+      }
+      if (
+        url.endsWith('/api/v1/admin/grievances/CIP-DEMO-2026-0042/assignment') &&
+        init?.method === 'PATCH'
+      ) {
+        const headers = init.headers as Record<string, string>;
+        expect(headers['X-CSRF-Token']).toBe('csrf_triage_test_token');
+        const bodyText = typeof init.body === 'string' ? init.body : '{}';
+        const body = JSON.parse(bodyText) as {
+          assigned_officer_id: string | null;
+          reason: string;
+          expected_version: number;
+        };
+        if (triggerConflictOnce) {
+          triggerConflictOnce = false;
+          currentVersion = 3;
+          return Promise.resolve(
+            jsonResponse(
+              {
+                error: {
+                  code: 'VERSION_CONFLICT',
+                  message:
+                    'The grievance was updated by another request. Refresh before retrying.',
+                },
+              },
+              409,
+            ),
+          );
+        }
+        expect(body.expected_version).toBe(currentVersion);
+        currentVersion += 1;
+        if (body.assigned_officer_id === null) {
+          assignedOfficerId = null;
+          assignedOfficerName = null;
+        } else if (body.assigned_officer_id === 'actor_dev_district_admin') {
+          assignedOfficerId = 'actor_dev_district_admin';
+          assignedOfficerName = 'A. Deshmukh';
+          departmentId = 'DEPT-DISTRICT-COMMAND';
+        }
+        return Promise.resolve(
+          jsonResponse({
+            audit_event_id: `aud_assign_${String(currentVersion)}`,
+            timeline_event: {
+              event_id: `evt_assign_${String(currentVersion)}`,
+              grievance_id: 'CIP-DEMO-2026-0042',
+              event_type:
+                body.assigned_officer_id === null ? 'CASE_UNASSIGNED' : 'CASE_ASSIGNED',
+              title:
+                body.assigned_officer_id === null
+                  ? 'Officer assignment cleared'
+                  : 'Assigned to A. Deshmukh',
+              description: body.reason,
+              actor_id: 'actor_dev_cyber_admin',
+              actor_name: 'R. Kulkarni',
+              actor_role: 'ROLE_CYBER_SUPERVISOR',
+              created_at: '2026-12-07T12:00:00Z',
+              metadata: {},
+            },
+            grievance: buildDetail(),
+          }),
+        );
+      }
+      if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042/timeline')) {
+        return Promise.resolve(
+          jsonResponse({ grievance_id: 'CIP-DEMO-2026-0042', events: [] }),
+        );
+      }
+      if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042')) {
+        return Promise.resolve(jsonResponse(buildDetail()));
+      }
+      if (url.includes('/api/v1/admin/grievances')) {
+        return Promise.resolve(
+          jsonResponse({
+            items: [buildItem()],
+            total: 1,
+            page: 1,
+            page_size: 10,
+            has_next: false,
+          }),
+        );
+      }
+      return Promise.resolve(jsonResponse({}));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const firstRender = renderAdminApp('/dashboard/admin');
+
+    await user.click(
+      await screen.findByRole('button', { name: /Quick Triage CIP-DEMO-2026-0042/i }),
+    );
+    const dialog = await screen.findByRole('dialog');
+
+    const officerSelect = await within(dialog).findByRole('combobox', {
+      name: /Assign Officer/i,
+    });
+    await user.click(officerSelect);
+    expect(
+      await screen.findByRole('option', {
+        name: /M\. Joshi \(DEPT-CYBER-FIN-FRAUD\) · 1 open \(1 emergency\)/i,
+      }),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('option', {
+        name: /A\. Deshmukh \(DEPT-DISTRICT-COMMAND\) · 0 open \(0 emergency\)/i,
+      }),
+    );
+
+    await user.type(
+      within(dialog).getByLabelText(/Assignment Reason/i),
+      'Rebalancing workload to district command',
+    );
+    await user.click(within(dialog).getByRole('button', { name: /Save Assignment/i }));
+
+    // 409 conflict displays Refresh Case button
+    expect(
+      await within(dialog).findByText(/grievance was updated by another request/i),
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Refresh Case/i }));
+    await waitFor(() => {
+      expect(within(dialog).getByText(/Version 3/i)).toBeInTheDocument();
+    });
+
+    // Retry assignment -> succeeds & updates queue + overview
+    await user.click(within(dialog).getByRole('button', { name: /Save Assignment/i }));
+    expect(
+      await within(dialog).findByText(/Assigned to A\. Deshmukh/i),
+    ).toBeInTheDocument();
+
+    // Unassign Case -> clears officer and updates Unassigned KPI to 1
+    await user.click(within(dialog).getByRole('combobox', { name: /Assign Officer/i }));
+    await user.click(
+      await screen.findByRole('option', {
+        name: /Unassign Case \(Clear Current Officer\)/i,
+      }),
+    );
+    await user.type(
+      within(dialog).getByLabelText(/Assignment Reason/i),
+      'Returning to intake queue',
+    );
+    await user.click(within(dialog).getByRole('button', { name: /Save Assignment/i }));
+
+    expect(await within(dialog).findByText(/Case unassigned/i)).toBeInTheDocument();
+    firstRender.unmount();
+
+    // Verify read-only assignment lock when can_assign_cases=false
+    const finOfficerFetch = vi.fn((input: RequestInfo | URL) => {
+      const url = extractUrl(input);
+      if (url.endsWith('/api/v1/auth/me')) {
+        return Promise.resolve(
+          jsonResponse({
+            ...ADMIN_SESSION,
+            user: {
+              ...ADMIN_SESSION.user,
+              persona_id: 'DEV_FIN_FRAUD_OFFICER',
+              permissions: {
+                ...ADMIN_SESSION.user.permissions,
+                can_assign_cases: false,
+              },
+            },
+          }),
+        );
+      }
+      if (url.endsWith('/api/v1/dashboard/overview')) {
+        return Promise.resolve(
+          jsonResponse({
+            total_accessible_cases: 1,
+            emergency_cases: 1,
+            unassigned_cases: 0,
+            sla_at_risk_or_breached: 1,
+            by_domain: [],
+            by_status: [],
+            restricted_aggregate_note: null,
+            generated_at: '2026-12-07T10:00:00Z',
+          }),
+        );
+      }
+      if (url.includes('/api/v1/dashboard/workspace-definition')) {
+        return Promise.resolve(
+          jsonResponse({
+            dashboard_id: 'DASH_CYBERCRIME_OVERVIEW',
+            workspace_id: 'CYBERCRIME_WORKSPACE',
+            display_name: 'Cybercrime Overview',
+            schema_version: '1.1.0',
+            is_restricted: false,
+            sensitivity_restrictions: [],
+            queue_columns: [],
+            available_filters: [],
+            overview_widgets: [],
+            allowed_actions: ['VIEW_QUEUE'],
+            feature_availability: {},
+          }),
+        );
+      }
+      if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042/timeline')) {
+        return Promise.resolve(
+          jsonResponse({ grievance_id: 'CIP-DEMO-2026-0042', events: [] }),
+        );
+      }
+      if (url.endsWith('/api/v1/grievances/CIP-DEMO-2026-0042')) {
+        return Promise.resolve(jsonResponse(makeDetail('IN_REVIEW', 1, true)));
+      }
+      if (url.includes('/api/v1/admin/grievances')) {
+        return Promise.resolve(
+          jsonResponse({
+            items: [makeListItem()],
+            total: 1,
+            page: 1,
+            page_size: 10,
+            has_next: false,
+          }),
+        );
+      }
+      return Promise.resolve(jsonResponse({}));
+    });
+    vi.stubGlobal('fetch', finOfficerFetch);
+
+    const lockedRender = renderAdminApp('/dashboard/admin');
+    const lockTriggers = await lockedRender.findAllByRole('button', {
+      name: /Quick Triage CIP-DEMO-2026-0042/i,
+    });
+    const lastLockTrigger = lockTriggers.at(-1);
+    if (!lastLockTrigger) throw new Error('Expected Quick Triage button');
+    await user.click(lastLockTrigger);
+
+    expect(
+      await screen.findByText(
+        /Read-only assignment view: your active role does not permit/i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Save Assignment/i }),
+    ).not.toBeInTheDocument();
   });
 });

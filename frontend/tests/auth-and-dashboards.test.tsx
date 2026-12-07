@@ -176,7 +176,7 @@ describe('D04 frontend authentication, authorization, and cache synchronization'
           }),
         );
       }
-      if (url.includes('/api/v1/grievances')) {
+      if (url.includes('/api/v1/admin/grievances') || url.includes('/api/v1/grievances')) {
         return Promise.resolve(
           jsonResponse({
             items: [
@@ -368,7 +368,7 @@ describe('D04 frontend authentication, authorization, and cache synchronization'
           }),
         );
       }
-      if (url.includes('/api/v1/grievances')) {
+      if (url.includes('/api/v1/admin/grievances') || url.includes('/api/v1/grievances')) {
         return Promise.resolve(
           jsonResponse({
             items: [

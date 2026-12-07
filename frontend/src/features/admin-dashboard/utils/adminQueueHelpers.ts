@@ -1,4 +1,9 @@
-import type { GrievanceQueryFilters } from '@/shared/api';
+import type {
+  AdminGrievanceListParams,
+  AdminQueueSortBy,
+  AdminQueueSortDir,
+  AdminSlaFilter,
+} from '../api/adminApi';
 
 export const ADMIN_PAGE_SIZE = 10;
 
@@ -26,6 +31,23 @@ export const PRIORITY_FILTER_OPTIONS: AdminSelectOption[] = [
   { value: 'P2', label: 'P2 · High' },
   { value: 'P3', label: 'P3 · Medium' },
   { value: 'P4', label: 'P4 · Low' },
+];
+
+export const SLA_FILTER_OPTIONS: AdminSelectOption[] = [
+  { value: 'ALL', label: 'All SLA States' },
+  { value: 'AT_RISK_OR_BREACHED', label: 'At Risk or Breached' },
+  { value: 'BREACHED', label: 'Breached' },
+  { value: 'AT_RISK', label: 'At Risk' },
+  { value: 'ON_TRACK', label: 'On Track' },
+  { value: 'PAUSED', label: 'Paused' },
+];
+
+export const SORT_BY_OPTIONS: AdminSelectOption[] = [
+  { value: 'sla_due_at', label: 'SLA Due' },
+  { value: 'priority', label: 'Priority' },
+  { value: 'created_at', label: 'Created' },
+  { value: 'updated_at', label: 'Updated' },
+  { value: 'status', label: 'Status' },
 ];
 
 export const ALLOWED_STATUS_TRANSITIONS: Record<string, readonly string[]> = {
@@ -96,6 +118,23 @@ const DOMAIN_LABELS: Record<string, string> = {
 };
 
 const VALID_PRIORITIES = new Set(['P1', 'P2', 'P3', 'P4']);
+const VALID_SLA_FILTERS = new Set<string>([
+  'AT_RISK_OR_BREACHED',
+  'BREACHED',
+  'AT_RISK',
+  'ON_TRACK',
+  'PAUSED',
+]);
+const VALID_SORT_BY = new Set<string>([
+  'sla_due_at',
+  'priority',
+  'created_at',
+  'updated_at',
+  'status',
+]);
+
+export const DEFAULT_SORT_BY: AdminQueueSortBy = 'sla_due_at';
+export const DEFAULT_SORT_DIR: AdminQueueSortDir = 'asc';
 
 export interface ParsedAdminQueueState {
   workspaceId: string | undefined;
@@ -104,6 +143,11 @@ export interface ParsedAdminQueueState {
   status: string;
   priority: string;
   emergencyOnly: boolean;
+  unassignedOnly: boolean;
+  slaState: string;
+  sortBy: AdminQueueSortBy;
+  sortDir: AdminQueueSortDir;
+  pinEmergencyFirst: boolean;
   page: number;
 }
 
@@ -114,11 +158,23 @@ export interface AdminQueueFilterUpdates {
   status?: string;
   priority?: string;
   emergencyOnly?: boolean;
+  unassignedOnly?: boolean;
+  slaState?: string;
+  sortBy?: AdminQueueSortBy;
+  sortDir?: AdminQueueSortDir;
+  pinEmergencyFirst?: boolean;
   page?: number;
 }
 
 export interface ActiveFilterChip {
-  key: 'search' | 'domain' | 'status' | 'priority' | 'emergencyOnly';
+  key:
+    | 'search'
+    | 'domain'
+    | 'status'
+    | 'priority'
+    | 'emergencyOnly'
+    | 'unassignedOnly'
+    | 'slaState';
   label: string;
   valueLabel: string;
 }
@@ -169,6 +225,20 @@ export function parseAdminQueueParams(
   const rawPriority = searchParams.get('priority') ?? 'ALL';
   const priority = VALID_PRIORITIES.has(rawPriority) ? rawPriority : 'ALL';
   const emergencyOnly = searchParams.get('emergency_only') === 'true';
+  const unassignedOnly = searchParams.get('unassigned_only') === 'true';
+
+  const rawSla = searchParams.get('sla_state') ?? 'ALL';
+  const slaState = VALID_SLA_FILTERS.has(rawSla) ? rawSla : 'ALL';
+
+  const rawSortBy = searchParams.get('sort_by') ?? DEFAULT_SORT_BY;
+  const sortBy = (
+    VALID_SORT_BY.has(rawSortBy) ? rawSortBy : DEFAULT_SORT_BY
+  ) as AdminQueueSortBy;
+
+  const rawSortDir = searchParams.get('sort_dir') ?? DEFAULT_SORT_DIR;
+  const sortDir: AdminQueueSortDir = rawSortDir === 'desc' ? 'desc' : 'asc';
+
+  const pinEmergencyFirst = searchParams.get('pin_emergency_first') !== 'false';
 
   const rawPage = Number(searchParams.get('page') ?? '1');
   const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
@@ -180,19 +250,29 @@ export function parseAdminQueueParams(
     status,
     priority,
     emergencyOnly,
+    unassignedOnly,
+    slaState,
+    sortBy,
+    sortDir,
+    pinEmergencyFirst,
     page,
   };
 }
 
-export function toGrievanceQueryFilters(
+export function toAdminGrievanceListParams(
   state: ParsedAdminQueueState,
-): GrievanceQueryFilters {
+): AdminGrievanceListParams {
   return {
     search: state.search.trim() || undefined,
     domain: state.domain !== 'ALL' ? state.domain : undefined,
     status: state.status !== 'ALL' ? state.status : undefined,
     priority: state.priority !== 'ALL' ? state.priority : undefined,
     emergency_only: state.emergencyOnly || undefined,
+    unassigned_only: state.unassignedOnly || undefined,
+    sla_state: state.slaState !== 'ALL' ? (state.slaState as AdminSlaFilter) : undefined,
+    sort_by: state.sortBy,
+    sort_dir: state.sortDir,
+    pin_emergency_first: state.pinEmergencyFirst,
     page: state.page,
     page_size: ADMIN_PAGE_SIZE,
   };
@@ -227,12 +307,31 @@ export function buildAdminQueueSearchParams(
   applyStringParam('domain', updates.domain, 'ALL');
   applyStringParam('status', updates.status, 'ALL');
   applyStringParam('priority', updates.priority, 'ALL');
+  applyStringParam('sla_state', updates.slaState, 'ALL');
+  applyStringParam('sort_by', updates.sortBy, DEFAULT_SORT_BY);
+  applyStringParam('sort_dir', updates.sortDir, DEFAULT_SORT_DIR);
 
   if (updates.emergencyOnly !== undefined) {
     if (updates.emergencyOnly) {
       next.set('emergency_only', 'true');
     } else {
       next.delete('emergency_only');
+    }
+  }
+
+  if (updates.unassignedOnly !== undefined) {
+    if (updates.unassignedOnly) {
+      next.set('unassigned_only', 'true');
+    } else {
+      next.delete('unassigned_only');
+    }
+  }
+
+  if (updates.pinEmergencyFirst !== undefined) {
+    if (updates.pinEmergencyFirst) {
+      next.delete('pin_emergency_first');
+    } else {
+      next.set('pin_emergency_first', 'false');
     }
   }
 
@@ -249,14 +348,24 @@ export function buildAdminQueueSearchParams(
   return next;
 }
 
-export function clearQueueFilterParams(current: URLSearchParams): URLSearchParams {
+export function clearQueueFilterParams(
+  current: URLSearchParams,
+  resetSort = false,
+): URLSearchParams {
   const next = new URLSearchParams(current);
   next.delete('search');
   next.delete('domain');
   next.delete('status');
   next.delete('priority');
   next.delete('emergency_only');
+  next.delete('unassigned_only');
+  next.delete('sla_state');
   next.delete('page');
+  if (resetSort) {
+    next.delete('sort_by');
+    next.delete('sort_dir');
+    next.delete('pin_emergency_first');
+  }
   return next;
 }
 
@@ -306,6 +415,23 @@ export function getActiveFilterChips(
       key: 'emergencyOnly',
       label: 'Emergency',
       valueLabel: 'Emergency Only',
+    });
+  }
+
+  if (state.unassignedOnly) {
+    chips.push({
+      key: 'unassignedOnly',
+      label: 'Assignment',
+      valueLabel: 'Unassigned Only',
+    });
+  }
+
+  if (state.slaState !== 'ALL') {
+    const matched = SLA_FILTER_OPTIONS.find((opt) => opt.value === state.slaState);
+    chips.push({
+      key: 'slaState',
+      label: 'SLA',
+      valueLabel: matched?.label ?? state.slaState,
     });
   }
 

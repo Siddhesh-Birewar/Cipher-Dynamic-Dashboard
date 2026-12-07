@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Flame, RotateCcw, X } from 'lucide-react';
+import {
+  ArrowDownWideNarrow,
+  ArrowUpNarrowWide,
+  Flame,
+  Pin,
+  RotateCcw,
+  UserMinus,
+  X,
+} from 'lucide-react';
 import {
   FilterControl,
   SearchInput,
@@ -7,8 +15,13 @@ import {
 } from '@/shared/components/data-display';
 import { Button, Label, Switch } from '@/shared/components/ui';
 import { cn } from '@/shared/utils/cn';
+import type { AdminQueueSortBy, AdminQueueSortDir } from '../api/adminApi';
 import {
+  DEFAULT_SORT_BY,
+  DEFAULT_SORT_DIR,
   PRIORITY_FILTER_OPTIONS,
+  SLA_FILTER_OPTIONS,
+  SORT_BY_OPTIONS,
   STATUS_FILTER_OPTIONS,
   type ActiveFilterChip,
   type AdminSelectOption,
@@ -20,6 +33,11 @@ export interface AdminQueueToolbarProps {
   status: string;
   priority: string;
   emergencyOnly: boolean;
+  unassignedOnly: boolean;
+  slaState: string;
+  sortBy: AdminQueueSortBy;
+  sortDir: AdminQueueSortDir;
+  pinEmergencyFirst: boolean;
   domainOptions: AdminSelectOption[];
   activeChips: ActiveFilterChip[];
   isRefreshing: boolean;
@@ -28,6 +46,11 @@ export interface AdminQueueToolbarProps {
   onStatusChange: (value: string) => void;
   onPriorityChange: (value: string) => void;
   onEmergencyOnlyChange: (checked: boolean) => void;
+  onUnassignedOnlyChange: (checked: boolean) => void;
+  onSlaStateChange: (value: string) => void;
+  onSortByChange: (value: AdminQueueSortBy) => void;
+  onSortDirToggle: () => void;
+  onPinEmergencyFirstChange: (checked: boolean) => void;
   onRemoveChip: (key: ActiveFilterChip['key']) => void;
   onResetFilters: () => void;
 }
@@ -40,6 +63,11 @@ export function AdminQueueToolbar({
   status,
   priority,
   emergencyOnly,
+  unassignedOnly,
+  slaState,
+  sortBy,
+  sortDir,
+  pinEmergencyFirst,
   domainOptions,
   activeChips,
   isRefreshing,
@@ -48,6 +76,11 @@ export function AdminQueueToolbar({
   onStatusChange,
   onPriorityChange,
   onEmergencyOnlyChange,
+  onUnassignedOnlyChange,
+  onSlaStateChange,
+  onSortByChange,
+  onSortDirToggle,
+  onPinEmergencyFirstChange,
   onRemoveChip,
   onResetFilters,
 }: AdminQueueToolbarProps) {
@@ -84,6 +117,9 @@ export function AdminQueueToolbar({
     }, SEARCH_DEBOUNCE_MS);
   }
 
+  const hasNonDefaultSort =
+    sortBy !== DEFAULT_SORT_BY || sortDir !== DEFAULT_SORT_DIR || !pinEmergencyFirst;
+
   return (
     <div className="space-y-3">
       <TableHeader
@@ -91,9 +127,71 @@ export function AdminQueueToolbar({
         subtitle={
           isRefreshing
             ? 'Refreshing authorized queue...'
-            : 'URL-synchronized filters preserve context when navigating into Individual Case Intelligence.'
+            : 'URL-synchronized filters and server-side sorting preserve context when navigating into Case Intelligence.'
         }
         className="border-b-0 px-0 pt-0 pb-0"
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterControl
+              label="Sort"
+              value={sortBy}
+              onChange={(val) => {
+                onSortByChange(val as AdminQueueSortBy);
+              }}
+              options={SORT_BY_OPTIONS}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              aria-label={`Sort direction: ${sortDir === 'asc' ? 'Ascending' : 'Descending'}. Click to toggle.`}
+              onClick={onSortDirToggle}
+              className="h-9"
+            >
+              {sortDir === 'asc' ? (
+                <>
+                  <ArrowUpNarrowWide className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Asc</span>
+                </>
+              ) : (
+                <>
+                  <ArrowDownWideNarrow className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Desc</span>
+                </>
+              )}
+            </Button>
+            <div
+              className={cn(
+                'flex h-9 items-center gap-2 rounded-[var(--cipher-radius-sm)] border px-3 transition-colors',
+                pinEmergencyFirst
+                  ? 'border-[var(--cipher-accent)]/50 bg-[var(--cipher-accent-subtle)]'
+                  : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)]',
+              )}
+            >
+              <Pin
+                className={cn(
+                  'h-3.5 w-3.5 shrink-0',
+                  pinEmergencyFirst
+                    ? 'text-[var(--cipher-accent)]'
+                    : 'text-[var(--cipher-text-secondary)]',
+                )}
+                aria-hidden="true"
+              />
+              <Label
+                htmlFor="admin-pin-emergencies-switch"
+                className="cursor-pointer whitespace-nowrap text-[var(--cipher-text-primary)]"
+              >
+                Pin Emergencies
+              </Label>
+              <Switch
+                id="admin-pin-emergencies-switch"
+                checked={pinEmergencyFirst}
+                onCheckedChange={onPinEmergencyFirstChange}
+                aria-label="Pin emergencies at top of queue"
+              />
+            </div>
+          </div>
+        }
       />
 
       <div className="flex flex-wrap items-center gap-2.5">
@@ -120,6 +218,12 @@ export function AdminQueueToolbar({
           value={priority}
           onChange={onPriorityChange}
           options={PRIORITY_FILTER_OPTIONS}
+        />
+        <FilterControl
+          label="SLA"
+          value={slaState}
+          onChange={onSlaStateChange}
+          options={SLA_FILTER_OPTIONS}
         />
 
         <div
@@ -157,15 +261,51 @@ export function AdminQueueToolbar({
             aria-label="Filter emergency cases only"
           />
         </div>
+
+        <div
+          className={cn(
+            'flex h-9 items-center gap-2 rounded-[var(--cipher-radius-sm)] border px-3 transition-colors',
+            unassignedOnly
+              ? 'border-[var(--cipher-warning)]/50 bg-[var(--cipher-warning-subtle)]'
+              : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)]',
+          )}
+        >
+          <UserMinus
+            className={cn(
+              'h-3.5 w-3.5 shrink-0',
+              unassignedOnly
+                ? 'text-[var(--cipher-warning)]'
+                : 'text-[var(--cipher-text-secondary)]',
+            )}
+            aria-hidden="true"
+          />
+          <Label
+            htmlFor="admin-unassigned-only-switch"
+            className={cn(
+              'cursor-pointer whitespace-nowrap',
+              unassignedOnly
+                ? 'text-[var(--cipher-warning)]'
+                : 'text-[var(--cipher-text-primary)]',
+            )}
+          >
+            Unassigned Only
+          </Label>
+          <Switch
+            id="admin-unassigned-only-switch"
+            checked={unassignedOnly}
+            onCheckedChange={onUnassignedOnlyChange}
+            aria-label="Filter unassigned cases only"
+          />
+        </div>
       </div>
 
-      {activeChips.length > 0 ? (
+      {activeChips.length > 0 || hasNonDefaultSort ? (
         <div
           aria-label="Active queue filters"
           className="flex flex-wrap items-center gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)]/65 px-3 py-2"
         >
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--cipher-text-secondary)]">
-            Active Filters
+            {activeChips.length > 0 ? 'Active Filters' : 'Custom Sort'}
           </span>
           {activeChips.map((chip) => (
             <button

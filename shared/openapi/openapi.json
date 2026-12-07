@@ -1089,6 +1089,103 @@
         "title": "DynamicFieldValuesUpdateRequest",
         "type": "object"
       },
+      "EligibleOfficerItem": {
+        "description": "Assignable officer candidate with live workload and authorization attributes.",
+        "properties": {
+          "department_id": {
+            "title": "Department Id",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "emergency_case_count": {
+            "title": "Emergency Case Count",
+            "type": "integer"
+          },
+          "jurisdiction_scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Jurisdiction Scopes",
+            "type": "array"
+          },
+          "officer_id": {
+            "title": "Officer Id",
+            "type": "string"
+          },
+          "open_case_count": {
+            "title": "Open Case Count",
+            "type": "integer"
+          },
+          "persona_id": {
+            "title": "Persona Id",
+            "type": "string"
+          },
+          "role_label": {
+            "title": "Role Label",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "sensitive_clearance": {
+            "title": "Sensitive Clearance",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "officer_id",
+          "persona_id",
+          "display_name",
+          "role_label",
+          "roles",
+          "department_id",
+          "jurisdiction_scopes",
+          "sensitive_clearance",
+          "open_case_count",
+          "emergency_case_count"
+        ],
+        "title": "EligibleOfficerItem",
+        "type": "object"
+      },
+      "EligibleOfficersResponse": {
+        "description": "Workload-sorted list of scope-safe eligible officers.",
+        "properties": {
+          "grievance_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grievance Id"
+          },
+          "officers": {
+            "items": {
+              "$ref": "#/components/schemas/EligibleOfficerItem"
+            },
+            "title": "Officers",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total"
+        ],
+        "title": "EligibleOfficersResponse",
+        "type": "object"
+      },
       "EqCondition": {
         "additionalProperties": false,
         "properties": {
@@ -1256,6 +1353,67 @@
           }
         },
         "title": "FieldValidationRule",
+        "type": "object"
+      },
+      "GrievanceAssignmentUpdate": {
+        "description": "Authorized administrator case assignment or unassignment request.",
+        "properties": {
+          "assigned_officer_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Id"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "GrievanceAssignmentUpdate",
+        "type": "object"
+      },
+      "GrievanceAssignmentUpdateResponse": {
+        "description": "Result of an authorized officer assignment or unassignment.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "grievance": {
+            "$ref": "#/components/schemas/GrievanceDetail"
+          },
+          "timeline_event": {
+            "$ref": "#/components/schemas/CaseTimelineEvent"
+          }
+        },
+        "required": [
+          "grievance",
+          "timeline_event",
+          "audit_event_id"
+        ],
+        "title": "GrievanceAssignmentUpdateResponse",
         "type": "object"
       },
       "GrievanceDetail": {
@@ -2588,6 +2746,364 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/grievances": {
+      "get": {
+        "operationId": "list_admin_grievances_api_v1_admin_grievances_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "domain",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Domain"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "emergency_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Emergency Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unassigned_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unassigned Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sla_state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "AT_RISK_OR_BREACHED",
+                    "BREACHED",
+                    "AT_RISK",
+                    "ON_TRACK",
+                    "PAUSED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sla State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "assigned_officer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assigned Officer Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort_by",
+            "required": false,
+            "schema": {
+              "default": "sla_due_at",
+              "enum": [
+                "sla_due_at",
+                "priority",
+                "created_at",
+                "updated_at",
+                "status"
+              ],
+              "title": "Sort By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort_dir",
+            "required": false,
+            "schema": {
+              "default": "asc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Sort Dir",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pin_emergency_first",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Pin Emergency First",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedGrievanceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "List authorized grievances with admin SLA, assignment, and sorting controls",
+        "tags": [
+          "Administrator Queue"
+        ]
+      }
+    },
+    "/api/v1/admin/grievances/{grievance_id}/assignment": {
+      "patch": {
+        "operationId": "update_grievance_assignment_api_v1_admin_grievances__grievance_id__assignment_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrievanceAssignmentUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrievanceAssignmentUpdateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Assign or unassign an eligible officer with optimistic version locking",
+        "tags": [
+          "Administrator Assignment"
+        ]
+      }
+    },
+    "/api/v1/admin/officers": {
+      "get": {
+        "operationId": "list_eligible_officers_api_v1_admin_officers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "grievance_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grievance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EligibleOfficersResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "List scope-safe assignable officers with live workload metrics",
+        "tags": [
+          "Administrator Assignment"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "login_dev_persona_api_v1_auth_login_post",

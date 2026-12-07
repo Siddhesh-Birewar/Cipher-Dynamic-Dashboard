@@ -148,7 +148,10 @@ describe('AdminDashboardPage Milestone 1C Department Analytics & Operational Rea
           }),
         );
       }
-      if (url.includes('/api/v1/grievances')) {
+      if (
+        url.includes('/api/v1/admin/grievances') ||
+        url.includes('/api/v1/grievances')
+      ) {
         grievanceUrls.push(url);
         return Promise.resolve(
           jsonResponse({
@@ -294,7 +297,10 @@ describe('AdminDashboardPage Milestone 1C Department Analytics & Operational Rea
           }),
         );
       }
-      if (url.includes('/api/v1/grievances')) {
+      if (
+        url.includes('/api/v1/admin/grievances') ||
+        url.includes('/api/v1/grievances')
+      ) {
         return Promise.resolve(
           jsonResponse({
             items: [],

@@ -7,9 +7,13 @@ import { cn } from '@/shared/utils/cn';
 export interface AdminOverviewKpisProps {
   overview: DepartmentOverviewResponse | undefined;
   emergencyOnly: boolean;
+  unassignedOnly: boolean;
+  slaState: string;
   hasActiveFilters: boolean;
   onResetQuickFilters: () => void;
   onToggleEmergencyOnly: () => void;
+  onToggleUnassignedOnly: () => void;
+  onToggleSlaAtRiskOrBreached: () => void;
 }
 
 const CARD_BUTTON_BASE =
@@ -18,11 +22,16 @@ const CARD_BUTTON_BASE =
 export function AdminOverviewKpis({
   overview,
   emergencyOnly,
+  unassignedOnly,
+  slaState,
   hasActiveFilters,
   onResetQuickFilters,
   onToggleEmergencyOnly,
+  onToggleUnassignedOnly,
+  onToggleSlaAtRiskOrBreached,
 }: AdminOverviewKpisProps) {
   const allAccessibleActive = !hasActiveFilters;
+  const slaAtRiskActive = slaState === 'AT_RISK_OR_BREACHED';
 
   return (
     <ContentGrid columns={4}>
@@ -96,37 +105,79 @@ export function AdminOverviewKpis({
         />
       </button>
 
-      <MetricCard
-        label="Unassigned Cases"
-        value={overview ? String(overview.unassigned_cases) : '—'}
-        tone="warning"
-        icon={<UserMinus className="h-4 w-4" />}
-        badge={
-          <span
-            title="Server-side unassigned queue filter is pending backend API support"
-            className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--cipher-text-secondary)]"
-          >
-            Overview
-          </span>
-        }
-        helperText="Awaiting ownership · filter pending API"
-      />
+      <button
+        type="button"
+        aria-pressed={unassignedOnly}
+        aria-label="Unassigned Cases — click to toggle unassigned cases filter"
+        onClick={onToggleUnassignedOnly}
+        className={CARD_BUTTON_BASE}
+      >
+        <MetricCard
+          label="Unassigned Cases"
+          value={overview ? String(overview.unassigned_cases) : '—'}
+          tone="warning"
+          icon={<UserMinus className="h-4 w-4" />}
+          badge={
+            <span
+              className={cn(
+                'rounded-[var(--cipher-radius-xs)] border px-1.5 py-0.5 text-[10px] font-semibold uppercase',
+                unassignedOnly
+                  ? 'border-[var(--cipher-warning)]/60 bg-[var(--cipher-warning-subtle)] text-[var(--cipher-warning)]'
+                  : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] text-[var(--cipher-text-secondary)]',
+              )}
+            >
+              {unassignedOnly ? 'Filtered' : 'Filter'}
+            </span>
+          }
+          helperText={
+            unassignedOnly
+              ? 'Showing unassigned cases only (click to clear)'
+              : 'Click to filter unassigned cases'
+          }
+          className={cn(
+            'h-full transition-colors hover:bg-[var(--cipher-surface-elevated)]/60',
+            unassignedOnly &&
+              'border-[var(--cipher-warning)] ring-2 ring-[var(--cipher-warning)]/60',
+          )}
+        />
+      </button>
 
-      <MetricCard
-        label="SLA At Risk / Breached"
-        value={overview ? String(overview.sla_at_risk_or_breached) : '—'}
-        tone="warning"
-        icon={<Clock className="h-4 w-4" />}
-        badge={
-          <span
-            title="Server-side SLA state queue filter is pending backend API support"
-            className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--cipher-text-secondary)]"
-          >
-            Overview
-          </span>
-        }
-        helperText="Deterministic SLA · filter pending API"
-      />
+      <button
+        type="button"
+        aria-pressed={slaAtRiskActive}
+        aria-label="SLA At Risk / Breached — click to toggle at-risk or breached SLA filter"
+        onClick={onToggleSlaAtRiskOrBreached}
+        className={CARD_BUTTON_BASE}
+      >
+        <MetricCard
+          label="SLA At Risk / Breached"
+          value={overview ? String(overview.sla_at_risk_or_breached) : '—'}
+          tone="warning"
+          icon={<Clock className="h-4 w-4" />}
+          badge={
+            <span
+              className={cn(
+                'rounded-[var(--cipher-radius-xs)] border px-1.5 py-0.5 text-[10px] font-semibold uppercase',
+                slaAtRiskActive
+                  ? 'border-[var(--cipher-warning)]/60 bg-[var(--cipher-warning-subtle)] text-[var(--cipher-warning)]'
+                  : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] text-[var(--cipher-text-secondary)]',
+              )}
+            >
+              {slaAtRiskActive ? 'Filtered' : 'Filter'}
+            </span>
+          }
+          helperText={
+            slaAtRiskActive
+              ? 'Showing at-risk & breached SLA (click to clear)'
+              : 'Click to filter SLA risk / breached'
+          }
+          className={cn(
+            'h-full transition-colors hover:bg-[var(--cipher-surface-elevated)]/60',
+            slaAtRiskActive &&
+              'border-[var(--cipher-warning)] ring-2 ring-[var(--cipher-warning)]/60',
+          )}
+        />
+      </button>
     </ContentGrid>
   );
 }

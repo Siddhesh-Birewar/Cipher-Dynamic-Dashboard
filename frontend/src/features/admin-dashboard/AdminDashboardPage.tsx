@@ -5,11 +5,11 @@ import {
   ApiClientError,
   cipherQueryKeys,
   fetchDashboardOverview,
-  fetchGrievances,
   fetchWorkspaceDefinition,
 } from '@/shared/api';
 import { useAuthSession } from '@/shared/auth';
 import { PageContainer, PageHeader } from '@/shared/components/layout';
+import { adminQueryKeys, listAdminGrievances } from './api/adminApi';
 import { AdminOverviewKpis } from './components/AdminOverviewKpis';
 import { AdminQueueTable } from './components/AdminQueueTable';
 import { AdminQueueToolbar } from './components/AdminQueueToolbar';
@@ -25,7 +25,7 @@ import {
   formatDomainOptionLabel,
   getActiveFilterChips,
   parseAdminQueueParams,
-  toGrievanceQueryFilters,
+  toAdminGrievanceListParams,
   type ActiveFilterChip,
   type AdminQueueFilterUpdates,
   type AdminSelectOption,
@@ -40,7 +40,7 @@ export function AdminDashboardPage() {
   const userWorkspaces = user?.workspace_ids ?? [];
   const defaultWorkspace = userWorkspaces[0];
   const parsedState = parseAdminQueueParams(searchParams, userWorkspaces);
-  const queryFilters = toGrievanceQueryFilters(parsedState);
+  const queryFilters = toAdminGrievanceListParams(parsedState);
 
   const overviewQuery = useQuery({
     queryKey: cipherQueryKeys.overview,
@@ -54,8 +54,8 @@ export function AdminDashboardPage() {
   });
 
   const grievancesQuery = useQuery({
-    queryKey: cipherQueryKeys.grievanceList(queryFilters),
-    queryFn: ({ signal }) => fetchGrievances(queryFilters, signal),
+    queryKey: adminQueryKeys.grievanceList(queryFilters),
+    queryFn: ({ signal }) => listAdminGrievances(queryFilters, signal),
   });
 
   useEffect(() => {
@@ -76,7 +76,11 @@ export function AdminDashboardPage() {
   }
 
   function handleResetFilters() {
-    setSearchParams(clearQueueFilterParams(searchParams), { replace: true });
+    setSearchParams(clearQueueFilterParams(searchParams, true), { replace: true });
+  }
+
+  function handleClearQuickFilters() {
+    setSearchParams(clearQueueFilterParams(searchParams, false), { replace: true });
   }
 
   function handleRemoveChip(key: ActiveFilterChip['key']) {
@@ -95,6 +99,12 @@ export function AdminDashboardPage() {
         break;
       case 'emergencyOnly':
         updateUrlState({ emergencyOnly: false });
+        break;
+      case 'unassignedOnly':
+        updateUrlState({ unassignedOnly: false });
+        break;
+      case 'slaState':
+        updateUrlState({ slaState: 'ALL' });
         break;
     }
   }
@@ -176,10 +186,23 @@ export function AdminDashboardPage() {
       <AdminOverviewKpis
         overview={overview}
         emergencyOnly={parsedState.emergencyOnly}
+        unassignedOnly={parsedState.unassignedOnly}
+        slaState={parsedState.slaState}
         hasActiveFilters={hasActiveFilters}
-        onResetQuickFilters={handleResetFilters}
+        onResetQuickFilters={handleClearQuickFilters}
         onToggleEmergencyOnly={() => {
           updateUrlState({ emergencyOnly: !parsedState.emergencyOnly });
+        }}
+        onToggleUnassignedOnly={() => {
+          updateUrlState({ unassignedOnly: !parsedState.unassignedOnly });
+        }}
+        onToggleSlaAtRiskOrBreached={() => {
+          updateUrlState({
+            slaState:
+              parsedState.slaState === 'AT_RISK_OR_BREACHED'
+                ? 'ALL'
+                : 'AT_RISK_OR_BREACHED',
+          });
         }}
       />
 
@@ -194,6 +217,11 @@ export function AdminDashboardPage() {
           status={parsedState.status}
           priority={parsedState.priority}
           emergencyOnly={parsedState.emergencyOnly}
+          unassignedOnly={parsedState.unassignedOnly}
+          slaState={parsedState.slaState}
+          sortBy={parsedState.sortBy}
+          sortDir={parsedState.sortDir}
+          pinEmergencyFirst={parsedState.pinEmergencyFirst}
           domainOptions={dynamicDomainOptions}
           activeChips={activeChips}
           isRefreshing={grievancesQuery.isFetching && !grievancesQuery.isPending}
@@ -211,6 +239,21 @@ export function AdminDashboardPage() {
           }}
           onEmergencyOnlyChange={(checked) => {
             updateUrlState({ emergencyOnly: checked });
+          }}
+          onUnassignedOnlyChange={(checked) => {
+            updateUrlState({ unassignedOnly: checked });
+          }}
+          onSlaStateChange={(val) => {
+            updateUrlState({ slaState: val });
+          }}
+          onSortByChange={(val) => {
+            updateUrlState({ sortBy: val });
+          }}
+          onSortDirToggle={() => {
+            updateUrlState({ sortDir: parsedState.sortDir === 'asc' ? 'desc' : 'asc' });
+          }}
+          onPinEmergencyFirstChange={(checked) => {
+            updateUrlState({ pinEmergencyFirst: checked });
           }}
           onRemoveChip={handleRemoveChip}
           onResetFilters={handleResetFilters}
