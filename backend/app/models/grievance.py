@@ -2,14 +2,19 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     String,
     Text,
+    UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -198,4 +203,621 @@ class AuditLogModel(Base):
     reason_code: Mapped[str] = mapped_column(String(80), nullable=False)
     request_id: Mapped[str] = mapped_column(String(64), nullable=False)
     details_json: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class GrievanceIntakeRecordModel(Base):
+    """Normalized 1:1 immutable citizen intake, translation, and voice metadata."""
+
+    __tablename__ = "grievance_intake_records"
+
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    complainant_reference: Mapped[str] = mapped_column(String(120), nullable=False)
+    complainant_display_name_fictional: Mapped[str | None] = mapped_column(
+        String(160), nullable=True
+    )
+    authorized_contact_fictional: Mapped[str | None] = mapped_column(
+        String(160), nullable=True
+    )
+    precise_location_fictional: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    preferred_language: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    original_complaint_text: Mapped[str] = mapped_column(Text, nullable=False)
+    original_complaint_masked_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    narrative_has_sensitive_pii: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    original_language: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    translated_complaint_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    translated_complaint_masked_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    translation_target_language: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    translation_method: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    voice_recording_available: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    voice_recording_duration_seconds: Mapped[int | None] = mapped_column(
+        Integer, nullable=True
+    )
+    voice_transcript_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    transcript_has_sensitive_pii: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    voice_transcript_language: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    data_provenance: Mapped[str] = mapped_column(
+        String(64), nullable=False, default="CIPHER_B01_DEV_FIXTURE"
+    )
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class AiIntelligenceRecordModel(Base):
+    """Immutable versioned AI case intelligence assessment record (M04)."""
+
+    __tablename__ = "ai_intelligence_records"
+    __table_args__ = (
+        CheckConstraint(
+            "availability_status IN ('AVAILABLE','UNAVAILABLE','NOT_ASSESSED',"
+            "'PROVIDER_ERROR','RESTRICTED_REDACTION')",
+            name="valid_ai_availability_status",
+        ),
+        CheckConstraint(
+            "current_review_status IN ('NOT_ASSESSED','REVIEW_PENDING','ACCEPTED',"
+            "'CORRECTED','REJECTED')",
+            name="valid_ai_review_status",
+        ),
+        CheckConstraint(
+            "data_provenance IN ('NONE','DEMONSTRATION','SYNTHETIC','VERIFIED_REAL')",
+            name="valid_ai_data_provenance",
+        ),
+        CheckConstraint(
+            "classification_confidence_calibration IN "
+            "('CALIBRATED','UNCALIBRATED','UNAVAILABLE')",
+            name="valid_ai_confidence_calibration",
+        ),
+        CheckConstraint(
+            "classification_confidence IS NULL OR "
+            "(classification_confidence >= 0.0 AND classification_confidence <= 1.0)",
+            name="valid_ai_confidence_range",
+        ),
+        UniqueConstraint(
+            "grievance_id",
+            "assessment_version",
+            name="uq_ai_intelligence_grievance_version",
+        ),
+        Index("ix_ai_intelligence_grievance_created", "grievance_id", "created_at"),
+        Index(
+            "ux_ai_intelligence_active_grievance",
+            "grievance_id",
+            unique=True,
+            postgresql_where=text("is_active IS TRUE"),
+        ),
+    )
+
+    assessment_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    assessment_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_stale: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    source_grievance_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    availability_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    unavailable_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    provider_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    model_version: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    data_provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="NONE")
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    suggested_domain_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    suggested_category_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    summary_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    summary_has_sensitive_pii: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    classification_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    classification_confidence_calibration: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="UNAVAILABLE"
+    )
+    confidence_unavailable_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    raw_ai_payload_json: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, default=dict
+    )
+    source_references_json: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False, default=list
+    )
+    current_review_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="REVIEW_PENDING"
+    )
+    review_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    assessed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class AiReviewEventModel(Base):
+    """Append-only officer review trail referencing exact assessment versions."""
+
+    __tablename__ = "ai_review_events"
+    __table_args__ = (
+        CheckConstraint(
+            "previous_review_status IN ('NOT_ASSESSED','REVIEW_PENDING','ACCEPTED',"
+            "'CORRECTED','REJECTED')",
+            name="valid_previous_review_status",
+        ),
+        CheckConstraint(
+            "updated_review_status IN ('ACCEPTED','CORRECTED','REJECTED')",
+            name="valid_updated_review_status",
+        ),
+        Index("ix_ai_review_events_assessment_reviewed", "assessment_id", "reviewed_at"),
+        Index("ix_ai_review_events_grievance_reviewed", "grievance_id", "reviewed_at"),
+    )
+
+    review_event_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("ai_intelligence_records.assessment_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    assessment_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    actor_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    actor_role: Mapped[str] = mapped_column(String(80), nullable=False)
+    previous_review_status: Mapped[str] = mapped_column(String(24), nullable=False)
+    updated_review_status: Mapped[str] = mapped_column(String(24), nullable=False)
+    correction_reason: Mapped[str] = mapped_column(Text, nullable=False)
+    corrected_summary_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class PriorityAssessmentModel(Base):
+    """Immutable versioned advisory priority assessment separate from operational state."""
+
+    __tablename__ = "priority_assessments"
+    __table_args__ = (
+        CheckConstraint(
+            "availability_status IN ('AVAILABLE','UNAVAILABLE','NOT_ASSESSED',"
+            "'PROVIDER_ERROR','RESTRICTED_REDACTION')",
+            name="valid_priority_availability_status",
+        ),
+        CheckConstraint(
+            "recommended_priority IS NULL OR recommended_priority IN ('P1','P2','P3','P4')",
+            name="valid_recommended_priority",
+        ),
+        CheckConstraint(
+            "recommended_severity IS NULL OR recommended_severity IN "
+            "('CRITICAL','HIGH','MEDIUM','LOW','UNKNOWN')",
+            name="valid_recommended_severity",
+        ),
+        CheckConstraint(
+            "data_provenance IN ('NONE','DEMONSTRATION','SYNTHETIC','VERIFIED_REAL')",
+            name="valid_priority_data_provenance",
+        ),
+        UniqueConstraint(
+            "grievance_id",
+            "assessment_version",
+            name="uq_priority_assessment_grievance_version",
+        ),
+        Index("ix_priority_assessments_grievance_created", "grievance_id", "created_at"),
+        Index(
+            "ux_priority_assessments_active_grievance",
+            "grievance_id",
+            unique=True,
+            postgresql_where=text("is_active IS TRUE"),
+        ),
+    )
+
+    assessment_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    assessment_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_stale: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    source_grievance_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    availability_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    unavailable_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    recommended_priority: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    recommended_severity: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    urgency_assessment_json: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONB, nullable=True
+    )
+    affected_population_json: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONB, nullable=True
+    )
+    assessment_explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    assessment_source: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    policy_or_model_version: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    data_provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="NONE")
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    review_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="NOT_ASSESSED"
+    )
+    assessed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class PriorityOverrideLogModel(Base):
+    """Append-only audit history of authorized human operational priority overrides."""
+
+    __tablename__ = "priority_override_logs"
+    __table_args__ = (
+        CheckConstraint(
+            "previous_priority IN ('P1','P2','P3','P4')",
+            name="valid_override_previous_priority",
+        ),
+        CheckConstraint(
+            "updated_priority IN ('P1','P2','P3','P4')",
+            name="valid_override_updated_priority",
+        ),
+        Index(
+            "ix_priority_override_logs_grievance_overridden", "grievance_id", "overridden_at"
+        ),
+    )
+
+    override_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    assessment_id: Mapped[str | None] = mapped_column(
+        String(64),
+        ForeignKey("priority_assessments.assessment_id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    previous_priority: Mapped[str] = mapped_column(String(8), nullable=False)
+    updated_priority: Mapped[str] = mapped_column(String(8), nullable=False)
+    actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    actor_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    actor_role: Mapped[str] = mapped_column(String(80), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    grievance_version_before: Mapped[int] = mapped_column(Integer, nullable=False)
+    grievance_version_after: Mapped[int] = mapped_column(Integer, nullable=False)
+    overridden_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class EvidenceAttachmentModel(Base):
+    """Immutable evidence attachment metadata isolated from raw binary storage and OCR."""
+
+    __tablename__ = "evidence_attachments"
+    __table_args__ = (
+        CheckConstraint("size_bytes > 0", name="valid_evidence_size_positive"),
+        CheckConstraint(
+            "media_kind IN ('document','image','audio','video')",
+            name="valid_evidence_media_kind",
+        ),
+        CheckConstraint(
+            "quarantine_state IN ('QUARANTINED','RELEASED','REJECTED')",
+            name="valid_evidence_quarantine_state",
+        ),
+        CheckConstraint(
+            "scan_status IN ('PENDING_SCAN','SCAN_UNAVAILABLE','CLEAN','INFECTED',"
+            "'SCAN_FAILED')",
+            name="valid_evidence_scan_status",
+        ),
+        CheckConstraint(
+            "availability_status IN ('AVAILABLE','PENDING_SCAN','SCAN_BLOCKED',"
+            "'UNAVAILABLE','MISSING_STORAGE_OBJECT','RESTRICTED_REDACTION')",
+            name="valid_evidence_availability_status",
+        ),
+        CheckConstraint(
+            "sensitivity_level IN ('STANDARD','SENSITIVE_PII','RESTRICTED_SAFEGUARDING')",
+            name="valid_evidence_sensitivity_level",
+        ),
+        CheckConstraint(
+            "data_provenance IN ('NONE','DEMONSTRATION','SYNTHETIC','VERIFIED_REAL')",
+            name="valid_evidence_data_provenance",
+        ),
+        CheckConstraint(
+            "availability_status != 'AVAILABLE' OR "
+            "(quarantine_state = 'RELEASED' AND scan_status = 'CLEAN' AND "
+            "opaque_storage_key IS NOT NULL)",
+            name="valid_evidence_release_gate",
+        ),
+        UniqueConstraint(
+            "grievance_id",
+            "evidence_id",
+            name="uq_evidence_grievance_evidence_id",
+        ),
+        Index("ix_evidence_attachments_grievance_uploaded", "grievance_id", "uploaded_at"),
+        Index("ix_evidence_attachments_grievance_sha256", "grievance_id", "sha256_checksum"),
+        Index("ix_evidence_attachments_scan_state", "quarantine_state", "scan_status"),
+    )
+
+    evidence_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    original_display_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    declared_mime_type: Mapped[str] = mapped_column(String(120), nullable=False)
+    validated_mime_type: Mapped[str] = mapped_column(String(120), nullable=False)
+    media_kind: Mapped[str] = mapped_column(String(24), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    sha256_checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    storage_provider_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    opaque_quarantine_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    opaque_storage_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    quarantine_state: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="QUARANTINED"
+    )
+    scan_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="SCAN_UNAVAILABLE"
+    )
+    scanner_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    scanner_version: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    scanner_definitions_info: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    scan_detail: Mapped[str | None] = mapped_column(Text, nullable=True)
+    scanned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    availability_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="PENDING_SCAN"
+    )
+    unavailable_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    sensitivity_level: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="STANDARD"
+    )
+    is_original_citizen_media: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    is_derived_artifact: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    supports_inline_preview: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    supports_media_streaming: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    data_provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="NONE")
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    uploaded_by_actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    uploaded_by_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    retention_policy_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    retention_hold_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    legal_hold_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class EvidenceOcrRecordModel(Base):
+    """Versioned untrusted OCR extraction isolated from original bytes and verified facts."""
+
+    __tablename__ = "evidence_ocr_records"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["grievance_id", "evidence_id"],
+            ["evidence_attachments.grievance_id", "evidence_attachments.evidence_id"],
+            ondelete="RESTRICT",
+            name="fk_ocr_attachment_grievance_scope",
+        ),
+        CheckConstraint(
+            "extraction_mode IN ('NATIVE_PDF_TEXT','SCANNED_DOCUMENT_OCR',"
+            "'IMAGE_OCR','UNSUPPORTED_MEDIA')",
+            name="valid_ocr_extraction_mode",
+        ),
+        CheckConstraint(
+            "ocr_status IN ('UNAVAILABLE','PENDING','COMPLETED','FAILED','UNSUPPORTED')",
+            name="valid_ocr_status",
+        ),
+        CheckConstraint(
+            "confidence_calibration IN ('CALIBRATED','UNCALIBRATED','UNAVAILABLE')",
+            name="valid_ocr_confidence_calibration",
+        ),
+        CheckConstraint(
+            "confidence_score IS NULL OR "
+            "(confidence_score >= 0.0 AND confidence_score <= 1.0)",
+            name="valid_ocr_confidence_range",
+        ),
+        CheckConstraint("is_untrusted_text IS TRUE", name="valid_ocr_untrusted_marker"),
+        CheckConstraint(
+            "officer_verified_status IN ('UNVERIFIED','OFFICER_VERIFIED')",
+            name="valid_ocr_officer_verified_status",
+        ),
+        CheckConstraint(
+            "data_provenance IN ('NONE','DEMONSTRATION','SYNTHETIC','VERIFIED_REAL')",
+            name="valid_ocr_data_provenance",
+        ),
+        UniqueConstraint("evidence_id", "extraction_version", name="uq_evidence_ocr_version"),
+        Index("ix_evidence_ocr_grievance_created", "grievance_id", "created_at"),
+        Index(
+            "ux_evidence_ocr_active",
+            "evidence_id",
+            unique=True,
+            postgresql_where=text("is_active IS TRUE"),
+        ),
+    )
+
+    ocr_record_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    evidence_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    grievance_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    extraction_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    source_sha256_checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    extraction_mode: Mapped[str] = mapped_column(String(32), nullable=False)
+    ocr_status: Mapped[str] = mapped_column(String(24), nullable=False, default="UNAVAILABLE")
+    provider_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    provider_version: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    model_name: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    extracted_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    pages_processed: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    page_limit_applied: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    truncated_output: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    confidence_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    confidence_calibration: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="UNAVAILABLE"
+    )
+    is_untrusted_text: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    officer_verified_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="UNVERIFIED"
+    )
+    data_provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="NONE")
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    unavailable_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    failure_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    processed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseLocationRecordModel(Base):
+    """Persistent normalized incident location, coords, and jurisdiction metadata."""
+
+    __tablename__ = "case_location_records"
+    __table_args__ = (
+        CheckConstraint(
+            "(latitude IS NULL AND longitude IS NULL) OR "
+            "(latitude IS NOT NULL AND longitude IS NOT NULL AND "
+            "latitude >= -90.0 AND latitude <= 90.0 AND "
+            "longitude >= -180.0 AND longitude <= 180.0)",
+            name="valid_location_lat_lng_pair",
+        ),
+        CheckConstraint(
+            "accuracy_radius_meters IS NULL OR accuracy_radius_meters >= 0.0",
+            name="valid_location_accuracy_nonnegative",
+        ),
+        CheckConstraint(
+            "coordinate_precision IN ('EXACT_POINT','APPROXIMATE_LOCALITY',"
+            "'COARSE_GRID','JURISDICTION_CENTROID','UNAVAILABLE')",
+            name="valid_location_coordinate_precision",
+        ),
+        CheckConstraint(
+            "location_source IN ('CITIZEN_REPORTED','INTAKE_PARSED',"
+            "'GEOCODER_VERIFIED','OFFICER_VERIFIED','NONE')",
+            name="valid_location_source",
+        ),
+        CheckConstraint(
+            "coordinate_source IN ('CITIZEN_REPORTED','INTAKE_PARSED',"
+            "'GEOCODER_VERIFIED','OFFICER_VERIFIED','NONE')",
+            name="valid_coordinate_source",
+        ),
+        CheckConstraint(
+            "verification_status IN ('UNVERIFIED','GEOCODER_SUGGESTED',"
+            "'OFFICER_VERIFIED','DISPUTED')",
+            name="valid_location_verification_status",
+        ),
+        CheckConstraint(
+            "jurisdiction_resolution_status IN ('MATCHED','AMBIGUOUS',"
+            "'CROSS_JURISDICTION','UNRESOLVED')",
+            name="valid_location_jurisdiction_status",
+        ),
+        CheckConstraint(
+            "data_provenance IN ('NONE','DEMONSTRATION','SYNTHETIC','VERIFIED_REAL')",
+            name="valid_location_data_provenance",
+        ),
+        Index("ix_case_location_lat_lng", "latitude", "longitude"),
+        Index("ix_case_location_jurisdiction", "jurisdiction_id", "is_online_only"),
+    )
+
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        primary_key=True,
+    )
+    reported_location_label: Mapped[str] = mapped_column(String(200), nullable=False)
+    precise_location_label: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    complainant_location_note: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    is_same_as_incident_location: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    locality_or_ward: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    city_or_tehsil: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    postal_code: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    is_online_only: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    jurisdiction_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    jurisdiction_label: Mapped[str] = mapped_column(String(160), nullable=False)
+    jurisdiction_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    station_or_unit_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    jurisdiction_resolution_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="MATCHED"
+    )
+    cross_jurisdiction_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    srid: Mapped[int] = mapped_column(Integer, nullable=False, default=4326)
+    coordinate_precision: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="UNAVAILABLE"
+    )
+    accuracy_radius_meters: Mapped[float | None] = mapped_column(Float, nullable=True)
+    location_source: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="CITIZEN_REPORTED"
+    )
+    coordinate_source: Mapped[str] = mapped_column(String(32), nullable=False, default="NONE")
+    verification_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="UNVERIFIED"
+    )
+    incident_occurred_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    data_provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="NONE")
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    updated_by_actor_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    updated_by_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    last_change_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+
+class LocationRecurrenceReviewModel(Base):
+    """Append-only officer review trail linked to exact assessment fingerprints."""
+
+    __tablename__ = "location_recurrence_reviews"
+    __table_args__ = (
+        CheckConstraint(
+            "decision IN ('CONFIRMED_HOTSPOT','DISMISSED_COINCIDENCE')",
+            name="valid_recurrence_review_decision",
+        ),
+        CheckConstraint(
+            "time_basis IN ('INCIDENT_OCCURRED_AT','REGISTERED_AT')",
+            name="valid_recurrence_time_basis",
+        ),
+        CheckConstraint("radius_meters > 0", name="valid_recurrence_radius_positive"),
+        CheckConstraint("time_window_days > 0", name="valid_recurrence_window_positive"),
+        Index(
+            "ix_location_recurrence_grievance_reviewed",
+            "grievance_id",
+            "reviewed_at",
+        ),
+        Index(
+            "ix_location_recurrence_assessment_id",
+            "grievance_id",
+            "assessment_id",
+        ),
+    )
+
+    review_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    assessment_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    assessment_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    decision: Mapped[str] = mapped_column(String(32), nullable=False)
+    radius_meters: Mapped[int] = mapped_column(Integer, nullable=False)
+    time_window_days: Mapped[int] = mapped_column(Integer, nullable=False)
+    time_basis: Mapped[str] = mapped_column(String(32), nullable=False)
+    category_filter: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    source_location_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    matched_incident_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    actor_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    actor_role: Mapped[str] = mapped_column(String(80), nullable=False)
+    reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** Authorized multi-domain grievance triage, investigation, and resolution via one schema-driven app with strict server-side access control and honest, human-verified AI assistance.
-**Current focus:** D06 Foundation Verification & Release Preparation Complete on `feature/dashboard-foundation` — Awaiting Release Approval to Merge `main`
+**Current focus:** Unified Dashboard Integration (`feature/unified-dashboard-integration`) Complete — Awaiting Dual-Owner PR Review (`Siddhesh Birewar` + `Swaroop Maluskar`) Before Merge to `main`
 
 ## Current Position
 
-Phase: 06 of 08 (D06 — Foundation Verification, Hardening and Release Preparation)
-Plan: 1 of 1 in current phase
-Status: Complete on `feature/dashboard-foundation` (Awaiting PR merge & `v0.1.0-foundation` tag approval)
-Last activity: 2026-12-05 — Completed D06 parity vectors, atomic SQL optimistic locking, responsive/a11y/bundle hardening, isolated fresh-install verification, live browser Scenarios 1–14, handover docs, and release notes
+Phase: Post-D06 Unified Integration (D07-A Admin + B00–B04 Case Intelligence + T00–T14-R1 Runtime `2.1.2-t14-r1`)
+Plan: `.planning/UNIFIED_DASHBOARD_INTEGRATION_PLAN.md`
+Status: Final Verification & PR Preparation Complete on `feature/unified-dashboard-integration` (Awaiting Dual-Owner PR Review before `main` or `B05`/`B06`; PR `#2` kept open & untouched)
+Last activity: 2026-12-07 — Restored SHA-256-verified ML runtime bundle (`2.1.2-t14-r1`), enforced fail-closed `is_training_eligible=False` across both assignment (`admin_grievance_service.py`) and status (`grievance_service.py`) lifecycle events under explicit shared-owner authorization, ran full suites, verified live full-stack smoke + research preview (`1440x900` & `390x844`), and reconciled `M01`–`M22` (`53 IMPLEMENTED / 142`)
 
 Progress: [███████░░░] 75%
 

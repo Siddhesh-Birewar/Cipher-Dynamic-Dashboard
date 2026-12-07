@@ -13,6 +13,9 @@ class PermissionSummary(BaseModel):
     can_escalate_cases: bool
     can_view_sensitive_fields: bool
     can_export_masked: bool
+    can_edit_location: bool = False
+    can_review_location_recurrence: bool = False
+    can_view_research_preview: bool = False
 
 
 class DevelopmentPersonaOption(BaseModel):

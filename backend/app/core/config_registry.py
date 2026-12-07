@@ -31,6 +31,8 @@ VALID_PERMISSION_FLAGS = {
     "can_escalate_cases",
     "can_view_sensitive_fields",
     "can_export_masked",
+    "can_edit_location",
+    "can_review_location_recurrence",
 }
 
 

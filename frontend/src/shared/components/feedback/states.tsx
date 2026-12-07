@@ -155,7 +155,9 @@ export function UnavailableState({
           {badgeText}
         </span>
       </div>
-      <p className="mt-2 text-xs text-[var(--cipher-text-secondary)]">{reason}</p>
+      <p className="mt-2 break-words text-xs text-[var(--cipher-text-secondary)] [overflow-wrap:anywhere]">
+        {reason}
+      </p>
     </div>
   );
 }

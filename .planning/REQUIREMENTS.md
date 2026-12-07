@@ -17,30 +17,30 @@
 ## 1. Approved Individual Case Intelligence Dashboard Requirements (M01–M22: 142 Features)
 
 ### M01 — Case Header (8 features)
-- [ ] **CASE-M01-01**: Display unique grievance ID (and tracking code)
-- [ ] **CASE-M01-02**: Display case title and short description
-- [ ] **CASE-M01-03**: Display domain and subdomain
-- [ ] **CASE-M01-04**: Display current grievance status
-- [ ] **CASE-M01-05**: Display priority and severity
-- [ ] **CASE-M01-06**: Display registration date and time
-- [ ] **CASE-M01-07**: Display assigned department and officer
-- [ ] **CASE-M01-08**: Display emergency indicator
+- [x] **CASE-M01-01**: Display unique grievance ID (and tracking code)
+- [x] **CASE-M01-02**: Display case title and short description
+- [x] **CASE-M01-03**: Display domain and subdomain
+- [x] **CASE-M01-04**: Display current grievance status
+- [x] **CASE-M01-05**: Display priority and severity
+- [x] **CASE-M01-06**: Display registration date and time
+- [x] **CASE-M01-07**: Display assigned department and officer
+- [x] **CASE-M01-08**: Display emergency indicator
 
 ### M02 — Complainant Information (6 features)
-- [ ] **CASE-M02-01**: Display citizen name or anonymized identity
-- [ ] **CASE-M02-02**: Display contact information with permission controls
-- [ ] **CASE-M02-03**: Display preferred language
-- [ ] **CASE-M02-04**: Display location and jurisdiction
+- [x] **CASE-M02-01**: Display citizen name or anonymized identity
+- [x] **CASE-M02-02**: Display contact information with permission controls
+- [x] **CASE-M02-03**: Display preferred language
+- [x] **CASE-M02-04**: Display location and jurisdiction
 - [ ] **CASE-M02-05**: Display communication history
-- [ ] **CASE-M02-06**: Enforce sensitive information masking
+- [x] **CASE-M02-06**: Enforce sensitive information masking
 
 ### M03 — Original Grievance (6 features)
-- [ ] **CASE-M03-01**: Display original complaint text
-- [ ] **CASE-M03-02**: Display translated complaint
+- [x] **CASE-M03-01**: Display original complaint text
+- [x] **CASE-M03-02**: Display translated complaint
 - [ ] **CASE-M03-03**: Play/access original voice recording, if available
-- [ ] **CASE-M03-04**: Display voice transcription
-- [ ] **CASE-M03-05**: Display complaint source or submission channel
-- [ ] **CASE-M03-06**: Display original submission timestamp
+- [x] **CASE-M03-04**: Display voice transcription
+- [x] **CASE-M03-05**: Display complaint source or submission channel
+- [x] **CASE-M03-06**: Display original submission timestamp
 
 ### M04 — AI-Generated Case Summary (6 features)
 - [ ] **CASE-M04-01**: Display short case overview
@@ -48,7 +48,7 @@
 - [ ] **CASE-M04-03**: Display key entities and events
 - [ ] **CASE-M04-04**: Display missing information identification
 - [ ] **CASE-M04-05**: Display AI classification confidence
-- [ ] **CASE-M04-06**: Support officer correction of AI-generated information
+- [x] **CASE-M04-06**: Support officer correction of AI-generated information
 
 ### M05 — Dynamic Domain-Specific Information (6 features)
 - [x] **CASE-M05-01**: Automatic selection of case fields based on domain
@@ -59,30 +59,30 @@
 - [x] **CASE-M05-06**: Support unknown or ambiguous classifications (generic fallback)
 
 ### M06 — Priority and Severity Intelligence (7 features)
-- [ ] **CASE-M06-01**: Display priority level
-- [ ] **CASE-M06-02**: Display severity assessment
+- [x] **CASE-M06-01**: Display priority level
+- [x] **CASE-M06-02**: Display severity assessment
 - [ ] **CASE-M06-03**: Display urgency assessment
 - [ ] **CASE-M06-04**: Display affected population assessment
 - [ ] **CASE-M06-05**: Display explanation of priority assignment
-- [ ] **CASE-M06-06**: Support authorized manual priority override
+- [x] **CASE-M06-06**: Support authorized manual priority override
 - [ ] **CASE-M06-07**: Support emergency escalation
 
 ### M07 — Evidence Management (7 features)
-- [ ] **CASE-M07-01**: Manage document and image attachments
-- [ ] **CASE-M07-02**: Manage audio and video attachments
-- [ ] **CASE-M07-03**: Provide authorized evidence preview
-- [ ] **CASE-M07-04**: Support authorized evidence upload
-- [ ] **CASE-M07-05**: Integrate OCR-extracted text
-- [ ] **CASE-M07-06**: Display evidence metadata and timestamps
-- [ ] **CASE-M07-07**: Enforce access restrictions and track evidence history
+- [x] **CASE-M07-01**: Manage document and image attachments
+- [x] **CASE-M07-02**: Manage audio and video attachments
+- [x] **CASE-M07-03**: Provide authorized evidence preview
+- [x] **CASE-M07-04**: Support authorized evidence upload
+- [x] **CASE-M07-05**: Integrate OCR-extracted text
+- [x] **CASE-M07-06**: Display evidence metadata and timestamps
+- [x] **CASE-M07-07**: Enforce access restrictions and track evidence history
 
 ### M08 — Location Intelligence (6 features)
-- [ ] **CASE-M08-01**: Display incident location
-- [ ] **CASE-M08-02**: Display geographic coordinates when available
-- [ ] **CASE-M08-03**: Display jurisdiction identification
-- [ ] **CASE-M08-04**: Render interactive map when applicable
-- [ ] **CASE-M08-05**: Display nearby related incidents when authorized
-- [ ] **CASE-M08-06**: Support location-based recurring incident detection
+- [x] **CASE-M08-01**: Display incident location
+- [x] **CASE-M08-02**: Display geographic coordinates when available
+- [x] **CASE-M08-03**: Display jurisdiction identification
+- [x] **CASE-M08-04**: Render interactive map when applicable
+- [x] **CASE-M08-05**: Display nearby related incidents when authorized
+- [x] **CASE-M08-06**: Support location-based recurring incident detection
 
 ### M09 — Historical Case Memory (7 features)
 - [ ] **CASE-M09-01**: Retrieve similar historical grievances

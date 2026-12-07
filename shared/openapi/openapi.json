@@ -94,6 +94,119 @@
         "title": "AdministratorIdentity",
         "type": "object"
       },
+      "AffectedPopulationItem": {
+        "additionalProperties": false,
+        "description": "Population scope summary populated only when empirically known/reported.",
+        "properties": {
+          "estimated_count_note": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Count Note"
+          },
+          "scope_label": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Scope Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope_label"
+        ],
+        "title": "AffectedPopulationItem",
+        "type": "object"
+      },
+      "AiReviewHistoryItem": {
+        "additionalProperties": false,
+        "description": "Immutable append-only history entry recording an officer AI review transition.",
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "actor_role": {
+            "title": "Actor Role",
+            "type": "string"
+          },
+          "assessment_id": {
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "assessment_version": {
+            "title": "Assessment Version",
+            "type": "integer"
+          },
+          "corrected_summary_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected Summary Text"
+          },
+          "correction_reason": {
+            "title": "Correction Reason",
+            "type": "string"
+          },
+          "previous_review_status": {
+            "enum": [
+              "NOT_ASSESSED",
+              "REVIEW_PENDING",
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Previous Review Status",
+            "type": "string"
+          },
+          "review_event_id": {
+            "title": "Review Event Id",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "updated_review_status": {
+            "enum": [
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Updated Review Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review_event_id",
+          "assessment_id",
+          "assessment_version",
+          "actor_id",
+          "actor_name",
+          "actor_role",
+          "previous_review_status",
+          "updated_review_status",
+          "correction_reason",
+          "reviewed_at"
+        ],
+        "title": "AiReviewHistoryItem",
+        "type": "object"
+      },
       "AllCondition": {
         "additionalProperties": false,
         "properties": {
@@ -634,6 +747,327 @@
         "title": "AuthorizedWorkflowStage",
         "type": "object"
       },
+      "Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Bounded evidence file upload",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "sensitivity_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "STANDARD",
+                  "SENSITIVE_PII",
+                  "RESTRICTED_SAFEGUARDING"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional sensitivity tier; restricted cases force safeguarding",
+            "title": "Sensitivity Level"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post",
+        "type": "object"
+      },
+      "CaseAiIntelligenceResponse": {
+        "additionalProperties": false,
+        "description": "Strict validated AI case summary & extraction representation (M04).",
+        "properties": {
+          "assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessed At"
+          },
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "assessment_version": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Assessment Version",
+            "type": "integer"
+          },
+          "availability_status": {
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "NOT_ASSESSED",
+              "PROVIDER_ERROR",
+              "RESTRICTED_REDACTION"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "classification_confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification Confidence"
+          },
+          "classification_confidence_calibration": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "CALIBRATED",
+              "UNCALIBRATED",
+              "UNAVAILABLE"
+            ],
+            "title": "Classification Confidence Calibration",
+            "type": "string"
+          },
+          "confidence_unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence Unavailable Reason"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "data_provenance": {
+            "default": "NONE",
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "extracted_entities": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedEntityItem"
+            },
+            "title": "Extracted Entities",
+            "type": "array"
+          },
+          "extracted_events": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedEventItem"
+            },
+            "title": "Extracted Events",
+            "type": "array"
+          },
+          "extracted_facts": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedFactItem"
+            },
+            "title": "Extracted Facts",
+            "type": "array"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "is_stale": {
+            "default": false,
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "missing_information": {
+            "items": {
+              "$ref": "#/components/schemas/MissingInfoItem"
+            },
+            "title": "Missing Information",
+            "type": "array"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "officer_review": {
+            "$ref": "#/components/schemas/OfficerReviewRecord"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "review_history": {
+            "items": {
+              "$ref": "#/components/schemas/AiReviewHistoryItem"
+            },
+            "title": "Review History",
+            "type": "array"
+          },
+          "review_status": {
+            "default": "NOT_ASSESSED",
+            "enum": [
+              "NOT_ASSESSED",
+              "REVIEW_PENDING",
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "schema_validation_note": {
+            "default": "Schema-validated structure only; AI outputs do not establish factual verification without explicit officer review.",
+            "title": "Schema Validation Note",
+            "type": "string"
+          },
+          "source_grievance_version": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Source Grievance Version",
+            "type": "integer"
+          },
+          "source_references": {
+            "items": {
+              "$ref": "#/components/schemas/SourceReferenceItem"
+            },
+            "title": "Source References",
+            "type": "array"
+          },
+          "stale_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale Reason"
+          },
+          "suggested_category_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Category Id"
+          },
+          "suggested_domain_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Domain Id"
+          },
+          "summary_has_sensitive_pii": {
+            "default": false,
+            "title": "Summary Has Sensitive Pii",
+            "type": "boolean"
+          },
+          "summary_is_masked": {
+            "default": false,
+            "title": "Summary Is Masked",
+            "type": "boolean"
+          },
+          "summary_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary Text"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "availability_status"
+        ],
+        "title": "CaseAiIntelligenceResponse",
+        "type": "object"
+      },
       "CaseDashboardDefinitionResponse": {
         "description": "Authorized metadata definition resolved for a specific grievance & caller.",
         "properties": {
@@ -745,6 +1179,947 @@
           "feature_availability"
         ],
         "title": "CaseDashboardDefinitionResponse",
+        "type": "object"
+      },
+      "CaseIntakeResponse": {
+        "description": "Authorized complainant & immutable original grievance intake projection (M02-M03).",
+        "properties": {
+          "case_reference": {
+            "title": "Case Reference",
+            "type": "string"
+          },
+          "complainant_display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complainant Display Name"
+          },
+          "complainant_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complainant Reference"
+          },
+          "contact_authorized_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Authorized Detail"
+          },
+          "contact_summary_masked": {
+            "title": "Contact Summary Masked",
+            "type": "string"
+          },
+          "data_provenance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Provenance"
+          },
+          "field_masking_policy": {
+            "default": "STANDARD_MASKED",
+            "enum": [
+              "STANDARD_MASKED",
+              "CLEARANCE_SCOPED_REVEAL",
+              "RESTRICTED_SAFEGUARDED"
+            ],
+            "title": "Field Masking Policy",
+            "type": "string"
+          },
+          "field_visibility": {
+            "$ref": "#/components/schemas/IntakeFieldVisibility"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "incident_location_label": {
+            "title": "Incident Location Label",
+            "type": "string"
+          },
+          "intake_available": {
+            "default": true,
+            "title": "Intake Available",
+            "type": "boolean"
+          },
+          "intake_channel": {
+            "title": "Intake Channel",
+            "type": "string"
+          },
+          "is_identity_masked": {
+            "default": true,
+            "title": "Is Identity Masked",
+            "type": "boolean"
+          },
+          "jurisdiction_id": {
+            "title": "Jurisdiction Id",
+            "type": "string"
+          },
+          "jurisdiction_label": {
+            "title": "Jurisdiction Label",
+            "type": "string"
+          },
+          "original_complaint_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Complaint Text"
+          },
+          "original_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Language"
+          },
+          "precise_location_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precise Location Label"
+          },
+          "preferred_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Language"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "translated_complaint_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translated Complaint Text"
+          },
+          "translation_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Method"
+          },
+          "translation_target_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Target Language"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "voice_media_status": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "UNAVAILABLE",
+              "DEFERRED_MEDIA_INFRA"
+            ],
+            "title": "Voice Media Status",
+            "type": "string"
+          },
+          "voice_media_stream_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Media Stream Path"
+          },
+          "voice_recording_available": {
+            "default": false,
+            "title": "Voice Recording Available",
+            "type": "boolean"
+          },
+          "voice_recording_duration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Recording Duration Seconds"
+          },
+          "voice_transcript_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Transcript Language"
+          },
+          "voice_transcript_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Transcript Text"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "case_reference",
+          "contact_summary_masked",
+          "jurisdiction_id",
+          "jurisdiction_label",
+          "incident_location_label",
+          "field_visibility",
+          "intake_channel",
+          "submitted_at"
+        ],
+        "title": "CaseIntakeResponse",
+        "type": "object"
+      },
+      "CaseLocationIntelligenceResponse": {
+        "additionalProperties": false,
+        "description": "Complete B04 M08 privacy-aware location intelligence projection.",
+        "properties": {
+          "availability_status": {
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "REDACTED",
+              "PROVIDER_ERROR"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "can_current_user_edit_location": {
+            "default": false,
+            "title": "Can Current User Edit Location",
+            "type": "boolean"
+          },
+          "can_current_user_review_recurrence": {
+            "default": false,
+            "title": "Can Current User Review Recurrence",
+            "type": "boolean"
+          },
+          "coordinates": {
+            "$ref": "#/components/schemas/IncidentCoordinateInfoModel"
+          },
+          "data_provenance": {
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "external_geocoding_enabled": {
+            "default": false,
+            "title": "External Geocoding Enabled",
+            "type": "boolean"
+          },
+          "external_map_tiles_enabled": {
+            "default": false,
+            "title": "External Map Tiles Enabled",
+            "type": "boolean"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "location_summary": {
+            "$ref": "#/components/schemas/IncidentLocationSummaryModel"
+          },
+          "nearby_incidents": {
+            "$ref": "#/components/schemas/NearbyIncidentsSummaryModel"
+          },
+          "record_version": {
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "recorded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded At"
+          },
+          "recurrence": {
+            "$ref": "#/components/schemas/LocationRecurrenceAssessmentModel"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "availability_status",
+          "data_provenance",
+          "is_demo",
+          "record_version",
+          "location_summary",
+          "coordinates",
+          "nearby_incidents",
+          "recurrence"
+        ],
+        "title": "CaseLocationIntelligenceResponse",
+        "type": "object"
+      },
+      "CaseLocationUpdateRequest": {
+        "additionalProperties": false,
+        "description": "Authorized officer update for verified incident location or coordinates.",
+        "properties": {
+          "accuracy_radius_meters": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy Radius Meters"
+          },
+          "city_or_tehsil": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Or Tehsil"
+          },
+          "complainant_location_note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complainant Location Note"
+          },
+          "coordinate_precision": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "EXACT_POINT",
+              "APPROXIMATE_LOCALITY",
+              "COARSE_GRID",
+              "JURISDICTION_CENTROID",
+              "UNAVAILABLE"
+            ],
+            "title": "Coordinate Precision",
+            "type": "string"
+          },
+          "coordinate_source": {
+            "default": "NONE",
+            "enum": [
+              "CITIZEN_REPORTED",
+              "INTAKE_PARSED",
+              "GEOCODER_VERIFIED",
+              "OFFICER_VERIFIED",
+              "NONE"
+            ],
+            "title": "Coordinate Source",
+            "type": "string"
+          },
+          "cross_jurisdiction_note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cross Jurisdiction Note"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "incident_occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Occurred At"
+          },
+          "is_online_only": {
+            "default": false,
+            "title": "Is Online Only",
+            "type": "boolean"
+          },
+          "is_same_as_incident_location": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Same As Incident Location"
+          },
+          "jurisdiction_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Id"
+          },
+          "jurisdiction_label": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Label"
+          },
+          "jurisdiction_resolution_status": {
+            "default": "MATCHED",
+            "enum": [
+              "MATCHED",
+              "AMBIGUOUS",
+              "CROSS_JURISDICTION",
+              "UNRESOLVED"
+            ],
+            "title": "Jurisdiction Resolution Status",
+            "type": "string"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "locality_or_ward": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Or Ward"
+          },
+          "location_source": {
+            "default": "OFFICER_VERIFIED",
+            "enum": [
+              "CITIZEN_REPORTED",
+              "INTAKE_PARSED",
+              "GEOCODER_VERIFIED",
+              "OFFICER_VERIFIED",
+              "NONE"
+            ],
+            "title": "Location Source",
+            "type": "string"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "postal_code": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Code"
+          },
+          "precise_location_label": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precise Location Label"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "reported_location_label": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Reported Location Label",
+            "type": "string"
+          },
+          "station_or_unit_name": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Or Unit Name"
+          },
+          "verification_status": {
+            "default": "UNVERIFIED",
+            "enum": [
+              "UNVERIFIED",
+              "GEOCODER_SUGGESTED",
+              "OFFICER_VERIFIED",
+              "DISPUTED"
+            ],
+            "title": "Verification Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reported_location_label",
+          "reason",
+          "expected_version"
+        ],
+        "title": "CaseLocationUpdateRequest",
+        "type": "object"
+      },
+      "CaseLocationUpdateResponse": {
+        "additionalProperties": false,
+        "description": "Response wrapper after authorized location update with timeline & audit trace.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/CaseLocationIntelligenceResponse"
+          },
+          "timeline_event_id": {
+            "title": "Timeline Event Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location",
+          "audit_event_id",
+          "timeline_event_id"
+        ],
+        "title": "CaseLocationUpdateResponse",
+        "type": "object"
+      },
+      "CasePriorityAssessmentResponse": {
+        "additionalProperties": false,
+        "description": "Priority & severity assessment keeping operational state separate from advisory.",
+        "properties": {
+          "affected_population": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AffectedPopulationItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessed At"
+          },
+          "assessment_explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Explanation"
+          },
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "assessment_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Source"
+          },
+          "assessment_version": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Assessment Version",
+            "type": "integer"
+          },
+          "availability_status": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "NOT_ASSESSED",
+              "PROVIDER_ERROR",
+              "RESTRICTED_REDACTION"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "current_priority": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "title": "Current Priority",
+            "type": "string"
+          },
+          "current_severity": {
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "UNKNOWN"
+            ],
+            "title": "Current Severity",
+            "type": "string"
+          },
+          "data_provenance": {
+            "default": "NONE",
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "is_emergency": {
+            "title": "Is Emergency",
+            "type": "boolean"
+          },
+          "is_stale": {
+            "default": false,
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "latest_override": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriorityOverrideRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "override_history": {
+            "items": {
+              "$ref": "#/components/schemas/PriorityOverrideRecord"
+            },
+            "title": "Override History",
+            "type": "array"
+          },
+          "policy_or_model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Or Model Version"
+          },
+          "recommended_priority": {
+            "anyOf": [
+              {
+                "enum": [
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Priority"
+          },
+          "recommended_severity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNKNOWN"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Severity"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "review_status": {
+            "default": "NOT_ASSESSED",
+            "enum": [
+              "NOT_ASSESSED",
+              "REVIEW_PENDING",
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "source_grievance_version": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Source Grievance Version",
+            "type": "integer"
+          },
+          "stale_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale Reason"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "urgency_assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UrgencyAssessmentItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "grievance_id",
+          "current_priority",
+          "current_severity",
+          "is_emergency"
+        ],
+        "title": "CasePriorityAssessmentResponse",
         "type": "object"
       },
       "CaseTimelineEvent": {
@@ -1089,6 +2464,103 @@
         "title": "DynamicFieldValuesUpdateRequest",
         "type": "object"
       },
+      "EligibleOfficerItem": {
+        "description": "Assignable officer candidate with live workload and authorization attributes.",
+        "properties": {
+          "department_id": {
+            "title": "Department Id",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "emergency_case_count": {
+            "title": "Emergency Case Count",
+            "type": "integer"
+          },
+          "jurisdiction_scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Jurisdiction Scopes",
+            "type": "array"
+          },
+          "officer_id": {
+            "title": "Officer Id",
+            "type": "string"
+          },
+          "open_case_count": {
+            "title": "Open Case Count",
+            "type": "integer"
+          },
+          "persona_id": {
+            "title": "Persona Id",
+            "type": "string"
+          },
+          "role_label": {
+            "title": "Role Label",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "sensitive_clearance": {
+            "title": "Sensitive Clearance",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "officer_id",
+          "persona_id",
+          "display_name",
+          "role_label",
+          "roles",
+          "department_id",
+          "jurisdiction_scopes",
+          "sensitive_clearance",
+          "open_case_count",
+          "emergency_case_count"
+        ],
+        "title": "EligibleOfficerItem",
+        "type": "object"
+      },
+      "EligibleOfficersResponse": {
+        "description": "Workload-sorted list of scope-safe eligible officers.",
+        "properties": {
+          "grievance_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grievance Id"
+          },
+          "officers": {
+            "items": {
+              "$ref": "#/components/schemas/EligibleOfficerItem"
+            },
+            "title": "Officers",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total"
+        ],
+        "title": "EligibleOfficersResponse",
+        "type": "object"
+      },
       "EqCondition": {
         "additionalProperties": false,
         "properties": {
@@ -1165,6 +2637,762 @@
         "title": "ErrorDetail",
         "type": "object"
       },
+      "EvidenceAccessEventItem": {
+        "additionalProperties": false,
+        "description": "Sanitized access audit projection omitting raw bytes and OCR text.",
+        "properties": {
+          "action": {
+            "enum": [
+              "UPLOADED",
+              "SCAN_UPDATED",
+              "PREVIEWED",
+              "DOWNLOADED",
+              "STREAMED",
+              "OCR_ACCESSED",
+              "OCR_EXECUTED",
+              "DENIED"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_label": {
+            "title": "Actor Label",
+            "type": "string"
+          },
+          "audit_id": {
+            "title": "Audit Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "SUCCESS",
+              "DENIED"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason_code": {
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audit_id",
+          "evidence_id",
+          "action",
+          "actor_label",
+          "outcome",
+          "reason_code",
+          "occurred_at"
+        ],
+        "title": "EvidenceAccessEventItem",
+        "type": "object"
+      },
+      "EvidenceAccessHistoryResponse": {
+        "additionalProperties": false,
+        "description": "Chronological access audit list for a single authorized evidence item.",
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceAccessEventItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "evidence_id"
+        ],
+        "title": "EvidenceAccessHistoryResponse",
+        "type": "object"
+      },
+      "EvidenceInventoryResponse": {
+        "additionalProperties": false,
+        "description": "Authorized evidence list response keeping metadata distinct from raw binaries.",
+        "properties": {
+          "availability_status": {
+            "default": "AVAILABLE",
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "RESTRICTED_REDACTION"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "can_upload_evidence": {
+            "default": false,
+            "title": "Can Upload Evidence",
+            "type": "boolean"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceMetadataResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "original_voice_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Voice Evidence Id"
+          },
+          "original_voice_status_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Voice Status Note"
+          },
+          "scanner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanner Id"
+          },
+          "scanner_status_note": {
+            "title": "Scanner Status Note",
+            "type": "string"
+          },
+          "scanner_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanner Version"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "scanner_status_note"
+        ],
+        "title": "EvidenceInventoryResponse",
+        "type": "object"
+      },
+      "EvidenceMetadataResponse": {
+        "additionalProperties": false,
+        "description": "Canonical immutable evidence attachment metadata separate from raw bytes/OCR.",
+        "properties": {
+          "availability_status": {
+            "default": "PENDING_SCAN",
+            "enum": [
+              "AVAILABLE",
+              "PENDING_SCAN",
+              "SCAN_BLOCKED",
+              "UNAVAILABLE",
+              "MISSING_STORAGE_OBJECT",
+              "RESTRICTED_REDACTION"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "data_provenance": {
+            "default": "VERIFIED_REAL",
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "download_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Url"
+          },
+          "evidence_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "grievance_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "is_derived_artifact": {
+            "default": false,
+            "title": "Is Derived Artifact",
+            "type": "boolean"
+          },
+          "is_original_citizen_media": {
+            "default": false,
+            "title": "Is Original Citizen Media",
+            "type": "boolean"
+          },
+          "legal_hold_active": {
+            "default": false,
+            "title": "Legal Hold Active",
+            "type": "boolean"
+          },
+          "media_kind": {
+            "enum": [
+              "document",
+              "image",
+              "audio",
+              "video"
+            ],
+            "title": "Media Kind",
+            "type": "string"
+          },
+          "ocr_allowed": {
+            "default": false,
+            "title": "Ocr Allowed",
+            "type": "boolean"
+          },
+          "original_display_filename": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Original Display Filename",
+            "type": "string"
+          },
+          "preview_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Url"
+          },
+          "quarantine_state": {
+            "default": "QUARANTINED",
+            "enum": [
+              "QUARANTINED",
+              "RELEASED",
+              "REJECTED"
+            ],
+            "title": "Quarantine State",
+            "type": "string"
+          },
+          "rescan_allowed": {
+            "default": false,
+            "title": "Rescan Allowed",
+            "type": "boolean"
+          },
+          "retention_policy_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Policy Code"
+          },
+          "scan_status": {
+            "default": "SCAN_UNAVAILABLE",
+            "enum": [
+              "PENDING_SCAN",
+              "SCAN_UNAVAILABLE",
+              "CLEAN",
+              "INFECTED",
+              "SCAN_FAILED"
+            ],
+            "title": "Scan Status",
+            "type": "string"
+          },
+          "scanned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanned At"
+          },
+          "scanner_definitions_info": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanner Definitions Info"
+          },
+          "scanner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanner Id"
+          },
+          "scanner_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanner Version"
+          },
+          "sensitivity_level": {
+            "default": "STANDARD",
+            "enum": [
+              "STANDARD",
+              "SENSITIVE_PII",
+              "RESTRICTED_SAFEGUARDING"
+            ],
+            "title": "Sensitivity Level",
+            "type": "string"
+          },
+          "sha256_checksum": {
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Sha256 Checksum",
+            "type": "string"
+          },
+          "size_bytes": {
+            "minimum": 1.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "storage_reference_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Storage Reference Id",
+            "type": "string"
+          },
+          "stream_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stream Url"
+          },
+          "supports_inline_preview": {
+            "default": false,
+            "title": "Supports Inline Preview",
+            "type": "boolean"
+          },
+          "supports_media_streaming": {
+            "default": false,
+            "title": "Supports Media Streaming",
+            "type": "boolean"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "uploaded_at": {
+            "format": "date-time",
+            "title": "Uploaded At",
+            "type": "string"
+          },
+          "uploaded_by_actor_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Uploaded By Actor Id",
+            "type": "string"
+          },
+          "uploaded_by_name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Uploaded By Name",
+            "type": "string"
+          },
+          "validated_mime_type": {
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Validated Mime Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "grievance_id",
+          "original_display_filename",
+          "validated_mime_type",
+          "media_kind",
+          "size_bytes",
+          "sha256_checksum",
+          "storage_reference_id",
+          "uploaded_by_actor_id",
+          "uploaded_by_name",
+          "uploaded_at"
+        ],
+        "title": "EvidenceMetadataResponse",
+        "type": "object"
+      },
+      "EvidenceOcrResponse": {
+        "additionalProperties": false,
+        "description": "Untrusted OCR extraction output isolated from verified facts and original bytes.",
+        "properties": {
+          "confidence_calibration": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "CALIBRATED",
+              "UNCALIBRATED",
+              "UNAVAILABLE"
+            ],
+            "title": "Confidence Calibration",
+            "type": "string"
+          },
+          "confidence_score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence Score"
+          },
+          "data_provenance": {
+            "default": "NONE",
+            "enum": [
+              "NONE",
+              "DEMONSTRATION",
+              "SYNTHETIC",
+              "VERIFIED_REAL"
+            ],
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "extracted_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extracted Text"
+          },
+          "extraction_mode": {
+            "enum": [
+              "NATIVE_PDF_TEXT",
+              "SCANNED_DOCUMENT_OCR",
+              "IMAGE_OCR",
+              "UNSUPPORTED_MEDIA"
+            ],
+            "title": "Extraction Mode",
+            "type": "string"
+          },
+          "extraction_version": {
+            "default": 1,
+            "title": "Extraction Version",
+            "type": "integer"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "default": true,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "is_untrusted_text": {
+            "const": true,
+            "default": true,
+            "title": "Is Untrusted Text",
+            "type": "boolean"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "ocr_record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ocr Record Id"
+          },
+          "ocr_status": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "UNAVAILABLE",
+              "PENDING",
+              "COMPLETED",
+              "FAILED",
+              "UNSUPPORTED"
+            ],
+            "title": "Ocr Status",
+            "type": "string"
+          },
+          "officer_verified_status": {
+            "default": "UNVERIFIED",
+            "enum": [
+              "UNVERIFIED",
+              "OFFICER_VERIFIED"
+            ],
+            "title": "Officer Verified Status",
+            "type": "string"
+          },
+          "page_limit_applied": {
+            "default": false,
+            "title": "Page Limit Applied",
+            "type": "boolean"
+          },
+          "pages_processed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages Processed"
+          },
+          "processed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processed At"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id"
+          },
+          "provider_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Version"
+          },
+          "source_sha256_checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Sha256 Checksum"
+          },
+          "truncated_output": {
+            "default": false,
+            "title": "Truncated Output",
+            "type": "boolean"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "grievance_id",
+          "extraction_mode"
+        ],
+        "title": "EvidenceOcrResponse",
+        "type": "object"
+      },
+      "EvidenceRescanResponse": {
+        "additionalProperties": false,
+        "description": "Response returned after explicit authorized malware rescan operation.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceMetadataResponse"
+          }
+        },
+        "required": [
+          "evidence",
+          "audit_event_id"
+        ],
+        "title": "EvidenceRescanResponse",
+        "type": "object"
+      },
+      "EvidenceUploadResponse": {
+        "additionalProperties": false,
+        "description": "Response returned after bounded multipart upload, signature check & quarantine.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "deduplicated": {
+            "default": false,
+            "title": "Deduplicated",
+            "type": "boolean"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceMetadataResponse"
+          },
+          "evidence_count": {
+            "title": "Evidence Count",
+            "type": "integer"
+          },
+          "grievance_version": {
+            "title": "Grievance Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "evidence",
+          "audit_event_id",
+          "grievance_version",
+          "evidence_count"
+        ],
+        "title": "EvidenceUploadResponse",
+        "type": "object"
+      },
       "ExistsCondition": {
         "additionalProperties": false,
         "properties": {
@@ -1183,6 +3411,184 @@
           "field"
         ],
         "title": "ExistsCondition",
+        "type": "object"
+      },
+      "ExtractedEntityItem": {
+        "additionalProperties": false,
+        "description": "Typed entity mentioned in intake records with explicit masking state.",
+        "properties": {
+          "claim_type": {
+            "default": "AI_SUGGESTED",
+            "enum": [
+              "CITIZEN_REPORTED",
+              "AI_SUGGESTED",
+              "OFFICER_VERIFIED"
+            ],
+            "title": "Claim Type",
+            "type": "string"
+          },
+          "display_value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Display Value",
+            "type": "string"
+          },
+          "entity_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_type": {
+            "enum": [
+              "PERSON_REF",
+              "ORGANIZATION",
+              "PAYMENT_INSTRUMENT",
+              "PLATFORM_HANDLE",
+              "LOCATION_REF",
+              "IDENTIFIER",
+              "OTHER"
+            ],
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "is_masked": {
+            "default": false,
+            "title": "Is Masked",
+            "type": "boolean"
+          },
+          "is_sensitive_pii": {
+            "default": false,
+            "title": "Is Sensitive Pii",
+            "type": "boolean"
+          },
+          "source_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceReferenceItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entity_id",
+          "entity_type",
+          "display_value"
+        ],
+        "title": "ExtractedEntityItem",
+        "type": "object"
+      },
+      "ExtractedEventItem": {
+        "additionalProperties": false,
+        "description": "Typed timeline event extracted from citizen report (separate from official log).",
+        "properties": {
+          "claim_type": {
+            "default": "CITIZEN_REPORTED",
+            "enum": [
+              "CITIZEN_REPORTED",
+              "AI_SUGGESTED",
+              "OFFICER_VERIFIED"
+            ],
+            "title": "Claim Type",
+            "type": "string"
+          },
+          "event_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_label": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Event Label",
+            "type": "string"
+          },
+          "reported_time_note": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Time Note"
+          },
+          "source_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceReferenceItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "event_id",
+          "event_label"
+        ],
+        "title": "ExtractedEventItem",
+        "type": "object"
+      },
+      "ExtractedFactItem": {
+        "additionalProperties": false,
+        "description": "Typed fact extracted from untrusted intake text with reported/verified attribution.",
+        "properties": {
+          "claim_type": {
+            "enum": [
+              "CITIZEN_REPORTED",
+              "AI_SUGGESTED",
+              "OFFICER_VERIFIED"
+            ],
+            "title": "Claim Type",
+            "type": "string"
+          },
+          "fact_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Fact Id",
+            "type": "string"
+          },
+          "is_masked": {
+            "default": false,
+            "title": "Is Masked",
+            "type": "boolean"
+          },
+          "is_sensitive_pii": {
+            "default": false,
+            "title": "Is Sensitive Pii",
+            "type": "boolean"
+          },
+          "source_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceReferenceItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "statement": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fact_id",
+          "statement",
+          "claim_type"
+        ],
+        "title": "ExtractedFactItem",
         "type": "object"
       },
       "FieldValidationRule": {
@@ -1256,6 +3662,67 @@
           }
         },
         "title": "FieldValidationRule",
+        "type": "object"
+      },
+      "GrievanceAssignmentUpdate": {
+        "description": "Authorized administrator case assignment or unassignment request.",
+        "properties": {
+          "assigned_officer_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Officer Id"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "GrievanceAssignmentUpdate",
+        "type": "object"
+      },
+      "GrievanceAssignmentUpdateResponse": {
+        "description": "Result of an authorized officer assignment or unassignment.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "grievance": {
+            "$ref": "#/components/schemas/GrievanceDetail"
+          },
+          "timeline_event": {
+            "$ref": "#/components/schemas/CaseTimelineEvent"
+          }
+        },
+        "required": [
+          "grievance",
+          "timeline_event",
+          "audit_event_id"
+        ],
+        "title": "GrievanceAssignmentUpdateResponse",
         "type": "object"
       },
       "GrievanceDetail": {
@@ -1940,6 +4407,401 @@
         "title": "InCondition",
         "type": "object"
       },
+      "IncidentCoordinateInfoModel": {
+        "additionalProperties": false,
+        "description": "Validated WGS84 coordinates, uncertainty radius, and redaction posture.",
+        "properties": {
+          "accuracy_radius_meters": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy Radius Meters"
+          },
+          "coordinate_source": {
+            "enum": [
+              "CITIZEN_REPORTED",
+              "INTAKE_PARSED",
+              "GEOCODER_VERIFIED",
+              "OFFICER_VERIFIED",
+              "NONE"
+            ],
+            "title": "Coordinate Source",
+            "type": "string"
+          },
+          "coordinates_visibility": {
+            "enum": [
+              "VISIBLE",
+              "COARSE_ONLY",
+              "REDACTED",
+              "UNAVAILABLE"
+            ],
+            "title": "Coordinates Visibility",
+            "type": "string"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "map_eligible": {
+            "default": false,
+            "title": "Map Eligible",
+            "type": "boolean"
+          },
+          "precision": {
+            "enum": [
+              "EXACT_POINT",
+              "APPROXIMATE_LOCALITY",
+              "COARSE_GRID",
+              "JURISDICTION_CENTROID",
+              "UNAVAILABLE"
+            ],
+            "title": "Precision",
+            "type": "string"
+          },
+          "srid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Srid"
+          },
+          "verification_status": {
+            "enum": [
+              "UNVERIFIED",
+              "GEOCODER_SUGGESTED",
+              "OFFICER_VERIFIED",
+              "DISPUTED"
+            ],
+            "title": "Verification Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "precision",
+          "coordinates_visibility",
+          "coordinate_source",
+          "verification_status"
+        ],
+        "title": "IncidentCoordinateInfoModel",
+        "type": "object"
+      },
+      "IncidentLocationSummaryModel": {
+        "additionalProperties": false,
+        "description": "Reported and jurisdiction-resolved incident location separated from complainant info.",
+        "properties": {
+          "city_or_tehsil": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Or Tehsil"
+          },
+          "complainant_location_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complainant Location Note"
+          },
+          "cross_jurisdiction_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cross Jurisdiction Note"
+          },
+          "incident_occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Occurred At"
+          },
+          "is_online_only": {
+            "default": false,
+            "title": "Is Online Only",
+            "type": "boolean"
+          },
+          "is_same_as_incident_location": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Same As Incident Location"
+          },
+          "jurisdiction_id": {
+            "title": "Jurisdiction Id",
+            "type": "string"
+          },
+          "jurisdiction_label": {
+            "title": "Jurisdiction Label",
+            "type": "string"
+          },
+          "jurisdiction_resolution_status": {
+            "enum": [
+              "MATCHED",
+              "AMBIGUOUS",
+              "CROSS_JURISDICTION",
+              "UNRESOLVED"
+            ],
+            "title": "Jurisdiction Resolution Status",
+            "type": "string"
+          },
+          "jurisdiction_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Type"
+          },
+          "locality_or_ward": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Or Ward"
+          },
+          "location_source": {
+            "enum": [
+              "CITIZEN_REPORTED",
+              "INTAKE_PARSED",
+              "GEOCODER_VERIFIED",
+              "OFFICER_VERIFIED",
+              "NONE"
+            ],
+            "title": "Location Source",
+            "type": "string"
+          },
+          "location_visibility": {
+            "enum": [
+              "VISIBLE",
+              "COARSE_ONLY",
+              "REDACTED",
+              "UNAVAILABLE"
+            ],
+            "title": "Location Visibility",
+            "type": "string"
+          },
+          "postal_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Code"
+          },
+          "precise_location_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precise Location Label"
+          },
+          "registered_at": {
+            "format": "date-time",
+            "title": "Registered At",
+            "type": "string"
+          },
+          "reported_location_label": {
+            "title": "Reported Location Label",
+            "type": "string"
+          },
+          "station_or_unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Or Unit Name"
+          },
+          "verification_status": {
+            "enum": [
+              "UNVERIFIED",
+              "GEOCODER_SUGGESTED",
+              "OFFICER_VERIFIED",
+              "DISPUTED"
+            ],
+            "title": "Verification Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reported_location_label",
+          "location_visibility",
+          "location_source",
+          "verification_status",
+          "jurisdiction_id",
+          "jurisdiction_label",
+          "jurisdiction_resolution_status",
+          "registered_at"
+        ],
+        "title": "IncidentLocationSummaryModel",
+        "type": "object"
+      },
+      "IntakeFieldVisibility": {
+        "description": "Per-field server-side projection policy evaluated for the active caller.",
+        "properties": {
+          "complainant_identity": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Complainant Identity",
+            "type": "string"
+          },
+          "contact_details": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Contact Details",
+            "type": "string"
+          },
+          "media_reference": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Media Reference",
+            "type": "string"
+          },
+          "original_narrative": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Original Narrative",
+            "type": "string"
+          },
+          "precise_location": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Precise Location",
+            "type": "string"
+          },
+          "translation": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Translation",
+            "type": "string"
+          },
+          "voice_transcript": {
+            "enum": [
+              "VISIBLE",
+              "MASKED",
+              "REDACTED",
+              "UNAVAILABLE",
+              "DEFERRED"
+            ],
+            "title": "Voice Transcript",
+            "type": "string"
+          }
+        },
+        "required": [
+          "complainant_identity",
+          "contact_details",
+          "precise_location",
+          "original_narrative",
+          "translation",
+          "voice_transcript",
+          "media_reference"
+        ],
+        "title": "IntakeFieldVisibility",
+        "type": "object"
+      },
       "LivenessResponse": {
         "description": "Liveness probe indicating the FastAPI process is running.",
         "properties": {
@@ -1964,6 +4826,411 @@
           "timestamp"
         ],
         "title": "LivenessResponse",
+        "type": "object"
+      },
+      "LocationRecurrenceAssessmentModel": {
+        "additionalProperties": false,
+        "description": "Deterministic descriptive recurrence pattern analysis requiring human review.",
+        "properties": {
+          "assessment_fingerprint": {
+            "title": "Assessment Fingerprint",
+            "type": "string"
+          },
+          "assessment_id": {
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "category_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Filter"
+          },
+          "dominant_category_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dominant Category Label"
+          },
+          "latest_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocationRecurrenceReviewRecordModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "matched_incident_count": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Incident Count"
+          },
+          "min_required_count": {
+            "minimum": 2.0,
+            "title": "Min Required Count",
+            "type": "integer"
+          },
+          "never_auto_escalates": {
+            "const": true,
+            "default": true,
+            "title": "Never Auto Escalates",
+            "type": "boolean"
+          },
+          "officer_review_status": {
+            "default": "NOT_REVIEWED",
+            "enum": [
+              "NOT_REVIEWED",
+              "CONFIRMED_HOTSPOT",
+              "DISMISSED_COINCIDENCE"
+            ],
+            "title": "Officer Review Status",
+            "type": "string"
+          },
+          "pattern_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pattern Label"
+          },
+          "policy_basis_note": {
+            "title": "Policy Basis Note",
+            "type": "string"
+          },
+          "radius_meters": {
+            "minimum": 100.0,
+            "title": "Radius Meters",
+            "type": "integer"
+          },
+          "recurrence_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recurrence Basis"
+          },
+          "requires_human_confirmation": {
+            "const": true,
+            "default": true,
+            "title": "Requires Human Confirmation",
+            "type": "boolean"
+          },
+          "stale_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale Reason"
+          },
+          "stale_review": {
+            "default": false,
+            "title": "Stale Review",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "NONE_DETECTED",
+              "RECURRENT_LOCATION_PATTERN",
+              "CONFIRMED_HOTSPOT",
+              "INSUFFICIENT_DATA",
+              "UNAVAILABLE"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time_basis": {
+            "enum": [
+              "INCIDENT_OCCURRED_AT",
+              "REGISTERED_AT"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "time_window_days": {
+            "minimum": 1.0,
+            "title": "Time Window Days",
+            "type": "integer"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "uncertain_matches_included": {
+            "default": 0,
+            "title": "Uncertain Matches Included",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assessment_id",
+          "assessment_fingerprint",
+          "status",
+          "min_required_count",
+          "time_window_days",
+          "time_basis",
+          "radius_meters",
+          "policy_basis_note"
+        ],
+        "title": "LocationRecurrenceAssessmentModel",
+        "type": "object"
+      },
+      "LocationRecurrenceReviewRecordModel": {
+        "additionalProperties": false,
+        "description": "Recorded officer confirmation/dismissal anchored to an exact assessment fingerprint.",
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "actor_role": {
+            "title": "Actor Role",
+            "type": "string"
+          },
+          "assessment_fingerprint": {
+            "title": "Assessment Fingerprint",
+            "type": "string"
+          },
+          "assessment_id": {
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "category_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Filter"
+          },
+          "decision": {
+            "enum": [
+              "CONFIRMED_HOTSPOT",
+              "DISMISSED_COINCIDENCE"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "matched_incident_count": {
+            "title": "Matched Incident Count",
+            "type": "integer"
+          },
+          "radius_meters": {
+            "title": "Radius Meters",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "review_id": {
+            "title": "Review Id",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "source_location_version": {
+            "title": "Source Location Version",
+            "type": "integer"
+          },
+          "time_basis": {
+            "enum": [
+              "INCIDENT_OCCURRED_AT",
+              "REGISTERED_AT"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "time_window_days": {
+            "title": "Time Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "review_id",
+          "grievance_id",
+          "assessment_id",
+          "assessment_fingerprint",
+          "decision",
+          "radius_meters",
+          "time_window_days",
+          "time_basis",
+          "source_location_version",
+          "matched_incident_count",
+          "reason",
+          "actor_id",
+          "actor_name",
+          "actor_role",
+          "reviewed_at"
+        ],
+        "title": "LocationRecurrenceReviewRecordModel",
+        "type": "object"
+      },
+      "LocationRecurrenceReviewRequest": {
+        "additionalProperties": false,
+        "description": "Explicit officer confirmation or dismissal linked to an exact assessment version.",
+        "properties": {
+          "assessment_fingerprint": {
+            "maxLength": 64,
+            "minLength": 16,
+            "title": "Assessment Fingerprint",
+            "type": "string"
+          },
+          "assessment_id": {
+            "maxLength": 80,
+            "minLength": 8,
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "category_filter": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Filter"
+          },
+          "decision": {
+            "enum": [
+              "CONFIRMED_HOTSPOT",
+              "DISMISSED_COINCIDENCE"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "radius_meters": {
+            "maximum": 25000.0,
+            "minimum": 500.0,
+            "title": "Radius Meters",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_location_version": {
+            "minimum": 1.0,
+            "title": "Source Location Version",
+            "type": "integer"
+          },
+          "time_basis": {
+            "default": "INCIDENT_OCCURRED_AT",
+            "enum": [
+              "INCIDENT_OCCURRED_AT",
+              "REGISTERED_AT"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "time_window_days": {
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Time Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "decision",
+          "assessment_id",
+          "assessment_fingerprint",
+          "source_location_version",
+          "radius_meters",
+          "time_window_days",
+          "reason"
+        ],
+        "title": "LocationRecurrenceReviewRequest",
+        "type": "object"
+      },
+      "LocationRecurrenceReviewResponse": {
+        "additionalProperties": false,
+        "description": "Response after recording an officer recurrence review.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/CaseLocationIntelligenceResponse"
+          },
+          "review": {
+            "$ref": "#/components/schemas/LocationRecurrenceReviewRecordModel"
+          },
+          "timeline_event_id": {
+            "title": "Timeline Event Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review",
+          "location",
+          "audit_event_id",
+          "timeline_event_id"
+        ],
+        "title": "LocationRecurrenceReviewResponse",
         "type": "object"
       },
       "LoginRequest": {
@@ -1999,6 +5266,281 @@
           "message"
         ],
         "title": "LogoutResponse",
+        "type": "object"
+      },
+      "MissingInfoItem": {
+        "additionalProperties": false,
+        "description": "Identified intake or investigation gap requiring human follow-up.",
+        "properties": {
+          "gap_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Gap Id",
+            "type": "string"
+          },
+          "importance": {
+            "default": "MEDIUM",
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "title": "Importance",
+            "type": "string"
+          },
+          "missing_item": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Missing Item",
+            "type": "string"
+          },
+          "policy_basis": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Basis"
+          }
+        },
+        "required": [
+          "gap_id",
+          "missing_item"
+        ],
+        "title": "MissingInfoItem",
+        "type": "object"
+      },
+      "NearbyIncidentItemModel": {
+        "additionalProperties": false,
+        "description": "Authorized nearby accessible grievance summary without restricted leakage.",
+        "properties": {
+          "can_open_detail": {
+            "default": true,
+            "title": "Can Open Detail",
+            "type": "boolean"
+          },
+          "case_reference": {
+            "title": "Case Reference",
+            "type": "string"
+          },
+          "category_id": {
+            "title": "Category Id",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "coarse_location_label": {
+            "title": "Coarse Location Label",
+            "type": "string"
+          },
+          "coordinate_precision": {
+            "enum": [
+              "EXACT_POINT",
+              "APPROXIMATE_LOCALITY",
+              "COARSE_GRID",
+              "JURISDICTION_CENTROID",
+              "UNAVAILABLE"
+            ],
+            "title": "Coordinate Precision",
+            "type": "string"
+          },
+          "distance_meters": {
+            "minimum": 0.0,
+            "title": "Distance Meters",
+            "type": "number"
+          },
+          "domain_label": {
+            "title": "Domain Label",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "incident_occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Occurred At"
+          },
+          "is_uncertain_distance_match": {
+            "default": false,
+            "title": "Is Uncertain Distance Match",
+            "type": "boolean"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "match_basis": {
+            "enum": [
+              "SPATIAL_RADIUS",
+              "SPATIAL_AND_CATEGORY"
+            ],
+            "title": "Match Basis",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "string"
+          },
+          "registered_at": {
+            "format": "date-time",
+            "title": "Registered At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "uncertainty_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uncertainty Note"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "case_reference",
+          "domain_label",
+          "category_id",
+          "category_label",
+          "status",
+          "priority",
+          "distance_meters",
+          "coarse_location_label",
+          "coordinate_precision",
+          "registered_at",
+          "match_basis"
+        ],
+        "title": "NearbyIncidentItemModel",
+        "type": "object"
+      },
+      "NearbyIncidentsSummaryModel": {
+        "additionalProperties": false,
+        "description": "Authorized spatial neighborhood query output (zero hidden restricted counts).",
+        "properties": {
+          "access_status": {
+            "enum": [
+              "AUTHORIZED",
+              "UNAUTHORIZED",
+              "RESTRICTED_REDACTION",
+              "UNAVAILABLE"
+            ],
+            "title": "Access Status",
+            "type": "string"
+          },
+          "category_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Filter"
+          },
+          "excluded_missing_timestamp_count": {
+            "default": 0,
+            "title": "Excluded Missing Timestamp Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NearbyIncidentItemModel"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "search_radius_meters": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Radius Meters"
+          },
+          "time_basis": {
+            "default": "INCIDENT_OCCURRED_AT",
+            "enum": [
+              "INCIDENT_OCCURRED_AT",
+              "REGISTERED_AT"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "time_window_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Window Days"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "access_status"
+        ],
+        "title": "NearbyIncidentsSummaryModel",
         "type": "object"
       },
       "NeqCondition": {
@@ -2096,6 +5638,210 @@
         "title": "NotCondition",
         "type": "object"
       },
+      "OfficerAiReviewResponse": {
+        "additionalProperties": false,
+        "description": "Composite response after recording an authorized officer AI review.",
+        "properties": {
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "intelligence": {
+            "$ref": "#/components/schemas/CaseAiIntelligenceResponse"
+          },
+          "review_event": {
+            "$ref": "#/components/schemas/AiReviewHistoryItem"
+          },
+          "timeline_event": {
+            "$ref": "#/components/schemas/CaseTimelineEvent"
+          }
+        },
+        "required": [
+          "intelligence",
+          "review_event",
+          "timeline_event",
+          "audit_event_id"
+        ],
+        "title": "OfficerAiReviewResponse",
+        "type": "object"
+      },
+      "OfficerReviewRecord": {
+        "additionalProperties": false,
+        "description": "Audit-safe officer review/correction record separate from raw AI output.",
+        "properties": {
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "assessment_version": {
+            "default": 0,
+            "title": "Assessment Version",
+            "type": "integer"
+          },
+          "corrected_summary_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected Summary Text"
+          },
+          "correction_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Reason"
+          },
+          "previous_summary_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Summary Reference"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "review_status": {
+            "default": "NOT_ASSESSED",
+            "enum": [
+              "NOT_ASSESSED",
+              "REVIEW_PENDING",
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewer_actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Actor Id"
+          },
+          "reviewer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Name"
+          }
+        },
+        "title": "OfficerReviewRecord",
+        "type": "object"
+      },
+      "OfficerReviewRequest": {
+        "additionalProperties": false,
+        "description": "Validated human officer decision on an AI intelligence assessment.",
+        "properties": {
+          "assessment_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "corrected_summary_text": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected Summary Text"
+          },
+          "decision": {
+            "enum": [
+              "ACCEPTED",
+              "CORRECTED",
+              "REJECTED"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "expected_assessment_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Assessment Version"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "reason",
+          "expected_version"
+        ],
+        "title": "OfficerReviewRequest",
+        "type": "object"
+      },
       "OverviewCountItem": {
         "description": "Count bucket used in department overview aggregates.",
         "properties": {
@@ -2164,6 +5910,11 @@
             "title": "Can Assign Cases",
             "type": "boolean"
           },
+          "can_edit_location": {
+            "default": false,
+            "title": "Can Edit Location",
+            "type": "boolean"
+          },
           "can_escalate_cases": {
             "title": "Can Escalate Cases",
             "type": "boolean"
@@ -2172,12 +5923,22 @@
             "title": "Can Export Masked",
             "type": "boolean"
           },
+          "can_review_location_recurrence": {
+            "default": false,
+            "title": "Can Review Location Recurrence",
+            "type": "boolean"
+          },
           "can_update_status": {
             "title": "Can Update Status",
             "type": "boolean"
           },
           "can_view_cases": {
             "title": "Can View Cases",
+            "type": "boolean"
+          },
+          "can_view_research_preview": {
+            "default": false,
+            "title": "Can View Research Preview",
             "type": "boolean"
           },
           "can_view_sensitive_fields": {
@@ -2224,6 +5985,168 @@
         "title": "PredictionStatusModel",
         "type": "object"
       },
+      "PriorityOverrideRecord": {
+        "additionalProperties": false,
+        "description": "Recorded human priority override distinct from advisory recommendations.",
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name"
+          },
+          "actor_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Role"
+          },
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "overridden_at": {
+            "format": "date-time",
+            "title": "Overridden At",
+            "type": "string"
+          },
+          "override_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Id"
+          },
+          "previous_priority": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "title": "Previous Priority",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "record_version": {
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "updated_priority": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "title": "Updated Priority",
+            "type": "string"
+          }
+        },
+        "required": [
+          "previous_priority",
+          "updated_priority",
+          "actor_id",
+          "reason",
+          "overridden_at",
+          "record_version"
+        ],
+        "title": "PriorityOverrideRecord",
+        "type": "object"
+      },
+      "PriorityOverrideRequest": {
+        "additionalProperties": false,
+        "description": "Authorized manual priority override request with mandatory rationale.",
+        "properties": {
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "new_priority": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "title": "New Priority",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "new_priority",
+          "reason",
+          "expected_version"
+        ],
+        "title": "PriorityOverrideRequest",
+        "type": "object"
+      },
+      "PriorityOverrideResponse": {
+        "additionalProperties": false,
+        "description": "Atomic manual priority override response synchronized across dashboard and queue.",
+        "properties": {
+          "assessment": {
+            "$ref": "#/components/schemas/CasePriorityAssessmentResponse"
+          },
+          "audit_event_id": {
+            "title": "Audit Event Id",
+            "type": "string"
+          },
+          "grievance": {
+            "$ref": "#/components/schemas/GrievanceDetail"
+          },
+          "override_record": {
+            "$ref": "#/components/schemas/PriorityOverrideRecord"
+          },
+          "timeline_event": {
+            "$ref": "#/components/schemas/CaseTimelineEvent"
+          }
+        },
+        "required": [
+          "grievance",
+          "assessment",
+          "override_record",
+          "timeline_event",
+          "audit_event_id"
+        ],
+        "title": "PriorityOverrideResponse",
+        "type": "object"
+      },
       "ReadinessResponse": {
         "description": "Readiness probe verifying database and frozen configuration availability.",
         "properties": {
@@ -2254,6 +6177,681 @@
           "timestamp"
         ],
         "title": "ReadinessResponse",
+        "type": "object"
+      },
+      "ResearchDurationDistribution": {
+        "additionalProperties": false,
+        "description": "Explicit quantile summary separating counterfactual survival vs observable CIF.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "distribution_owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distribution Owner"
+          },
+          "experimental_notice": {
+            "title": "Experimental Notice",
+            "type": "string"
+          },
+          "max_horizon_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Horizon Hours"
+          },
+          "p10_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P10 Hours"
+          },
+          "p25_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P25 Hours"
+          },
+          "p50_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Hours"
+          },
+          "p75_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P75 Hours"
+          },
+          "p90_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P90 Hours"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "available",
+          "experimental_notice"
+        ],
+        "title": "ResearchDurationDistribution",
+        "type": "object"
+      },
+      "ResearchModelOwnershipSpec": {
+        "additionalProperties": false,
+        "description": "Explicit estimand and calibration ownership breakdown.",
+        "properties": {
+          "competing_cif_owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Competing Cif Owner"
+          },
+          "interval_calibrator_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Calibrator Method"
+          },
+          "interval_owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Owner"
+          },
+          "interval_suppression_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Interval Suppression Reasons",
+            "type": "array"
+          },
+          "prediction_source": {
+            "enum": [
+              "SURVIVAL_MODEL",
+              "GRADIENT_BOOSTED",
+              "HISTORICAL_MEDIAN",
+              "SIMILAR_CASES",
+              "DEMO_FIXTURE",
+              "NONE"
+            ],
+            "title": "Prediction Source",
+            "type": "string"
+          },
+          "survival_calibrator_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survival Calibrator Method"
+          },
+          "survival_curve_owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survival Curve Owner"
+          },
+          "use_empirical_fallback_only": {
+            "default": false,
+            "title": "Use Empirical Fallback Only",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "prediction_source"
+        ],
+        "title": "ResearchModelOwnershipSpec",
+        "type": "object"
+      },
+      "ResearchPreviewContract": {
+        "additionalProperties": false,
+        "description": "Strict non-operational synthetic research preview response contract (T13).",
+        "properties": {
+          "applicability_policy_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applicability Policy Version"
+          },
+          "authorized_for_operational_use": {
+            "const": false,
+            "default": false,
+            "title": "Authorized For Operational Use",
+            "type": "boolean"
+          },
+          "availability_status": {
+            "enum": [
+              "AVAILABLE",
+              "LIMITED",
+              "UNAVAILABLE"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "bundle_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bundle Sha256"
+          },
+          "calibrator_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calibrator Version"
+          },
+          "case_version": {
+            "title": "Case Version",
+            "type": "integer"
+          },
+          "cause_specific_quantiles": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResearchDurationDistribution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cause_specific_survival_probs": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Cause Specific Survival Probs",
+            "type": "object"
+          },
+          "caution_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Caution Codes",
+            "type": "array"
+          },
+          "duplicate_closure_cif": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Duplicate Closure Cif",
+            "type": "object"
+          },
+          "estimand_notice": {
+            "title": "Estimand Notice",
+            "type": "string"
+          },
+          "experimental_disclaimer": {
+            "default": "Synthetic experimental prediction \u2014 not authorized for operational decision-making.",
+            "title": "Experimental Disclaimer",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_demo_record": {
+            "title": "Is Demo Record",
+            "type": "boolean"
+          },
+          "max_supported_horizon_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Supported Horizon Hours"
+          },
+          "model_ownership": {
+            "$ref": "#/components/schemas/ResearchModelOwnershipSpec"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "observable_cif_quantiles": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResearchDurationDistribution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observation_at": {
+            "format": "date-time",
+            "title": "Observation At",
+            "type": "string"
+          },
+          "overall_event_free_survival": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Overall Event Free Survival",
+            "type": "object"
+          },
+          "prediction_mode": {
+            "enum": [
+              "intake",
+              "checkpoint"
+            ],
+            "title": "Prediction Mode",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ResearchProvenanceSpec"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "runtime_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Version"
+          },
+          "sla_breach_probability": {
+            "title": "Sla Breach Probability",
+            "type": "null"
+          },
+          "statutory_sla_breach_prediction": {
+            "const": "UNIMPLEMENTED",
+            "default": "UNIMPLEMENTED",
+            "title": "Statutory Sla Breach Prediction",
+            "type": "string"
+          },
+          "substantive_resolution_cif": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Substantive Resolution Cif",
+            "type": "object"
+          },
+          "supported_domain": {
+            "title": "Supported Domain",
+            "type": "boolean"
+          },
+          "supported_horizons_hours": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Supported Horizons Hours",
+            "type": "array"
+          },
+          "synthetic_aalen_johansen_cif": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Synthetic Aalen Johansen Cif"
+          },
+          "transfer_cif": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Transfer Cif",
+            "type": "object"
+          },
+          "uncertainty_intervals": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ResearchQuantileInterval"
+            },
+            "title": "Uncertainty Intervals",
+            "type": "object"
+          },
+          "unsupported_horizons_hours": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Unsupported Horizons Hours",
+            "type": "array"
+          },
+          "withdrawal_cif": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Withdrawal Cif",
+            "type": "object"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "case_version",
+          "observation_at",
+          "prediction_mode",
+          "availability_status",
+          "is_demo_record",
+          "supported_domain",
+          "provenance",
+          "model_ownership",
+          "estimand_notice"
+        ],
+        "title": "ResearchPreviewContract",
+        "type": "object"
+      },
+      "ResearchProvenanceSpec": {
+        "additionalProperties": false,
+        "description": "Explicit synthetic origin preventing confusion with real operational history.",
+        "properties": {
+          "demo_provenance_tag": {
+            "title": "Demo Provenance Tag",
+            "type": "string"
+          },
+          "fallback_origin": {
+            "title": "Fallback Origin",
+            "type": "string"
+          },
+          "is_synthetic": {
+            "const": true,
+            "default": true,
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "is_training_eligible_operational": {
+            "const": false,
+            "default": false,
+            "title": "Is Training Eligible Operational",
+            "type": "boolean"
+          },
+          "model_training_provenance": {
+            "const": "SYNTHETIC_CALIBRATED_V2",
+            "default": "SYNTHETIC_CALIBRATED_V2",
+            "title": "Model Training Provenance",
+            "type": "string"
+          },
+          "stratum_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stratum Key"
+          },
+          "stratum_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stratum Level"
+          },
+          "stratum_n_train": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stratum N Train"
+          }
+        },
+        "required": [
+          "demo_provenance_tag",
+          "fallback_origin"
+        ],
+        "title": "ResearchProvenanceSpec",
+        "type": "object"
+      },
+      "ResearchQuantileInterval": {
+        "additionalProperties": false,
+        "description": "Censor-aware interval bounded within validated domain and landmark limits.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "calibrator_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calibrator Method"
+          },
+          "coverage_caveat": {
+            "default": "Experimentally assessed using censor-aware methods on synthetic data; formal finite-sample coverage guarantees not established.",
+            "title": "Coverage Caveat",
+            "type": "string"
+          },
+          "formal_finite_sample_guarantee": {
+            "const": false,
+            "default": false,
+            "title": "Formal Finite Sample Guarantee",
+            "type": "boolean"
+          },
+          "interval_label": {
+            "title": "Interval Label",
+            "type": "string"
+          },
+          "lower_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lower Hours"
+          },
+          "median_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Hours"
+          },
+          "nominal_coverage": {
+            "title": "Nominal Coverage",
+            "type": "number"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "upper_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper Hours"
+          }
+        },
+        "required": [
+          "interval_label",
+          "nominal_coverage",
+          "available"
+        ],
+        "title": "ResearchQuantileInterval",
         "type": "object"
       },
       "ResolutionPredictionContract": {
@@ -2372,6 +6970,58 @@
         "title": "ResolutionPredictionContract",
         "type": "object"
       },
+      "SourceReferenceItem": {
+        "additionalProperties": false,
+        "description": "Reference linking an extracted item back to authorized intake or evidence source.",
+        "properties": {
+          "excerpt_label": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Excerpt Label",
+            "type": "string"
+          },
+          "referenced_grievance_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenced Grievance Id"
+          },
+          "requires_sensitive_clearance": {
+            "default": false,
+            "title": "Requires Sensitive Clearance",
+            "type": "boolean"
+          },
+          "source_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "INTAKE_NARRATIVE",
+              "TRANSLATION",
+              "TRANSCRIPT",
+              "EVIDENCE_REF"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_kind",
+          "source_id",
+          "excerpt_label"
+        ],
+        "title": "SourceReferenceItem",
+        "type": "object"
+      },
       "SystemInfoResponse": {
         "description": "Public-safe system foundation metadata (zero secrets, paths, or DSNs).",
         "properties": {
@@ -2439,6 +7089,41 @@
           "timestamp"
         ],
         "title": "SystemInfoResponse",
+        "type": "object"
+      },
+      "UrgencyAssessmentItem": {
+        "additionalProperties": false,
+        "description": "Advisory urgency signal returned strictly from documented policy or provider.",
+        "properties": {
+          "basis": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Basis",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "IMMEDIATE",
+              "HIGH",
+              "MODERATE",
+              "STANDARD"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "summary",
+          "basis"
+        ],
+        "title": "UrgencyAssessmentItem",
         "type": "object"
       },
       "WorkspaceDashboardDefinitionResponse": {
@@ -2588,6 +7273,364 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/grievances": {
+      "get": {
+        "operationId": "list_admin_grievances_api_v1_admin_grievances_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "domain",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Domain"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "emergency_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Emergency Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unassigned_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unassigned Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sla_state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "AT_RISK_OR_BREACHED",
+                    "BREACHED",
+                    "AT_RISK",
+                    "ON_TRACK",
+                    "PAUSED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sla State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "assigned_officer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assigned Officer Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort_by",
+            "required": false,
+            "schema": {
+              "default": "sla_due_at",
+              "enum": [
+                "sla_due_at",
+                "priority",
+                "created_at",
+                "updated_at",
+                "status"
+              ],
+              "title": "Sort By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort_dir",
+            "required": false,
+            "schema": {
+              "default": "asc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Sort Dir",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pin_emergency_first",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Pin Emergency First",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedGrievanceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "List authorized grievances with admin SLA, assignment, and sorting controls",
+        "tags": [
+          "Administrator Queue"
+        ]
+      }
+    },
+    "/api/v1/admin/grievances/{grievance_id}/assignment": {
+      "patch": {
+        "operationId": "update_grievance_assignment_api_v1_admin_grievances__grievance_id__assignment_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrievanceAssignmentUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrievanceAssignmentUpdateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Assign or unassign an eligible officer with optimistic version locking",
+        "tags": [
+          "Administrator Assignment"
+        ]
+      }
+    },
+    "/api/v1/admin/officers": {
+      "get": {
+        "operationId": "list_eligible_officers_api_v1_admin_officers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "grievance_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grievance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EligibleOfficersResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "List scope-safe assignable officers with live workload metrics",
+        "tags": [
+          "Administrator Assignment"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "login_dev_persona_api_v1_auth_login_post",
@@ -3060,6 +8103,120 @@
         ]
       }
     },
+    "/api/v1/grievances/{grievance_id}/ai-intelligence": {
+      "get": {
+        "operationId": "get_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAiIntelligenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve active validated AI case summary and extractions (M04)",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/ai-intelligence/review": {
+      "post": {
+        "operationId": "review_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficerReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficerAiReviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Record authorized officer AI review decision (ACCEPTED/CORRECTED/REJECTED)",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
     "/api/v1/grievances/{grievance_id}/dashboard-definition": {
       "get": {
         "operationId": "get_case_dashboard_definition_api_v1_grievances__grievance_id__dashboard_definition_get",
@@ -3174,6 +8331,576 @@
         ]
       }
     },
+    "/api/v1/grievances/{grievance_id}/evidence": {
+      "get": {
+        "operationId": "get_evidence_inventory_api_v1_grievances__grievance_id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceInventoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "List authorized evidence metadata and scan/playback availability for a grievance",
+        "tags": [
+          "Shared Evidence"
+        ]
+      },
+      "post": {
+        "operationId": "upload_evidence_api_v1_grievances__grievance_id__evidence_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceUploadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Upload bounded multipart evidence into quarantine with signature check and scan",
+        "tags": [
+          "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/access-history": {
+      "get": {
+        "operationId": "get_evidence_access_history_api_v1_grievances__grievance_id__evidence__evidence_id__access_history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceAccessHistoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve authorized access and security audit trail for an evidence item",
+        "tags": [
+          "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/content": {
+      "get": {
+        "operationId": "get_evidence_content_api_v1_grievances__grievance_id__evidence__evidence_id__content_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "disposition",
+            "required": false,
+            "schema": {
+              "default": "attachment",
+              "enum": [
+                "attachment",
+                "inline"
+              ],
+              "title": "Disposition",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Range",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Range"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Download or inspect sandboxed preview of CLEAN released evidence",
+        "tags": [
+          "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/ocr": {
+      "get": {
+        "operationId": "get_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceOcrResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve existing untrusted OCR state/output without initiating inference",
+        "tags": [
+          "Shared Evidence"
+        ]
+      },
+      "post": {
+        "operationId": "run_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceOcrResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Run bounded native PDF extraction and local GLM-OCR on a clean attachment",
+        "tags": [
+          "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/rescan": {
+      "post": {
+        "operationId": "rescan_evidence_api_v1_grievances__grievance_id__evidence__evidence_id__rescan_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceRescanResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Explicitly re-run malware scanner against a quarantined evidence attachment",
+        "tags": [
+          "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/stream": {
+      "get": {
+        "operationId": "stream_evidence_media_api_v1_grievances__grievance_id__evidence__evidence_id__stream_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Range",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Range"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Stream CLEAN released audio/video evidence with HTTP Range (206) support",
+        "tags": [
+          "Shared Evidence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/intake": {
+      "get": {
+        "operationId": "get_grievance_intake_api_v1_grievances__grievance_id__intake_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseIntakeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve authorized complainant & immutable original grievance intake view",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
     "/api/v1/grievances/{grievance_id}/lifecycle": {
       "get": {
         "operationId": "get_grievance_lifecycle_api_v1_grievances__grievance_id__lifecycle_get",
@@ -3226,6 +8953,361 @@
         ]
       }
     },
+    "/api/v1/grievances/{grievance_id}/location": {
+      "get": {
+        "operationId": "get_grievance_location_api_v1_grievances__grievance_id__location_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radius_meters",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 25000,
+                  "minimum": 500,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Radius Meters"
+            }
+          },
+          {
+            "in": "query",
+            "name": "time_window_days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Time Window Days"
+            }
+          },
+          {
+            "in": "query",
+            "name": "time_basis",
+            "required": false,
+            "schema": {
+              "default": "INCIDENT_OCCURRED_AT",
+              "enum": [
+                "INCIDENT_OCCURRED_AT",
+                "REGISTERED_AT"
+              ],
+              "title": "Time Basis",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category_filter",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category Filter"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseLocationIntelligenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve privacy-aware incident location, nearby cases, and recurrence analysis",
+        "tags": [
+          "Location Intelligence"
+        ]
+      },
+      "patch": {
+        "operationId": "update_grievance_location_api_v1_grievances__grievance_id__location_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseLocationUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseLocationUpdateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Authorized officer update of verified incident location and coordinates",
+        "tags": [
+          "Location Intelligence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/location/recurrence-review": {
+      "post": {
+        "operationId": "review_grievance_location_recurrence_api_v1_grievances__grievance_id__location_recurrence_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationRecurrenceReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationRecurrenceReviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Confirm or dismiss an observed recurring-location pattern with human review",
+        "tags": [
+          "Location Intelligence"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/priority": {
+      "patch": {
+        "operationId": "override_grievance_priority_api_v1_grievances__grievance_id__priority_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriorityOverrideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriorityOverrideResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Perform authorized manual operational priority override with mandatory reason",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/priority-assessment": {
+      "get": {
+        "operationId": "get_grievance_priority_assessment_api_v1_grievances__grievance_id__priority_assessment_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasePriorityAssessmentResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve operational priority/severity alongside advisory assessment (M06)",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
     "/api/v1/grievances/{grievance_id}/resolution-prediction": {
       "get": {
         "operationId": "get_resolution_prediction_api_v1_grievances__grievance_id__resolution_prediction_get",
@@ -3273,6 +9355,78 @@
           }
         },
         "summary": "Retrieve resolution-time prediction availability contract (T00-T14)",
+        "tags": [
+          "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/resolution-prediction/research-preview": {
+      "get": {
+        "operationId": "get_resolution_prediction_research_preview_api_v1_grievances__grievance_id__resolution_prediction_research_preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "requested_mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "intake",
+                    "checkpoint"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Requested Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchPreviewContract"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve non-operational synthetic research preview (dev/test authorized only)",
         "tags": [
           "Shared Grievances"
         ]

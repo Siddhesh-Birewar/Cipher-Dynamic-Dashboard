@@ -1,0 +1,472 @@
+{
+  "config_version": "1.0.0",
+  "women_safety_header_verification": {
+    "skipped_children_files": [
+      {
+        "file": "women_safety__crime_head_wise_stateut_wise_ipcbns_sll.csv",
+        "rows": 43,
+        "reason": "Headers belong to crimes_against_children"
+      },
+      {
+        "file": "women_safety__police_disposal_crime_head_wise_metros.csv",
+        "rows": 81,
+        "reason": "Headers belong to crimes_against_children"
+      },
+      {
+        "file": "women_safety__police_disposal_stateut_wise_women.csv",
+        "rows": 43,
+        "reason": "Headers belong to crimes_against_children"
+      }
+    ],
+    "valid_women_files": [
+      {
+        "file": "women_safety__crime_head_wise_city_wise_ipcbns_sll.csv",
+        "rows": 22,
+        "first_two_cols": [
+          "ipc_bns_crimes_against_women_crime_head_wise_city_wise_2024_sl",
+          "ipc_bns_crimes_against_women_crime_head_wise_city_wise_2024_city"
+        ]
+      },
+      {
+        "file": "women_safety__police_disposal_city_wise.csv",
+        "rows": 22,
+        "first_two_cols": [
+          "sl",
+          "city"
+        ]
+      },
+      {
+        "file": "women_safety__police_disposal_crime_head_wise_women.csv",
+        "rows": 71,
+        "first_two_cols": [
+          "court_disposal_of_crime_against_women_crime_head_wise_in_metropolitan_cities_2024_sl",
+          "court_disposal_of_crime_against_women_crime_head_wise_in_metropolitan_cities_2024_crime_head"
+        ]
+      },
+      {
+        "file": "women_safety__table3a_police_disposal_stateut_2024_xlsx.csv",
+        "rows": 43,
+        "first_two_cols": [
+          "police_disposal_of_crime_against_women_state_ut_wise_2024_sl",
+          "police_disposal_of_crime_against_women_state_ut_wise_2024_state_ut"
+        ]
+      },
+      {
+        "file": "women_safety__table3b_police_disposal_city_2024_xlsx.csv",
+        "rows": 22,
+        "first_two_cols": [
+          "sl",
+          "city"
+        ]
+      }
+    ],
+    "city_vs_state_disposal_check": [
+      {
+        "file": "women_safety__police_disposal_city_wise.csv",
+        "rows": 22,
+        "col1": "city"
+      },
+      {
+        "file": "women_safety__police_disposal_stateut_wise_women.csv",
+        "rows": 43,
+        "col1": "police_disposal_of_crime_against_children_state_ut_wise_2024_state_ut"
+      }
+    ]
+  },
+  "domains": {
+    "CYBERCRIME": {
+      "domain_id": "CYBERCRIME",
+      "workspace_id": null,
+      "ncrb_priors": {
+        "ncrb_police_pendency_pct_all_india": 61.6,
+        "ncrb_police_pendency_pct_metros": 60.0,
+        "ncrb_recovery_rate_pct": 14.4,
+        "state_pendency_priors": {
+          "Andhra Pradesh": 82.9,
+          "Arunachal Pradesh": 91.0,
+          "Assam": 28.5,
+          "Bihar": 87.4,
+          "Chhattisgarh": 38.7,
+          "Goa": 78.6,
+          "Gujarat": 43.0,
+          "Haryana": 45.1,
+          "Himachal Pradesh": 84.2,
+          "Jharkhand": 80.4,
+          "Karnataka": 42.8,
+          "Kerala": 80.9,
+          "Madhya Pradesh": 66.3,
+          "Maharashtra": 79.3,
+          "Manipur": 100.0,
+          "Meghalaya": 74.5,
+          "Mizoram": 59.5,
+          "Nagaland": 77.3,
+          "Odisha": 77.7,
+          "Punjab": 83.4,
+          "Rajasthan": 46.1,
+          "Sikkim": 49.0,
+          "Tamil Nadu": 91.8,
+          "Telangana": 54.4,
+          "Tripura": 69.5,
+          "Uttar Pradesh": 29.5,
+          "Uttarakhand": 76.0,
+          "West Bengal": 66.7,
+          "A&N Islands": 82.7,
+          "Chandigarh": 84.2,
+          "D&N Haveli and Daman & Diu": 41.7,
+          "Delhi": 76.5,
+          "Jammu & Kashmir": 85.8,
+          "Ladakh": 66.7,
+          "Lakshadweep": 100.0,
+          "Puducherry": 93.0
+        },
+        "city_pendency_priors": {
+          "Ahmedabad (Gujarat)": 53.8,
+          "Bengaluru (Karnataka)": 40.6,
+          "Chennai (Tamil Nadu)": 96.0,
+          "Coimbatore (Tamil Nadu)": 64.2,
+          "Delhi City": 76.5,
+          "Ghaziabad (Uttar Pradesh)": 31.1,
+          "Hyderabad (Telangana)": 64.9,
+          "Indore (Madhya Pradesh)": 55.8,
+          "Jaipur (Rajasthan)": 63.8,
+          "Kanpur (Uttar Pradesh)": 33.1,
+          "Kochi (Kerala)": 76.7,
+          "Kolkata (West Bengal)": 77.2,
+          "Kozhikode (Kerala)": 82.4,
+          "Lucknow (Uttar Pradesh)": 29.2,
+          "Mumbai (Maharashtra)": 83.9,
+          "Nagpur (Maharashtra)": 89.7,
+          "Patna (Bihar)": 99.2,
+          "Pune (Maharashtra)": 87.6,
+          "Surat (Gujarat)": 18.1
+        }
+      },
+      "statutory_slas": {
+        "golden_hour_freeze_hours": 24,
+        "efir_registration_hours": 72,
+        "cfcfrms_lien_mark_baseline_pct": 14.4,
+        "rbi_zero_liability_reporting_days": 3,
+        "rbi_2017_2026_framework": "RBI Zero-Liability Circular (DBR.No.Leg.BC.78/09.07.005/2017-18 & 2026 updates)"
+      },
+      "default_sla_hours": 72
+    },
+    "WOMEN_SAFETY": {
+      "domain_id": null,
+      "workspace_id": "WOMEN_SAFETY",
+      "ncrb_priors": {
+        "ncrb_police_pendency_pct_all_india": 29.8,
+        "ncrb_police_pendency_pct_metros": 44.9,
+        "ncrb_court_pendency_pct_metros": 94.7,
+        "ncrb_recovery_rate_pct": null,
+        "state_pendency_priors": {
+          "Andhra Pradesh": 46.1,
+          "Arunachal Pradesh": 43.5,
+          "Assam": 17.5,
+          "Bihar": 50.7,
+          "Chhattisgarh": 15.7,
+          "Goa": 29.6,
+          "Gujarat": 10.8,
+          "Haryana": 16.3,
+          "Himachal Pradesh": 18.2,
+          "Jharkhand": 56.3,
+          "Karnataka": 18.9,
+          "Kerala": 20.5,
+          "Madhya Pradesh": 14.1,
+          "Maharashtra": 41.3,
+          "Manipur": 86.5,
+          "Meghalaya": 65.8,
+          "Mizoram": 15.1,
+          "Nagaland": 24.7,
+          "Odisha": 28.6,
+          "Punjab": 57.0,
+          "Rajasthan": 9.6,
+          "Sikkim": 9.5,
+          "Tamil Nadu": 45.7,
+          "Telangana": 27.4,
+          "Tripura": 23.2,
+          "Uttar Pradesh": 10.5,
+          "Uttarakhand": 26.4,
+          "West Bengal": 28.4,
+          "A&N Islands": 8.8,
+          "Chandigarh": 47.4,
+          "D&N Haveli and Daman & Diu": 25.0,
+          "Delhi": 48.5,
+          "Jammu & Kashmir": 34.9,
+          "Ladakh": 27.3,
+          "Lakshadweep": 85.1,
+          "Puducherry": 37.6
+        },
+        "city_pendency_priors": {
+          "Ahmedabad (Gujarat)": 21.4,
+          "Bengaluru (Karnataka)": 19.4,
+          "Chennai (Tamil Nadu)": 73.7,
+          "Coimbatore (Tamil Nadu)": 41.0,
+          "Delhi City": 48.5,
+          "Ghaziabad (Uttar Pradesh)": 6.0,
+          "Hyderabad (Telangana)": 21.2,
+          "Indore (Madhya Pradesh)": 24.3,
+          "Jaipur (Rajasthan)": 16.9,
+          "Kanpur (Uttar Pradesh)": 35.7,
+          "Kochi (Kerala)": 20.2,
+          "Kolkata (West Bengal)": 45.4,
+          "Kozhikode (Kerala)": 28.5,
+          "Lucknow (Uttar Pradesh)": 9.6,
+          "Mumbai (Maharashtra)": 73.1,
+          "Nagpur (Maharashtra)": 42.0,
+          "Patna (Bihar)": 68.1,
+          "Pune (Maharashtra)": 29.7,
+          "Surat (Gujarat)": 5.1
+        }
+      },
+      "statutory_slas": {
+        "meity_ncii_takedown_hours": 24,
+        "bnss_investigation_target_hours": 1440,
+        "confidentiality_statute": "BNS Sec. 72 (Identity Protection)"
+      },
+      "default_sla_hours": 24
+    },
+    "PROPERTY_CRIME": {
+      "domain_id": "PROPERTY_CRIME",
+      "workspace_id": "GENERAL_GRIEVANCES",
+      "ncrb_priors": {
+        "ncrb_police_pendency_pct_all_india": 31.2,
+        "ncrb_police_pendency_pct_metros": 35.1,
+        "ncrb_recovery_rate_pct_all_india": 35.0,
+        "state_pendency_priors": {
+          "Andhra Pradesh": 49.6,
+          "Arunachal Pradesh": 47.1,
+          "Assam": 18.5,
+          "Bihar": 46.6,
+          "Chhattisgarh": 13.3,
+          "Goa": 33.7,
+          "Gujarat": 4.5,
+          "Haryana": 22.1,
+          "Himachal Pradesh": 24.0,
+          "Jharkhand": 58.3,
+          "Karnataka": 22.6,
+          "Kerala": 19.0,
+          "Madhya Pradesh": 12.5,
+          "Maharashtra": 39.1,
+          "Manipur *": 95.4,
+          "Meghalaya": 63.5,
+          "Mizoram": 12.4,
+          "Nagaland": 55.3,
+          "Odisha": 36.4,
+          "Punjab": 57.9,
+          "Rajasthan": 13.7,
+          "Sikkim": 20.7,
+          "Tamil Nadu": 54.0,
+          "Telangana": 26.8,
+          "Tripura": 24.4,
+          "Uttar Pradesh": 9.2,
+          "Uttarakhand": 37.0,
+          "West Bengal": 32.1,
+          "A&N Islands": 41.8,
+          "Chandigarh": 73.8,
+          "D&N Haveli and Daman & Diu": 25.4,
+          "Delhi": 25.0,
+          "Jammu & Kashmir": 31.0,
+          "Ladakh": 29.0,
+          "Lakshadweep": 81.8,
+          "Puducherry": 63.6
+        },
+        "city_pendency_priors": {
+          "Ahmedabad (Gujarat)": 6.2,
+          "Bengaluru (Karnataka)": 19.8,
+          "Chennai (Tamil Nadu)": 81.5,
+          "Coimbatore (Tamil Nadu)": 40.2,
+          "Delhi City": 25.0,
+          "Ghaziabad (Uttar Pradesh)": 9.6,
+          "Hyderabad (Telangana)": 24.7,
+          "Indore (Madhya Pradesh)": 15.1,
+          "Jaipur (Rajasthan)": 19.7,
+          "Kanpur (Uttar Pradesh)": 19.4,
+          "Kochi (Kerala)": 15.5,
+          "Kolkata (West Bengal)": 45.1,
+          "Kozhikode (Kerala)": 16.5,
+          "Lucknow (Uttar Pradesh)": 13.5,
+          "Mumbai (Maharashtra)": 66.8,
+          "Nagpur (Maharashtra)": 32.0,
+          "Patna (Bihar)": 52.4,
+          "Pune (Maharashtra)": 32.0,
+          "Surat (Gujarat)": 9.2
+        },
+        "state_recovery_priors": {
+          "Andhra Pradesh": 48.2,
+          "Arunachal Pradesh": 24.8,
+          "Assam": 52.4,
+          "Bihar": 38.9,
+          "Chhattisgarh": 40.2,
+          "Goa": 31.8,
+          "Gujarat": 27.2,
+          "Haryana": 38.8,
+          "Himachal Pradesh": 49.7,
+          "Jharkhand": 14.4,
+          "Karnataka": 37.2,
+          "Kerala": 40.8,
+          "Madhya Pradesh": 49.1,
+          "Maharashtra": 31.2,
+          "Manipur": 0.3,
+          "Meghalaya": 6.1,
+          "Mizoram": 36.9,
+          "Nagaland": 11.1,
+          "Odisha": 21.1,
+          "Punjab": 41.6,
+          "Rajasthan": 41.3,
+          "Sikkim": 8.5,
+          "Tamil Nadu": 65.0,
+          "Telangana": 43.0,
+          "Tripura": 28.2,
+          "Uttar Pradesh": 67.6,
+          "Uttarakhand": 62.5,
+          "West Bengal": 40.0,
+          "A&N Islands": 62.6,
+          "Chandigarh": 14.7,
+          "D&N Haveli and Daman & Diu": 59.3,
+          "Delhi": 15.6,
+          "Jammu & Kashmir": 40.2,
+          "Ladakh": 86.3,
+          "Lakshadweep": 0.0,
+          "Puducherry": 48.0
+        }
+      },
+      "statutory_slas": {
+        "dot_ceir_trace_baseline_pct": 61.9,
+        "dot_ceir_recovery_baseline_pct": 23.1,
+        "bprd_scene_videography_sla_hours": 24
+      },
+      "default_sla_hours": 720
+    },
+    "SENIOR_CITIZENS": {
+      "domain_id": "SENIOR_CITIZENS",
+      "workspace_id": "GENERAL_GRIEVANCES",
+      "ncrb_priors": {
+        "ncrb_police_pendency_pct_all_india": 44.7,
+        "ncrb_police_pendency_pct_metros": 73.5,
+        "ncrb_recovery_rate_pct": null,
+        "state_pendency_priors": {
+          "Andhra Pradesh": 65.0,
+          "Arunachal Pradesh": 80.0,
+          "Assam": 27.8,
+          "Bihar": 46.3,
+          "Chhattisgarh": 10.6,
+          "Goa": 43.1,
+          "Gujarat": 21.3,
+          "Haryana": 25.9,
+          "Himachal Pradesh": 23.2,
+          "Jharkhand": 62.6,
+          "Karnataka": 32.3,
+          "Kerala": 31.6,
+          "Madhya Pradesh": 11.5,
+          "Maharashtra": 63.4,
+          "Manipur": 92.9,
+          "Meghalaya": 95.0,
+          "Mizoram": 0.0,
+          "Nagaland": 95.7,
+          "Odisha": 21.7,
+          "Punjab": 56.6,
+          "Rajasthan": 13.9,
+          "Sikkim": 0.0,
+          "Tamil Nadu": 70.1,
+          "Telangana": 32.3,
+          "Tripura": 25.0,
+          "Uttar Pradesh": 10.0,
+          "Uttarakhand": 56.8,
+          "West Bengal": 24.5,
+          "A&N Islands": 13.3,
+          "Chandigarh": 82.3,
+          "D&N Haveli and Daman & Diu": 80.0,
+          "Delhi": 57.9,
+          "Jammu & Kashmir": 30.6,
+          "Puducherry": 45.5
+        },
+        "city_pendency_priors": {}
+      },
+      "statutory_slas": {
+        "mwpsc_act_tribunal_sla_days": 90,
+        "mwpsc_act_tribunal_sla_hours": 2160,
+        "maha_police_so_03_2019_beat_check_hours": 168,
+        "elderline_helpline": "14567"
+      },
+      "default_sla_hours": 2160
+    },
+    "CHILD_PROTECTION": {
+      "domain_id": null,
+      "workspace_id": "CHILD_PROTECTION",
+      "ncrb_priors": {
+        "ncrb_police_pendency_pct_metros": 50.4,
+        "ncrb_court_pendency_pct_all_india": 91.1,
+        "ncrb_recovery_rate_pct": null,
+        "state_pendency_priors": {
+          "Andhra Pradesh": 83.9,
+          "Arunachal Pradesh": 97.5,
+          "Assam": 87.0,
+          "Bihar": 96.9,
+          "Chhattisgarh": 87.6,
+          "Goa": 92.8,
+          "Gujarat": 92.6,
+          "Haryana": 83.7,
+          "Himachal Pradesh": 83.3,
+          "Jharkhand": 87.2,
+          "Karnataka": 83.8,
+          "Kerala": 86.2,
+          "Madhya Pradesh": 90.0,
+          "Maharashtra": 95.7,
+          "Manipur": 95.8,
+          "Meghalaya": 88.4,
+          "Mizoram": 92.1,
+          "Nagaland": 94.0,
+          "Odisha": 92.2,
+          "Punjab": 84.6,
+          "Rajasthan": 91.4,
+          "Sikkim": 74.3,
+          "Tamil Nadu": 83.2,
+          "Telangana": 84.7,
+          "Tripura": 91.4,
+          "Uttar Pradesh": 91.8,
+          "Uttarakhand": 93.2,
+          "West Bengal": 95.9,
+          "A&N Islands": 89.4,
+          "Chandigarh": 83.3,
+          "D&N Haveli and Daman & Diu": 88.7,
+          "Delhi": 96.5,
+          "Jammu & Kashmir": 94.6,
+          "Ladakh": 100.0,
+          "Lakshadweep": 98.5,
+          "Puducherry": 99.1
+        },
+        "city_pendency_priors": {
+          "Ahmedabad (Gujarat)": 11.5,
+          "Bengaluru (Karnataka)": 12.0,
+          "Chennai (Tamil Nadu)": 64.8,
+          "Coimbatore (Tamil Nadu)": 22.0,
+          "Delhi City": 51.3,
+          "Ghaziabad (Uttar Pradesh)": 7.8,
+          "Hyderabad (Telangana)": 21.8,
+          "Indore (Madhya Pradesh)": 30.7,
+          "Jaipur (Rajasthan)": 13.6,
+          "Kanpur (Uttar Pradesh)": 19.9,
+          "Kochi (Kerala)": 5.0,
+          "Kolkata (West Bengal)": 53.1,
+          "Kozhikode (Kerala)": 27.8,
+          "Lucknow (Uttar Pradesh)": 15.6,
+          "Mumbai (Maharashtra)": 80.6,
+          "Nagpur (Maharashtra)": 57.2,
+          "Patna (Bihar)": 59.1,
+          "Pune (Maharashtra)": 28.9,
+          "Surat (Gujarat)": 6.2
+        }
+      },
+      "statutory_slas": {
+        "cwc_production_hours": 24,
+        "cwc_statute": "POCSO Sec. 19(6) / JJ Act Sec. 31",
+        "bnss_investigation_hours": 1440,
+        "bnss_statute": "BNSS Sec. 193(3)(i) (2-month target)",
+        "missing_child_ahtu_escalation_hours": 2880,
+        "doj_ftsc_backlog_india": 245579,
+        "doj_ftsc_backlog_maharashtra": 28116
+      },
+      "default_sla_hours": 24
+    }
+  }
+}

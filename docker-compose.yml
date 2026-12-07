@@ -22,6 +22,24 @@ services:
       retries: 10
       start_period: 5s
 
+  clamav:
+    image: clamav/clamav-debian:latest
+    container_name: cipher_clamav_dev
+    profiles: ["security"]
+    restart: "no"
+    ports:
+      - "127.0.0.1:${CLAMAV_PORT:-3310}:3310"
+    volumes:
+      - cipher_clamav_data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdscan", "--ping", "5"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 45s
+
 volumes:
   cipher_postgres_data:
     name: cipher_postgres_data
+  cipher_clamav_data:
+    name: cipher_clamav_data

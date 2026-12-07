@@ -1,16 +1,32 @@
 import { type SyntheticEvent, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, ShieldAlert } from 'lucide-react';
-import { Link, useLocation, useParams } from 'react-router-dom';
-import { DashboardRenderer } from '@/engine';
+import { ArrowLeft } from 'lucide-react';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
   ApiClientError,
   cipherQueryKeys,
   fetchCaseDashboardDefinition,
+  fetchEvidenceAccessHistory,
+  fetchEvidenceOcr,
+  fetchGrievanceAiIntelligence,
   fetchGrievanceDetail,
+  fetchGrievanceEvidence,
+  fetchGrievanceIntake,
+  fetchGrievanceLocation,
+  fetchGrievancePriorityAssessment,
   fetchResolutionPrediction,
+  fetchResolutionPredictionResearchPreview,
+  invalidateCrossDashboardCaseQueries,
+  overrideGrievancePriority,
+  rescanGrievanceEvidence,
+  reviewLocationRecurrence,
+  runEvidenceOcr,
+  sanitizeAdminReturnToPath,
+  submitOfficerAiReview,
   updateGrievanceDynamicFields,
+  updateGrievanceLocation,
   updateGrievanceStatus,
+  uploadGrievanceEvidence,
   type KnownGrievanceStatusApi,
 } from '@/shared/api';
 import { useAuthSession } from '@/shared/auth';
@@ -20,25 +36,28 @@ import {
   LoadingSkeleton,
   UnavailableState,
 } from '@/shared/components/feedback';
-import { EmergencyIndicator, StatusBadge } from '@/shared/components/grievance';
 import { PageContainer, PageHeader } from '@/shared/components/layout';
+import { Button } from '@/shared/components/ui';
+import { CasePersistentHeader } from './components/CasePersistentHeader';
 import {
-  Button,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Textarea,
-} from '@/shared/components/ui';
+  type OfficerReviewDecisionInput,
+  type PriorityOverrideInput,
+} from './components/caseIntelligenceContracts';
+import { CaseTabPanels } from './components/CaseTabPanels';
+import { type CaseTabId, normalizeCaseTab } from './components/caseTabsMeta';
+import type {
+  EvidenceAccessEventItem,
+  UploadProgressState,
+} from './components/evidenceContracts';
+import type {
+  CaseLocationUpdatePayload,
+  LocationIntelligenceFilterState,
+  LocationRecurrenceReviewPayload,
+} from './components/locationContracts';
 
 function extractBackToQueueTarget(state: unknown): string {
   if (typeof state === 'object' && state !== null && 'returnTo' in state) {
-    const candidate = (state as { returnTo?: unknown }).returnTo;
-    if (typeof candidate === 'string' && candidate.startsWith('/dashboard/admin')) {
-      return candidate;
-    }
+    return sanitizeAdminReturnToPath((state as { returnTo?: unknown }).returnTo);
   }
   return '/dashboard/admin';
 }
@@ -46,10 +65,12 @@ function extractBackToQueueTarget(state: unknown): string {
 export function CaseDetailPage() {
   const { grievanceId = '' } = useParams();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { user, refreshSession } = useAuthSession();
 
   const backTarget = extractBackToQueueTarget(location.state);
+  const activeTab = normalizeCaseTab(searchParams.get('tab'));
 
   const detailQuery = useQuery({
     queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
@@ -67,10 +88,237 @@ export function CaseDetailPage() {
     queryKey: cipherQueryKeys.resolutionPrediction(grievanceId),
     queryFn: ({ signal }) => fetchResolutionPrediction(grievanceId, signal),
     enabled: Boolean(grievanceId),
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const detail = detailQuery.data;
   const definition = definitionQuery.data;
+  const canViewResearchPreview = Boolean(user?.permissions.can_view_research_preview);
+  const [researchPreviewMode, setResearchPreviewMode] = useState<
+    'auto' | 'intake' | 'checkpoint'
+  >('auto');
+
+  const researchPreviewQuery = useQuery({
+    queryKey: cipherQueryKeys.resolutionPredictionResearchPreview(
+      grievanceId,
+      detail?.version ?? 0,
+      user?.actor_id ?? 'anon',
+      researchPreviewMode,
+    ),
+    queryFn: ({ signal }) =>
+      fetchResolutionPredictionResearchPreview(
+        grievanceId,
+        researchPreviewMode === 'auto' ? null : researchPreviewMode,
+        signal,
+      ),
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      Boolean(detail?.is_demo) &&
+      activeTab === 'prediction' &&
+      canViewResearchPreview,
+    retry: (failureCount, err) => {
+      if (err instanceof ApiClientError && (err.status === 403 || err.status === 404)) {
+        return false;
+      }
+      return failureCount < 1;
+    },
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const intakeQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceIntake(grievanceId),
+    queryFn: ({ signal }) => fetchGrievanceIntake(grievanceId, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'overview',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const aiIntelligenceQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceAiIntelligence(grievanceId),
+    queryFn: ({ signal }) => fetchGrievanceAiIntelligence(grievanceId, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'intelligence',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const priorityAssessmentQuery = useQuery({
+    queryKey: cipherQueryKeys.grievancePriorityAssessment(grievanceId),
+    queryFn: ({ signal }) => fetchGrievancePriorityAssessment(grievanceId, signal),
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      (activeTab === 'intelligence' || activeTab === 'workflow'),
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const evidenceQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceEvidence(grievanceId),
+    queryFn: ({ signal }) => fetchGrievanceEvidence(grievanceId, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'evidence',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const evidenceScopeKey = `${grievanceId}:${user?.actor_id ?? 'anon'}`;
+
+  const [locationFiltersState, setLocationFiltersState] = useState<{
+    scope: string;
+    filters: LocationIntelligenceFilterState;
+  }>({
+    scope: evidenceScopeKey,
+    filters: {
+      radius_meters: 5000,
+      time_window_days: 30,
+      time_basis: 'INCIDENT_OCCURRED_AT',
+      category_filter: null,
+    },
+  });
+  const locationFilters: LocationIntelligenceFilterState =
+    locationFiltersState.scope === evidenceScopeKey
+      ? locationFiltersState.filters
+      : {
+          radius_meters: 5000,
+          time_window_days: 30,
+          time_basis: 'INCIDENT_OCCURRED_AT',
+          category_filter: null,
+        };
+
+  function setLocationFilters(next: LocationIntelligenceFilterState) {
+    setLocationFiltersState({ scope: evidenceScopeKey, filters: next });
+  }
+
+  const locationQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceLocation(grievanceId, locationFilters),
+    queryFn: ({ signal }) => fetchGrievanceLocation(grievanceId, locationFilters, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'evidence',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const [locationUpdateFeedbackState, setLocationUpdateFeedbackState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+  const [locationUpdateErrorState, setLocationUpdateErrorState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+  const [locationReviewFeedbackState, setLocationReviewFeedbackState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+  const [locationReviewErrorState, setLocationReviewErrorState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+
+  const locationUpdateFeedback =
+    locationUpdateFeedbackState.scope === evidenceScopeKey
+      ? locationUpdateFeedbackState.value
+      : null;
+  const locationUpdateError =
+    locationUpdateErrorState.scope === evidenceScopeKey
+      ? locationUpdateErrorState.value
+      : null;
+  const locationRecurrenceFeedback =
+    locationReviewFeedbackState.scope === evidenceScopeKey
+      ? locationReviewFeedbackState.value
+      : null;
+  const locationRecurrenceError =
+    locationReviewErrorState.scope === evidenceScopeKey
+      ? locationReviewErrorState.value
+      : null;
+  const [selectedEvidenceState, setSelectedEvidenceState] = useState<{
+    scope: string;
+    id: string | null;
+  }>({ scope: evidenceScopeKey, id: null });
+  const [uploadProgressState, setUploadProgressState] = useState<{
+    scope: string;
+    value: UploadProgressState | null;
+  }>({ scope: evidenceScopeKey, value: null });
+  const [actionFeedbackState, setActionFeedbackState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+  const [actionErrorState, setActionErrorState] = useState<{
+    scope: string;
+    value: string | null;
+  }>({ scope: evidenceScopeKey, value: null });
+
+  const selectedEvidenceId =
+    selectedEvidenceState.scope === evidenceScopeKey ? selectedEvidenceState.id : null;
+  const evidenceUploadProgress =
+    uploadProgressState.scope === evidenceScopeKey ? uploadProgressState.value : null;
+  const evidenceActionFeedback =
+    actionFeedbackState.scope === evidenceScopeKey ? actionFeedbackState.value : null;
+  const evidenceActionError =
+    actionErrorState.scope === evidenceScopeKey ? actionErrorState.value : null;
+
+  function setSelectedEvidenceId(id: string | null) {
+    setSelectedEvidenceState({ scope: evidenceScopeKey, id });
+  }
+  function setEvidenceUploadProgress(value: UploadProgressState | null) {
+    setUploadProgressState({ scope: evidenceScopeKey, value });
+  }
+  function setEvidenceActionFeedback(value: string | null) {
+    setActionFeedbackState({ scope: evidenceScopeKey, value });
+  }
+  function setEvidenceActionError(value: string | null) {
+    setActionErrorState({ scope: evidenceScopeKey, value });
+  }
+
+  const evidenceItems = evidenceQuery.data?.items ?? [];
+  const effectiveSelectedEvidenceItem =
+    evidenceItems.find((item) => item.evidence_id === selectedEvidenceId) ??
+    evidenceItems[0] ??
+    null;
+  const effectiveSelectedEvidenceId = effectiveSelectedEvidenceItem?.evidence_id ?? null;
+
+  const canQueryCleanOcr = Boolean(
+    effectiveSelectedEvidenceItem &&
+    effectiveSelectedEvidenceItem.quarantine_state === 'RELEASED' &&
+    effectiveSelectedEvidenceItem.scan_status === 'CLEAN' &&
+    effectiveSelectedEvidenceItem.availability_status === 'AVAILABLE',
+  );
+
+  const evidenceOcrQuery = useQuery({
+    queryKey: cipherQueryKeys.evidenceOcr(
+      grievanceId,
+      effectiveSelectedEvidenceId ?? 'none',
+    ),
+    queryFn: ({ signal }) =>
+      fetchEvidenceOcr(grievanceId, effectiveSelectedEvidenceId ?? '', signal),
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      activeTab === 'evidence' &&
+      Boolean(effectiveSelectedEvidenceId) &&
+      canQueryCleanOcr,
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const evidenceHistoryQuery = useQuery({
+    queryKey: cipherQueryKeys.evidenceAccessHistory(
+      grievanceId,
+      effectiveSelectedEvidenceId ?? 'none',
+    ),
+    queryFn: ({ signal }) =>
+      fetchEvidenceAccessHistory(grievanceId, effectiveSelectedEvidenceId ?? '', signal),
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      activeTab === 'evidence' &&
+      Boolean(effectiveSelectedEvidenceId) &&
+      effectiveSelectedEvidenceItem?.availability_status !== 'RESTRICTED_REDACTION',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
   const allowedNext = detail?.allowed_next_statuses ?? [];
 
   const [selectedStatus, setSelectedStatus] = useState<string>('');
@@ -79,6 +327,12 @@ export function CaseDetailPage() {
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [fieldSaveFeedback, setFieldSaveFeedback] = useState<string | null>(null);
   const [fieldSaveError, setFieldSaveError] = useState<string | null>(null);
+  const [aiReviewFeedback, setAiReviewFeedback] = useState<string | null>(null);
+  const [aiReviewError, setAiReviewError] = useState<string | null>(null);
+  const [priorityOverrideFeedback, setPriorityOverrideFeedback] = useState<string | null>(
+    null,
+  );
+  const [priorityOverrideError, setPriorityOverrideError] = useState<string | null>(null);
 
   const effectiveSelectedStatus = allowedNext.includes(
     selectedStatus as KnownGrievanceStatusApi,
@@ -87,11 +341,27 @@ export function CaseDetailPage() {
     : (allowedNext[0] ?? '');
 
   useEffect(() => {
-    const err = detailQuery.error ?? definitionQuery.error;
+    const err =
+      detailQuery.error ??
+      definitionQuery.error ??
+      intakeQuery.error ??
+      aiIntelligenceQuery.error ??
+      priorityAssessmentQuery.error ??
+      evidenceQuery.error ??
+      locationQuery.error;
     if (err instanceof ApiClientError && err.status === 401) {
       void refreshSession();
     }
-  }, [definitionQuery.error, detailQuery.error, refreshSession]);
+  }, [
+    aiIntelligenceQuery.error,
+    definitionQuery.error,
+    detailQuery.error,
+    evidenceQuery.error,
+    intakeQuery.error,
+    locationQuery.error,
+    priorityAssessmentQuery.error,
+    refreshSession,
+  ]);
 
   const statusMutation = useMutation({
     mutationFn: (input: {
@@ -114,14 +384,7 @@ export function CaseDetailPage() {
         cipherQueryKeys.grievanceDetail(grievanceId),
         response.grievance,
       );
-      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.grievanceLists });
-      void queryClient.invalidateQueries({ queryKey: cipherQueryKeys.overview });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.caseDashboardDefinition(grievanceId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
-      });
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
     },
     onError: (err) => {
       setMutationFeedback(null);
@@ -151,12 +414,7 @@ export function CaseDetailPage() {
         cipherQueryKeys.grievanceDetail(grievanceId),
         updatedDetail,
       );
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.caseDashboardDefinition(grievanceId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
-      });
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
     },
     onError: (err) => {
       setFieldSaveFeedback(null);
@@ -167,6 +425,273 @@ export function CaseDetailPage() {
         setFieldSaveError(err.message);
       } else {
         setFieldSaveError('Unable to save dynamic domain fields.');
+      }
+    },
+  });
+
+  const aiReviewMutation = useMutation({
+    mutationFn: (input: OfficerReviewDecisionInput) =>
+      submitOfficerAiReview(grievanceId, {
+        decision: input.decision,
+        corrected_summary_text: input.corrected_summary_text ?? null,
+        reason: input.reason,
+        expected_version: input.expected_version,
+        assessment_id: input.assessment_id ?? null,
+        expected_assessment_version: input.expected_assessment_version ?? null,
+      }),
+    onSuccess: (response) => {
+      setAiReviewError(null);
+      setAiReviewFeedback(
+        `AI summary decision (${response.review_event.updated_review_status}) persisted (Audit ${response.audit_event_id}).`,
+      );
+      queryClient.setQueryData(
+        cipherQueryKeys.grievanceAiIntelligence(grievanceId),
+        response.intelligence,
+      );
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
+    },
+    onError: (err) => {
+      setAiReviewFeedback(null);
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setAiReviewError(err.message);
+      } else {
+        setAiReviewError('Unable to persist officer AI review decision.');
+      }
+    },
+  });
+
+  const priorityOverrideMutation = useMutation({
+    mutationFn: (input: PriorityOverrideInput) =>
+      overrideGrievancePriority(grievanceId, {
+        new_priority: input.new_priority,
+        reason: input.reason,
+        expected_version: input.expected_version,
+      }),
+    onSuccess: (response) => {
+      setPriorityOverrideError(null);
+      setPriorityOverrideFeedback(
+        `Priority updated ${response.override_record.previous_priority} -> ${response.override_record.updated_priority} (Audit ${response.audit_event_id}).`,
+      );
+      queryClient.setQueryData(
+        cipherQueryKeys.grievanceDetail(grievanceId),
+        response.grievance,
+      );
+      queryClient.setQueryData(
+        cipherQueryKeys.grievancePriorityAssessment(grievanceId),
+        response.assessment,
+      );
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
+    },
+    onError: (err) => {
+      setPriorityOverrideFeedback(null);
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setPriorityOverrideError(err.message);
+      } else {
+        setPriorityOverrideError('Unable to persist manual priority override.');
+      }
+    },
+  });
+
+  const evidenceUploadMutation = useMutation({
+    mutationFn: async (file: File) => {
+      setEvidenceActionError(null);
+      setEvidenceActionFeedback(null);
+      setEvidenceUploadProgress({
+        fileName: file.name,
+        percent: 5,
+        stage: 'VALIDATING',
+        message: 'Checking file extension and byte limit…',
+      });
+      return uploadGrievanceEvidence(grievanceId, file, {
+        onProgress: (pct) => {
+          setEvidenceUploadProgress({
+            fileName: file.name,
+            percent: pct,
+            stage: 'UPLOADING',
+            message: 'Streaming into private quarantine storage…',
+          });
+        },
+      });
+    },
+    onSuccess: (response) => {
+      setSelectedEvidenceId(response.evidence.evidence_id);
+      const isReleased =
+        response.evidence.quarantine_state === 'RELEASED' &&
+        response.evidence.scan_status === 'CLEAN';
+      setEvidenceUploadProgress({
+        fileName: response.evidence.original_display_filename,
+        percent: 100,
+        stage:
+          response.evidence.quarantine_state === 'REJECTED'
+            ? 'REJECTED'
+            : isReleased
+              ? 'COMPLETED'
+              : 'QUARANTINED',
+        message: response.deduplicated
+          ? 'Duplicate SHA-256 retry matched existing attachment cleanly.'
+          : isReleased
+            ? 'Verified CLEAN and promoted to immutable evidence storage.'
+            : `Stored in quarantine (${response.evidence.scan_status}).`,
+      });
+      setEvidenceActionFeedback(
+        response.deduplicated
+          ? `Existing evidence matched cleanly (${response.evidence.evidence_id}).`
+          : `Uploaded '${response.evidence.original_display_filename}' (${response.evidence.scan_status}, Audit ${response.audit_event_id}).`,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceEvidence(grievanceId),
+      });
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
+    },
+    onError: (err, file) => {
+      setEvidenceActionFeedback(null);
+      const message =
+        err instanceof ApiClientError ? err.message : 'Unable to upload evidence file.';
+      if (err instanceof ApiClientError && err.status === 401) {
+        void refreshSession();
+      }
+      setEvidenceUploadProgress({
+        fileName: file.name,
+        percent: 0,
+        stage: 'REJECTED',
+        message,
+      });
+      setEvidenceActionError(message);
+    },
+  });
+
+  const evidenceRescanMutation = useMutation({
+    mutationFn: (evidenceId: string) => rescanGrievanceEvidence(grievanceId, evidenceId),
+    onSuccess: (response) => {
+      setEvidenceActionError(null);
+      setEvidenceActionFeedback(
+        `Malware rescan completed: ${response.evidence.scan_status} (${response.evidence.quarantine_state}, Audit ${response.audit_event_id}).`,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceEvidence(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.evidenceAccessHistory(
+          grievanceId,
+          response.evidence.evidence_id,
+        ),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
+      });
+    },
+    onError: (err) => {
+      setEvidenceActionFeedback(null);
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setEvidenceActionError(err.message);
+      } else {
+        setEvidenceActionError('Unable to run malware rescan.');
+      }
+    },
+  });
+
+  const evidenceOcrMutation = useMutation({
+    mutationFn: (evidenceId: string) => runEvidenceOcr(grievanceId, evidenceId),
+    onSuccess: (ocrResp) => {
+      setEvidenceActionError(null);
+      setEvidenceActionFeedback(
+        `OCR ${ocrResp.ocr_status} (${ocrResp.extraction_mode}${ocrResp.model_name ? ` · ${ocrResp.model_name}` : ''}).`,
+      );
+      queryClient.setQueryData(
+        cipherQueryKeys.evidenceOcr(grievanceId, ocrResp.evidence_id),
+        ocrResp,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.evidenceAccessHistory(grievanceId, ocrResp.evidence_id),
+      });
+    },
+    onError: (err) => {
+      setEvidenceActionFeedback(null);
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setEvidenceActionError(err.message);
+      } else {
+        setEvidenceActionError('Unable to execute local OCR.');
+      }
+    },
+  });
+
+  const locationUpdateMutation = useMutation({
+    mutationFn: (payload: CaseLocationUpdatePayload) =>
+      updateGrievanceLocation(grievanceId, payload),
+    onSuccess: (response) => {
+      setLocationUpdateErrorState({ scope: evidenceScopeKey, value: null });
+      setLocationUpdateFeedbackState({
+        scope: evidenceScopeKey,
+        value: `Incident location updated to v${String(response.location.record_version)} (Audit ${response.audit_event_id}).`,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceLocationRoot(grievanceId),
+      });
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
+    },
+    onError: (err) => {
+      setLocationUpdateFeedbackState({ scope: evidenceScopeKey, value: null });
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setLocationUpdateErrorState({ scope: evidenceScopeKey, value: err.message });
+      } else {
+        setLocationUpdateErrorState({
+          scope: evidenceScopeKey,
+          value: 'Unable to update incident location.',
+        });
+      }
+    },
+  });
+
+  const locationReviewMutation = useMutation({
+    mutationFn: (payload: LocationRecurrenceReviewPayload) =>
+      reviewLocationRecurrence(grievanceId, payload),
+    onSuccess: (response) => {
+      setLocationReviewErrorState({ scope: evidenceScopeKey, value: null });
+      setLocationReviewFeedbackState({
+        scope: evidenceScopeKey,
+        value: `Recurrence review recorded: ${response.review.decision} (Audit ${response.audit_event_id}).`,
+      });
+      queryClient.setQueryData(
+        cipherQueryKeys.grievanceLocation(grievanceId, locationFilters),
+        response.location,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceLocationRoot(grievanceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceTimeline(grievanceId),
+      });
+    },
+    onError: (err) => {
+      setLocationReviewFeedbackState({ scope: evidenceScopeKey, value: null });
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          void refreshSession();
+        }
+        setLocationReviewErrorState({ scope: evidenceScopeKey, value: err.message });
+      } else {
+        setLocationReviewErrorState({
+          scope: evidenceScopeKey,
+          value: 'Unable to record recurrence review.',
+        });
       }
     },
   });
@@ -250,6 +775,16 @@ export function CaseDetailPage() {
     return null;
   }
 
+  function handleTabChange(nextTab: CaseTabId) {
+    const next = new URLSearchParams(searchParams);
+    if (nextTab === 'overview') {
+      next.delete('tab');
+    } else {
+      next.set('tab', nextTab);
+    }
+    setSearchParams(next, { replace: true, state: { returnTo: backTarget } });
+  }
+
   function handleStatusSubmit(event: SyntheticEvent) {
     event.preventDefault();
     if (!detail || !effectiveSelectedStatus) {
@@ -268,7 +803,8 @@ export function CaseDetailPage() {
     });
   }
 
-  const hasResolvedDefinition = Boolean(definition?.sections && definition.widgets);
+  const resolvedDefinition =
+    definition && Array.isArray(definition.sections) ? definition : undefined;
   const actorContext: Record<string, unknown> = user
     ? {
         persona_id: user.persona_id,
@@ -276,149 +812,215 @@ export function CaseDetailPage() {
         permissions: user.permissions,
       }
     : {};
+  const definitionErrorMessage =
+    definitionQuery.error instanceof ApiClientError
+      ? definitionQuery.error.message
+      : definitionQuery.isError
+        ? 'Unable to resolve dynamic schema configuration for this case.'
+        : null;
+
+  const intakeErrorMessage =
+    intakeQuery.error instanceof ApiClientError
+      ? intakeQuery.error.message
+      : intakeQuery.isError
+        ? 'Unable to retrieve authorized citizen intake record.'
+        : null;
+
+  const aiIntelligenceErrorMessage =
+    aiIntelligenceQuery.error instanceof ApiClientError
+      ? aiIntelligenceQuery.error.message
+      : aiIntelligenceQuery.isError
+        ? 'Unable to retrieve AI case intelligence record.'
+        : null;
+
+  const priorityAssessmentErrorMessage =
+    priorityAssessmentQuery.error instanceof ApiClientError
+      ? priorityAssessmentQuery.error.message
+      : priorityAssessmentQuery.isError
+        ? 'Unable to retrieve priority & severity assessment.'
+        : null;
+
+  const evidenceErrorMessage =
+    evidenceQuery.error instanceof ApiClientError
+      ? evidenceQuery.error.message
+      : evidenceQuery.isError
+        ? 'Unable to retrieve case evidence vault inventory.'
+        : null;
+
+  const locationErrorMessage =
+    locationQuery.error instanceof ApiClientError
+      ? locationQuery.error.message
+      : locationQuery.isError
+        ? 'Unable to retrieve location intelligence record.'
+        : null;
+
+  const predictionErrorMessage =
+    predictionQuery.error instanceof ApiClientError
+      ? predictionQuery.error.message
+      : predictionQuery.isError
+        ? 'Unable to retrieve resolution prediction availability status.'
+        : null;
+
+  const researchPreviewHiddenOrDisabled =
+    researchPreviewQuery.error instanceof ApiClientError &&
+    (researchPreviewQuery.error.status === 403 ||
+      researchPreviewQuery.error.status === 404);
+
+  const researchPreviewErrorMessage = researchPreviewHiddenOrDisabled
+    ? null
+    : researchPreviewQuery.error instanceof ApiClientError
+      ? researchPreviewQuery.error.message
+      : researchPreviewQuery.isError
+        ? 'Unable to retrieve synthetic research prediction preview.'
+        : null;
+
+  const evidenceOcrById: Record<string, unknown> =
+    effectiveSelectedEvidenceId && evidenceOcrQuery.data
+      ? { [effectiveSelectedEvidenceId]: evidenceOcrQuery.data }
+      : {};
+
+  const evidenceHistoryById: Record<string, EvidenceAccessEventItem[]> =
+    effectiveSelectedEvidenceId && evidenceHistoryQuery.data
+      ? {
+          [effectiveSelectedEvidenceId]: evidenceHistoryQuery.data
+            .items as EvidenceAccessEventItem[],
+        }
+      : {};
 
   return (
     <PageContainer>
-      <PageHeader
-        title={`${detail.case_reference} — ${detail.title}`}
-        subtitle={
-          definition?.display_name
-            ? `${definition.display_name} (Schema v${definition.schema_version} · Version ${String(detail.version)}).`
-            : `Individual Case Intelligence view (Version ${String(detail.version)}).`
-        }
-        breadcrumbs={[
-          { label: 'Authorized Queue', to: backTarget },
-          { label: detail.case_reference },
-        ]}
-        badge={
-          <div className="flex flex-wrap items-center gap-1.5">
-            {detail.is_emergency ? <EmergencyIndicator active label="Emergency" /> : null}
-            <StatusBadge status={detail.status} compact />
-            {definition?.is_fallback ? (
-              <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-warning)]/45 bg-[var(--cipher-warning-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cipher-warning)]">
-                Generic Fallback
-              </span>
-            ) : null}
-          </div>
-        }
-        actions={
-          <Button variant="secondary" size="sm" asChild>
-            <Link to={backTarget}>
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Back to Queue
-            </Link>
-          </Button>
-        }
+      <CasePersistentHeader
+        detail={detail}
+        definition={resolvedDefinition}
+        backTarget={backTarget}
       />
 
-      {hasResolvedDefinition && definition ? (
-        <DashboardRenderer
-          definition={definition}
-          grievance={detail}
-          prediction={predictionQuery.data ?? detail.prediction_contract}
-          actorContext={actorContext}
-          isSavingFields={dynamicFieldsMutation.isPending}
-          saveError={fieldSaveError}
-          saveSuccess={fieldSaveFeedback}
-          onSaveFields={(values) => {
-            dynamicFieldsMutation.mutate({
-              values,
-              expectedVersion: detail.version,
-            });
-          }}
-        />
-      ) : null}
-
-      <InformationCard
-        title="Authorized Workflow Status Transition"
-        description="Protected by server RBAC+ABAC policy, optimistic version checks, and X-CSRF-Token verification"
-      >
-        {!detail.can_current_user_mutate ? (
-          <div className="space-y-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-3 text-xs text-[var(--cipher-text-secondary)]">
-            <div className="flex items-center gap-2 font-semibold text-[var(--cipher-text-primary)]">
-              <ShieldAlert
-                className="h-4 w-4 text-[var(--cipher-info)]"
-                aria-hidden="true"
-              />
-              Read-Only Inspection Mode
-            </div>
-            <p>
-              Your active role permits viewing this grievance record but cannot modify
-              grievance status or trigger workflow mutations.
-            </p>
-          </div>
-        ) : allowedNext.length === 0 ? (
-          <UnavailableState
-            title="No Further Status Transitions Available"
-            badgeText={detail.status}
-            reason="No valid next workflow states are configured from the current status."
-          />
-        ) : (
-          <form onSubmit={handleStatusSubmit} className="space-y-3">
-            {mutationFeedback ? (
-              <div
-                role="status"
-                className="flex items-center gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-success)]/45 bg-[var(--cipher-success-subtle)] p-2.5 text-xs font-medium text-[var(--cipher-success)]"
-              >
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{mutationFeedback}</span>
-              </div>
-            ) : null}
-
-            {mutationError ? (
-              <div
-                role="alert"
-                className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-critical)]/45 bg-[var(--cipher-critical-subtle)] p-2.5 text-xs font-medium text-[var(--cipher-critical)]"
-              >
-                {mutationError}
-              </div>
-            ) : null}
-
-            <div className="space-y-1.5">
-              <Label htmlFor="next-status-select">Next Workflow Status</Label>
-              <Select
-                value={effectiveSelectedStatus}
-                onValueChange={(value) => {
-                  setSelectedStatus(value);
-                }}
-              >
-                <SelectTrigger id="next-status-select" aria-label="Next Workflow Status">
-                  <SelectValue placeholder="Select next status" />
-                </SelectTrigger>
-                <SelectContent>
-                  {allowedNext.map((statusOption) => (
-                    <SelectItem key={statusOption} value={statusOption}>
-                      {statusOption}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="transition-reason">
-                Officer Justification (min 5 chars)
-              </Label>
-              <Textarea
-                id="transition-reason"
-                value={reason}
-                onChange={(e) => {
-                  setReason(e.target.value);
-                }}
-                placeholder="Enter verified officer rationale for audit log..."
-              />
-            </div>
-
-            <Button
-              type="submit"
-              size="sm"
-              disabled={statusMutation.isPending || !effectiveSelectedStatus}
-            >
-              {statusMutation.isPending ? 'Updating Status...' : 'Update Case Status'}
-            </Button>
-          </form>
-        )}
-      </InformationCard>
+      <CaseTabPanels
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        detail={detail}
+        canViewSensitiveFields={Boolean(user?.permissions.can_view_sensitive_fields)}
+        canEscalateCases={Boolean(user?.permissions.can_escalate_cases)}
+        intake={intakeQuery.data ?? null}
+        intakeLoading={intakeQuery.isPending}
+        intakeErrorMessage={intakeErrorMessage}
+        onRetryIntake={() => {
+          void intakeQuery.refetch();
+        }}
+        aiIntelligence={aiIntelligenceQuery.data ?? null}
+        aiIntelligenceLoading={aiIntelligenceQuery.isPending}
+        aiIntelligenceErrorMessage={aiIntelligenceErrorMessage}
+        onRetryAiIntelligence={() => {
+          void aiIntelligenceQuery.refetch();
+        }}
+        onSubmitAiReview={(input) => {
+          aiReviewMutation.mutate(input);
+        }}
+        isSubmittingAiReview={aiReviewMutation.isPending}
+        aiReviewFeedback={aiReviewFeedback}
+        aiReviewError={aiReviewError}
+        priorityAssessment={priorityAssessmentQuery.data ?? null}
+        priorityAssessmentLoading={priorityAssessmentQuery.isPending}
+        priorityAssessmentErrorMessage={priorityAssessmentErrorMessage}
+        onRetryPriorityAssessment={() => {
+          void priorityAssessmentQuery.refetch();
+        }}
+        onSubmitPriorityOverride={(input) => {
+          priorityOverrideMutation.mutate(input);
+        }}
+        isSubmittingPriorityOverride={priorityOverrideMutation.isPending}
+        priorityOverrideFeedback={priorityOverrideFeedback}
+        priorityOverrideError={priorityOverrideError}
+        evidenceInventory={evidenceQuery.data ?? null}
+        evidenceLoading={evidenceQuery.isPending}
+        evidenceErrorMessage={evidenceErrorMessage}
+        evidenceOcrById={evidenceOcrById}
+        evidenceHistoryById={evidenceHistoryById}
+        evidenceUploadProgress={evidenceUploadProgress}
+        selectedEvidenceId={effectiveSelectedEvidenceId}
+        onSelectEvidenceId={setSelectedEvidenceId}
+        onRetryEvidence={() => {
+          void evidenceQuery.refetch();
+        }}
+        onRefreshEvidence={() => {
+          void evidenceQuery.refetch();
+        }}
+        onUploadEvidence={(file) => {
+          evidenceUploadMutation.mutate(file);
+        }}
+        onRescanEvidence={(evidenceId) => {
+          evidenceRescanMutation.mutate(evidenceId);
+        }}
+        isRescanningEvidence={evidenceRescanMutation.isPending}
+        onRunEvidenceOcr={(evidenceId) => {
+          evidenceOcrMutation.mutate(evidenceId);
+        }}
+        isRunningEvidenceOcr={evidenceOcrMutation.isPending}
+        evidenceActionFeedback={evidenceActionFeedback}
+        evidenceActionError={evidenceActionError}
+        locationIntelligence={locationQuery.data ?? null}
+        locationLoading={locationQuery.isPending}
+        locationErrorMessage={locationErrorMessage}
+        locationFilters={locationFilters}
+        onChangeLocationFilters={(nextFilters) => {
+          setLocationFilters(nextFilters);
+        }}
+        onRetryLocation={() => {
+          void locationQuery.refetch();
+        }}
+        onReviewLocationRecurrence={(reviewPayload) => {
+          locationReviewMutation.mutate(reviewPayload);
+        }}
+        isReviewingLocationRecurrence={locationReviewMutation.isPending}
+        locationRecurrenceFeedback={locationRecurrenceFeedback}
+        locationRecurrenceError={locationRecurrenceError}
+        onUpdateLocation={(locPayload) => {
+          locationUpdateMutation.mutate(locPayload);
+        }}
+        isUpdatingLocation={locationUpdateMutation.isPending}
+        locationUpdateFeedback={locationUpdateFeedback}
+        locationUpdateError={locationUpdateError}
+        definition={resolvedDefinition}
+        definitionLoading={definitionQuery.isPending}
+        definitionErrorMessage={definitionErrorMessage}
+        onRetryDefinition={() => {
+          void definitionQuery.refetch();
+        }}
+        prediction={predictionQuery.data ?? detail.prediction_contract}
+        predictionLoading={predictionQuery.isPending}
+        predictionErrorMessage={predictionErrorMessage}
+        onRetryPrediction={() => {
+          void predictionQuery.refetch();
+        }}
+        canViewResearchPreview={canViewResearchPreview}
+        researchPreview={researchPreviewQuery.data ?? null}
+        researchPreviewLoading={researchPreviewQuery.isPending}
+        researchPreviewHiddenOrDisabled={researchPreviewHiddenOrDisabled}
+        researchPreviewErrorMessage={researchPreviewErrorMessage}
+        researchPreviewMode={researchPreviewMode}
+        onChangeResearchPreviewMode={setResearchPreviewMode}
+        onRetryResearchPreview={() => {
+          void researchPreviewQuery.refetch();
+        }}
+        actorContext={actorContext}
+        isSavingFields={dynamicFieldsMutation.isPending}
+        saveFieldError={fieldSaveError}
+        saveFieldSuccess={fieldSaveFeedback}
+        onSaveFields={(values) => {
+          dynamicFieldsMutation.mutate({
+            values,
+            expectedVersion: detail.version,
+          });
+        }}
+        effectiveSelectedStatus={effectiveSelectedStatus}
+        onSelectStatus={setSelectedStatus}
+        reason={reason}
+        onChangeReason={setReason}
+        isUpdatingStatus={statusMutation.isPending}
+        mutationFeedback={mutationFeedback}
+        mutationError={mutationError}
+        onSubmitStatus={handleStatusSubmit}
+      />
     </PageContainer>
   );
 }

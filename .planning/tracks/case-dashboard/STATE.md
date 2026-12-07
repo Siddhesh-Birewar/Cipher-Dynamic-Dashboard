@@ -1,0 +1,35 @@
+# Case Dashboard Track State (`feature/case-dashboard`)
+
+- **Base Foundation:** `v0.1.0-foundation` (`02f4cf7bd2097b56ff6ad4197e7895c1ceb72877`)
+- **B00 Baseline Commit:** `0d61a7cf236a7e86fde0cb75ad89ae399ab6b147` (CI Run #10 `47405124886` `success`)
+- **B01 UI Commit:** `4f280dc999be2d92b7098cffefe27c7c5b70426b` (CI Run #11 `47407984113` `success`)
+- **B01 Integrated Commit:** `f8fd1329cbd7757e622cf1f000d19008fc01737f` (CI Run #12 `47485418849` `success`)
+- **B02 Checkpoint Commit:** `6f7fef58bc3dc20411b69a5a50faed30ce41c0f5` (CI Run #13 `47487452016` `success`)
+- **B02 Integrated Commit:** `2fa856e10891695f61852514c1a63689b2d72f6b` (CI Run #14 `47492092384` `success`)
+- **B03 Checkpoint Commit:** `a75b9fb5c5ca7462856d864cd0664c805d2c80e3` (CI Run #15 `47501320290` `success`)
+- **B03 Integrated Commit:** `eeb3a98ead005eb8b546f21cbd3a9706b2304ebe` (CI Run #16 `47514731902` `success`)
+- **B04 Checkpoint Commit:** `3776d3fa255dad3ae60ada517f5cc56691eefdbe` (CI Run #17 `47522564006` `success`)
+- **B04 Integrated Commit:** `32f92d2750454626c6b107aad95e54491fe57f4e` (CI Run #18 `47531630709` `success`)
+- **Current Milestone:** `B05 — Historical Case Memory & Human-Reviewed Duplicate Detection` (`M09-01..07`, `M10-01..06`)
+- **Status:** **Shared-Contract Approval Checkpoint Ready (Isolated Backend Schemas, Replaceable Provider Interfaces, Validation Guards, B04 Deduplication Design & Responsive UI Built; Shared API Routes (`30` Paths), Alembic (`0006` / `15` Tables) & Teammate View B RAG Integration Pending Approval)** — Audited `origin/cipher-data-and-lifecycle` (`99,214`-row text-only corpus + `12` SOP PDFs without verified closures or live RAG service), delivered `B05-SHARED-CONTRACT-PROPOSAL.md`, and verified honest `UNAVAILABLE` UI & isolated test fixtures.
+- **Admin Dashboard Files Touched:** None (`frontend/src/features/admin-dashboard/` unmodified)
+- **Verified Regression Baseline + B05 Suite:** `84` backend Pytest + `53` frontend Vitest (`13` files) = `137` total tests
+- **Authoritative Inventory Totals (`142` Approved Requirements):** `50` Implemented, `28` Partial (`M03-03`, `M04`, `M06`, etc.), `18` Foundation Available (`M09`, `M10`, `M11`), `2` Placeholder (`M19-03`, `M22-07`), `44` Not Implemented (`B06`–`B10` & B05 persistence completion)
+- **Planning Artifacts:**
+  - `CASE_TRACK_RULES.md`
+  - `PROPOSED_ROOT_AGENTS_AMENDMENT.md`
+  - `M01_M22_INVENTORY.md`
+  - `ROADMAP_B00_B11.md`
+  - `B00-SUMMARY.md`
+  - `B01-PLAN.md`
+  - `B01-SHARED-CONTRACT-PROPOSAL.md` *(Option B authorized & implemented)*
+  - `B01-SUMMARY.md`
+  - `B02-SHARED-CONTRACT-PROPOSAL.md` *(Authorized & implemented with B02 corrections)*
+  - `B02-SUMMARY.md`
+  - `B03-SHARED-CONTRACT-PROPOSAL.md` *(Authorized & implemented with `POST /rescan`, `POST /ocr`, and `ON DELETE RESTRICT`)*
+  - `B03-SUMMARY.md`
+  - `B04-SHARED-CONTRACT-PROPOSAL.md` *(Authorized & implemented with B04 corrections)*
+  - `B04-SUMMARY.md`
+  - `B05-SHARED-CONTRACT-PROPOSAL.md` *(Checkpoint awaiting approval)*
+  - `B05-SUMMARY.md`
+- **Next Authorized Milestone:** **B05 Completion** after coordinated approval of `B05-SHARED-CONTRACT-PROPOSAL.md` (do **not** begin `B06` without explicit authorization)

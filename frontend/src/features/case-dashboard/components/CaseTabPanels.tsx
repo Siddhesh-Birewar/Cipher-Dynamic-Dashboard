@@ -1,0 +1,875 @@
+import type { SyntheticEvent } from 'react';
+import {
+  FeatureAvailabilityRenderer,
+  SectionRenderer,
+  WidgetRenderer,
+  type CaseDashboardDefinition,
+  type ResolutionPredictionContract,
+} from '@/engine';
+import type {
+  CaseIntakeResponse,
+  GrievanceDetail,
+  ResearchPreviewContract,
+} from '@/shared/api';
+import {
+  InformationCard,
+  KeyValueList,
+  MetricCard,
+} from '@/shared/components/data-display';
+import { EmptyState, ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
+import { ContentGrid } from '@/shared/components/layout';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
+import { CaseActionsPanel } from './CaseActionsPanel';
+import { AiCaseSummaryPanel } from './AiCaseSummaryPanel';
+import { ComplainantInformation } from './ComplainantInformation';
+import { CaseUnavailablePanel } from './CaseUnavailablePanel';
+import { EvidenceManagementPanel } from './EvidenceManagementPanel';
+import {
+  buildUnavailableAiIntelligence,
+  buildUnavailablePriorityAssessment,
+  type OfficerReviewDecisionInput,
+  type PriorityOverrideInput,
+} from './caseIntelligenceContracts';
+import { CASE_TABS, type CaseTabId } from './caseTabsMeta';
+import { OriginalGrievance } from './OriginalGrievance';
+import { PriorityAssessmentPanel } from './PriorityAssessmentPanel';
+import { DuplicateDetectionPanel } from './DuplicateDetectionPanel';
+import { HistoricalCaseMemoryPanel } from './HistoricalCaseMemoryPanel';
+import { LocationIntelligencePanel } from './LocationIntelligencePanel';
+import { ResearchPredictionPreviewPanel } from './ResearchPredictionPreviewPanel';
+import type {
+  DuplicateReviewDecisionInput,
+  HistoricalRetrievalFilters,
+} from './historicalDuplicateContracts';
+import type {
+  CaseLocationUpdatePayload,
+  LocationIntelligenceFilterState,
+  LocationRecurrenceReviewPayload,
+} from './locationContracts';
+import type { EvidenceAccessEventItem, UploadProgressState } from './evidenceContracts';
+
+export interface CaseTabPanelsProps {
+  activeTab: CaseTabId;
+  onTabChange: (tab: CaseTabId) => void;
+  detail: GrievanceDetail;
+  canViewSensitiveFields: boolean;
+  canEscalateCases?: boolean;
+  intake?: CaseIntakeResponse | null;
+  intakeLoading?: boolean;
+  intakeErrorMessage?: string | null;
+  onRetryIntake?: () => void;
+  aiIntelligence?: unknown;
+  aiIntelligenceLoading?: boolean;
+  aiIntelligenceErrorMessage?: string | null;
+  onRetryAiIntelligence?: () => void;
+  onSubmitAiReview?: (input: OfficerReviewDecisionInput) => void;
+  isSubmittingAiReview?: boolean;
+  aiReviewFeedback?: string | null;
+  aiReviewError?: string | null;
+  priorityAssessment?: unknown;
+  priorityAssessmentLoading?: boolean;
+  priorityAssessmentErrorMessage?: string | null;
+  onRetryPriorityAssessment?: () => void;
+  onSubmitPriorityOverride?: (input: PriorityOverrideInput) => void;
+  isSubmittingPriorityOverride?: boolean;
+  priorityOverrideFeedback?: string | null;
+  priorityOverrideError?: string | null;
+  evidenceInventory?: unknown;
+  evidenceLoading?: boolean;
+  evidenceErrorMessage?: string | null;
+  evidenceOcrById?: Record<string, unknown>;
+  evidenceHistoryById?: Record<string, EvidenceAccessEventItem[]>;
+  evidenceUploadProgress?: UploadProgressState | null;
+  selectedEvidenceId?: string | null;
+  onSelectEvidenceId?: (evidenceId: string) => void;
+  onRetryEvidence?: () => void;
+  onRefreshEvidence?: () => void;
+  onUploadEvidence?: (file: File) => void;
+  onRescanEvidence?: (evidenceId: string) => void;
+  isRescanningEvidence?: boolean;
+  onRunEvidenceOcr?: (evidenceId: string) => void;
+  isRunningEvidenceOcr?: boolean;
+  evidenceActionFeedback?: string | null;
+  evidenceActionError?: string | null;
+  locationIntelligence?: unknown;
+  locationLoading?: boolean;
+  locationErrorMessage?: string | null;
+  locationFilters?: LocationIntelligenceFilterState;
+  onChangeLocationFilters?: (next: LocationIntelligenceFilterState) => void;
+  onRetryLocation?: () => void;
+  onReviewLocationRecurrence?: (payload: LocationRecurrenceReviewPayload) => void;
+  isReviewingLocationRecurrence?: boolean;
+  locationRecurrenceFeedback?: string | null;
+  locationRecurrenceError?: string | null;
+  onUpdateLocation?: (payload: CaseLocationUpdatePayload) => void;
+  isUpdatingLocation?: boolean;
+  locationUpdateFeedback?: string | null;
+  locationUpdateError?: string | null;
+  historicalMemory?: unknown;
+  historicalMemoryLoading?: boolean;
+  historicalMemoryErrorMessage?: string | null;
+  historicalFilters?: HistoricalRetrievalFilters;
+  onChangeHistoricalFilters?: (next: HistoricalRetrievalFilters) => void;
+  onRetryHistoricalMemory?: () => void;
+  duplicateDetection?: unknown;
+  duplicateDetectionLoading?: boolean;
+  duplicateDetectionErrorMessage?: string | null;
+  onRetryDuplicateDetection?: () => void;
+  canReviewDuplicates?: boolean;
+  onSubmitDuplicateReview?: (input: DuplicateReviewDecisionInput) => void;
+  isSubmittingDuplicateReview?: boolean;
+  duplicateReviewFeedback?: string | null;
+  duplicateReviewError?: string | null;
+  definition?: CaseDashboardDefinition;
+  definitionLoading: boolean;
+  definitionErrorMessage?: string | null;
+  onRetryDefinition: () => void;
+  prediction?: ResolutionPredictionContract | null;
+  predictionLoading?: boolean;
+  predictionErrorMessage?: string | null;
+  onRetryPrediction?: () => void;
+  canViewResearchPreview?: boolean;
+  researchPreview?: ResearchPreviewContract | null;
+  researchPreviewLoading?: boolean;
+  researchPreviewHiddenOrDisabled?: boolean;
+  researchPreviewErrorMessage?: string | null;
+  researchPreviewMode?: 'auto' | 'intake' | 'checkpoint';
+  onChangeResearchPreviewMode?: (next: 'auto' | 'intake' | 'checkpoint') => void;
+  onRetryResearchPreview?: () => void;
+  actorContext: Record<string, unknown>;
+  isSavingFields: boolean;
+  saveFieldError: string | null;
+  saveFieldSuccess: string | null;
+  onSaveFields: (values: Record<string, unknown>) => void;
+  effectiveSelectedStatus: string;
+  onSelectStatus: (status: string) => void;
+  reason: string;
+  onChangeReason: (reason: string) => void;
+  isUpdatingStatus: boolean;
+  mutationFeedback: string | null;
+  mutationError: string | null;
+  onSubmitStatus: (event: SyntheticEvent) => void;
+}
+
+function isFieldPopulated(val: unknown): boolean {
+  if (val === null || val === undefined) return false;
+  if (typeof val === 'string') return val.trim().length > 0;
+  if (Array.isArray(val)) return val.length > 0;
+  return true;
+}
+
+export function CaseTabPanels({
+  activeTab,
+  onTabChange,
+  detail,
+  canViewSensitiveFields,
+  canEscalateCases = false,
+  intake,
+  intakeLoading = false,
+  intakeErrorMessage = null,
+  onRetryIntake,
+  aiIntelligence,
+  aiIntelligenceLoading = false,
+  aiIntelligenceErrorMessage = null,
+  onRetryAiIntelligence,
+  onSubmitAiReview,
+  isSubmittingAiReview = false,
+  aiReviewFeedback = null,
+  aiReviewError = null,
+  priorityAssessment,
+  priorityAssessmentLoading = false,
+  priorityAssessmentErrorMessage = null,
+  onRetryPriorityAssessment,
+  onSubmitPriorityOverride,
+  isSubmittingPriorityOverride = false,
+  priorityOverrideFeedback = null,
+  priorityOverrideError = null,
+  evidenceInventory,
+  evidenceLoading = false,
+  evidenceErrorMessage = null,
+  evidenceOcrById,
+  evidenceHistoryById,
+  evidenceUploadProgress = null,
+  selectedEvidenceId = null,
+  onSelectEvidenceId,
+  onRetryEvidence,
+  onRefreshEvidence,
+  onUploadEvidence,
+  onRescanEvidence,
+  isRescanningEvidence = false,
+  onRunEvidenceOcr,
+  isRunningEvidenceOcr = false,
+  evidenceActionFeedback = null,
+  evidenceActionError = null,
+  locationIntelligence = null,
+  locationLoading = false,
+  locationErrorMessage = null,
+  locationFilters,
+  onChangeLocationFilters,
+  onRetryLocation,
+  onReviewLocationRecurrence,
+  isReviewingLocationRecurrence = false,
+  locationRecurrenceFeedback = null,
+  locationRecurrenceError = null,
+  onUpdateLocation,
+  isUpdatingLocation = false,
+  locationUpdateFeedback = null,
+  locationUpdateError = null,
+  historicalMemory = null,
+  historicalMemoryLoading = false,
+  historicalMemoryErrorMessage = null,
+  historicalFilters,
+  onChangeHistoricalFilters,
+  onRetryHistoricalMemory,
+  duplicateDetection = null,
+  duplicateDetectionLoading = false,
+  duplicateDetectionErrorMessage = null,
+  onRetryDuplicateDetection,
+  canReviewDuplicates = true,
+  onSubmitDuplicateReview,
+  isSubmittingDuplicateReview = false,
+  duplicateReviewFeedback = null,
+  duplicateReviewError = null,
+  definition,
+  definitionLoading,
+  definitionErrorMessage,
+  onRetryDefinition,
+  prediction,
+  predictionLoading = false,
+  predictionErrorMessage = null,
+  onRetryPrediction,
+  canViewResearchPreview = false,
+  researchPreview = null,
+  researchPreviewLoading = false,
+  researchPreviewHiddenOrDisabled = false,
+  researchPreviewErrorMessage = null,
+  researchPreviewMode = 'auto',
+  onChangeResearchPreviewMode,
+  onRetryResearchPreview,
+  actorContext,
+  isSavingFields,
+  saveFieldError,
+  saveFieldSuccess,
+  onSaveFields,
+  effectiveSelectedStatus,
+  onSelectStatus,
+  reason,
+  onChangeReason,
+  isUpdatingStatus,
+  mutationFeedback,
+  mutationError,
+  onSubmitStatus,
+}: CaseTabPanelsProps) {
+  const fieldValues = (detail.dynamic_fields ?? {}) as Record<string, unknown>;
+  const caseContext: Record<string, unknown> = {
+    grievance_id: detail.grievance_id,
+    status: detail.status,
+    priority: detail.priority,
+    is_emergency: detail.is_emergency,
+  };
+
+  const widgets = definition?.widgets ?? [];
+  const evidenceWidget = widgets.find((w) => w.widget_type === 'EVIDENCE_PLACEHOLDER');
+  const historicalWidget = widgets.find(
+    (w) => w.widget_type === 'HISTORICAL_CASE_AVAILABILITY',
+  );
+  const workflowWidget = widgets.find((w) => w.widget_type === 'WORKFLOW_PROGRESS');
+  const assignmentWidget = widgets.find((w) => w.widget_type === 'ASSIGNMENT_PANEL');
+  const predictionWidget = widgets.find(
+    (w) => w.widget_type === 'PREDICTION_AVAILABILITY',
+  );
+  const slaWidget = widgets.find((w) => w.widget_type === 'SLA_AVAILABILITY');
+  const timelineWidget = widgets.find((w) => w.widget_type === 'TIMELINE_FEED');
+
+  const assignedTypes = new Set([
+    'CASE_HEADER',
+    'RESTRICTED_NOTICE',
+    'PRIORITY_STATUS_STRIP',
+    'ORIGINAL_GRIEVANCE_SUMMARY',
+    'EVIDENCE_PLACEHOLDER',
+    'HISTORICAL_CASE_AVAILABILITY',
+    'WORKFLOW_PROGRESS',
+    'ASSIGNMENT_PANEL',
+    'PREDICTION_AVAILABILITY',
+    'SLA_AVAILABILITY',
+    'TIMELINE_FEED',
+  ]);
+  const overviewExtraWidgets = widgets.filter((w) => !assignedTypes.has(w.widget_type));
+
+  const visibleSections = (definition?.sections ?? []).filter((s) => s.currently_visible);
+  const visibleFields = visibleSections.flatMap((s) =>
+    (s.fields ?? []).filter((f) => f.currently_visible),
+  );
+  const populatedCount = visibleFields.filter((f) =>
+    isFieldPopulated(fieldValues[f.field_id]),
+  ).length;
+  const totalVisibleFields = visibleFields.length;
+  const completionPct =
+    totalVisibleFields > 0 ? Math.round((populatedCount / totalVisibleFields) * 100) : 0;
+
+  const stages = definition?.workflow.stages ?? [];
+  const completedStages = stages.filter((s) => s.completion_state === 'COMPLETED').length;
+  const recentTimeline = detail.recent_timeline ?? [];
+  const defaultAiIntel = buildUnavailableAiIntelligence(detail);
+  const defaultPriorityAssessment = buildUnavailablePriorityAssessment(detail);
+
+  const renderDefinitionFallbackNotice = () => {
+    if (definitionLoading) {
+      return (
+        <InformationCard title="Resolving Domain Configuration">
+          <LoadingSkeleton lines={4} label="Loading schema-driven case configuration" />
+        </InformationCard>
+      );
+    }
+    if (definitionErrorMessage) {
+      return (
+        <ErrorState
+          title="Dynamic Configuration Unavailable"
+          description={definitionErrorMessage}
+          onRetry={onRetryDefinition}
+        />
+      );
+    }
+    return null;
+  };
+
+  const renderActionsCard = () => (
+    <CaseActionsPanel
+      detail={detail}
+      effectiveSelectedStatus={effectiveSelectedStatus}
+      onSelectStatus={onSelectStatus}
+      reason={reason}
+      onChangeReason={onChangeReason}
+      isSubmitting={isUpdatingStatus}
+      mutationFeedback={mutationFeedback}
+      mutationError={mutationError}
+      onSubmit={onSubmitStatus}
+    />
+  );
+
+  return (
+    <Tabs
+      value={activeTab}
+      onValueChange={(nextVal) => {
+        onTabChange(nextVal as CaseTabId);
+      }}
+      className="space-y-4"
+    >
+      <div className="overflow-x-auto pb-1">
+        <TabsList
+          aria-label="Case intelligence workspace sections"
+          className="w-max sm:w-full sm:flex-wrap"
+        >
+          {CASE_TABS.map((tab) => (
+            <TabsTrigger key={tab.id} value={tab.id} title={tab.modules}>
+              <span className="hidden md:inline">{tab.label}</span>
+              <span className="md:hidden">{tab.shortLabel}</span>
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+
+      {/* TAB 1: Overview, Complainant/Header Metadata, Original Grievance & Dynamic Sections */}
+      <TabsContent value="overview" className="space-y-4">
+        <h2 className="sr-only">Overview &amp; Intake</h2>
+        {renderDefinitionFallbackNotice()}
+
+        {definition ? (
+          <FeatureAvailabilityRenderer
+            features={definition.feature_availability}
+            sensitivityRestrictions={definition.sensitivity_restrictions}
+            isFallback={definition.is_fallback}
+            fallbackReason={definition.fallback_reason}
+          />
+        ) : null}
+
+        <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-5">
+            <ComplainantInformation
+              detail={detail}
+              canViewSensitiveFields={canViewSensitiveFields}
+              intake={intake}
+              intakeLoading={intakeLoading}
+              intakeErrorMessage={intakeErrorMessage}
+              onRetryIntake={onRetryIntake}
+            />
+          </div>
+          <div className="lg:col-span-7">
+            <OriginalGrievance
+              detail={detail}
+              intake={intake}
+              intakeLoading={intakeLoading}
+              intakeErrorMessage={intakeErrorMessage}
+              onRetryIntake={onRetryIntake}
+            />
+          </div>
+        </div>
+
+        {definition ? (
+          visibleSections.length === 0 ? (
+            <EmptyState
+              title="No Visible Domain Telemetry Sections"
+              description="No schema-driven fields match your current role permissions or case conditions."
+            />
+          ) : (
+            <div className="space-y-4">
+              {definition.sections.map((section) => (
+                <SectionRenderer
+                  key={section.section_id}
+                  section={section}
+                  fieldValues={fieldValues}
+                  caseContext={caseContext}
+                  actorContext={actorContext}
+                  isSavingFields={isSavingFields}
+                  saveError={saveFieldError}
+                  saveSuccess={saveFieldSuccess}
+                  onSaveFields={onSaveFields}
+                />
+              ))}
+            </div>
+          )
+        ) : null}
+
+        {overviewExtraWidgets.length > 0 ? (
+          <ContentGrid columns={2}>
+            {overviewExtraWidgets.map((widget) => (
+              <WidgetRenderer
+                key={widget.widget_id}
+                widget={widget}
+                grievance={detail}
+                workflow={definition?.workflow}
+                prediction={prediction}
+              />
+            ))}
+          </ContentGrid>
+        ) : null}
+
+        <InformationCard
+          title="Case Intelligence & Priority Readiness Summary"
+          description="Cross-module availability across AI summarization (M04), dynamic schema fields (M05), and priority assessment (M06)"
+        >
+          <KeyValueList
+            items={[
+              {
+                label: 'AI Summary & Extractions (M04)',
+                value:
+                  aiIntelligence !== undefined && aiIntelligence !== null
+                    ? 'Validated Provider Payload Loaded (See AI & Intelligence tab)'
+                    : `${defaultAiIntel.availability_status} (${defaultAiIntel.review_status})`,
+              },
+              {
+                label: 'Priority & Severity Intelligence (M06)',
+                value:
+                  priorityAssessment !== undefined && priorityAssessment !== null
+                    ? `Current: ${detail.priority} / ${detail.severity} · Assessment Loaded`
+                    : `Current: ${detail.priority} / ${detail.severity} · Advisory ${defaultPriorityAssessment.availability_status}`,
+              },
+              {
+                label: 'Domain Telemetry Completeness (M05)',
+                value: `${String(populatedCount)} / ${String(totalVisibleFields)} visible fields populated`,
+              },
+              {
+                label: 'Fallback Mode',
+                value: definition?.is_fallback
+                  ? 'Active (DEFAULT_GENERIC_CASE)'
+                  : 'Domain-Specific Schema Active',
+              },
+            ]}
+          />
+        </InformationCard>
+
+        {renderActionsCard()}
+      </TabsContent>
+
+      {/* TAB 2: Evidence & Location Intelligence */}
+      <TabsContent value="evidence" className="space-y-4">
+        <h2 className="sr-only">Evidence &amp; Location</h2>
+        <div className="space-y-4">
+          <EvidenceManagementPanel
+            key={`${detail.grievance_id}:${String(detail.can_current_user_mutate)}`}
+            detail={detail}
+            canMutate={detail.can_current_user_mutate}
+            canViewSensitiveFields={canViewSensitiveFields}
+            rawInventory={evidenceInventory}
+            rawOcrByEvidenceId={evidenceOcrById}
+            accessHistoryByEvidenceId={evidenceHistoryById}
+            isLoading={evidenceLoading}
+            errorMessage={evidenceErrorMessage}
+            uploadProgress={evidenceUploadProgress}
+            selectedEvidenceId={selectedEvidenceId}
+            onSelectEvidenceId={onSelectEvidenceId}
+            onRetry={onRetryEvidence}
+            onRefresh={onRefreshEvidence}
+            onUploadFile={onUploadEvidence}
+            onRescanEvidence={onRescanEvidence}
+            isRescanningEvidence={isRescanningEvidence}
+            onRunOcr={onRunEvidenceOcr}
+            isRunningOcr={isRunningEvidenceOcr}
+            actionFeedback={evidenceActionFeedback}
+            actionError={evidenceActionError}
+          />
+
+          {evidenceWidget ? (
+            <WidgetRenderer
+              widget={evidenceWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : null}
+
+          <LocationIntelligencePanel
+            detail={detail}
+            canViewSensitiveFields={canViewSensitiveFields}
+            canMutate={detail.can_current_user_mutate}
+            rawLocationIntelligence={locationIntelligence}
+            isLoading={locationLoading}
+            errorMessage={locationErrorMessage}
+            filters={locationFilters}
+            onChangeFilters={onChangeLocationFilters}
+            onRetry={onRetryLocation}
+            onReviewRecurrence={onReviewLocationRecurrence}
+            isReviewingRecurrence={isReviewingLocationRecurrence}
+            recurrenceFeedback={locationRecurrenceFeedback}
+            recurrenceError={locationRecurrenceError}
+            onUpdateLocation={onUpdateLocation}
+            isUpdatingLocation={isUpdatingLocation}
+            locationUpdateFeedback={locationUpdateFeedback}
+            locationUpdateError={locationUpdateError}
+          />
+        </div>
+      </TabsContent>
+
+      {/* TAB 3: AI Summary, Priority Intelligence, Historical Memory & Duplicate Detection */}
+      <TabsContent value="intelligence" className="space-y-4">
+        <h2 className="sr-only">AI &amp; Intelligence</h2>
+        <AiCaseSummaryPanel
+          detail={detail}
+          canMutate={detail.can_current_user_mutate}
+          rawIntelligence={aiIntelligence}
+          isLoading={aiIntelligenceLoading}
+          errorMessage={aiIntelligenceErrorMessage}
+          onRetry={onRetryAiIntelligence}
+          onSubmitReview={onSubmitAiReview}
+          isSubmittingReview={isSubmittingAiReview}
+          reviewFeedback={aiReviewFeedback}
+          reviewError={aiReviewError}
+        />
+
+        <PriorityAssessmentPanel
+          detail={detail}
+          canMutate={detail.can_current_user_mutate}
+          canEscalate={canEscalateCases}
+          rawPriorityAssessment={priorityAssessment}
+          isLoading={priorityAssessmentLoading}
+          errorMessage={priorityAssessmentErrorMessage}
+          onRetry={onRetryPriorityAssessment}
+          onSubmitPriorityOverride={onSubmitPriorityOverride}
+          isSubmittingOverride={isSubmittingPriorityOverride}
+          overrideFeedback={priorityOverrideFeedback}
+          overrideError={priorityOverrideError}
+        />
+
+        <div className="space-y-4">
+          <HistoricalCaseMemoryPanel
+            detail={detail}
+            rawHistoricalMemory={historicalMemory ?? undefined}
+            isLoading={historicalMemoryLoading}
+            errorMessage={historicalMemoryErrorMessage}
+            filters={historicalFilters}
+            onChangeFilters={onChangeHistoricalFilters}
+            onRetry={onRetryHistoricalMemory}
+          />
+
+          <DuplicateDetectionPanel
+            detail={detail}
+            canMutate={detail.can_current_user_mutate}
+            canReviewDuplicates={canReviewDuplicates}
+            rawDuplicateDetection={duplicateDetection ?? undefined}
+            isLoading={duplicateDetectionLoading}
+            errorMessage={duplicateDetectionErrorMessage}
+            onRetry={onRetryDuplicateDetection}
+            onSubmitDuplicateReview={onSubmitDuplicateReview}
+            isSubmittingReview={isSubmittingDuplicateReview}
+            reviewFeedback={duplicateReviewFeedback}
+            reviewError={duplicateReviewError}
+          />
+
+          {historicalWidget ? (
+            <WidgetRenderer
+              widget={historicalWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : null}
+        </div>
+      </TabsContent>
+
+      {/* TAB 4: Workflow, Assignment, AI Recommendations & Actions */}
+      <TabsContent value="workflow" className="space-y-4">
+        <h2 className="sr-only">Workflow &amp; Actions</h2>
+        <ContentGrid columns={2}>
+          {workflowWidget ? (
+            <WidgetRenderer
+              widget={workflowWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <CaseUnavailablePanel
+              title="Category Workflow Stages"
+              moduleCode="M13"
+              milestone="B07"
+              reason="Dynamic workflow configuration did not supply stage definitions for this record."
+            />
+          )}
+
+          {assignmentWidget ? (
+            <WidgetRenderer
+              widget={assignmentWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <InformationCard
+              title="Department & Officer Ownership"
+              description="Current server-authorized owner (reassignment tools arrive in B07)"
+            >
+              <KeyValueList
+                items={[
+                  { label: 'Department ID', value: detail.department_id, mono: true },
+                  {
+                    label: 'Assigned Officer',
+                    value: detail.assigned_officer_name ?? 'Unassigned',
+                  },
+                ]}
+              />
+            </InformationCard>
+          )}
+        </ContentGrid>
+
+        <CaseUnavailablePanel
+          title="AI Action Recommendations"
+          moduleCode="M14"
+          milestone="B07"
+          description="Assistive next-step suggestions requiring explicit human sign-off"
+          reason="AI investigation recommendations and accept/modify/dismiss controls arrive in milestone B07. Autonomous execution remains strictly prohibited."
+        />
+
+        <PriorityAssessmentPanel
+          detail={detail}
+          canMutate={detail.can_current_user_mutate}
+          canEscalate={canEscalateCases}
+          rawPriorityAssessment={priorityAssessment}
+          isLoading={priorityAssessmentLoading}
+          errorMessage={priorityAssessmentErrorMessage}
+          onRetry={onRetryPriorityAssessment}
+          onSubmitPriorityOverride={onSubmitPriorityOverride}
+          isSubmittingOverride={isSubmittingPriorityOverride}
+          overrideFeedback={priorityOverrideFeedback}
+          overrideError={priorityOverrideError}
+        />
+
+        {renderActionsCard()}
+      </TabsContent>
+
+      {/* TAB 5: Prediction & SLA Monitoring */}
+      <TabsContent value="prediction" className="space-y-4">
+        <h2 className="sr-only">Prediction &amp; SLA</h2>
+        {predictionLoading && !prediction ? (
+          <LoadingSkeleton lines={4} label="Loading resolution prediction status" />
+        ) : null}
+        {predictionErrorMessage ? (
+          <ErrorState
+            title="Unable to load resolution prediction status"
+            description={predictionErrorMessage}
+            onRetry={onRetryPrediction}
+          />
+        ) : null}
+        {!predictionLoading || prediction ? (
+          <ContentGrid columns={2}>
+            {predictionWidget ? (
+              <WidgetRenderer
+                widget={predictionWidget}
+                grievance={detail}
+                workflow={definition?.workflow}
+                prediction={prediction}
+              />
+            ) : (
+              <CaseUnavailablePanel
+                title="Empirical Resolution Prediction"
+                moduleCode="M11"
+                milestone="B06 / T13"
+                reason={prediction?.unavailable_reason ?? detail.prediction_status.reason}
+              />
+            )}
+
+            {slaWidget ? (
+              <WidgetRenderer
+                widget={slaWidget}
+                grievance={detail}
+                workflow={definition?.workflow}
+                prediction={prediction}
+              />
+            ) : (
+              <CaseUnavailablePanel
+                title="SLA Policy & Escalations"
+                moduleCode="M12"
+                milestone="B06"
+                reason="Detailed stage SLA breakdowns and authorized extension history arrive in milestone B06."
+              />
+            )}
+          </ContentGrid>
+        ) : null}
+
+        {canViewResearchPreview && detail.is_demo && !researchPreviewHiddenOrDisabled ? (
+          <ResearchPredictionPreviewPanel
+            canViewResearchPreview={canViewResearchPreview}
+            preview={researchPreview}
+            isLoading={researchPreviewLoading}
+            isHiddenOrDisabled={researchPreviewHiddenOrDisabled}
+            errorMessage={researchPreviewErrorMessage}
+            requestedMode={researchPreviewMode}
+            onChangeMode={(next) => onChangeResearchPreviewMode?.(next)}
+            onRetry={() => onRetryResearchPreview?.()}
+          />
+        ) : (
+          <InformationCard
+            title="Isolated Synthetic Research Preview (T13 Governance Boundary)"
+            description="Non-production synthetic research diagnostics are visible only to explicitly authorized dev/test reviewers on synthetic demo cases."
+          >
+            <p className="text-xs text-[var(--cipher-text-secondary)]">
+              Operational numerical predictions remain strictly disabled because genuine
+              prospective validation is pending. Statutory SLA breach prediction remains
+              UNIMPLEMENTED, and experimental synthetic preview curves are withheld for
+              your role or environment configuration.
+            </p>
+          </InformationCard>
+        )}
+
+        <InformationCard
+          title="Lifecycle Timestamps & Scientific Separation (T00–T14)"
+          description="Administrative triage events remain strictly separated from statistical resolution estimates."
+        >
+          <KeyValueList
+            items={[
+              { label: 'Submitted At (UTC)', value: detail.submitted_at, mono: true },
+              { label: 'Last Updated (UTC)', value: detail.updated_at, mono: true },
+              {
+                label: 'Training Eligibility',
+                value: detail.is_demo
+                  ? 'False (Demo fixture excluded from ML)'
+                  : 'Verified Operational',
+              },
+              {
+                label: 'Current Workflow Stage',
+                value: detail.workflow_stage_id,
+                mono: true,
+              },
+            ]}
+          />
+        </InformationCard>
+      </TabsContent>
+
+      {/* TAB 6: Citizen Communication, Timeline & Audit Trail */}
+      <TabsContent value="timeline" className="space-y-4">
+        <h2 className="sr-only">Comms &amp; Timeline</h2>
+        <ContentGrid columns={2}>
+          {timelineWidget ? (
+            <WidgetRenderer
+              widget={timelineWidget}
+              grievance={detail}
+              workflow={definition?.workflow}
+              prediction={prediction}
+            />
+          ) : (
+            <CaseUnavailablePanel
+              title="Case Timeline Feed"
+              moduleCode="M18"
+              milestone="B08"
+              reason="No timeline entries recorded yet."
+            />
+          )}
+
+          <div className="space-y-4">
+            <CaseUnavailablePanel
+              title="Citizen Communication & Clarifications"
+              moduleCode="M17"
+              milestone="B08"
+              description="Multilingual templates and citizen clarification thread"
+              reason="Two-way citizen messaging, document requests, and response tracking arrive in milestone B08."
+            />
+
+            <InformationCard
+              title="Audit & Accountability Summary (M19)"
+              description="Server-enforced optimistic version lock & durable mutation trail"
+            >
+              <KeyValueList
+                items={[
+                  {
+                    label: 'Record Version',
+                    value: `v${String(detail.version)}`,
+                    mono: true,
+                  },
+                  {
+                    label: 'Recorded Timeline Events',
+                    value: String(recentTimeline.length),
+                  },
+                  {
+                    label: 'Audit Log Explorer',
+                    value: 'PostgreSQL audit_logs active · Full diff viewer in B08',
+                  },
+                ]}
+              />
+            </InformationCard>
+          </div>
+        </ContentGrid>
+      </TabsContent>
+
+      {/* TAB 7: Case Analytics & Reports */}
+      <TabsContent value="reports" className="space-y-4">
+        <h2 className="sr-only">Analytics &amp; Reports</h2>
+        <ContentGrid columns={2}>
+          <InformationCard
+            title="Case Completeness & Workflow Progress (M20 Grounded)"
+            description="Computed strictly from live visible configuration fields and workflow state."
+          >
+            <ContentGrid columns={2}>
+              <MetricCard
+                label="Visible Fields Populated"
+                value={`${String(populatedCount)} / ${String(totalVisibleFields)}`}
+                helperText={`${String(completionPct)}% telemetry coverage`}
+                tone="info"
+              />
+              <MetricCard
+                label="Workflow Stages Completed"
+                value={`${String(completedStages)} / ${String(stages.length)}`}
+                helperText={`Current stage: ${detail.workflow_stage_id}`}
+                tone="success"
+              />
+            </ContentGrid>
+          </InformationCard>
+
+          <CaseUnavailablePanel
+            title="Reports & PII-Redacted PDF Exports"
+            moduleCode="M21"
+            milestone="B09"
+            description={
+              detail.is_restricted
+                ? 'Public exports permanently blocked for restricted special-cell cases'
+                : 'Summary, investigation history, and evidence inventory PDFs'
+            }
+            reason={
+              detail.is_restricted
+                ? 'Restricted clearance policy blocks unredacted exports; controlled summary views arrive in B09.'
+                : 'Server-side PII-redacted case summary and evidence inventory exports arrive in milestone B09.'
+            }
+          />
+        </ContentGrid>
+      </TabsContent>
+    </Tabs>
+  );
+}

@@ -1,18 +1,26 @@
 from datetime import UTC, datetime
 
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.core.config import Settings, get_settings
 from app.core.config_registry import BackendConfigRegistry
 from app.core.database import DatabaseManager, create_database_manager
 from app.models.grievance import (
+    CaseLocationRecordModel,
     CaseTimelineEventModel,
     ConfigurationReferenceModel,
     DepartmentModel,
+    EvidenceAttachmentModel,
+    GrievanceIntakeRecordModel,
     GrievanceLifecycleEventModel,
     GrievanceModel,
 )
-from app.services.grievance_repo import _build_seed_grievances
+from app.services.grievance_repo import (
+    _build_seed_grievances,
+    _build_seed_intake_records,
+    _build_seed_location_records,
+)
 
 DEMO_DEPARTMENTS = [
     ("DEPT-DISTRICT-COMMAND", "District Grievance Command (DIST-01)", "CYBERCRIME", False),
@@ -42,6 +50,7 @@ def seed_development_data(
 
     now = datetime.now(UTC)
     inserted_grievances = 0
+    inserted_intake_records = 0
 
     with db_manager.session_factory() as session:
         for dept_id, name, domain_id, is_restricted in DEMO_DEPARTMENTS:
@@ -165,9 +174,107 @@ def seed_development_data(
                     .on_conflict_do_nothing(index_elements=["lifecycle_event_id"])
                 )
 
+        for intake in _build_seed_intake_records().values():
+            inserted_intake_id = session.scalar(
+                pg_insert(GrievanceIntakeRecordModel)
+                .values(
+                    grievance_id=intake.grievance_id,
+                    complainant_reference=intake.complainant_reference,
+                    complainant_display_name_fictional=intake.complainant_display_name_fictional,
+                    authorized_contact_fictional=intake.authorized_contact_fictional,
+                    precise_location_fictional=intake.precise_location_fictional,
+                    preferred_language=intake.preferred_language,
+                    original_complaint_text=intake.original_complaint_text,
+                    original_complaint_masked_text=intake.original_complaint_masked_text,
+                    narrative_has_sensitive_pii=intake.narrative_has_sensitive_pii,
+                    original_language=intake.original_language,
+                    translated_complaint_text=intake.translated_complaint_text,
+                    translated_complaint_masked_text=intake.translated_complaint_masked_text,
+                    translation_target_language=intake.translation_target_language,
+                    translation_method=intake.translation_method,
+                    voice_recording_available=intake.voice_recording_available,
+                    voice_recording_duration_seconds=intake.voice_recording_duration_seconds,
+                    voice_transcript_text=intake.voice_transcript_text,
+                    transcript_has_sensitive_pii=intake.transcript_has_sensitive_pii,
+                    voice_transcript_language=intake.voice_transcript_language,
+                    data_provenance=intake.data_provenance,
+                    submitted_at=intake.submitted_at,
+                    created_at=intake.created_at,
+                )
+                .on_conflict_do_nothing(index_elements=["grievance_id"])
+                .returning(GrievanceIntakeRecordModel.grievance_id)
+            )
+            if inserted_intake_id is not None:
+                inserted_intake_records += 1
+
+        for loc in _build_seed_location_records().values():
+            session.execute(
+                pg_insert(CaseLocationRecordModel)
+                .values(
+                    grievance_id=loc.grievance_id,
+                    reported_location_label=loc.reported_location_label,
+                    precise_location_label=loc.precise_location_label,
+                    complainant_location_note=loc.complainant_location_note,
+                    is_same_as_incident_location=loc.is_same_as_incident_location,
+                    locality_or_ward=loc.locality_or_ward,
+                    city_or_tehsil=loc.city_or_tehsil,
+                    postal_code=loc.postal_code,
+                    is_online_only=loc.is_online_only,
+                    jurisdiction_id=loc.jurisdiction_id,
+                    jurisdiction_label=loc.jurisdiction_label,
+                    jurisdiction_type=loc.jurisdiction_type,
+                    station_or_unit_name=loc.station_or_unit_name,
+                    jurisdiction_resolution_status=loc.jurisdiction_resolution_status,
+                    cross_jurisdiction_note=loc.cross_jurisdiction_note,
+                    latitude=loc.latitude,
+                    longitude=loc.longitude,
+                    srid=loc.srid,
+                    coordinate_precision=loc.coordinate_precision,
+                    accuracy_radius_meters=loc.accuracy_radius_meters,
+                    location_source=loc.location_source,
+                    coordinate_source=loc.coordinate_source,
+                    verification_status=loc.verification_status,
+                    incident_occurred_at=loc.incident_occurred_at,
+                    data_provenance=loc.data_provenance,
+                    is_demo=loc.is_demo,
+                    updated_by_actor_id=loc.updated_by_actor_id,
+                    updated_by_name=loc.updated_by_name,
+                    last_change_reason=loc.last_change_reason,
+                    recorded_at=loc.recorded_at,
+                    updated_at=loc.updated_at,
+                    record_version=loc.record_version,
+                )
+                .on_conflict_do_nothing(index_elements=["grievance_id"])
+            )
+
+        # Reconcile demo evidence_count to match actual non-rejected persisted attachments.
+        for g_row in session.scalars(
+            select(GrievanceModel).where(GrievanceModel.is_demo.is_(True))
+        ).all():
+            actual_count = int(
+                session.scalar(
+                    select(func.count())
+                    .select_from(EvidenceAttachmentModel)
+                    .where(
+                        EvidenceAttachmentModel.grievance_id == g_row.grievance_id,
+                        EvidenceAttachmentModel.quarantine_state != "REJECTED",
+                    )
+                )
+                or 0
+            )
+            if g_row.evidence_count != actual_count:
+                session.execute(
+                    update(GrievanceModel)
+                    .where(GrievanceModel.grievance_id == g_row.grievance_id)
+                    .values(evidence_count=actual_count)
+                )
+
         session.commit()
 
-    return {"inserted_grievances": inserted_grievances}
+    return {
+        "inserted_grievances": inserted_grievances,
+        "inserted_intake_records": inserted_intake_records,
+    }
 
 
 def main() -> None:

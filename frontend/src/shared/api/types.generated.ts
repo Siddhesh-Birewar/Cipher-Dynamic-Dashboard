@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+  '/api/v1/admin/grievances': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List authorized grievances with admin SLA, assignment, and sorting controls */
+    get: operations['list_admin_grievances_api_v1_admin_grievances_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/grievances/{grievance_id}/assignment': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Assign or unassign an eligible officer with optimistic version locking */
+    patch: operations['update_grievance_assignment_api_v1_admin_grievances__grievance_id__assignment_patch'];
+    trace?: never;
+  };
+  '/api/v1/admin/officers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List scope-safe assignable officers with live workload metrics */
+    get: operations['list_eligible_officers_api_v1_admin_officers_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/login': {
     parameters: {
       query?: never;
@@ -140,6 +191,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/ai-intelligence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve active validated AI case summary and extractions (M04) */
+    get: operations['get_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/ai-intelligence/review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Record authorized officer AI review decision (ACCEPTED/CORRECTED/REJECTED) */
+    post: operations['review_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_review_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/dashboard-definition': {
     parameters: {
       query?: never;
@@ -174,6 +259,127 @@ export interface paths {
     patch: operations['update_grievance_dynamic_fields_api_v1_grievances__grievance_id__dynamic_fields_patch'];
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/evidence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List authorized evidence metadata and scan/playback availability for a grievance */
+    get: operations['get_evidence_inventory_api_v1_grievances__grievance_id__evidence_get'];
+    put?: never;
+    /** Upload bounded multipart evidence into quarantine with signature check and scan */
+    post: operations['upload_evidence_api_v1_grievances__grievance_id__evidence_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/access-history': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve authorized access and security audit trail for an evidence item */
+    get: operations['get_evidence_access_history_api_v1_grievances__grievance_id__evidence__evidence_id__access_history_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/content': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Download or inspect sandboxed preview of CLEAN released evidence */
+    get: operations['get_evidence_content_api_v1_grievances__grievance_id__evidence__evidence_id__content_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/ocr': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve existing untrusted OCR state/output without initiating inference */
+    get: operations['get_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_get'];
+    put?: never;
+    /** Run bounded native PDF extraction and local GLM-OCR on a clean attachment */
+    post: operations['run_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/rescan': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Explicitly re-run malware scanner against a quarantined evidence attachment */
+    post: operations['rescan_evidence_api_v1_grievances__grievance_id__evidence__evidence_id__rescan_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/evidence/{evidence_id}/stream': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Stream CLEAN released audio/video evidence with HTTP Range (206) support */
+    get: operations['stream_evidence_media_api_v1_grievances__grievance_id__evidence__evidence_id__stream_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/intake': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve authorized complainant & immutable original grievance intake view */
+    get: operations['get_grievance_intake_api_v1_grievances__grievance_id__intake_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/lifecycle': {
     parameters: {
       query?: never;
@@ -191,6 +397,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/location': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve privacy-aware incident location, nearby cases, and recurrence analysis */
+    get: operations['get_grievance_location_api_v1_grievances__grievance_id__location_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Authorized officer update of verified incident location and coordinates */
+    patch: operations['update_grievance_location_api_v1_grievances__grievance_id__location_patch'];
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/location/recurrence-review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm or dismiss an observed recurring-location pattern with human review */
+    post: operations['review_grievance_location_recurrence_api_v1_grievances__grievance_id__location_recurrence_review_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/priority': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Perform authorized manual operational priority override with mandatory reason */
+    patch: operations['override_grievance_priority_api_v1_grievances__grievance_id__priority_patch'];
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/priority-assessment': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve operational priority/severity alongside advisory assessment (M06) */
+    get: operations['get_grievance_priority_assessment_api_v1_grievances__grievance_id__priority_assessment_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/resolution-prediction': {
     parameters: {
       query?: never;
@@ -200,6 +475,23 @@ export interface paths {
     };
     /** Retrieve resolution-time prediction availability contract (T00-T14) */
     get: operations['get_resolution_prediction_api_v1_grievances__grievance_id__resolution_prediction_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/resolution-prediction/research-preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve non-operational synthetic research preview (dev/test authorized only) */
+    get: operations['get_resolution_prediction_research_preview_api_v1_grievances__grievance_id__resolution_prediction_research_preview_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -329,6 +621,54 @@ export interface components {
       sensitive_clearance: boolean;
       /** Workspace Ids */
       workspace_ids: string[];
+    };
+    /**
+     * AffectedPopulationItem
+     * @description Population scope summary populated only when empirically known/reported.
+     */
+    AffectedPopulationItem: {
+      /** Estimated Count Note */
+      estimated_count_note?: string | null;
+      /** Scope Label */
+      scope_label: string;
+    };
+    /**
+     * AiReviewHistoryItem
+     * @description Immutable append-only history entry recording an officer AI review transition.
+     */
+    AiReviewHistoryItem: {
+      /** Actor Id */
+      actor_id: string;
+      /** Actor Name */
+      actor_name: string;
+      /** Actor Role */
+      actor_role: string;
+      /** Assessment Id */
+      assessment_id: string;
+      /** Assessment Version */
+      assessment_version: number;
+      /** Corrected Summary Text */
+      corrected_summary_text?: string | null;
+      /** Correction Reason */
+      correction_reason: string;
+      /**
+       * Previous Review Status
+       * @enum {string}
+       */
+      previous_review_status:
+        'NOT_ASSESSED' | 'REVIEW_PENDING' | 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
+      /** Review Event Id */
+      review_event_id: string;
+      /**
+       * Reviewed At
+       * Format: date-time
+       */
+      reviewed_at: string;
+      /**
+       * Updated Review Status
+       * @enum {string}
+       */
+      updated_review_status: 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
     };
     /** AllCondition */
     AllCondition: {
@@ -551,6 +891,141 @@ export interface components {
       /** Stage Id */
       stage_id: string;
     };
+    /** Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post */
+    Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post: {
+      /**
+       * File
+       * Format: binary
+       * @description Bounded evidence file upload
+       */
+      file: string;
+      /**
+       * Sensitivity Level
+       * @description Optional sensitivity tier; restricted cases force safeguarding
+       */
+      sensitivity_level?:
+        ('STANDARD' | 'SENSITIVE_PII' | 'RESTRICTED_SAFEGUARDING') | null;
+    };
+    /**
+     * CaseAiIntelligenceResponse
+     * @description Strict validated AI case summary & extraction representation (M04).
+     */
+    CaseAiIntelligenceResponse: {
+      /** Assessed At */
+      assessed_at?: string | null;
+      /** Assessment Id */
+      assessment_id?: string | null;
+      /**
+       * Assessment Version
+       * @default 0
+       */
+      assessment_version: number;
+      /**
+       * Availability Status
+       * @enum {string}
+       */
+      availability_status:
+        | 'AVAILABLE'
+        | 'UNAVAILABLE'
+        | 'NOT_ASSESSED'
+        | 'PROVIDER_ERROR'
+        | 'RESTRICTED_REDACTION';
+      /** Classification Confidence */
+      classification_confidence?: number | null;
+      /**
+       * Classification Confidence Calibration
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      classification_confidence_calibration:
+        'CALIBRATED' | 'UNCALIBRATED' | 'UNAVAILABLE';
+      /** Confidence Unavailable Reason */
+      confidence_unavailable_reason?: string | null;
+      /** Created At */
+      created_at?: string | null;
+      /**
+       * Data Provenance
+       * @default NONE
+       * @enum {string}
+       */
+      data_provenance: 'NONE' | 'DEMONSTRATION' | 'SYNTHETIC' | 'VERIFIED_REAL';
+      /** Extracted Entities */
+      extracted_entities?: components['schemas']['ExtractedEntityItem'][];
+      /** Extracted Events */
+      extracted_events?: components['schemas']['ExtractedEventItem'][];
+      /** Extracted Facts */
+      extracted_facts?: components['schemas']['ExtractedFactItem'][];
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Active
+       * @default true
+       */
+      is_active: boolean;
+      /**
+       * Is Demo
+       * @default true
+       */
+      is_demo: boolean;
+      /**
+       * Is Stale
+       * @default false
+       */
+      is_stale: boolean;
+      /** Missing Information */
+      missing_information?: components['schemas']['MissingInfoItem'][];
+      /** Model Version */
+      model_version?: string | null;
+      officer_review?: components['schemas']['OfficerReviewRecord'];
+      /** Provider Id */
+      provider_id?: string | null;
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /** Review History */
+      review_history?: components['schemas']['AiReviewHistoryItem'][];
+      /**
+       * Review Status
+       * @default NOT_ASSESSED
+       * @enum {string}
+       */
+      review_status:
+        'NOT_ASSESSED' | 'REVIEW_PENDING' | 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
+      /**
+       * Schema Validation Note
+       * @default Schema-validated structure only; AI outputs do not establish factual verification without explicit officer review.
+       */
+      schema_validation_note: string;
+      /**
+       * Source Grievance Version
+       * @default 1
+       */
+      source_grievance_version: number;
+      /** Source References */
+      source_references?: components['schemas']['SourceReferenceItem'][];
+      /** Stale Reason */
+      stale_reason?: string | null;
+      /** Suggested Category Id */
+      suggested_category_id?: string | null;
+      /** Suggested Domain Id */
+      suggested_domain_id?: string | null;
+      /**
+       * Summary Has Sensitive Pii
+       * @default false
+       */
+      summary_has_sensitive_pii: boolean;
+      /**
+       * Summary Is Masked
+       * @default false
+       */
+      summary_is_masked: boolean;
+      /** Summary Text */
+      summary_text?: string | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+    };
     /**
      * CaseDashboardDefinitionResponse
      * @description Authorized metadata definition resolved for a specific grievance & caller.
@@ -594,6 +1069,346 @@ export interface components {
       workflow: components['schemas']['AuthorizedWorkflowRepresentation'];
       /** Workspace Id */
       workspace_id: string;
+    };
+    /**
+     * CaseIntakeResponse
+     * @description Authorized complainant & immutable original grievance intake projection (M02-M03).
+     */
+    CaseIntakeResponse: {
+      /** Case Reference */
+      case_reference: string;
+      /** Complainant Display Name */
+      complainant_display_name?: string | null;
+      /** Complainant Reference */
+      complainant_reference?: string | null;
+      /** Contact Authorized Detail */
+      contact_authorized_detail?: string | null;
+      /** Contact Summary Masked */
+      contact_summary_masked: string;
+      /** Data Provenance */
+      data_provenance?: string | null;
+      /**
+       * Field Masking Policy
+       * @default STANDARD_MASKED
+       * @enum {string}
+       */
+      field_masking_policy:
+        'STANDARD_MASKED' | 'CLEARANCE_SCOPED_REVEAL' | 'RESTRICTED_SAFEGUARDED';
+      field_visibility: components['schemas']['IntakeFieldVisibility'];
+      /** Grievance Id */
+      grievance_id: string;
+      /** Incident Location Label */
+      incident_location_label: string;
+      /**
+       * Intake Available
+       * @default true
+       */
+      intake_available: boolean;
+      /** Intake Channel */
+      intake_channel: string;
+      /**
+       * Is Identity Masked
+       * @default true
+       */
+      is_identity_masked: boolean;
+      /** Jurisdiction Id */
+      jurisdiction_id: string;
+      /** Jurisdiction Label */
+      jurisdiction_label: string;
+      /** Original Complaint Text */
+      original_complaint_text?: string | null;
+      /** Original Language */
+      original_language?: string | null;
+      /** Precise Location Label */
+      precise_location_label?: string | null;
+      /** Preferred Language */
+      preferred_language?: string | null;
+      /**
+       * Submitted At
+       * Format: date-time
+       */
+      submitted_at: string;
+      /** Translated Complaint Text */
+      translated_complaint_text?: string | null;
+      /** Translation Method */
+      translation_method?: string | null;
+      /** Translation Target Language */
+      translation_target_language?: string | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      /**
+       * Voice Media Status
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      voice_media_status: 'UNAVAILABLE' | 'DEFERRED_MEDIA_INFRA';
+      /** Voice Media Stream Path */
+      voice_media_stream_path?: string | null;
+      /**
+       * Voice Recording Available
+       * @default false
+       */
+      voice_recording_available: boolean;
+      /** Voice Recording Duration Seconds */
+      voice_recording_duration_seconds?: number | null;
+      /** Voice Transcript Language */
+      voice_transcript_language?: string | null;
+      /** Voice Transcript Text */
+      voice_transcript_text?: string | null;
+    };
+    /**
+     * CaseLocationIntelligenceResponse
+     * @description Complete B04 M08 privacy-aware location intelligence projection.
+     */
+    CaseLocationIntelligenceResponse: {
+      /**
+       * Availability Status
+       * @enum {string}
+       */
+      availability_status: 'AVAILABLE' | 'UNAVAILABLE' | 'REDACTED' | 'PROVIDER_ERROR';
+      /**
+       * Can Current User Edit Location
+       * @default false
+       */
+      can_current_user_edit_location: boolean;
+      /**
+       * Can Current User Review Recurrence
+       * @default false
+       */
+      can_current_user_review_recurrence: boolean;
+      coordinates: components['schemas']['IncidentCoordinateInfoModel'];
+      /**
+       * Data Provenance
+       * @enum {string}
+       */
+      data_provenance: 'NONE' | 'DEMONSTRATION' | 'SYNTHETIC' | 'VERIFIED_REAL';
+      /**
+       * External Geocoding Enabled
+       * @default false
+       */
+      external_geocoding_enabled: boolean;
+      /**
+       * External Map Tiles Enabled
+       * @default false
+       */
+      external_map_tiles_enabled: boolean;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Is Demo */
+      is_demo: boolean;
+      location_summary: components['schemas']['IncidentLocationSummaryModel'];
+      nearby_incidents: components['schemas']['NearbyIncidentsSummaryModel'];
+      /** Record Version */
+      record_version: number;
+      /** Recorded At */
+      recorded_at?: string | null;
+      recurrence: components['schemas']['LocationRecurrenceAssessmentModel'];
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      /** Updated At */
+      updated_at?: string | null;
+    };
+    /**
+     * CaseLocationUpdateRequest
+     * @description Authorized officer update for verified incident location or coordinates.
+     */
+    CaseLocationUpdateRequest: {
+      /** Accuracy Radius Meters */
+      accuracy_radius_meters?: number | null;
+      /** City Or Tehsil */
+      city_or_tehsil?: string | null;
+      /** Complainant Location Note */
+      complainant_location_note?: string | null;
+      /**
+       * Coordinate Precision
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      coordinate_precision:
+        | 'EXACT_POINT'
+        | 'APPROXIMATE_LOCALITY'
+        | 'COARSE_GRID'
+        | 'JURISDICTION_CENTROID'
+        | 'UNAVAILABLE';
+      /**
+       * Coordinate Source
+       * @default NONE
+       * @enum {string}
+       */
+      coordinate_source:
+        | 'CITIZEN_REPORTED'
+        | 'INTAKE_PARSED'
+        | 'GEOCODER_VERIFIED'
+        | 'OFFICER_VERIFIED'
+        | 'NONE';
+      /** Cross Jurisdiction Note */
+      cross_jurisdiction_note?: string | null;
+      /** Expected Version */
+      expected_version: number;
+      /** Incident Occurred At */
+      incident_occurred_at?: string | null;
+      /**
+       * Is Online Only
+       * @default false
+       */
+      is_online_only: boolean;
+      /** Is Same As Incident Location */
+      is_same_as_incident_location?: boolean | null;
+      /** Jurisdiction Id */
+      jurisdiction_id?: string | null;
+      /** Jurisdiction Label */
+      jurisdiction_label?: string | null;
+      /**
+       * Jurisdiction Resolution Status
+       * @default MATCHED
+       * @enum {string}
+       */
+      jurisdiction_resolution_status:
+        'MATCHED' | 'AMBIGUOUS' | 'CROSS_JURISDICTION' | 'UNRESOLVED';
+      /** Latitude */
+      latitude?: number | null;
+      /** Locality Or Ward */
+      locality_or_ward?: string | null;
+      /**
+       * Location Source
+       * @default OFFICER_VERIFIED
+       * @enum {string}
+       */
+      location_source:
+        | 'CITIZEN_REPORTED'
+        | 'INTAKE_PARSED'
+        | 'GEOCODER_VERIFIED'
+        | 'OFFICER_VERIFIED'
+        | 'NONE';
+      /** Longitude */
+      longitude?: number | null;
+      /** Postal Code */
+      postal_code?: string | null;
+      /** Precise Location Label */
+      precise_location_label?: string | null;
+      /** Reason */
+      reason: string;
+      /** Reported Location Label */
+      reported_location_label: string;
+      /** Station Or Unit Name */
+      station_or_unit_name?: string | null;
+      /**
+       * Verification Status
+       * @default UNVERIFIED
+       * @enum {string}
+       */
+      verification_status:
+        'UNVERIFIED' | 'GEOCODER_SUGGESTED' | 'OFFICER_VERIFIED' | 'DISPUTED';
+    };
+    /**
+     * CaseLocationUpdateResponse
+     * @description Response wrapper after authorized location update with timeline & audit trace.
+     */
+    CaseLocationUpdateResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      location: components['schemas']['CaseLocationIntelligenceResponse'];
+      /** Timeline Event Id */
+      timeline_event_id: string;
+    };
+    /**
+     * CasePriorityAssessmentResponse
+     * @description Priority & severity assessment keeping operational state separate from advisory.
+     */
+    CasePriorityAssessmentResponse: {
+      affected_population?: components['schemas']['AffectedPopulationItem'] | null;
+      /** Assessed At */
+      assessed_at?: string | null;
+      /** Assessment Explanation */
+      assessment_explanation?: string | null;
+      /** Assessment Id */
+      assessment_id?: string | null;
+      /** Assessment Source */
+      assessment_source?: string | null;
+      /**
+       * Assessment Version
+       * @default 0
+       */
+      assessment_version: number;
+      /**
+       * Availability Status
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      availability_status:
+        | 'AVAILABLE'
+        | 'UNAVAILABLE'
+        | 'NOT_ASSESSED'
+        | 'PROVIDER_ERROR'
+        | 'RESTRICTED_REDACTION';
+      /** Created At */
+      created_at?: string | null;
+      /**
+       * Current Priority
+       * @enum {string}
+       */
+      current_priority: 'P1' | 'P2' | 'P3' | 'P4';
+      /**
+       * Current Severity
+       * @enum {string}
+       */
+      current_severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN';
+      /**
+       * Data Provenance
+       * @default NONE
+       * @enum {string}
+       */
+      data_provenance: 'NONE' | 'DEMONSTRATION' | 'SYNTHETIC' | 'VERIFIED_REAL';
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Active
+       * @default true
+       */
+      is_active: boolean;
+      /**
+       * Is Demo
+       * @default true
+       */
+      is_demo: boolean;
+      /** Is Emergency */
+      is_emergency: boolean;
+      /**
+       * Is Stale
+       * @default false
+       */
+      is_stale: boolean;
+      latest_override?: components['schemas']['PriorityOverrideRecord'] | null;
+      /** Override History */
+      override_history?: components['schemas']['PriorityOverrideRecord'][];
+      /** Policy Or Model Version */
+      policy_or_model_version?: string | null;
+      /** Recommended Priority */
+      recommended_priority?: ('P1' | 'P2' | 'P3' | 'P4') | null;
+      /** Recommended Severity */
+      recommended_severity?: ('CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN') | null;
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /**
+       * Review Status
+       * @default NOT_ASSESSED
+       * @enum {string}
+       */
+      review_status:
+        'NOT_ASSESSED' | 'REVIEW_PENDING' | 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
+      /**
+       * Source Grievance Version
+       * @default 1
+       */
+      source_grievance_version: number;
+      /** Stale Reason */
+      stale_reason?: string | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      urgency_assessment?: components['schemas']['UrgencyAssessmentItem'] | null;
     };
     /**
      * CaseTimelineEvent
@@ -750,6 +1565,44 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    /**
+     * EligibleOfficerItem
+     * @description Assignable officer candidate with live workload and authorization attributes.
+     */
+    EligibleOfficerItem: {
+      /** Department Id */
+      department_id: string;
+      /** Display Name */
+      display_name: string;
+      /** Emergency Case Count */
+      emergency_case_count: number;
+      /** Jurisdiction Scopes */
+      jurisdiction_scopes: string[];
+      /** Officer Id */
+      officer_id: string;
+      /** Open Case Count */
+      open_case_count: number;
+      /** Persona Id */
+      persona_id: string;
+      /** Role Label */
+      role_label: string;
+      /** Roles */
+      roles: string[];
+      /** Sensitive Clearance */
+      sensitive_clearance: boolean;
+    };
+    /**
+     * EligibleOfficersResponse
+     * @description Workload-sorted list of scope-safe eligible officers.
+     */
+    EligibleOfficersResponse: {
+      /** Grievance Id */
+      grievance_id?: string | null;
+      /** Officers */
+      officers?: components['schemas']['EligibleOfficerItem'][];
+      /** Total */
+      total: number;
+    };
     /** EqCondition */
     EqCondition: {
       /** Field */
@@ -783,6 +1636,334 @@ export interface components {
        */
       timestamp: string;
     };
+    /**
+     * EvidenceAccessEventItem
+     * @description Sanitized access audit projection omitting raw bytes and OCR text.
+     */
+    EvidenceAccessEventItem: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action:
+        | 'UPLOADED'
+        | 'SCAN_UPDATED'
+        | 'PREVIEWED'
+        | 'DOWNLOADED'
+        | 'STREAMED'
+        | 'OCR_ACCESSED'
+        | 'OCR_EXECUTED'
+        | 'DENIED';
+      /** Actor Id */
+      actor_id?: string | null;
+      /** Actor Label */
+      actor_label: string;
+      /** Audit Id */
+      audit_id: string;
+      /** Evidence Id */
+      evidence_id: string;
+      /**
+       * Occurred At
+       * Format: date-time
+       */
+      occurred_at: string;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: 'SUCCESS' | 'DENIED';
+      /** Reason Code */
+      reason_code: string;
+    };
+    /**
+     * EvidenceAccessHistoryResponse
+     * @description Chronological access audit list for a single authorized evidence item.
+     */
+    EvidenceAccessHistoryResponse: {
+      /** Evidence Id */
+      evidence_id: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Items */
+      items?: components['schemas']['EvidenceAccessEventItem'][];
+    };
+    /**
+     * EvidenceInventoryResponse
+     * @description Authorized evidence list response keeping metadata distinct from raw binaries.
+     */
+    EvidenceInventoryResponse: {
+      /**
+       * Availability Status
+       * @default AVAILABLE
+       * @enum {string}
+       */
+      availability_status: 'AVAILABLE' | 'UNAVAILABLE' | 'RESTRICTED_REDACTION';
+      /**
+       * Can Upload Evidence
+       * @default false
+       */
+      can_upload_evidence: boolean;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Items */
+      items?: components['schemas']['EvidenceMetadataResponse'][];
+      /** Original Voice Evidence Id */
+      original_voice_evidence_id?: string | null;
+      /** Original Voice Status Note */
+      original_voice_status_note?: string | null;
+      /** Scanner Id */
+      scanner_id?: string | null;
+      /** Scanner Status Note */
+      scanner_status_note: string;
+      /** Scanner Version */
+      scanner_version?: string | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+    };
+    /**
+     * EvidenceMetadataResponse
+     * @description Canonical immutable evidence attachment metadata separate from raw bytes/OCR.
+     */
+    EvidenceMetadataResponse: {
+      /**
+       * Availability Status
+       * @default PENDING_SCAN
+       * @enum {string}
+       */
+      availability_status:
+        | 'AVAILABLE'
+        | 'PENDING_SCAN'
+        | 'SCAN_BLOCKED'
+        | 'UNAVAILABLE'
+        | 'MISSING_STORAGE_OBJECT'
+        | 'RESTRICTED_REDACTION';
+      /**
+       * Data Provenance
+       * @default VERIFIED_REAL
+       * @enum {string}
+       */
+      data_provenance: 'NONE' | 'DEMONSTRATION' | 'SYNTHETIC' | 'VERIFIED_REAL';
+      /** Download Url */
+      download_url?: string | null;
+      /** Evidence Id */
+      evidence_id: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Demo
+       * @default true
+       */
+      is_demo: boolean;
+      /**
+       * Is Derived Artifact
+       * @default false
+       */
+      is_derived_artifact: boolean;
+      /**
+       * Is Original Citizen Media
+       * @default false
+       */
+      is_original_citizen_media: boolean;
+      /**
+       * Legal Hold Active
+       * @default false
+       */
+      legal_hold_active: boolean;
+      /**
+       * Media Kind
+       * @enum {string}
+       */
+      media_kind: 'document' | 'image' | 'audio' | 'video';
+      /**
+       * Ocr Allowed
+       * @default false
+       */
+      ocr_allowed: boolean;
+      /** Original Display Filename */
+      original_display_filename: string;
+      /** Preview Url */
+      preview_url?: string | null;
+      /**
+       * Quarantine State
+       * @default QUARANTINED
+       * @enum {string}
+       */
+      quarantine_state: 'QUARANTINED' | 'RELEASED' | 'REJECTED';
+      /**
+       * Rescan Allowed
+       * @default false
+       */
+      rescan_allowed: boolean;
+      /** Retention Policy Code */
+      retention_policy_code?: string | null;
+      /**
+       * Scan Status
+       * @default SCAN_UNAVAILABLE
+       * @enum {string}
+       */
+      scan_status:
+        'PENDING_SCAN' | 'SCAN_UNAVAILABLE' | 'CLEAN' | 'INFECTED' | 'SCAN_FAILED';
+      /** Scanned At */
+      scanned_at?: string | null;
+      /** Scanner Definitions Info */
+      scanner_definitions_info?: string | null;
+      /** Scanner Id */
+      scanner_id?: string | null;
+      /** Scanner Version */
+      scanner_version?: string | null;
+      /**
+       * Sensitivity Level
+       * @default STANDARD
+       * @enum {string}
+       */
+      sensitivity_level: 'STANDARD' | 'SENSITIVE_PII' | 'RESTRICTED_SAFEGUARDING';
+      /** Sha256 Checksum */
+      sha256_checksum: string;
+      /** Size Bytes */
+      size_bytes: number;
+      /** Storage Reference Id */
+      storage_reference_id: string;
+      /** Stream Url */
+      stream_url?: string | null;
+      /**
+       * Supports Inline Preview
+       * @default false
+       */
+      supports_inline_preview: boolean;
+      /**
+       * Supports Media Streaming
+       * @default false
+       */
+      supports_media_streaming: boolean;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      /**
+       * Uploaded At
+       * Format: date-time
+       */
+      uploaded_at: string;
+      /** Uploaded By Actor Id */
+      uploaded_by_actor_id: string;
+      /** Uploaded By Name */
+      uploaded_by_name: string;
+      /** Validated Mime Type */
+      validated_mime_type: string;
+    };
+    /**
+     * EvidenceOcrResponse
+     * @description Untrusted OCR extraction output isolated from verified facts and original bytes.
+     */
+    EvidenceOcrResponse: {
+      /**
+       * Confidence Calibration
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      confidence_calibration: 'CALIBRATED' | 'UNCALIBRATED' | 'UNAVAILABLE';
+      /** Confidence Score */
+      confidence_score?: number | null;
+      /**
+       * Data Provenance
+       * @default NONE
+       * @enum {string}
+       */
+      data_provenance: 'NONE' | 'DEMONSTRATION' | 'SYNTHETIC' | 'VERIFIED_REAL';
+      /** Evidence Id */
+      evidence_id: string;
+      /** Extracted Text */
+      extracted_text?: string | null;
+      /**
+       * Extraction Mode
+       * @enum {string}
+       */
+      extraction_mode:
+        'NATIVE_PDF_TEXT' | 'SCANNED_DOCUMENT_OCR' | 'IMAGE_OCR' | 'UNSUPPORTED_MEDIA';
+      /**
+       * Extraction Version
+       * @default 1
+       */
+      extraction_version: number;
+      /** Failure Reason */
+      failure_reason?: string | null;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Demo
+       * @default true
+       */
+      is_demo: boolean;
+      /**
+       * Is Untrusted Text
+       * @default true
+       * @constant
+       */
+      is_untrusted_text: true;
+      /** Model Name */
+      model_name?: string | null;
+      /** Ocr Record Id */
+      ocr_record_id?: string | null;
+      /**
+       * Ocr Status
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      ocr_status: 'UNAVAILABLE' | 'PENDING' | 'COMPLETED' | 'FAILED' | 'UNSUPPORTED';
+      /**
+       * Officer Verified Status
+       * @default UNVERIFIED
+       * @enum {string}
+       */
+      officer_verified_status: 'UNVERIFIED' | 'OFFICER_VERIFIED';
+      /**
+       * Page Limit Applied
+       * @default false
+       */
+      page_limit_applied: boolean;
+      /** Pages Processed */
+      pages_processed?: number | null;
+      /** Processed At */
+      processed_at?: string | null;
+      /** Provider Id */
+      provider_id?: string | null;
+      /** Provider Version */
+      provider_version?: string | null;
+      /** Source Sha256 Checksum */
+      source_sha256_checksum?: string | null;
+      /**
+       * Truncated Output
+       * @default false
+       */
+      truncated_output: boolean;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+    };
+    /**
+     * EvidenceRescanResponse
+     * @description Response returned after explicit authorized malware rescan operation.
+     */
+    EvidenceRescanResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      evidence: components['schemas']['EvidenceMetadataResponse'];
+    };
+    /**
+     * EvidenceUploadResponse
+     * @description Response returned after bounded multipart upload, signature check & quarantine.
+     */
+    EvidenceUploadResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      /**
+       * Deduplicated
+       * @default false
+       */
+      deduplicated: boolean;
+      evidence: components['schemas']['EvidenceMetadataResponse'];
+      /** Evidence Count */
+      evidence_count: number;
+      /** Grievance Version */
+      grievance_version: number;
+    };
     /** ExistsCondition */
     ExistsCondition: {
       /** Field */
@@ -792,6 +1973,90 @@ export interface components {
        * @enum {string}
        */
       op: 'exists';
+    };
+    /**
+     * ExtractedEntityItem
+     * @description Typed entity mentioned in intake records with explicit masking state.
+     */
+    ExtractedEntityItem: {
+      /**
+       * Claim Type
+       * @default AI_SUGGESTED
+       * @enum {string}
+       */
+      claim_type: 'CITIZEN_REPORTED' | 'AI_SUGGESTED' | 'OFFICER_VERIFIED';
+      /** Display Value */
+      display_value: string;
+      /** Entity Id */
+      entity_id: string;
+      /**
+       * Entity Type
+       * @enum {string}
+       */
+      entity_type:
+        | 'PERSON_REF'
+        | 'ORGANIZATION'
+        | 'PAYMENT_INSTRUMENT'
+        | 'PLATFORM_HANDLE'
+        | 'LOCATION_REF'
+        | 'IDENTIFIER'
+        | 'OTHER';
+      /**
+       * Is Masked
+       * @default false
+       */
+      is_masked: boolean;
+      /**
+       * Is Sensitive Pii
+       * @default false
+       */
+      is_sensitive_pii: boolean;
+      source_reference?: components['schemas']['SourceReferenceItem'] | null;
+    };
+    /**
+     * ExtractedEventItem
+     * @description Typed timeline event extracted from citizen report (separate from official log).
+     */
+    ExtractedEventItem: {
+      /**
+       * Claim Type
+       * @default CITIZEN_REPORTED
+       * @enum {string}
+       */
+      claim_type: 'CITIZEN_REPORTED' | 'AI_SUGGESTED' | 'OFFICER_VERIFIED';
+      /** Event Id */
+      event_id: string;
+      /** Event Label */
+      event_label: string;
+      /** Reported Time Note */
+      reported_time_note?: string | null;
+      source_reference?: components['schemas']['SourceReferenceItem'] | null;
+    };
+    /**
+     * ExtractedFactItem
+     * @description Typed fact extracted from untrusted intake text with reported/verified attribution.
+     */
+    ExtractedFactItem: {
+      /**
+       * Claim Type
+       * @enum {string}
+       */
+      claim_type: 'CITIZEN_REPORTED' | 'AI_SUGGESTED' | 'OFFICER_VERIFIED';
+      /** Fact Id */
+      fact_id: string;
+      /**
+       * Is Masked
+       * @default false
+       */
+      is_masked: boolean;
+      /**
+       * Is Sensitive Pii
+       * @default false
+       */
+      is_sensitive_pii: boolean;
+      source_reference?: components['schemas']['SourceReferenceItem'] | null;
+      /** Statement */
+      statement: string;
     };
     /** FieldValidationRule */
     FieldValidationRule: {
@@ -807,6 +2072,28 @@ export interface components {
       min_value?: number | null;
       /** Pattern */
       pattern?: string | null;
+    };
+    /**
+     * GrievanceAssignmentUpdate
+     * @description Authorized administrator case assignment or unassignment request.
+     */
+    GrievanceAssignmentUpdate: {
+      /** Assigned Officer Id */
+      assigned_officer_id?: string | null;
+      /** Expected Version */
+      expected_version?: number | null;
+      /** Reason */
+      reason: string;
+    };
+    /**
+     * GrievanceAssignmentUpdateResponse
+     * @description Result of an authorized officer assignment or unassignment.
+     */
+    GrievanceAssignmentUpdateResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      grievance: components['schemas']['GrievanceDetail'];
+      timeline_event: components['schemas']['CaseTimelineEvent'];
     };
     /**
      * GrievanceDetail
@@ -1122,6 +2409,167 @@ export interface components {
       values: (string | number | boolean)[];
     };
     /**
+     * IncidentCoordinateInfoModel
+     * @description Validated WGS84 coordinates, uncertainty radius, and redaction posture.
+     */
+    IncidentCoordinateInfoModel: {
+      /** Accuracy Radius Meters */
+      accuracy_radius_meters?: number | null;
+      /**
+       * Coordinate Source
+       * @enum {string}
+       */
+      coordinate_source:
+        | 'CITIZEN_REPORTED'
+        | 'INTAKE_PARSED'
+        | 'GEOCODER_VERIFIED'
+        | 'OFFICER_VERIFIED'
+        | 'NONE';
+      /**
+       * Coordinates Visibility
+       * @enum {string}
+       */
+      coordinates_visibility: 'VISIBLE' | 'COARSE_ONLY' | 'REDACTED' | 'UNAVAILABLE';
+      /** Latitude */
+      latitude?: number | null;
+      /** Longitude */
+      longitude?: number | null;
+      /**
+       * Map Eligible
+       * @default false
+       */
+      map_eligible: boolean;
+      /**
+       * Precision
+       * @enum {string}
+       */
+      precision:
+        | 'EXACT_POINT'
+        | 'APPROXIMATE_LOCALITY'
+        | 'COARSE_GRID'
+        | 'JURISDICTION_CENTROID'
+        | 'UNAVAILABLE';
+      /** Srid */
+      srid?: number | null;
+      /**
+       * Verification Status
+       * @enum {string}
+       */
+      verification_status:
+        'UNVERIFIED' | 'GEOCODER_SUGGESTED' | 'OFFICER_VERIFIED' | 'DISPUTED';
+    };
+    /**
+     * IncidentLocationSummaryModel
+     * @description Reported and jurisdiction-resolved incident location separated from complainant info.
+     */
+    IncidentLocationSummaryModel: {
+      /** City Or Tehsil */
+      city_or_tehsil?: string | null;
+      /** Complainant Location Note */
+      complainant_location_note?: string | null;
+      /** Cross Jurisdiction Note */
+      cross_jurisdiction_note?: string | null;
+      /** Incident Occurred At */
+      incident_occurred_at?: string | null;
+      /**
+       * Is Online Only
+       * @default false
+       */
+      is_online_only: boolean;
+      /** Is Same As Incident Location */
+      is_same_as_incident_location?: boolean | null;
+      /** Jurisdiction Id */
+      jurisdiction_id: string;
+      /** Jurisdiction Label */
+      jurisdiction_label: string;
+      /**
+       * Jurisdiction Resolution Status
+       * @enum {string}
+       */
+      jurisdiction_resolution_status:
+        'MATCHED' | 'AMBIGUOUS' | 'CROSS_JURISDICTION' | 'UNRESOLVED';
+      /** Jurisdiction Type */
+      jurisdiction_type?: string | null;
+      /** Locality Or Ward */
+      locality_or_ward?: string | null;
+      /**
+       * Location Source
+       * @enum {string}
+       */
+      location_source:
+        | 'CITIZEN_REPORTED'
+        | 'INTAKE_PARSED'
+        | 'GEOCODER_VERIFIED'
+        | 'OFFICER_VERIFIED'
+        | 'NONE';
+      /**
+       * Location Visibility
+       * @enum {string}
+       */
+      location_visibility: 'VISIBLE' | 'COARSE_ONLY' | 'REDACTED' | 'UNAVAILABLE';
+      /** Postal Code */
+      postal_code?: string | null;
+      /** Precise Location Label */
+      precise_location_label?: string | null;
+      /**
+       * Registered At
+       * Format: date-time
+       */
+      registered_at: string;
+      /** Reported Location Label */
+      reported_location_label: string;
+      /** Station Or Unit Name */
+      station_or_unit_name?: string | null;
+      /**
+       * Verification Status
+       * @enum {string}
+       */
+      verification_status:
+        'UNVERIFIED' | 'GEOCODER_SUGGESTED' | 'OFFICER_VERIFIED' | 'DISPUTED';
+    };
+    /**
+     * IntakeFieldVisibility
+     * @description Per-field server-side projection policy evaluated for the active caller.
+     */
+    IntakeFieldVisibility: {
+      /**
+       * Complainant Identity
+       * @enum {string}
+       */
+      complainant_identity:
+        'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Contact Details
+       * @enum {string}
+       */
+      contact_details: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Media Reference
+       * @enum {string}
+       */
+      media_reference: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Original Narrative
+       * @enum {string}
+       */
+      original_narrative: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Precise Location
+       * @enum {string}
+       */
+      precise_location: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Translation
+       * @enum {string}
+       */
+      translation: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+      /**
+       * Voice Transcript
+       * @enum {string}
+       */
+      voice_transcript: 'VISIBLE' | 'MASKED' | 'REDACTED' | 'UNAVAILABLE' | 'DEFERRED';
+    };
+    /**
      * LivenessResponse
      * @description Liveness probe indicating the FastAPI process is running.
      */
@@ -1138,6 +2586,175 @@ export interface components {
        * Format: date-time
        */
       timestamp: string;
+    };
+    /**
+     * LocationRecurrenceAssessmentModel
+     * @description Deterministic descriptive recurrence pattern analysis requiring human review.
+     */
+    LocationRecurrenceAssessmentModel: {
+      /** Assessment Fingerprint */
+      assessment_fingerprint: string;
+      /** Assessment Id */
+      assessment_id: string;
+      /** Category Filter */
+      category_filter?: string | null;
+      /** Dominant Category Label */
+      dominant_category_label?: string | null;
+      latest_review?: components['schemas']['LocationRecurrenceReviewRecordModel'] | null;
+      /** Limitations */
+      limitations?: string[];
+      /** Matched Incident Count */
+      matched_incident_count?: number | null;
+      /** Min Required Count */
+      min_required_count: number;
+      /**
+       * Never Auto Escalates
+       * @default true
+       * @constant
+       */
+      never_auto_escalates: true;
+      /**
+       * Officer Review Status
+       * @default NOT_REVIEWED
+       * @enum {string}
+       */
+      officer_review_status:
+        'NOT_REVIEWED' | 'CONFIRMED_HOTSPOT' | 'DISMISSED_COINCIDENCE';
+      /** Pattern Label */
+      pattern_label?: string | null;
+      /** Policy Basis Note */
+      policy_basis_note: string;
+      /** Radius Meters */
+      radius_meters: number;
+      /** Recurrence Basis */
+      recurrence_basis?: string | null;
+      /**
+       * Requires Human Confirmation
+       * @default true
+       * @constant
+       */
+      requires_human_confirmation: true;
+      /** Stale Reason */
+      stale_reason?: string | null;
+      /**
+       * Stale Review
+       * @default false
+       */
+      stale_review: boolean;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | 'NONE_DETECTED'
+        | 'RECURRENT_LOCATION_PATTERN'
+        | 'CONFIRMED_HOTSPOT'
+        | 'INSUFFICIENT_DATA'
+        | 'UNAVAILABLE';
+      /**
+       * Time Basis
+       * @enum {string}
+       */
+      time_basis: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+      /** Time Window Days */
+      time_window_days: number;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      /**
+       * Uncertain Matches Included
+       * @default 0
+       */
+      uncertain_matches_included: number;
+    };
+    /**
+     * LocationRecurrenceReviewRecordModel
+     * @description Recorded officer confirmation/dismissal anchored to an exact assessment fingerprint.
+     */
+    LocationRecurrenceReviewRecordModel: {
+      /** Actor Id */
+      actor_id: string;
+      /** Actor Name */
+      actor_name: string;
+      /** Actor Role */
+      actor_role: string;
+      /** Assessment Fingerprint */
+      assessment_fingerprint: string;
+      /** Assessment Id */
+      assessment_id: string;
+      /** Category Filter */
+      category_filter?: string | null;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'CONFIRMED_HOTSPOT' | 'DISMISSED_COINCIDENCE';
+      /** Grievance Id */
+      grievance_id: string;
+      /** Matched Incident Count */
+      matched_incident_count: number;
+      /** Radius Meters */
+      radius_meters: number;
+      /** Reason */
+      reason: string;
+      /** Review Id */
+      review_id: string;
+      /**
+       * Reviewed At
+       * Format: date-time
+       */
+      reviewed_at: string;
+      /** Source Location Version */
+      source_location_version: number;
+      /**
+       * Time Basis
+       * @enum {string}
+       */
+      time_basis: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+      /** Time Window Days */
+      time_window_days: number;
+    };
+    /**
+     * LocationRecurrenceReviewRequest
+     * @description Explicit officer confirmation or dismissal linked to an exact assessment version.
+     */
+    LocationRecurrenceReviewRequest: {
+      /** Assessment Fingerprint */
+      assessment_fingerprint: string;
+      /** Assessment Id */
+      assessment_id: string;
+      /** Category Filter */
+      category_filter?: string | null;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'CONFIRMED_HOTSPOT' | 'DISMISSED_COINCIDENCE';
+      /** Radius Meters */
+      radius_meters: number;
+      /** Reason */
+      reason: string;
+      /** Source Location Version */
+      source_location_version: number;
+      /**
+       * Time Basis
+       * @default INCIDENT_OCCURRED_AT
+       * @enum {string}
+       */
+      time_basis: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+      /** Time Window Days */
+      time_window_days: number;
+    };
+    /**
+     * LocationRecurrenceReviewResponse
+     * @description Response after recording an officer recurrence review.
+     */
+    LocationRecurrenceReviewResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      location: components['schemas']['CaseLocationIntelligenceResponse'];
+      review: components['schemas']['LocationRecurrenceReviewRecordModel'];
+      /** Timeline Event Id */
+      timeline_event_id: string;
     };
     /**
      * LoginRequest
@@ -1159,6 +2776,119 @@ export interface components {
       logged_out: boolean;
       /** Message */
       message: string;
+    };
+    /**
+     * MissingInfoItem
+     * @description Identified intake or investigation gap requiring human follow-up.
+     */
+    MissingInfoItem: {
+      /** Gap Id */
+      gap_id: string;
+      /**
+       * Importance
+       * @default MEDIUM
+       * @enum {string}
+       */
+      importance: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+      /** Missing Item */
+      missing_item: string;
+      /** Policy Basis */
+      policy_basis?: string | null;
+    };
+    /**
+     * NearbyIncidentItemModel
+     * @description Authorized nearby accessible grievance summary without restricted leakage.
+     */
+    NearbyIncidentItemModel: {
+      /**
+       * Can Open Detail
+       * @default true
+       */
+      can_open_detail: boolean;
+      /** Case Reference */
+      case_reference: string;
+      /** Category Id */
+      category_id: string;
+      /** Category Label */
+      category_label: string;
+      /** Coarse Location Label */
+      coarse_location_label: string;
+      /**
+       * Coordinate Precision
+       * @enum {string}
+       */
+      coordinate_precision:
+        | 'EXACT_POINT'
+        | 'APPROXIMATE_LOCALITY'
+        | 'COARSE_GRID'
+        | 'JURISDICTION_CENTROID'
+        | 'UNAVAILABLE';
+      /** Distance Meters */
+      distance_meters: number;
+      /** Domain Label */
+      domain_label: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Incident Occurred At */
+      incident_occurred_at?: string | null;
+      /**
+       * Is Uncertain Distance Match
+       * @default false
+       */
+      is_uncertain_distance_match: boolean;
+      /** Latitude */
+      latitude?: number | null;
+      /** Longitude */
+      longitude?: number | null;
+      /**
+       * Match Basis
+       * @enum {string}
+       */
+      match_basis: 'SPATIAL_RADIUS' | 'SPATIAL_AND_CATEGORY';
+      /** Priority */
+      priority: string;
+      /**
+       * Registered At
+       * Format: date-time
+       */
+      registered_at: string;
+      /** Status */
+      status: string;
+      /** Uncertainty Note */
+      uncertainty_note?: string | null;
+    };
+    /**
+     * NearbyIncidentsSummaryModel
+     * @description Authorized spatial neighborhood query output (zero hidden restricted counts).
+     */
+    NearbyIncidentsSummaryModel: {
+      /**
+       * Access Status
+       * @enum {string}
+       */
+      access_status:
+        'AUTHORIZED' | 'UNAUTHORIZED' | 'RESTRICTED_REDACTION' | 'UNAVAILABLE';
+      /** Category Filter */
+      category_filter?: string | null;
+      /**
+       * Excluded Missing Timestamp Count
+       * @default 0
+       */
+      excluded_missing_timestamp_count: number;
+      /** Items */
+      items?: components['schemas']['NearbyIncidentItemModel'][];
+      /** Search Radius Meters */
+      search_radius_meters?: number | null;
+      /**
+       * Time Basis
+       * @default INCIDENT_OCCURRED_AT
+       * @enum {string}
+       */
+      time_basis: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+      /** Time Window Days */
+      time_window_days?: number | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
     };
     /** NeqCondition */
     NeqCondition: {
@@ -1188,6 +2918,75 @@ export interface components {
         | components['schemas']['AllCondition']
         | components['schemas']['AnyCondition']
         | components['schemas']['NotCondition'];
+    };
+    /**
+     * OfficerAiReviewResponse
+     * @description Composite response after recording an authorized officer AI review.
+     */
+    OfficerAiReviewResponse: {
+      /** Audit Event Id */
+      audit_event_id: string;
+      intelligence: components['schemas']['CaseAiIntelligenceResponse'];
+      review_event: components['schemas']['AiReviewHistoryItem'];
+      timeline_event: components['schemas']['CaseTimelineEvent'];
+    };
+    /**
+     * OfficerReviewRecord
+     * @description Audit-safe officer review/correction record separate from raw AI output.
+     */
+    OfficerReviewRecord: {
+      /** Assessment Id */
+      assessment_id?: string | null;
+      /**
+       * Assessment Version
+       * @default 0
+       */
+      assessment_version: number;
+      /** Corrected Summary Text */
+      corrected_summary_text?: string | null;
+      /** Correction Reason */
+      correction_reason?: string | null;
+      /** Previous Summary Reference */
+      previous_summary_reference?: string | null;
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /**
+       * Review Status
+       * @default NOT_ASSESSED
+       * @enum {string}
+       */
+      review_status:
+        'NOT_ASSESSED' | 'REVIEW_PENDING' | 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
+      /** Reviewed At */
+      reviewed_at?: string | null;
+      /** Reviewer Actor Id */
+      reviewer_actor_id?: string | null;
+      /** Reviewer Name */
+      reviewer_name?: string | null;
+    };
+    /**
+     * OfficerReviewRequest
+     * @description Validated human officer decision on an AI intelligence assessment.
+     */
+    OfficerReviewRequest: {
+      /** Assessment Id */
+      assessment_id?: string | null;
+      /** Corrected Summary Text */
+      corrected_summary_text?: string | null;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'ACCEPTED' | 'CORRECTED' | 'REJECTED';
+      /** Expected Assessment Version */
+      expected_assessment_version?: number | null;
+      /** Expected Version */
+      expected_version: number;
+      /** Reason */
+      reason: string;
     };
     /**
      * OverviewCountItem
@@ -1224,14 +3023,29 @@ export interface components {
     PermissionSummary: {
       /** Can Assign Cases */
       can_assign_cases: boolean;
+      /**
+       * Can Edit Location
+       * @default false
+       */
+      can_edit_location: boolean;
       /** Can Escalate Cases */
       can_escalate_cases: boolean;
       /** Can Export Masked */
       can_export_masked: boolean;
+      /**
+       * Can Review Location Recurrence
+       * @default false
+       */
+      can_review_location_recurrence: boolean;
       /** Can Update Status */
       can_update_status: boolean;
       /** Can View Cases */
       can_view_cases: boolean;
+      /**
+       * Can View Research Preview
+       * @default false
+       */
+      can_view_research_preview: boolean;
       /** Can View Sensitive Fields */
       can_view_sensitive_fields: boolean;
     };
@@ -1255,6 +3069,68 @@ export interface components {
       status: 'UNAVAILABLE' | 'DISABLED_BY_FEATURE_FLAG';
     };
     /**
+     * PriorityOverrideRecord
+     * @description Recorded human priority override distinct from advisory recommendations.
+     */
+    PriorityOverrideRecord: {
+      /** Actor Id */
+      actor_id: string;
+      /** Actor Name */
+      actor_name?: string | null;
+      /** Actor Role */
+      actor_role?: string | null;
+      /** Assessment Id */
+      assessment_id?: string | null;
+      /**
+       * Overridden At
+       * Format: date-time
+       */
+      overridden_at: string;
+      /** Override Id */
+      override_id?: string | null;
+      /**
+       * Previous Priority
+       * @enum {string}
+       */
+      previous_priority: 'P1' | 'P2' | 'P3' | 'P4';
+      /** Reason */
+      reason: string;
+      /** Record Version */
+      record_version: number;
+      /**
+       * Updated Priority
+       * @enum {string}
+       */
+      updated_priority: 'P1' | 'P2' | 'P3' | 'P4';
+    };
+    /**
+     * PriorityOverrideRequest
+     * @description Authorized manual priority override request with mandatory rationale.
+     */
+    PriorityOverrideRequest: {
+      /** Expected Version */
+      expected_version: number;
+      /**
+       * New Priority
+       * @enum {string}
+       */
+      new_priority: 'P1' | 'P2' | 'P3' | 'P4';
+      /** Reason */
+      reason: string;
+    };
+    /**
+     * PriorityOverrideResponse
+     * @description Atomic manual priority override response synchronized across dashboard and queue.
+     */
+    PriorityOverrideResponse: {
+      assessment: components['schemas']['CasePriorityAssessmentResponse'];
+      /** Audit Event Id */
+      audit_event_id: string;
+      grievance: components['schemas']['GrievanceDetail'];
+      override_record: components['schemas']['PriorityOverrideRecord'];
+      timeline_event: components['schemas']['CaseTimelineEvent'];
+    };
+    /**
      * ReadinessResponse
      * @description Readiness probe verifying database and frozen configuration availability.
      */
@@ -1273,6 +3149,241 @@ export interface components {
        * Format: date-time
        */
       timestamp: string;
+    };
+    /**
+     * ResearchDurationDistribution
+     * @description Explicit quantile summary separating counterfactual survival vs observable CIF.
+     */
+    ResearchDurationDistribution: {
+      /** Available */
+      available: boolean;
+      /** Distribution Owner */
+      distribution_owner?: string | null;
+      /** Experimental Notice */
+      experimental_notice: string;
+      /** Max Horizon Hours */
+      max_horizon_hours?: number | null;
+      /** P10 Hours */
+      p10_hours?: number | null;
+      /** P25 Hours */
+      p25_hours?: number | null;
+      /** P50 Hours */
+      p50_hours?: number | null;
+      /** P75 Hours */
+      p75_hours?: number | null;
+      /** P90 Hours */
+      p90_hours?: number | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+    };
+    /**
+     * ResearchModelOwnershipSpec
+     * @description Explicit estimand and calibration ownership breakdown.
+     */
+    ResearchModelOwnershipSpec: {
+      /** Competing Cif Owner */
+      competing_cif_owner?: string | null;
+      /** Interval Calibrator Method */
+      interval_calibrator_method?: string | null;
+      /** Interval Owner */
+      interval_owner?: string | null;
+      /** Interval Suppression Reasons */
+      interval_suppression_reasons?: string[];
+      /**
+       * Prediction Source
+       * @enum {string}
+       */
+      prediction_source:
+        | 'SURVIVAL_MODEL'
+        | 'GRADIENT_BOOSTED'
+        | 'HISTORICAL_MEDIAN'
+        | 'SIMILAR_CASES'
+        | 'DEMO_FIXTURE'
+        | 'NONE';
+      /** Survival Calibrator Method */
+      survival_calibrator_method?: string | null;
+      /** Survival Curve Owner */
+      survival_curve_owner?: string | null;
+      /**
+       * Use Empirical Fallback Only
+       * @default false
+       */
+      use_empirical_fallback_only: boolean;
+    };
+    /**
+     * ResearchPreviewContract
+     * @description Strict non-operational synthetic research preview response contract (T13).
+     */
+    ResearchPreviewContract: {
+      /** Applicability Policy Version */
+      applicability_policy_version?: string | null;
+      /**
+       * Authorized For Operational Use
+       * @default false
+       * @constant
+       */
+      authorized_for_operational_use: false;
+      /**
+       * Availability Status
+       * @enum {string}
+       */
+      availability_status: 'AVAILABLE' | 'LIMITED' | 'UNAVAILABLE';
+      /** Bundle Sha256 */
+      bundle_sha256?: string | null;
+      /** Calibrator Version */
+      calibrator_version?: string | null;
+      /** Case Version */
+      case_version: number;
+      cause_specific_quantiles?:
+        components['schemas']['ResearchDurationDistribution'] | null;
+      /** Cause Specific Survival Probs */
+      cause_specific_survival_probs?: {
+        [key: string]: number | null;
+      };
+      /** Caution Codes */
+      caution_codes?: string[];
+      /** Duplicate Closure Cif */
+      duplicate_closure_cif?: {
+        [key: string]: number | null;
+      };
+      /** Estimand Notice */
+      estimand_notice: string;
+      /**
+       * Experimental Disclaimer
+       * @default Synthetic experimental prediction — not authorized for operational decision-making.
+       */
+      experimental_disclaimer: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Is Demo Record */
+      is_demo_record: boolean;
+      /** Max Supported Horizon Hours */
+      max_supported_horizon_hours?: number | null;
+      model_ownership: components['schemas']['ResearchModelOwnershipSpec'];
+      /** Model Version */
+      model_version?: string | null;
+      observable_cif_quantiles?:
+        components['schemas']['ResearchDurationDistribution'] | null;
+      /**
+       * Observation At
+       * Format: date-time
+       */
+      observation_at: string;
+      /** Overall Event Free Survival */
+      overall_event_free_survival?: {
+        [key: string]: number | null;
+      };
+      /**
+       * Prediction Mode
+       * @enum {string}
+       */
+      prediction_mode: 'intake' | 'checkpoint';
+      provenance: components['schemas']['ResearchProvenanceSpec'];
+      /** Reason Codes */
+      reason_codes?: string[];
+      /** Runtime Version */
+      runtime_version?: string | null;
+      /** Sla Breach Probability */
+      sla_breach_probability?: null;
+      /**
+       * Statutory Sla Breach Prediction
+       * @default UNIMPLEMENTED
+       * @constant
+       */
+      statutory_sla_breach_prediction: 'UNIMPLEMENTED';
+      /** Substantive Resolution Cif */
+      substantive_resolution_cif?: {
+        [key: string]: number | null;
+      };
+      /** Supported Domain */
+      supported_domain: boolean;
+      /** Supported Horizons Hours */
+      supported_horizons_hours?: number[];
+      /** Synthetic Aalen Johansen Cif */
+      synthetic_aalen_johansen_cif?: {
+        [key: string]: number | null;
+      } | null;
+      /** Transfer Cif */
+      transfer_cif?: {
+        [key: string]: number | null;
+      };
+      /** Uncertainty Intervals */
+      uncertainty_intervals?: {
+        [key: string]: components['schemas']['ResearchQuantileInterval'];
+      };
+      /** Unsupported Horizons Hours */
+      unsupported_horizons_hours?: number[];
+      /** Withdrawal Cif */
+      withdrawal_cif?: {
+        [key: string]: number | null;
+      };
+    };
+    /**
+     * ResearchProvenanceSpec
+     * @description Explicit synthetic origin preventing confusion with real operational history.
+     */
+    ResearchProvenanceSpec: {
+      /** Demo Provenance Tag */
+      demo_provenance_tag: string;
+      /** Fallback Origin */
+      fallback_origin: string;
+      /**
+       * Is Synthetic
+       * @default true
+       * @constant
+       */
+      is_synthetic: true;
+      /**
+       * Is Training Eligible Operational
+       * @default false
+       * @constant
+       */
+      is_training_eligible_operational: false;
+      /**
+       * Model Training Provenance
+       * @default SYNTHETIC_CALIBRATED_V2
+       * @constant
+       */
+      model_training_provenance: 'SYNTHETIC_CALIBRATED_V2';
+      /** Stratum Key */
+      stratum_key?: string | null;
+      /** Stratum Level */
+      stratum_level?: string | null;
+      /** Stratum N Train */
+      stratum_n_train?: number | null;
+    };
+    /**
+     * ResearchQuantileInterval
+     * @description Censor-aware interval bounded within validated domain and landmark limits.
+     */
+    ResearchQuantileInterval: {
+      /** Available */
+      available: boolean;
+      /** Calibrator Method */
+      calibrator_method?: string | null;
+      /**
+       * Coverage Caveat
+       * @default Experimentally assessed using censor-aware methods on synthetic data; formal finite-sample coverage guarantees not established.
+       */
+      coverage_caveat: string;
+      /**
+       * Formal Finite Sample Guarantee
+       * @default false
+       * @constant
+       */
+      formal_finite_sample_guarantee: false;
+      /** Interval Label */
+      interval_label: string;
+      /** Lower Hours */
+      lower_hours?: number | null;
+      /** Median Hours */
+      median_hours?: number | null;
+      /** Nominal Coverage */
+      nominal_coverage: number;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+      /** Upper Hours */
+      upper_hours?: number | null;
     };
     /**
      * ResolutionPredictionContract
@@ -1328,6 +3439,28 @@ export interface components {
       uncertainty_info?: string | null;
     };
     /**
+     * SourceReferenceItem
+     * @description Reference linking an extracted item back to authorized intake or evidence source.
+     */
+    SourceReferenceItem: {
+      /** Excerpt Label */
+      excerpt_label: string;
+      /** Referenced Grievance Id */
+      referenced_grievance_id?: string | null;
+      /**
+       * Requires Sensitive Clearance
+       * @default false
+       */
+      requires_sensitive_clearance: boolean;
+      /** Source Id */
+      source_id: string;
+      /**
+       * Source Kind
+       * @enum {string}
+       */
+      source_kind: 'INTAKE_NARRATIVE' | 'TRANSLATION' | 'TRANSCRIPT' | 'EVIDENCE_REF';
+    };
+    /**
      * SystemInfoResponse
      * @description Public-safe system foundation metadata (zero secrets, paths, or DSNs).
      */
@@ -1357,6 +3490,21 @@ export interface components {
       widget_count: number;
       /** Workspace Config Count */
       workspace_config_count: number;
+    };
+    /**
+     * UrgencyAssessmentItem
+     * @description Advisory urgency signal returned strictly from documented policy or provider.
+     */
+    UrgencyAssessmentItem: {
+      /** Basis */
+      basis: string;
+      /**
+       * Level
+       * @enum {string}
+       */
+      level: 'IMMEDIATE' | 'HIGH' | 'MODERATE' | 'STANDARD';
+      /** Summary */
+      summary: string;
     };
     /**
      * WorkspaceDashboardDefinitionResponse
@@ -1426,6 +3574,143 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  list_admin_grievances_api_v1_admin_grievances_get: {
+    parameters: {
+      query?: {
+        search?: string | null;
+        domain?: string | null;
+        status?: string | null;
+        priority?: string | null;
+        emergency_only?: boolean;
+        unassigned_only?: boolean;
+        sla_state?:
+          ('AT_RISK_OR_BREACHED' | 'BREACHED' | 'AT_RISK' | 'ON_TRACK' | 'PAUSED') | null;
+        assigned_officer_id?: string | null;
+        sort_by?: 'sla_due_at' | 'priority' | 'created_at' | 'updated_at' | 'status';
+        sort_dir?: 'asc' | 'desc';
+        pin_emergency_first?: boolean;
+        page?: number;
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaginatedGrievanceResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  update_grievance_assignment_api_v1_admin_grievances__grievance_id__assignment_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GrievanceAssignmentUpdate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GrievanceAssignmentUpdateResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  list_eligible_officers_api_v1_admin_officers_get: {
+    parameters: {
+      query?: {
+        grievance_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EligibleOfficersResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
   login_dev_persona_api_v1_auth_login_post: {
     parameters: {
       query?: never;
@@ -1746,6 +4031,90 @@ export interface operations {
       };
     };
   };
+  get_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseAiIntelligenceResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  review_grievance_ai_intelligence_api_v1_grievances__grievance_id__ai_intelligence_review_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OfficerReviewRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OfficerAiReviewResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
   get_case_dashboard_definition_api_v1_grievances__grievance_id__dashboard_definition_get: {
     parameters: {
       query?: never;
@@ -1830,6 +4199,382 @@ export interface operations {
       };
     };
   };
+  get_evidence_inventory_api_v1_grievances__grievance_id__evidence_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceInventoryResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  upload_evidence_api_v1_grievances__grievance_id__evidence_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_upload_evidence_api_v1_grievances__grievance_id__evidence_post'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceUploadResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_evidence_access_history_api_v1_grievances__grievance_id__evidence__evidence_id__access_history_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceAccessHistoryResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_evidence_content_api_v1_grievances__grievance_id__evidence__evidence_id__content_get: {
+    parameters: {
+      query?: {
+        disposition?: 'attachment' | 'inline';
+      };
+      header?: {
+        Range?: string | null;
+      };
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceOcrResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  run_evidence_ocr_api_v1_grievances__grievance_id__evidence__evidence_id__ocr_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceOcrResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  rescan_evidence_api_v1_grievances__grievance_id__evidence__evidence_id__rescan_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EvidenceRescanResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  stream_evidence_media_api_v1_grievances__grievance_id__evidence__evidence_id__stream_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        Range?: string | null;
+      };
+      path: {
+        grievance_id: string;
+        evidence_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_intake_api_v1_grievances__grievance_id__intake_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseIntakeResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
   get_grievance_lifecycle_api_v1_grievances__grievance_id__lifecycle_get: {
     parameters: {
       query?: never;
@@ -1870,6 +4615,223 @@ export interface operations {
       };
     };
   };
+  get_grievance_location_api_v1_grievances__grievance_id__location_get: {
+    parameters: {
+      query?: {
+        radius_meters?: number | null;
+        time_window_days?: number | null;
+        time_basis?: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+        category_filter?: string | null;
+      };
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseLocationIntelligenceResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  update_grievance_location_api_v1_grievances__grievance_id__location_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CaseLocationUpdateRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseLocationUpdateResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  review_grievance_location_recurrence_api_v1_grievances__grievance_id__location_recurrence_review_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LocationRecurrenceReviewRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LocationRecurrenceReviewResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  override_grievance_priority_api_v1_grievances__grievance_id__priority_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PriorityOverrideRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PriorityOverrideResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_priority_assessment_api_v1_grievances__grievance_id__priority_assessment_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CasePriorityAssessmentResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
   get_resolution_prediction_api_v1_grievances__grievance_id__resolution_prediction_get: {
     parameters: {
       query?: never;
@@ -1888,6 +4850,48 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ResolutionPredictionContract'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_resolution_prediction_research_preview_api_v1_grievances__grievance_id__resolution_prediction_research_preview_get: {
+    parameters: {
+      query?: {
+        requested_mode?: ('intake' | 'checkpoint') | null;
+      };
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ResearchPreviewContract'];
         };
       };
       /** @description Validation Error */

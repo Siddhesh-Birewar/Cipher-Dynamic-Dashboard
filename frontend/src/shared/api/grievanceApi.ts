@@ -1,9 +1,11 @@
 import type { components } from './types.generated';
-import type { GrievanceQueryFilters } from './queryKeys';
-import { apiRequest } from './client';
+import type { GrievanceQueryFilters, LocationQueryFilters } from './queryKeys';
+import { apiRequest, uploadMultipartWithProgress } from './client';
 
 export type GrievanceListItem = components['schemas']['GrievanceListItem'];
 export type GrievanceDetail = components['schemas']['GrievanceDetail'];
+export type CaseIntakeResponse = components['schemas']['CaseIntakeResponse'];
+export type IntakeFieldVisibility = components['schemas']['IntakeFieldVisibility'];
 export type PaginatedGrievanceResponse =
   components['schemas']['PaginatedGrievanceResponse'];
 export type CaseTimelineEvent = components['schemas']['CaseTimelineEvent'];
@@ -22,8 +24,39 @@ export type DynamicFieldValuesUpdateRequest =
   components['schemas']['DynamicFieldValuesUpdateRequest'];
 export type ResolutionPredictionContract =
   components['schemas']['ResolutionPredictionContract'];
+export type ResearchPreviewContract = components['schemas']['ResearchPreviewContract'];
+export type ResearchQuantileInterval = components['schemas']['ResearchQuantileInterval'];
+export type ResearchDurationDistribution =
+  components['schemas']['ResearchDurationDistribution'];
 export type GrievanceLifecycleResponse =
   components['schemas']['GrievanceLifecycleResponse'];
+export type CaseAiIntelligenceApiResponse =
+  components['schemas']['CaseAiIntelligenceResponse'];
+export type OfficerReviewRequestApi = components['schemas']['OfficerReviewRequest'];
+export type OfficerAiReviewApiResponse = components['schemas']['OfficerAiReviewResponse'];
+export type CasePriorityAssessmentApiResponse =
+  components['schemas']['CasePriorityAssessmentResponse'];
+export type PriorityOverrideRequestApi = components['schemas']['PriorityOverrideRequest'];
+export type PriorityOverrideApiResponse =
+  components['schemas']['PriorityOverrideResponse'];
+export type EvidenceInventoryApiResponse =
+  components['schemas']['EvidenceInventoryResponse'];
+export type EvidenceUploadApiResponse = components['schemas']['EvidenceUploadResponse'];
+export type EvidenceRescanApiResponse = components['schemas']['EvidenceRescanResponse'];
+export type EvidenceOcrApiResponse = components['schemas']['EvidenceOcrResponse'];
+export type EvidenceAccessHistoryApiResponse =
+  components['schemas']['EvidenceAccessHistoryResponse'];
+export type CaseLocationIntelligenceApiResponse =
+  components['schemas']['CaseLocationIntelligenceResponse'];
+export type NearbyIncidentApiItem = components['schemas']['NearbyIncidentItemModel'];
+export type CaseLocationUpdateRequestApi =
+  components['schemas']['CaseLocationUpdateRequest'];
+export type CaseLocationUpdateApiResponse =
+  components['schemas']['CaseLocationUpdateResponse'];
+export type LocationRecurrenceReviewRequestApi =
+  components['schemas']['LocationRecurrenceReviewRequest'];
+export type LocationRecurrenceReviewApiResponse =
+  components['schemas']['LocationRecurrenceReviewResponse'];
 
 export function fetchDashboardOverview(
   signal?: AbortSignal,
@@ -88,6 +121,16 @@ export function fetchGrievanceDetail(
   );
 }
 
+export function fetchGrievanceIntake(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CaseIntakeResponse> {
+  return apiRequest<CaseIntakeResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/intake`,
+    { signal },
+  );
+}
+
 export function fetchCaseDashboardDefinition(
   grievanceId: string,
   signal?: AbortSignal,
@@ -131,6 +174,18 @@ export function fetchResolutionPrediction(
   );
 }
 
+export function fetchResolutionPredictionResearchPreview(
+  grievanceId: string,
+  requestedMode?: 'intake' | 'checkpoint' | null,
+  signal?: AbortSignal,
+): Promise<ResearchPreviewContract> {
+  const qs = requestedMode ? `?requested_mode=${encodeURIComponent(requestedMode)}` : '';
+  return apiRequest<ResearchPreviewContract>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/resolution-prediction/research-preview${qs}`,
+    { signal },
+  );
+}
+
 export function fetchGrievanceLifecycle(
   grievanceId: string,
   signal?: AbortSignal,
@@ -149,6 +204,180 @@ export function updateGrievanceStatus(
     `/api/v1/grievances/${encodeURIComponent(grievanceId)}/status`,
     {
       method: 'PATCH',
+      body: payload,
+    },
+  );
+}
+
+export function fetchGrievanceAiIntelligence(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CaseAiIntelligenceApiResponse> {
+  return apiRequest<CaseAiIntelligenceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/ai-intelligence`,
+    { signal },
+  );
+}
+
+export function submitOfficerAiReview(
+  grievanceId: string,
+  payload: OfficerReviewRequestApi,
+): Promise<OfficerAiReviewApiResponse> {
+  return apiRequest<OfficerAiReviewApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/ai-intelligence/review`,
+    {
+      method: 'POST',
+      body: payload,
+    },
+  );
+}
+
+export function fetchGrievancePriorityAssessment(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CasePriorityAssessmentApiResponse> {
+  return apiRequest<CasePriorityAssessmentApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/priority-assessment`,
+    { signal },
+  );
+}
+
+export function overrideGrievancePriority(
+  grievanceId: string,
+  payload: PriorityOverrideRequestApi,
+): Promise<PriorityOverrideApiResponse> {
+  return apiRequest<PriorityOverrideApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/priority`,
+    {
+      method: 'PATCH',
+      body: payload,
+    },
+  );
+}
+
+export function fetchGrievanceEvidence(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<EvidenceInventoryApiResponse> {
+  return apiRequest<EvidenceInventoryApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence`,
+    { signal },
+  );
+}
+
+export function uploadGrievanceEvidence(
+  grievanceId: string,
+  file: File,
+  options: {
+    sensitivityLevel?: 'STANDARD' | 'SENSITIVE_PII' | 'RESTRICTED_SAFEGUARDING';
+    onProgress?: (percent: number) => void;
+    signal?: AbortSignal;
+  } = {},
+): Promise<EvidenceUploadApiResponse> {
+  const formData = new FormData();
+  formData.append('file', file, file.name);
+  if (options.sensitivityLevel) {
+    formData.append('sensitivity_level', options.sensitivityLevel);
+  }
+  return uploadMultipartWithProgress<EvidenceUploadApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence`,
+    formData,
+    {
+      onProgress: options.onProgress,
+      signal: options.signal,
+    },
+  );
+}
+
+export function rescanGrievanceEvidence(
+  grievanceId: string,
+  evidenceId: string,
+): Promise<EvidenceRescanApiResponse> {
+  return apiRequest<EvidenceRescanApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence/${encodeURIComponent(evidenceId)}/rescan`,
+    { method: 'POST' },
+  );
+}
+
+export function fetchEvidenceOcr(
+  grievanceId: string,
+  evidenceId: string,
+  signal?: AbortSignal,
+): Promise<EvidenceOcrApiResponse> {
+  return apiRequest<EvidenceOcrApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence/${encodeURIComponent(evidenceId)}/ocr`,
+    { signal },
+  );
+}
+
+export function runEvidenceOcr(
+  grievanceId: string,
+  evidenceId: string,
+): Promise<EvidenceOcrApiResponse> {
+  return apiRequest<EvidenceOcrApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence/${encodeURIComponent(evidenceId)}/ocr`,
+    { method: 'POST' },
+  );
+}
+
+export function fetchEvidenceAccessHistory(
+  grievanceId: string,
+  evidenceId: string,
+  signal?: AbortSignal,
+): Promise<EvidenceAccessHistoryApiResponse> {
+  return apiRequest<EvidenceAccessHistoryApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/evidence/${encodeURIComponent(evidenceId)}/access-history`,
+    { signal },
+  );
+}
+
+export function fetchGrievanceLocation(
+  grievanceId: string,
+  filters: LocationQueryFilters = {},
+  signal?: AbortSignal,
+): Promise<CaseLocationIntelligenceApiResponse> {
+  const params = new URLSearchParams();
+  if (typeof filters.radius_meters === 'number') {
+    params.set('radius_meters', String(filters.radius_meters));
+  }
+  if (typeof filters.time_window_days === 'number') {
+    params.set('time_window_days', String(filters.time_window_days));
+  }
+  if (filters.time_basis) {
+    params.set('time_basis', filters.time_basis);
+  }
+  if (filters.category_filter && filters.category_filter !== 'ALL') {
+    params.set('category_filter', filters.category_filter);
+  }
+  const query = params.toString();
+  const suffix = query ? `?${query}` : '';
+  return apiRequest<CaseLocationIntelligenceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/location${suffix}`,
+    { signal },
+  );
+}
+
+export function updateGrievanceLocation(
+  grievanceId: string,
+  payload: CaseLocationUpdateRequestApi,
+): Promise<CaseLocationUpdateApiResponse> {
+  return apiRequest<CaseLocationUpdateApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/location`,
+    {
+      method: 'PATCH',
+      body: payload,
+    },
+  );
+}
+
+export function reviewLocationRecurrence(
+  grievanceId: string,
+  payload: LocationRecurrenceReviewRequestApi,
+): Promise<LocationRecurrenceReviewApiResponse> {
+  return apiRequest<LocationRecurrenceReviewApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/location/recurrence-review`,
+    {
+      method: 'POST',
       body: payload,
     },
   );

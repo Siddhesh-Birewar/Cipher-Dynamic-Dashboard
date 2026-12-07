@@ -165,11 +165,27 @@ export function SlaAvailabilityWidget({ widget, grievance }: WidgetRenderContext
   return (
     <InformationCard
       title={widget.title}
-      description="Deterministic policy SLA deadline (kept strictly separate from statistical estimates)."
+      description="Deterministic policy SLA deadline (strictly separated from ML survival & breach estimates)."
     >
       <SLAIndicator
         state={grievance.sla_state}
         remainingLabel={formatSlaLabel(grievance)}
+      />
+      <KeyValueList
+        className="mt-3"
+        items={[
+          { label: 'Policy SLA State', value: grievance.sla_state, mono: true },
+          {
+            label: 'Deterministic Deadline Window',
+            value: formatSlaLabel(grievance),
+            mono: true,
+          },
+          {
+            label: 'ML Milestone Breach Prediction',
+            value: 'UNIMPLEMENTED (sla_breach_probability = null)',
+            mono: true,
+          },
+        ]}
       />
     </InformationCard>
   );
@@ -245,6 +261,7 @@ export function PredictionAvailabilityWidget({
   return (
     <InformationCard
       title={widget.title}
+      description="Real-world prospective empirical validation and T14 sealed evaluation remain pending."
       headerAction={<PredictionAvailabilityIndicator availability="UNAVAILABLE" />}
     >
       <UnavailableState
@@ -252,6 +269,40 @@ export function PredictionAvailabilityWidget({
         badgeText={badge}
         reason={reason}
       />
+      <KeyValueList
+        className="mt-3"
+        items={[
+          {
+            label: 'Engine / Calibrator Version',
+            value: contract?.model_version ?? 'Not Loaded',
+            mono: true,
+          },
+          {
+            label: 'Domain Eligibility',
+            value: contract?.supported_domain
+              ? 'Supported Domain (Operational Disabled)'
+              : 'Excluded / Ineligible',
+          },
+          {
+            label: 'Estimated Remaining Duration',
+            value: 'UNAVAILABLE (Real-World Validation Pending)',
+          },
+          {
+            label: 'Prediction Range & Breach Risk',
+            value: 'Null (Statutory SLA Prediction UNIMPLEMENTED)',
+          },
+          {
+            label: 'Evaluated At (UTC)',
+            value: contract?.prediction_timestamp ?? 'Not Evaluated',
+            mono: true,
+          },
+        ]}
+      />
+      {contract?.uncertainty_info ? (
+        <p className="mt-3 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-gold)]/30 bg-[var(--cipher-navy)]/40 px-3 py-2 text-xs text-[var(--cipher-text-secondary)]">
+          {contract.uncertainty_info}
+        </p>
+      ) : null}
     </InformationCard>
   );
 }

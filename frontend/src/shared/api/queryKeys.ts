@@ -1,3 +1,5 @@
+import type { QueryClient } from '@tanstack/react-query';
+
 export interface GrievanceQueryFilters {
   search?: string;
   domain?: string;
@@ -8,10 +10,18 @@ export interface GrievanceQueryFilters {
   page_size?: number;
 }
 
+export interface LocationQueryFilters {
+  radius_meters?: number;
+  time_window_days?: number;
+  time_basis?: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
+  category_filter?: string | null;
+}
+
 export const cipherQueryKeys = {
   authMe: ['auth', 'me'] as const,
   devPersonas: ['auth', 'personas'] as const,
   overview: ['dashboard', 'overview'] as const,
+  adminOfficersPrefix: ['admin', 'officers'] as const,
   workspaceDefinition: (workspaceId?: string) =>
     ['dashboard', 'workspace-definition', workspaceId ?? 'default'] as const,
   grievanceLists: ['grievances', 'list'] as const,
@@ -20,12 +30,108 @@ export const cipherQueryKeys = {
   grievanceDetails: ['grievances', 'detail'] as const,
   grievanceDetail: (grievanceId: string) =>
     ['grievances', 'detail', grievanceId] as const,
+  grievanceIntake: (grievanceId: string) =>
+    ['grievances', 'intake', grievanceId] as const,
+  grievanceAiIntelligence: (grievanceId: string) =>
+    ['grievances', 'ai-intelligence', grievanceId] as const,
+  grievancePriorityAssessment: (grievanceId: string) =>
+    ['grievances', 'priority-assessment', grievanceId] as const,
   caseDashboardDefinition: (grievanceId: string) =>
     ['grievances', 'dashboard-definition', grievanceId] as const,
   grievanceTimeline: (grievanceId: string) =>
     ['grievances', 'timeline', grievanceId] as const,
   resolutionPrediction: (grievanceId: string) =>
     ['grievances', 'resolution-prediction', grievanceId] as const,
+  resolutionPredictionResearchPreviewPrefix: (grievanceId: string) =>
+    ['grievances', 'resolution-prediction', 'research-preview', grievanceId] as const,
+  resolutionPredictionResearchPreview: (
+    grievanceId: string,
+    caseVersion: number | string,
+    actorId: string,
+    mode: 'auto' | 'intake' | 'checkpoint' = 'auto',
+  ) =>
+    [
+      'grievances',
+      'resolution-prediction',
+      'research-preview',
+      grievanceId,
+      caseVersion,
+      actorId,
+      mode,
+    ] as const,
   grievanceLifecycle: (grievanceId: string) =>
     ['grievances', 'lifecycle', grievanceId] as const,
+  grievanceEvidence: (grievanceId: string) =>
+    ['grievances', 'evidence', grievanceId] as const,
+  evidenceOcr: (grievanceId: string, evidenceId: string) =>
+    ['grievances', 'evidence-ocr', grievanceId, evidenceId] as const,
+  evidenceAccessHistory: (grievanceId: string, evidenceId: string) =>
+    ['grievances', 'evidence-history', grievanceId, evidenceId] as const,
+  grievanceLocationRoot: (grievanceId: string) =>
+    ['grievances', 'location', grievanceId] as const,
+  grievanceLocation: (grievanceId: string, filters: LocationQueryFilters = {}) =>
+    ['grievances', 'location', grievanceId, filters] as const,
 };
+
+/**
+ * Invalidate all shared admin queue, officer workload, and individual case intelligence
+ * queries after any case mutation from either dashboard.
+ */
+export function invalidateCrossDashboardCaseQueries(
+  queryClient: QueryClient,
+  grievanceId: string,
+): void {
+  const keysToInvalidate = [
+    cipherQueryKeys.grievanceLists,
+    cipherQueryKeys.overview,
+    cipherQueryKeys.adminOfficersPrefix,
+    cipherQueryKeys.grievanceDetail(grievanceId),
+    cipherQueryKeys.caseDashboardDefinition(grievanceId),
+    cipherQueryKeys.grievanceTimeline(grievanceId),
+    cipherQueryKeys.grievanceLifecycle(grievanceId),
+    cipherQueryKeys.grievanceAiIntelligence(grievanceId),
+    cipherQueryKeys.grievancePriorityAssessment(grievanceId),
+    cipherQueryKeys.resolutionPrediction(grievanceId),
+    cipherQueryKeys.resolutionPredictionResearchPreviewPrefix(grievanceId),
+  ] as const;
+
+  for (const queryKey of keysToInvalidate) {
+    void queryClient.invalidateQueries({ queryKey });
+  }
+}
+
+/**
+ * Validate router-state returnTo targets strictly to internal /dashboard/admin routes,
+ * rejecting protocol-relative URLs, backslashes, control chars, traversal, and external hosts.
+ */
+export function sanitizeAdminReturnToPath(candidate: unknown): string {
+  if (typeof candidate !== 'string') {
+    return '/dashboard/admin';
+  }
+  const trimmed = candidate.trim();
+  if (
+    !trimmed.startsWith('/dashboard/admin') ||
+    trimmed.startsWith('//') ||
+    trimmed.includes('\\')
+  ) {
+    return '/dashboard/admin';
+  }
+  for (let i = 0; i < trimmed.length; i += 1) {
+    const code = trimmed.charCodeAt(i);
+    if (code < 32 || code === 127) {
+      return '/dashboard/admin';
+    }
+  }
+  try {
+    const parsed = new URL(trimmed, 'https://cipher.local');
+    if (
+      parsed.origin === 'https://cipher.local' &&
+      parsed.pathname === '/dashboard/admin'
+    ) {
+      return `${parsed.pathname}${parsed.search}`;
+    }
+  } catch {
+    // Reject malformed URLs and fall back cleanly.
+  }
+  return '/dashboard/admin';
+}

@@ -28,9 +28,15 @@ from app.core.errors import (
 from app.core.logging import configure_logging, request_id_ctx
 from app.db.seed import seed_development_data
 from app.services.auth import create_auth_service
+from app.services.evidence_security import resolve_malware_scanner
+from app.services.evidence_service import EvidenceService
+from app.services.evidence_storage import LocalPrivateEvidenceStorageProvider
 from app.services.grievance_repo import InMemoryMockGrievanceRepository
 from app.services.grievance_service import GrievanceService
+from app.services.location_service import LocationService
+from app.services.ocr_provider import resolve_ocr_provider
 from app.services.postgres_grievance_repo import PostgresGrievanceRepository
+from app.services.resolution_prediction_service import ResolutionPredictionService
 
 logger = logging.getLogger("cipher.http")
 
@@ -76,10 +82,38 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         else:
             app.state.grievance_repo = InMemoryMockGrievanceRepository()
 
+        prediction_service = ResolutionPredictionService(resolved_settings)
+        prediction_service.initialize()
+        app.state.resolution_prediction_service = prediction_service
+
         app.state.grievance_service = GrievanceService(
             repo=app.state.grievance_repo,
             audit_log=app.state.audit_log,
             registry=registry,
+            external_ai_enabled=resolved_settings.external_ai_enabled,
+            prediction_service=prediction_service,
+        )
+        storage_provider = LocalPrivateEvidenceStorageProvider(
+            resolved_settings.evidence_storage_dir
+        )
+        scanner_provider = resolve_malware_scanner(resolved_settings)
+        ocr_provider = resolve_ocr_provider(resolved_settings)
+        app.state.evidence_storage = storage_provider
+        app.state.evidence_scanner = scanner_provider
+        app.state.evidence_ocr = ocr_provider
+        app.state.evidence_service = EvidenceService(
+            repo=app.state.grievance_repo,
+            audit_log=app.state.audit_log,
+            storage=storage_provider,
+            scanner=scanner_provider,
+            ocr_provider=ocr_provider,
+            settings=resolved_settings,
+        )
+        app.state.evidence_service.reconcile_orphan_quarantine()
+        app.state.location_service = LocationService(
+            repo=app.state.grievance_repo,
+            audit_log=app.state.audit_log,
+            settings=resolved_settings,
         )
         logger.info(
             "CIPHER backend foundation initialized (env=%s, auth_mode=%s, persistence=%s)",
@@ -90,6 +124,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            if getattr(app.state, "resolution_prediction_service", None) is not None:
+                app.state.resolution_prediction_service.shutdown()
             app.state.db_manager.dispose()
             logger.info("CIPHER backend foundation disposed")
 
@@ -108,8 +144,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_origins=resolved_settings.allowed_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-CSRF-Token"],
-        expose_headers=["X-Request-ID"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Request-ID",
+            "X-CSRF-Token",
+            "Range",
+        ],
+        expose_headers=[
+            "X-Request-ID",
+            "Accept-Ranges",
+            "Content-Range",
+            "Content-Length",
+            "Content-Disposition",
+        ],
     )
 
     @app.middleware("http")

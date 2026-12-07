@@ -28,7 +28,11 @@ export function WidgetRenderer(ctx: WidgetRenderContext) {
     );
   }
 
-  if (widget.status === 'UNAVAILABLE' && !widget.enabled) {
+  if (
+    widget.status === 'UNAVAILABLE' &&
+    !widget.enabled &&
+    widget.widget_type !== 'PREDICTION_AVAILABILITY'
+  ) {
     return (
       <InformationCard title={widget.title}>
         <UnavailableState
