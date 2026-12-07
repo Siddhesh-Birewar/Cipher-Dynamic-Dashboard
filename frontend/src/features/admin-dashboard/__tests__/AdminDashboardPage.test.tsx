@@ -535,5 +535,18 @@ describe('AdminDashboardPage Milestone 1A', () => {
     expect(
       await screen.findByText(/Unauthorized UPI Collect Request Fraud/i),
     ).toBeInTheDocument();
+
+    // Debounced search syncs search param, and Reset Filters button clears it
+    const searchInput = screen.getByRole('searchbox', { name: /Search grievances/i });
+    await user.type(searchInput, 'UPI');
+    await waitFor(() => {
+      expect(screen.getByTestId('location-spy')).toHaveTextContent(
+        '/dashboard/admin?search=UPI',
+      );
+    });
+    await user.click(screen.getByRole('button', { name: /Reset Filters/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId('location-spy')).toHaveTextContent('/dashboard/admin');
+    });
   });
 });

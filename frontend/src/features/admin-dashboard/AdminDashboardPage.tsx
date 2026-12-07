@@ -13,6 +13,8 @@ import { PageContainer, PageHeader } from '@/shared/components/layout';
 import { AdminOverviewKpis } from './components/AdminOverviewKpis';
 import { AdminQueueTable } from './components/AdminQueueTable';
 import { AdminQueueToolbar } from './components/AdminQueueToolbar';
+import { DepartmentAnalytics } from './components/DepartmentAnalytics';
+import { OperationalReadinessPanel } from './components/OperationalReadinessPanel';
 import { QuickTriageDrawer } from './components/QuickTriageDrawer';
 import { WorkspaceMetadataBar, WorkspaceSwitcher } from './components/WorkspaceSwitcher';
 import {
@@ -117,12 +119,13 @@ export function AdminDashboardPage() {
   const hasActiveFilters = activeChips.length > 0;
   const returnTo = `${location.pathname}${location.search}`;
 
+  const overviewError =
+    overviewQuery.error instanceof ApiClientError ? overviewQuery.error : null;
+
   const loadError =
     grievancesQuery.error instanceof ApiClientError
       ? grievancesQuery.error
-      : overviewQuery.error instanceof ApiClientError
-        ? overviewQuery.error
-        : null;
+      : overviewError;
 
   return (
     <PageContainer>
@@ -180,7 +183,11 @@ export function AdminDashboardPage() {
         }}
       />
 
-      <div className="space-y-3 rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] p-4">
+      <section
+        aria-label="Authorized Grievance Queue"
+        className="space-y-3 rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] p-4"
+      >
+        <h2 className="sr-only">Authorized Grievance Queue</h2>
         <AdminQueueToolbar
           search={parsedState.search}
           domain={parsedState.domain}
@@ -230,7 +237,33 @@ export function AdminDashboardPage() {
             void grievancesQuery.refetch();
           }}
         />
-      </div>
+      </section>
+
+      <DepartmentAnalytics
+        overview={overview}
+        isLoading={overviewQuery.isPending}
+        error={overviewError}
+        activeDomain={parsedState.domain}
+        activeStatus={parsedState.status}
+        hasSensitiveClearance={Boolean(user?.sensitive_clearance)}
+        onToggleDomain={(domainKey) => {
+          updateUrlState({
+            domain: parsedState.domain === domainKey ? 'ALL' : domainKey,
+          });
+        }}
+        onToggleStatus={(statusKey) => {
+          updateUrlState({
+            status: parsedState.status === statusKey ? 'ALL' : statusKey,
+          });
+        }}
+        onRetry={() => {
+          void overviewQuery.refetch();
+        }}
+      />
+
+      <OperationalReadinessPanel
+        canExportMasked={Boolean(user?.permissions.can_export_masked)}
+      />
 
       <QuickTriageDrawer
         grievanceId={selectedCaseId}
