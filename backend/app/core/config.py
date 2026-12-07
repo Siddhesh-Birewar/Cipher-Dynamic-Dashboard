@@ -104,6 +104,12 @@ class Settings(BaseSettings):
     research_preview_enabled: bool = False
     research_preview_hmac_secret: str | None = Field(default=None, repr=False)
 
+    comm_external_delivery_enabled: bool = False
+    comm_provider_mode: Literal["disabled", "local_test"] = "disabled"
+    comm_max_delivery_retries: int = Field(default=3, ge=1, le=10)
+    comm_webhook_hmac_secret: str | None = Field(default=None, repr=False)
+    comm_citizen_portal_hmac_secret: str | None = Field(default=None, repr=False)
+
     session_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
     session_cookie_name: str = "cipher_dev_session"
     csrf_cookie_name: str = "cipher_csrf_token"
@@ -117,6 +123,11 @@ class Settings(BaseSettings):
         if self.env in {"staging", "production"} and self.research_preview_enabled:
             raise ValueError(
                 "CIPHER_RESEARCH_PREVIEW_ENABLED is strictly prohibited in staging/production."
+            )
+        if self.env in {"staging", "production"} and self.comm_provider_mode == "local_test":
+            raise ValueError(
+                "CIPHER_COMM_PROVIDER_MODE=local_test is strictly prohibited in "
+                "staging/production."
             )
         return self
 

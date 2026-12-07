@@ -15,6 +15,7 @@ on:
       - feature/b05-historical-duplicate-backend
       - feature/b06-sla-monitoring
       - feature/b07-investigation-workflow
+      - feature/b08-citizen-communication-audit
   push:
     branches:
       - feature/dashboard-foundation
@@ -28,6 +29,7 @@ on:
       - feature/b05-historical-duplicate-backend
       - feature/b06-sla-monitoring
       - feature/b07-investigation-workflow
+      - feature/b08-citizen-communication-audit
 
 permissions:
   contents: read

@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** Authorized multi-domain grievance triage, investigation, and resolution via one schema-driven app with strict server-side access control and honest, human-verified AI assistance.
-**Current focus:** B07 Dynamic Investigation Workflow and Officer Actions (`feature/b07-investigation-workflow`) Complete — Ready for Coordinated PR Review Before Merge to `main`
+**Current focus:** B08 Citizen Communication, Case Timeline & Audit (`feature/b08-citizen-communication-audit`) Complete — Ready for Coordinated PR Review Before Merge to `main`
 
 ## Current Position
 
-Phase: B07 Complete (`M13`–`M16` Dynamic Workflow, Tasks, Notes, Deterministic Recommendations, Coordination & Resolution Proposals + Alembic `0009_case_investigation_workflow` + OpenAPI `56` paths / `59` ops + B06 + B05 + DS01 + ML Runtime `2.1.2-t14-r1`)
-Plan: `.planning/tracks/case-dashboard/B07-SUMMARY.md`
-Status: B07 Backend Workflow Engine, PostgreSQL 16 Persistence (`26` app tables), Additive Workflow APIs (`+13`), OpenAPI/TS Sync, and Functional `Workflow & Actions` UI Panel Verified on `feature/b07-investigation-workflow` (`CASE-M12-04` preserved as `BLOCKED`; `is_training_eligible=False` fail-closed)
-Last activity: 2026-12-08 — Completed B07 (`0009_case_investigation_workflow` verified `0008 -> 0009 -> 0008 -> 0009` on live PostgreSQL 16.16, `InvestigationWorkflowEngine`, `PostgresWorkflowStore`, `InvestigationWorkflowService`, `+13` additive workflow endpoints -> `56` paths / `59` ops, `CaseWorkflowWorkspacePanel.tsx`, live browser smoke test passed), reconciled `M01`–`M22` (`94 IMPLEMENTED / 142`, `CASE-M12-04` `BLOCKED`).
+Phase: B08 Complete (`M02-05`, `M17`–`M19` Citizen Contact, Communication Service, Providers, Multilingual Templates, Consolidated Timeline & Hash-Chained Audit + Alembic `0010_case_comm_timeline_audit` + OpenAPI `65` paths / `68` ops + B07 + B06 + B05 + DS01 + ML Runtime `2.1.2-t14-r1`)
+Plan: `.planning/tracks/case-dashboard/B08-SUMMARY.md`
+Status: B08 Backend Services, PostgreSQL 16 Persistence (`30` app tables), Additive Communication/Timeline/Audit APIs (`+9`), OpenAPI/TS Sync, and Functional `Comms & Timeline` UI Panel Verified on `feature/b08-citizen-communication-audit` (`CASE-M12-04` preserved as `BLOCKED`; external gateways `UNCONFIGURED` by default; `is_training_eligible=False` fail-closed)
+Last activity: 2026-12-08 — Completed B08 (`0010_case_comm_timeline_audit` verified `0009 -> 0010 -> 0009 -> 0010` on live PostgreSQL 16.16, `CommunicationService`, `CommunicationTemplateEngine`, `CommunicationProviderRouter`, `PostgresCommunicationStore` with SHA-256 hash chaining, B07 info-request linkage, `+9` endpoints -> `65` paths / `68` ops, `CaseCommunicationAuditPanel.tsx`, live browser smoke test passed), reconciled `M01`–`M22` (`111 IMPLEMENTED / 142`, `CASE-M12-04` `BLOCKED`).
 
-Progress: [████████░░] 82%
+Progress: [█████████░] 88%
 
 ## Performance Metrics
 

@@ -1,0 +1,177 @@
+{
+  "catalog_version": "1.0.0-demo",
+  "template_provenance": "DEMONSTRATION",
+  "is_verified_official_notice": false,
+  "provenance_notice": "Demonstration multilingual citizen communication templates for engineering validation only. Not verified official government notices.",
+  "supported_languages": ["en", "hi", "mr"],
+  "templates": [
+    {
+      "template_id": "TPL_GRIEVANCE_ACK",
+      "template_version": "1.0.0",
+      "message_kind": "STATUS_UPDATE",
+      "label": "Grievance Registration Acknowledgment",
+      "allowed_variables": ["case_reference", "citizen_name", "department_name"],
+      "variants": {
+        "en": {
+          "subject": "Grievance {{case_reference}} registered with {{department_name}}",
+          "body": "Dear {{citizen_name}}, your grievance {{case_reference}} has been recorded under {{department_name}}. Track updates via your authorized portal."
+        },
+        "hi": {
+          "subject": "शिकायत {{case_reference}} ({{department_name}}) दर्ज की गई",
+          "body": "प्रिय {{citizen_name}}, आपकी शिकायत {{case_reference}} विभाग {{department_name}} में दर्ज की गई है। कृपया अधिकृत पोर्टल पर स्थिति देखें।"
+        },
+        "mr": {
+          "subject": "तक्रार {{case_reference}} ({{department_name}}) नोंदवली गेली",
+          "body": "प्रिय {{citizen_name}}, तुमची तक्रार {{case_reference}} विभाग {{department_name}} मध्ये नोंदवली गेली आहे. अधिकृत पोर्टलवर अद्यतने पहा."
+        }
+      }
+    },
+    {
+      "template_id": "TPL_OFFICER_ASSIGNED",
+      "template_version": "1.0.0",
+      "message_kind": "STATUS_UPDATE",
+      "label": "Officer Assignment Notification",
+      "allowed_variables": ["case_reference", "citizen_name", "officer_name", "department_name"],
+      "variants": {
+        "en": {
+          "subject": "Investigating officer assigned for {{case_reference}}",
+          "body": "Dear {{citizen_name}}, {{officer_name}} ({{department_name}}) has been assigned to review grievance {{case_reference}}."
+        },
+        "hi": {
+          "subject": "शिकायत {{case_reference}} के लिए अधिकारी नियुक्त",
+          "body": "प्रिय {{citizen_name}}, आपकी शिकायत {{case_reference}} की जांच के लिए {{officer_name}} ({{department_name}}) को नियुक्त किया गया है।"
+        },
+        "mr": {
+          "subject": "तक्रार {{case_reference}} साठी अधिकारी नियुक्त",
+          "body": "प्रिय {{citizen_name}}, तुमच्या तक्रार {{case_reference}} साठी {{officer_name}} ({{department_name}}) यांची नियुक्ती केली आहे."
+        }
+      }
+    },
+    {
+      "template_id": "TPL_INFO_REQUEST",
+      "template_version": "1.0.0",
+      "message_kind": "INFO_REQUEST",
+      "label": "Request for Additional Information",
+      "allowed_variables": ["case_reference", "citizen_name", "requested_items", "response_deadline"],
+      "variants": {
+        "en": {
+          "subject": "Additional information requested for {{case_reference}}",
+          "body": "Dear {{citizen_name}}, please submit: {{requested_items}} for grievance {{case_reference}} before {{response_deadline}}."
+        },
+        "hi": {
+          "subject": "शिकायत {{case_reference}} के लिए अतिरिक्त जानकारी अपेक्षित",
+          "body": "प्रिय {{citizen_name}}, कृपया शिकायत {{case_reference}} हेतु {{requested_items}} दिनांक {{response_deadline}} तक उपलब्ध कराएं।"
+        },
+        "mr": {
+          "subject": "तक्रार {{case_reference}} साठी अतिरिक्त माहिती आवश्यक",
+          "body": "प्रिय {{citizen_name}}, कृपया तक्रार {{case_reference}} साठी {{requested_items}} ही माहिती {{response_deadline}} पर्यंत सादर करा."
+        }
+      }
+    },
+    {
+      "template_id": "TPL_EVIDENCE_REQUEST",
+      "template_version": "1.0.0",
+      "message_kind": "EVIDENCE_REQUEST",
+      "label": "Supporting Evidence Upload Request",
+      "allowed_variables": ["case_reference", "citizen_name", "evidence_items", "response_deadline"],
+      "variants": {
+        "en": {
+          "subject": "Supporting evidence requested for {{case_reference}}",
+          "body": "Dear {{citizen_name}}, please upload {{evidence_items}} for {{case_reference}} by {{response_deadline}} via the authorized portal."
+        },
+        "hi": {
+          "subject": "शिकायत {{case_reference}} के लिए साक्ष्य अपलोड अनुरोध",
+          "body": "प्रिय {{citizen_name}}, कृपया {{case_reference}} हेतु {{evidence_items}} दिनांक {{response_deadline}} तक पोर्टल पर अपलोड करें।"
+        },
+        "mr": {
+          "subject": "तक्रार {{case_reference}} साठी पुरावे अपलोड विनंती",
+          "body": "प्रिय {{citizen_name}}, कृपया {{case_reference}} साठी {{evidence_items}} हे पुरावे {{response_deadline}} पर्यंत पोर्टलवर अपलोड करा."
+        }
+      }
+    },
+    {
+      "template_id": "TPL_STATUS_UPDATE",
+      "template_version": "1.0.0",
+      "message_kind": "STATUS_UPDATE",
+      "label": "Case Status Update",
+      "allowed_variables": ["case_reference", "citizen_name", "case_status", "update_summary"],
+      "variants": {
+        "en": {
+          "subject": "Status update for {{case_reference}}: {{case_status}}",
+          "body": "Dear {{citizen_name}}, grievance {{case_reference}} is now in status {{case_status}}. Summary: {{update_summary}}."
+        },
+        "hi": {
+          "subject": "शिकायत {{case_reference}} की स्थिति: {{case_status}}",
+          "body": "प्रिय {{citizen_name}}, शिकायत {{case_reference}} की वर्तमान स्थिति {{case_status}} है। विवरण: {{update_summary}}।"
+        },
+        "mr": {
+          "subject": "तक्रार {{case_reference}} स्थिती अद्यतन: {{case_status}}",
+          "body": "प्रिय {{citizen_name}}, तक्रार {{case_reference}} ची सध्याची स्थिती {{case_status}} आहे. सारांश: {{update_summary}}."
+        }
+      }
+    },
+    {
+      "template_id": "TPL_RESOLUTION_PROPOSAL",
+      "template_version": "1.0.0",
+      "message_kind": "RESOLUTION_NOTICE",
+      "label": "Proposed Resolution Summary Notification",
+      "allowed_variables": ["case_reference", "citizen_name", "outcome_category", "resolution_summary"],
+      "variants": {
+        "en": {
+          "subject": "Proposed resolution prepared for {{case_reference}}",
+          "body": "Dear {{citizen_name}}, a proposed resolution ({{outcome_category}}) for {{case_reference}} is under supervisory review: {{resolution_summary}}."
+        },
+        "hi": {
+          "subject": "शिकायत {{case_reference}} हेतु प्रस्तावित समाधान तैयार",
+          "body": "प्रिय {{citizen_name}}, शिकायत {{case_reference}} के लिए प्रस्तावित समाधान ({{outcome_category}}) समीक्षाधीन है: {{resolution_summary}}।"
+        },
+        "mr": {
+          "subject": "तक्रार {{case_reference}} साठी प्रस्तावित निवारण तयार",
+          "body": "प्रिय {{citizen_name}}, तक्रार {{case_reference}} साठी प्रस्तावित निवारण ({{outcome_category}}) पर्यवेक्षकीय पुनरावलोकनाखाली आहे: {{resolution_summary}}."
+        }
+      }
+    },
+    {
+      "template_id": "TPL_FINAL_RESOLUTION",
+      "template_version": "1.0.0",
+      "message_kind": "RESOLUTION_NOTICE",
+      "label": "Final Resolution Notification",
+      "allowed_variables": ["case_reference", "citizen_name", "outcome_category", "resolution_summary"],
+      "variants": {
+        "en": {
+          "subject": "Final resolution recorded for {{case_reference}}",
+          "body": "Dear {{citizen_name}}, grievance {{case_reference}} has been marked resolved ({{outcome_category}}): {{resolution_summary}}. You may confirm or submit feedback via your portal."
+        },
+        "hi": {
+          "subject": "शिकायत {{case_reference}} का अंतिम समाधान दर्ज",
+          "body": "प्रिय {{citizen_name}}, आपकी शिकायत {{case_reference}} का समाधान ({{outcome_category}}) दर्ज किया गया है: {{resolution_summary}}। आप पोर्टल के माध्यम से पुष्टि कर सकते हैं।"
+        },
+        "mr": {
+          "subject": "तक्रार {{case_reference}} चा अंतिम निवारण नोंदवला",
+          "body": "प्रिय {{citizen_name}}, तुमची तक्रार {{case_reference}} सोडवली गेली आहे ({{outcome_category}}): {{resolution_summary}}. आपण पोर्टलवर अभिप्राय नोंदवू शकता."
+        }
+      }
+    },
+    {
+      "template_id": "TPL_REOPENING_ACK",
+      "template_version": "1.0.0",
+      "message_kind": "STATUS_UPDATE",
+      "label": "Case Reopening Acknowledgment",
+      "allowed_variables": ["case_reference", "citizen_name", "reopen_reason"],
+      "variants": {
+        "en": {
+          "subject": "Grievance {{case_reference}} reopened for review",
+          "body": "Dear {{citizen_name}}, grievance {{case_reference}} has been reopened for further verification. Reason: {{reopen_reason}}."
+        },
+        "hi": {
+          "subject": "शिकायत {{case_reference}} पुनः जांच हेतु खोली गई",
+          "body": "प्रिय {{citizen_name}}, आपकी शिकायत {{case_reference}} पुनः समीक्षा हेतु खोली गई है। कारण: {{reopen_reason}}।"
+        },
+        "mr": {
+          "subject": "तक्रार {{case_reference}} फेरतपासणीसाठी पुन्हा उघडली",
+          "body": "प्रिय {{citizen_name}}, तुमची तक्रार {{case_reference}} पुढील पडताळणीसाठी पुन्हा उघडण्यात आली आहे. कारण: {{reopen_reason}}."
+        }
+      }
+    }
+  ]
+}

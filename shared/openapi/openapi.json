@@ -1068,6 +1068,256 @@
         "title": "CaseAiIntelligenceResponse",
         "type": "object"
       },
+      "CaseAuditEntryModel": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Role"
+          },
+          "audit_entry_id": {
+            "title": "Audit Entry Id",
+            "type": "string"
+          },
+          "correlation_id": {
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entry_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Hash"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "SUCCESS",
+              "DENIED"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "prev_entry_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prev Entry Hash"
+          },
+          "previous_value": {
+            "additionalProperties": true,
+            "title": "Previous Value",
+            "type": "object"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "relevant_record_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relevant Record Version"
+          },
+          "sequence_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sequence Number"
+          },
+          "source_provenance": {
+            "title": "Source Provenance",
+            "type": "string"
+          },
+          "target_resource": {
+            "title": "Target Resource",
+            "type": "string"
+          },
+          "updated_value": {
+            "additionalProperties": true,
+            "title": "Updated Value",
+            "type": "object"
+          }
+        },
+        "required": [
+          "audit_entry_id",
+          "grievance_id",
+          "event_type",
+          "outcome",
+          "target_resource",
+          "reason",
+          "correlation_id",
+          "source_provenance",
+          "created_at"
+        ],
+        "title": "CaseAuditEntryModel",
+        "type": "object"
+      },
+      "CaseAuditHistoryResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "chain_note": {
+            "title": "Chain Note",
+            "type": "string"
+          },
+          "chain_verified": {
+            "title": "Chain Verified",
+            "type": "boolean"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "has_next": {
+            "title": "Has Next",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CaseAuditEntryModel"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "total",
+          "page",
+          "page_size",
+          "has_next",
+          "chain_verified",
+          "chain_note"
+        ],
+        "title": "CaseAuditHistoryResponse",
+        "type": "object"
+      },
+      "CaseCommunicationWorkspaceResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "can_mutate_communications": {
+            "default": false,
+            "title": "Can Mutate Communications",
+            "type": "boolean"
+          },
+          "can_update_contact_preferences": {
+            "default": false,
+            "title": "Can Update Contact Preferences",
+            "type": "boolean"
+          },
+          "citizen_portal_dependency_notice": {
+            "title": "Citizen Portal Dependency Notice",
+            "type": "string"
+          },
+          "citizen_portal_integration_available": {
+            "default": false,
+            "title": "Citizen Portal Integration Available",
+            "type": "boolean"
+          },
+          "contact_profile": {
+            "$ref": "#/components/schemas/CitizenContactProfileModel"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/CommunicationMessageModel"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "provider_statuses": {
+            "items": {
+              "$ref": "#/components/schemas/CommunicationProviderStatusModel"
+            },
+            "title": "Provider Statuses",
+            "type": "array"
+          },
+          "template_provenance_notice": {
+            "title": "Template Provenance Notice",
+            "type": "string"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/CommunicationTemplateModel"
+            },
+            "title": "Templates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "contact_profile",
+          "template_provenance_notice",
+          "citizen_portal_dependency_notice"
+        ],
+        "title": "CaseCommunicationWorkspaceResponse",
+        "type": "object"
+      },
       "CaseDashboardDefinitionResponse": {
         "description": "Authorized metadata definition resolved for a specific grievance & caller.",
         "properties": {
@@ -2881,6 +3131,786 @@
         "title": "CheckpointApprovalRequest",
         "type": "object"
       },
+      "CitizenContactProfileModel": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_email_messages": {
+            "default": false,
+            "title": "Allow Email Messages",
+            "type": "boolean"
+          },
+          "allow_portal_messages": {
+            "default": true,
+            "title": "Allow Portal Messages",
+            "type": "boolean"
+          },
+          "allow_sms_messages": {
+            "default": false,
+            "title": "Allow Sms Messages",
+            "type": "boolean"
+          },
+          "citizen_identifier": {
+            "title": "Citizen Identifier",
+            "type": "string"
+          },
+          "communication_restriction_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Communication Restriction Note"
+          },
+          "contact_provenance": {
+            "default": "INTAKE_RECORD",
+            "title": "Contact Provenance",
+            "type": "string"
+          },
+          "display_name_authorized": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name Authorized"
+          },
+          "display_name_masked": {
+            "title": "Display Name Masked",
+            "type": "string"
+          },
+          "email_authorized": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Authorized"
+          },
+          "email_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Masked"
+          },
+          "email_verification_status": {
+            "default": "NOT_PROVIDED",
+            "enum": [
+              "VERIFIED",
+              "UNVERIFIED",
+              "NOT_PROVIDED",
+              "RESTRICTED",
+              "UNAVAILABLE"
+            ],
+            "title": "Email Verification Status",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_identity_masked": {
+            "default": true,
+            "title": "Is Identity Masked",
+            "type": "boolean"
+          },
+          "phone_authorized": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Authorized"
+          },
+          "phone_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Masked"
+          },
+          "phone_verification_status": {
+            "default": "NOT_PROVIDED",
+            "enum": [
+              "VERIFIED",
+              "UNVERIFIED",
+              "NOT_PROVIDED",
+              "RESTRICTED",
+              "UNAVAILABLE"
+            ],
+            "title": "Phone Verification Status",
+            "type": "string"
+          },
+          "preferred_channel": {
+            "default": "INTERNAL_PORTAL",
+            "enum": [
+              "INTERNAL_PORTAL",
+              "EMAIL",
+              "SMS"
+            ],
+            "title": "Preferred Channel",
+            "type": "string"
+          },
+          "preferred_language": {
+            "default": "en",
+            "title": "Preferred Language",
+            "type": "string"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "citizen_identifier",
+          "display_name_masked",
+          "updated_at"
+        ],
+        "title": "CitizenContactProfileModel",
+        "type": "object"
+      },
+      "CommunicationDeliveryAttemptModel": {
+        "additionalProperties": false,
+        "properties": {
+          "acknowledged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged At"
+          },
+          "attempt_id": {
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "attempt_number": {
+            "title": "Attempt Number",
+            "type": "integer"
+          },
+          "channel": {
+            "enum": [
+              "INTERNAL_PORTAL",
+              "EMAIL",
+              "SMS"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_simulated": {
+            "default": false,
+            "title": "Is Simulated",
+            "type": "boolean"
+          },
+          "message_id": {
+            "title": "Message Id",
+            "type": "string"
+          },
+          "provider_message_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Message Ref"
+          },
+          "provider_name": {
+            "title": "Provider Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "QUEUED",
+              "SENT",
+              "DELIVERED",
+              "FAILED",
+              "UNAVAILABLE",
+              "CANCELLED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "message_id",
+          "grievance_id",
+          "attempt_number",
+          "channel",
+          "provider_name",
+          "status",
+          "created_at"
+        ],
+        "title": "CommunicationDeliveryAttemptModel",
+        "type": "object"
+      },
+      "CommunicationMessageModel": {
+        "additionalProperties": false,
+        "properties": {
+          "attachment_evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Attachment Evidence Ids",
+            "type": "array"
+          },
+          "channel": {
+            "enum": [
+              "INTERNAL_PORTAL",
+              "EMAIL",
+              "SMS"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "correlation_id": {
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delivery_attempts": {
+            "items": {
+              "$ref": "#/components/schemas/CommunicationDeliveryAttemptModel"
+            },
+            "title": "Delivery Attempts",
+            "type": "array"
+          },
+          "delivery_mode_label": {
+            "enum": [
+              "INTERNAL_PORTAL",
+              "LOCAL_TEST_SIMULATED",
+              "UNCONFIGURED"
+            ],
+            "title": "Delivery Mode Label",
+            "type": "string"
+          },
+          "delivery_processing_model": {
+            "default": "SYNCHRONOUS_REQUEST_OR_SIGNED_WEBHOOK (no background worker)",
+            "title": "Delivery Processing Model",
+            "type": "string"
+          },
+          "delivery_status": {
+            "enum": [
+              "DRAFT",
+              "QUEUED",
+              "SENT",
+              "DELIVERED",
+              "FAILED",
+              "UNAVAILABLE",
+              "CANCELLED"
+            ],
+            "title": "Delivery Status",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "OUTBOUND_OFFICER",
+              "INBOUND_CITIZEN",
+              "INTERNAL_DRAFT"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "is_citizen_visible": {
+            "default": false,
+            "title": "Is Citizen Visible",
+            "type": "boolean"
+          },
+          "is_simulated": {
+            "default": false,
+            "title": "Is Simulated",
+            "type": "boolean"
+          },
+          "language": {
+            "default": "en",
+            "title": "Language",
+            "type": "string"
+          },
+          "linked_info_request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Info Request Id"
+          },
+          "max_retries": {
+            "default": 3,
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "message_id": {
+            "title": "Message Id",
+            "type": "string"
+          },
+          "message_kind": {
+            "enum": [
+              "CITIZEN_MESSAGE",
+              "OFFICER_REPLY",
+              "STATUS_UPDATE",
+              "INFO_REQUEST",
+              "EVIDENCE_REQUEST",
+              "RESOLUTION_NOTICE",
+              "ESCALATION_NOTICE",
+              "CITIZEN_CONFIRMATION",
+              "CITIZEN_DISPUTE",
+              "INTERNAL_DRAFT"
+            ],
+            "title": "Message Kind",
+            "type": "string"
+          },
+          "original_body": {
+            "title": "Original Body",
+            "type": "string"
+          },
+          "provider_message_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Message Ref"
+          },
+          "provider_name": {
+            "title": "Provider Name",
+            "type": "string"
+          },
+          "recipient_ref": {
+            "title": "Recipient Ref",
+            "type": "string"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "reply_to_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To Message Id"
+          },
+          "required_evidence_items": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Evidence Items",
+            "type": "array"
+          },
+          "response_deadline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Deadline At"
+          },
+          "retry_count": {
+            "default": 0,
+            "title": "Retry Count",
+            "type": "integer"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "review_status": {
+            "default": "NOT_APPLICABLE",
+            "enum": [
+              "NOT_APPLICABLE",
+              "PENDING_REVIEW",
+              "ACCEPTED",
+              "NEEDS_CLARIFICATION"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by_actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By Actor Id"
+          },
+          "sender_display_name": {
+            "title": "Sender Display Name",
+            "type": "string"
+          },
+          "sender_id": {
+            "title": "Sender Id",
+            "type": "string"
+          },
+          "sender_type": {
+            "enum": [
+              "OFFICER",
+              "CITIZEN",
+              "SYSTEM"
+            ],
+            "title": "Sender Type",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id"
+          },
+          "template_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Version"
+          },
+          "thread_id": {
+            "title": "Thread Id",
+            "type": "string"
+          },
+          "translated_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translated Body"
+          },
+          "translation_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Language"
+          },
+          "translation_provenance": {
+            "default": "NONE",
+            "enum": [
+              "NONE",
+              "AUTHORED_MULTILINGUAL_TEMPLATE",
+              "OFFICER_TRANSLATED",
+              "UNAVAILABLE_NO_PROVIDER"
+            ],
+            "title": "Translation Provenance",
+            "type": "string"
+          },
+          "translation_reviewed_by_actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Reviewed By Actor Id"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "grievance_id",
+          "thread_id",
+          "direction",
+          "message_kind",
+          "channel",
+          "sender_type",
+          "sender_id",
+          "sender_display_name",
+          "recipient_ref",
+          "subject",
+          "original_body",
+          "delivery_status",
+          "delivery_mode_label",
+          "provider_name",
+          "correlation_id",
+          "idempotency_key",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CommunicationMessageModel",
+        "type": "object"
+      },
+      "CommunicationProviderStatusModel": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "channel": {
+            "enum": [
+              "INTERNAL_PORTAL",
+              "EMAIL",
+              "SMS"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "is_simulated": {
+            "default": false,
+            "title": "Is Simulated",
+            "type": "boolean"
+          },
+          "mode": {
+            "enum": [
+              "INTERNAL_PORTAL",
+              "LOCAL_TEST_SIMULATOR",
+              "UNCONFIGURED"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "provider_label": {
+            "title": "Provider Label",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "available",
+          "mode",
+          "provider_label",
+          "reason"
+        ],
+        "title": "CommunicationProviderStatusModel",
+        "type": "object"
+      },
+      "CommunicationTemplateModel": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_variables": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Variables",
+            "type": "array"
+          },
+          "is_verified_official_notice": {
+            "default": false,
+            "title": "Is Verified Official Notice",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "message_kind": {
+            "enum": [
+              "CITIZEN_MESSAGE",
+              "OFFICER_REPLY",
+              "STATUS_UPDATE",
+              "INFO_REQUEST",
+              "EVIDENCE_REQUEST",
+              "RESOLUTION_NOTICE",
+              "ESCALATION_NOTICE",
+              "CITIZEN_CONFIRMATION",
+              "CITIZEN_DISPUTE",
+              "INTERNAL_DRAFT"
+            ],
+            "title": "Message Kind",
+            "type": "string"
+          },
+          "provenance": {
+            "default": "DEMONSTRATION",
+            "enum": [
+              "DEMONSTRATION",
+              "VERIFIED_OFFICIAL"
+            ],
+            "title": "Provenance",
+            "type": "string"
+          },
+          "template_id": {
+            "title": "Template Id",
+            "type": "string"
+          },
+          "template_version": {
+            "title": "Template Version",
+            "type": "string"
+          },
+          "variants": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CommunicationTemplateVariantModel"
+            },
+            "title": "Variants",
+            "type": "object"
+          }
+        },
+        "required": [
+          "template_id",
+          "template_version",
+          "message_kind",
+          "label"
+        ],
+        "title": "CommunicationTemplateModel",
+        "type": "object"
+      },
+      "CommunicationTemplateVariantModel": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "subject",
+          "body"
+        ],
+        "title": "CommunicationTemplateVariantModel",
+        "type": "object"
+      },
       "ConfigurationProvenance": {
         "properties": {
           "registry_version": {
@@ -2913,6 +3943,149 @@
           "taxonomy_version"
         ],
         "title": "ConfigurationProvenance",
+        "type": "object"
+      },
+      "ConsolidatedTimelineEventModel": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "actor_role": {
+            "title": "Actor Role",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "REGISTRATION",
+              "CLASSIFICATION",
+              "PRIORITY",
+              "ASSIGNMENT",
+              "EVIDENCE",
+              "DUPLICATE",
+              "SLA",
+              "ESCALATION",
+              "WORKFLOW",
+              "TASK",
+              "INFO_REQUEST",
+              "COMMUNICATION",
+              "RESOLUTION",
+              "LIFECYCLE"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_internal_only": {
+            "default": false,
+            "title": "Is Internal Only",
+            "type": "boolean"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Metadata",
+            "type": "object"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "source_provenance": {
+            "title": "Source Provenance",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "grievance_id",
+          "category",
+          "event_type",
+          "title",
+          "description",
+          "actor_id",
+          "actor_name",
+          "actor_role",
+          "source_provenance",
+          "occurred_at"
+        ],
+        "title": "ConsolidatedTimelineEventModel",
+        "type": "object"
+      },
+      "ConsolidatedTimelineResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "has_next": {
+            "title": "Has Next",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConsolidatedTimelineEventModel"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "visibility_scope": {
+            "enum": [
+              "OFFICER_INTERNAL",
+              "CITIZEN_SAFE"
+            ],
+            "title": "Visibility Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "visibility_scope",
+          "total",
+          "page",
+          "page_size",
+          "has_next"
+        ],
+        "title": "ConsolidatedTimelineResponse",
         "type": "object"
       },
       "CoordinationRequestModel": {
@@ -3052,6 +4225,209 @@
           "updated_at"
         ],
         "title": "CoordinationRequestModel",
+        "type": "object"
+      },
+      "CreateCommunicationMessageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "attachment_evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Attachment Evidence Ids",
+            "type": "array"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "channel": {
+            "default": "INTERNAL_PORTAL",
+            "enum": [
+              "INTERNAL_PORTAL",
+              "EMAIL",
+              "SMS"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "expected_grievance_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Grievance Version"
+          },
+          "idempotency_key": {
+            "maxLength": 120,
+            "minLength": 8,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "message_kind": {
+            "default": "OFFICER_REPLY",
+            "enum": [
+              "OFFICER_REPLY",
+              "STATUS_UPDATE",
+              "INFO_REQUEST",
+              "EVIDENCE_REQUEST",
+              "RESOLUTION_NOTICE",
+              "ESCALATION_NOTICE",
+              "INTERNAL_DRAFT"
+            ],
+            "title": "Message Kind",
+            "type": "string"
+          },
+          "reply_to_message_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To Message Id"
+          },
+          "required_evidence_items": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Evidence Items",
+            "type": "array"
+          },
+          "response_deadline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Deadline At"
+          },
+          "save_as_draft": {
+            "default": false,
+            "title": "Save As Draft",
+            "type": "boolean"
+          },
+          "send_immediately": {
+            "default": true,
+            "title": "Send Immediately",
+            "type": "boolean"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "maxLength": 250,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id"
+          },
+          "template_variables": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Template Variables",
+            "type": "object"
+          },
+          "thread_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thread Id"
+          },
+          "transition_to_clarification": {
+            "default": false,
+            "title": "Transition To Clarification",
+            "type": "boolean"
+          },
+          "translated_body": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translated Body"
+          },
+          "translation_language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "hi",
+                  "mr"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Language"
+          },
+          "translation_reviewed": {
+            "default": false,
+            "title": "Translation Reviewed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "idempotency_key"
+        ],
+        "title": "CreateCommunicationMessageRequest",
         "type": "object"
       },
       "CreateCoordinationRequest": {
@@ -9655,6 +11031,76 @@
         "title": "ResolutionProposalModel",
         "type": "object"
       },
+      "RetryDeliveryRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "expected_record_version"
+        ],
+        "title": "RetryDeliveryRequest",
+        "type": "object"
+      },
+      "ReviewCitizenResponseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "ACCEPTED",
+              "NEEDS_CLARIFICATION"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "expected_grievance_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Grievance Version"
+          },
+          "expected_message_version": {
+            "minimum": 1.0,
+            "title": "Expected Message Version",
+            "type": "integer"
+          },
+          "resume_investigation": {
+            "default": false,
+            "title": "Resume Investigation",
+            "type": "boolean"
+          },
+          "review_note": {
+            "maxLength": 1000,
+            "minLength": 5,
+            "title": "Review Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "review_note",
+          "expected_message_version"
+        ],
+        "title": "ReviewCitizenResponseRequest",
+        "type": "object"
+      },
       "ReviewRecommendationRequest": {
         "additionalProperties": false,
         "properties": {
@@ -10525,6 +11971,93 @@
           "timestamp"
         ],
         "title": "SystemInfoResponse",
+        "type": "object"
+      },
+      "UpdateContactPreferencesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_email_messages": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allow Email Messages"
+          },
+          "allow_portal_messages": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allow Portal Messages"
+          },
+          "allow_sms_messages": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allow Sms Messages"
+          },
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          },
+          "preferred_channel": {
+            "anyOf": [
+              {
+                "enum": [
+                  "INTERNAL_PORTAL",
+                  "EMAIL",
+                  "SMS"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Channel"
+          },
+          "preferred_language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "hi",
+                  "mr"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Language"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "expected_record_version"
+        ],
+        "title": "UpdateContactPreferencesRequest",
         "type": "object"
       },
       "UpdateTaskRequest": {
@@ -11833,6 +13366,562 @@
         "summary": "Record authorized officer AI review decision (ACCEPTED/CORRECTED/REJECTED)",
         "tags": [
           "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/audit": {
+      "get": {
+        "operationId": "get_grievance_audit_history_api_v1_grievances__grievance_id__audit_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "event_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Event Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAuditHistoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve authorized immutable case audit history with hash-chain status (M19)",
+        "tags": [
+          "Shared Communications, Timeline & Audit (B08)"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/communications": {
+      "get": {
+        "operationId": "get_grievance_communications_api_v1_grievances__grievance_id__communications_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseCommunicationWorkspaceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve authorized citizen contact contract, providers, templates, and threads",
+        "tags": [
+          "Shared Communications, Timeline & Audit (B08)"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/communications/citizen-response": {
+      "post": {
+        "operationId": "post_citizen_portal_response_api_v1_grievances__grievance_id__communications_citizen_response_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-cipher-portal-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Cipher-Portal-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunicationMessageModel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "HMAC-authenticated trusted citizen portal response integration endpoint",
+        "tags": [
+          "Shared Communications, Timeline & Audit (B08)"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/communications/contact-preferences": {
+      "patch": {
+        "operationId": "update_citizen_contact_preferences_api_v1_grievances__grievance_id__communications_contact_preferences_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContactPreferencesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseCommunicationWorkspaceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Update citizen communication language, channel, or permission flags",
+        "tags": [
+          "Shared Communications, Timeline & Audit (B08)"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/communications/messages": {
+      "post": {
+        "operationId": "create_grievance_communication_message_api_v1_grievances__grievance_id__communications_messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommunicationMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseCommunicationWorkspaceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Create and optionally dispatch an authorized citizen message or draft",
+        "tags": [
+          "Shared Communications, Timeline & Audit (B08)"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/communications/messages/{message_id}/ack": {
+      "post": {
+        "operationId": "acknowledge_provider_communication_delivery_api_v1_grievances__grievance_id__communications_messages__message_id__ack_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "title": "Message Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-cipher-webhook-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Cipher-Webhook-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunicationMessageModel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Authenticated HMAC-verified provider delivery acknowledgment callback",
+        "tags": [
+          "Shared Communications, Timeline & Audit (B08)"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/communications/messages/{message_id}/retry": {
+      "post": {
+        "operationId": "retry_grievance_communication_delivery_api_v1_grievances__grievance_id__communications_messages__message_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryDeliveryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseCommunicationWorkspaceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retry delivery for a queued, failed, or unavailable message within retry limits",
+        "tags": [
+          "Shared Communications, Timeline & Audit (B08)"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/communications/messages/{message_id}/review": {
+      "post": {
+        "operationId": "review_citizen_communication_response_api_v1_grievances__grievance_id__communications_messages__message_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCitizenResponseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseCommunicationWorkspaceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Officer review of inbound citizen response with optional investigation resume",
+        "tags": [
+          "Shared Communications, Timeline & Audit (B08)"
         ]
       }
     },
@@ -13817,6 +15906,113 @@
         "summary": "Retrieve workflow and security timeline events for an authorized grievance",
         "tags": [
           "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/timeline/consolidated": {
+      "get": {
+        "operationId": "get_consolidated_case_timeline_api_v1_grievances__grievance_id__timeline_consolidated_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "visibility_scope",
+            "required": false,
+            "schema": {
+              "default": "OFFICER_INTERNAL",
+              "enum": [
+                "OFFICER_INTERNAL",
+                "CITIZEN_SAFE"
+              ],
+              "title": "Visibility Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsolidatedTimelineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Consolidated chronological case timeline across all subsystems (M18)",
+        "tags": [
+          "Shared Communications, Timeline & Audit (B08)"
         ]
       }
     },

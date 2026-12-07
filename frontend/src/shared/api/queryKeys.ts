@@ -92,6 +92,28 @@ export const cipherQueryKeys = {
   grievanceSla: (grievanceId: string) => ['grievances', 'sla', grievanceId] as const,
   grievanceWorkflow: (grievanceId: string) =>
     ['grievances', 'workflow', grievanceId] as const,
+  grievanceCommunications: (grievanceId: string) =>
+    ['grievances', 'communications', grievanceId] as const,
+  grievanceConsolidatedTimelinePrefix: (grievanceId: string) =>
+    ['grievances', 'timeline-consolidated', grievanceId] as const,
+  grievanceConsolidatedTimeline: (
+    grievanceId: string,
+    scope: 'OFFICER_INTERNAL' | 'CITIZEN_SAFE',
+    category: string | null,
+    page: number,
+  ) =>
+    [
+      'grievances',
+      'timeline-consolidated',
+      grievanceId,
+      scope,
+      category ?? 'ALL',
+      page,
+    ] as const,
+  grievanceAuditPrefix: (grievanceId: string) =>
+    ['grievances', 'audit', grievanceId] as const,
+  grievanceAudit: (grievanceId: string, page: number) =>
+    ['grievances', 'audit', grievanceId, page] as const,
 };
 
 /**
@@ -116,6 +138,9 @@ export function invalidateCrossDashboardCaseQueries(
     cipherQueryKeys.resolutionPredictionResearchPreviewPrefix(grievanceId),
     cipherQueryKeys.grievanceSla(grievanceId),
     cipherQueryKeys.grievanceWorkflow(grievanceId),
+    cipherQueryKeys.grievanceCommunications(grievanceId),
+    cipherQueryKeys.grievanceConsolidatedTimelinePrefix(grievanceId),
+    cipherQueryKeys.grievanceAuditPrefix(grievanceId),
   ] as const;
 
   for (const queryKey of keysToInvalidate) {

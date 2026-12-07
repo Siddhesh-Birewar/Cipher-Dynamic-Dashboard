@@ -32,6 +32,13 @@ from app.services.case_historical_duplicate_service import (
     CaseHistoricalDuplicateService,
     InMemoryDuplicateRelationshipStore,
 )
+from app.services.communication_provider import CommunicationProviderRouter
+from app.services.communication_service import CommunicationService
+from app.services.communication_store import (
+    InMemoryCommunicationStore,
+    PostgresCommunicationStore,
+)
+from app.services.communication_templates import CommunicationTemplateEngine
 from app.services.evidence_security import resolve_malware_scanner
 from app.services.evidence_service import EvidenceService
 from app.services.evidence_storage import LocalPrivateEvidenceStorageProvider
@@ -173,6 +180,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         app.state.workflow_engine = workflow_engine
         app.state.workflow_store = workflow_store
+        comm_templates = CommunicationTemplateEngine(
+            resolved_settings.shared_configs_dir
+            / "communications"
+            / "communication_templates.v1.json"
+        )
+        comm_providers = CommunicationProviderRouter(resolved_settings)
+        comm_store: PostgresCommunicationStore | InMemoryCommunicationStore = (
+            PostgresCommunicationStore(db_manager) if use_pg else InMemoryCommunicationStore()
+        )
+        app.state.communication_store = comm_store
+        app.state.communication_service = CommunicationService(
+            settings=resolved_settings,
+            repo=app.state.grievance_repo,
+            grievance_service=app.state.grievance_service,
+            audit_log=app.state.audit_log,
+            template_engine=comm_templates,
+            provider_router=comm_providers,
+            store=comm_store,
+            sla_store=sla_store,
+            workflow_store=workflow_store,
+            duplicate_store=duplicate_store,
+        )
         app.state.workflow_service = InvestigationWorkflowService(
             repo=app.state.grievance_repo,
             grievance_service=app.state.grievance_service,
@@ -181,6 +210,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             store=workflow_store,
             duplicate_store=duplicate_store,
             sla_service=app.state.sla_service,
+            communication_service=app.state.communication_service,
         )
         logger.info(
             "CIPHER backend foundation initialized (env=%s, auth_mode=%s, persistence=%s)",

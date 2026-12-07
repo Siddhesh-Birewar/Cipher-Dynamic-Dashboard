@@ -7,11 +7,15 @@ import {
   type ResolutionPredictionContract,
 } from '@/engine';
 import type {
+  CaseAuditHistoryApiResponse,
+  CaseCommunicationWorkspaceApiResponse,
   CaseIntakeResponse,
   CaseSlaStatusApiResponse,
   CaseWorkflowWorkspaceApiResponse,
+  ConsolidatedTimelineApiResponse,
   CoordinationRequestCreateApi,
   CoordinationRequestDecisionApi,
+  CreateCommunicationMessageRequestApi,
   GrievanceDetail,
   InfoRequestCreateApi,
   InvestigationNoteCreateRequestApi,
@@ -22,6 +26,9 @@ import type {
   ResearchPreviewContract,
   ResolutionProposalCreateApi,
   ResolutionProposalDecisionApi,
+  RetryDeliveryRequestApi,
+  ReviewCitizenResponseRequestApi,
+  UpdateContactPreferencesRequestApi,
   WorkflowCheckpointApprovalRequestApi,
   WorkflowStageTransitionRequestApi,
 } from '@/shared/api';
@@ -34,6 +41,7 @@ import { EmptyState, ErrorState, LoadingSkeleton } from '@/shared/components/fee
 import { ContentGrid } from '@/shared/components/layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
 import { CaseActionsPanel } from './CaseActionsPanel';
+import { CaseCommunicationAuditPanel } from './CaseCommunicationAuditPanel';
 import { CaseSlaPanel } from './CaseSlaPanel';
 import { CaseWorkflowWorkspacePanel } from './CaseWorkflowWorkspacePanel';
 import { AiCaseSummaryPanel } from './AiCaseSummaryPanel';
@@ -204,6 +212,31 @@ export interface CaseTabPanelsProps {
   isMutatingCaseWorkflow?: boolean;
   caseWorkflowFeedback?: string | null;
   caseWorkflowActionError?: string | null;
+  caseCommunications?: CaseCommunicationWorkspaceApiResponse | null;
+  caseCommunicationsLoading?: boolean;
+  caseCommunicationsError?: string | null;
+  onRetryCaseCommunications?: () => void;
+  onUpdateContactPreferences?: (payload: UpdateContactPreferencesRequestApi) => void;
+  onCreateCommunicationMessage?: (payload: CreateCommunicationMessageRequestApi) => void;
+  onRetryCommunicationDelivery?: (
+    messageId: string,
+    payload: RetryDeliveryRequestApi,
+  ) => void;
+  onReviewCitizenResponse?: (
+    messageId: string,
+    payload: ReviewCitizenResponseRequestApi,
+  ) => void;
+  isMutatingCommunications?: boolean;
+  communicationFeedback?: string | null;
+  communicationActionError?: string | null;
+  consolidatedTimeline?: ConsolidatedTimelineApiResponse | null;
+  consolidatedTimelineLoading?: boolean;
+  timelineScope?: 'OFFICER_INTERNAL' | 'CITIZEN_SAFE';
+  timelineCategory?: string | null;
+  onChangeTimelineScope?: (scope: 'OFFICER_INTERNAL' | 'CITIZEN_SAFE') => void;
+  onChangeTimelineCategory?: (category: string | null) => void;
+  caseAuditHistory?: CaseAuditHistoryApiResponse | null;
+  caseAuditLoading?: boolean;
   canViewResearchPreview?: boolean;
   researchPreview?: ResearchPreviewContract | null;
   researchPreviewLoading?: boolean;
@@ -345,6 +378,25 @@ export function CaseTabPanels({
   isMutatingCaseWorkflow = false,
   caseWorkflowFeedback = null,
   caseWorkflowActionError = null,
+  caseCommunications = null,
+  caseCommunicationsLoading = false,
+  caseCommunicationsError = null,
+  onRetryCaseCommunications,
+  onUpdateContactPreferences,
+  onCreateCommunicationMessage,
+  onRetryCommunicationDelivery,
+  onReviewCitizenResponse,
+  isMutatingCommunications = false,
+  communicationFeedback = null,
+  communicationActionError = null,
+  consolidatedTimeline = null,
+  consolidatedTimelineLoading = false,
+  timelineScope = 'OFFICER_INTERNAL',
+  timelineCategory = null,
+  onChangeTimelineScope,
+  onChangeTimelineCategory,
+  caseAuditHistory = null,
+  caseAuditLoading = false,
   canViewResearchPreview = false,
   researchPreview = null,
   researchPreviewLoading = false,
@@ -952,56 +1004,103 @@ export function CaseTabPanels({
       {/* TAB 6: Citizen Communication, Timeline & Audit Trail */}
       <TabsContent value="timeline" className="space-y-4">
         <h2 className="sr-only">Comms &amp; Timeline</h2>
-        <ContentGrid columns={2}>
-          {timelineWidget ? (
-            <WidgetRenderer
-              widget={timelineWidget}
-              grievance={detail}
-              workflow={definition?.workflow}
-              prediction={prediction}
-            />
-          ) : (
-            <CaseUnavailablePanel
-              title="Case Timeline Feed"
-              moduleCode="M18"
-              milestone="B08"
-              reason="No timeline entries recorded yet."
-            />
-          )}
-
-          <div className="space-y-4">
-            <CaseUnavailablePanel
-              title="Citizen Communication & Clarifications"
-              moduleCode="M17"
-              milestone="B08"
-              description="Multilingual templates and citizen clarification thread"
-              reason="Two-way citizen messaging, document requests, and response tracking arrive in milestone B08."
-            />
-
-            <InformationCard
-              title="Audit & Accountability Summary (M19)"
-              description="Server-enforced optimistic version lock & durable mutation trail"
-            >
-              <KeyValueList
-                items={[
-                  {
-                    label: 'Record Version',
-                    value: `v${String(detail.version)}`,
-                    mono: true,
-                  },
-                  {
-                    label: 'Recorded Timeline Events',
-                    value: String(recentTimeline.length),
-                  },
-                  {
-                    label: 'Audit Log Explorer',
-                    value: 'PostgreSQL audit_logs active · Full diff viewer in B08',
-                  },
-                ]}
+        {caseCommunications &&
+        'contact_profile' in caseCommunications &&
+        Boolean(caseCommunications.contact_profile) ? (
+          <CaseCommunicationAuditPanel
+            caseReference={detail.case_reference}
+            grievanceVersion={detail.version}
+            communications={caseCommunications}
+            communicationsLoading={caseCommunicationsLoading}
+            communicationsError={caseCommunicationsError}
+            onRetryCommunications={
+              onRetryCaseCommunications ??
+              (() => {
+                /* noop */
+              })
+            }
+            onUpdateContactPreferences={onUpdateContactPreferences}
+            onCreateMessage={onCreateCommunicationMessage}
+            onRetryDelivery={onRetryCommunicationDelivery}
+            onReviewResponse={onReviewCitizenResponse}
+            isMutating={isMutatingCommunications}
+            actionFeedback={communicationFeedback}
+            actionError={communicationActionError}
+            timeline={
+              consolidatedTimeline && 'items' in consolidatedTimeline
+                ? consolidatedTimeline
+                : null
+            }
+            timelineLoading={consolidatedTimelineLoading}
+            timelineScope={timelineScope}
+            timelineCategory={timelineCategory}
+            onChangeTimelineScope={
+              onChangeTimelineScope ??
+              (() => {
+                /* noop */
+              })
+            }
+            onChangeTimelineCategory={
+              onChangeTimelineCategory ??
+              (() => {
+                /* noop */
+              })
+            }
+            auditHistory={
+              caseAuditHistory && 'chain_verified' in caseAuditHistory
+                ? caseAuditHistory
+                : null
+            }
+            auditLoading={caseAuditLoading}
+          />
+        ) : (
+          <ContentGrid columns={2}>
+            {timelineWidget ? (
+              <WidgetRenderer
+                widget={timelineWidget}
+                grievance={detail}
+                workflow={definition?.workflow}
+                prediction={prediction}
               />
-            </InformationCard>
-          </div>
-        </ContentGrid>
+            ) : (
+              <CaseUnavailablePanel
+                title="Case Timeline Feed"
+                moduleCode="M18"
+                milestone="B08"
+                reason="No timeline entries recorded yet."
+              />
+            )}
+
+            <div className="space-y-4">
+              <CaseUnavailablePanel
+                title="Citizen Communication & Clarifications"
+                moduleCode="M17"
+                milestone="B08"
+                description="Multilingual templates and citizen clarification thread"
+                reason="Citizen communication workspace unavailable."
+              />
+
+              <InformationCard
+                title="Audit & Accountability Summary (M19)"
+                description="Server-enforced optimistic version lock & durable mutation trail"
+              >
+                <KeyValueList
+                  items={[
+                    {
+                      label: 'Record Version',
+                      value: `v${String(detail.version)}`,
+                      mono: true,
+                    },
+                    {
+                      label: 'Recorded Timeline Events',
+                      value: String(recentTimeline.length),
+                    },
+                  ]}
+                />
+              </InformationCard>
+            </div>
+          </ContentGrid>
+        )}
       </TabsContent>
 
       {/* TAB 7: Case Analytics & Reports */}

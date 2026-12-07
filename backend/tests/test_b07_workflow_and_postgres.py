@@ -326,8 +326,13 @@ def test_b07_coordination_info_request_and_resolution_proposal_lifecycle(
     assert info_res.status_code == 200, info_res.text
     notes = info_res.json()["notes"]
     assert any(
-        n["note_type"] == "INFO_REQUEST" and "NOT_DELIVERED_PENDING_B08" in n["body"]
+        n["note_type"] == "INFO_REQUEST" and "B08_COMMUNICATION_LINKED" in n["body"]
         for n in notes
+    )
+    comm_after_info = client.get("/api/v1/grievances/CIP-DEMO-2026-0043/communications").json()
+    assert any(
+        m["message_kind"] == "INFO_REQUEST" and m["linked_info_request_id"]
+        for m in comm_after_info["messages"]
     )
 
     # 3. Resolution proposal + supervisory approval -> RESOLVED with fail-closed training flag

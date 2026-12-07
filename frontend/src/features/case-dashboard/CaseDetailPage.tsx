@@ -7,6 +7,7 @@ import {
   ApiClientError,
   approveWorkflowCheckpoint,
   cipherQueryKeys,
+  createCommunicationMessage,
   createWorkflowCoordinationRequest,
   createWorkflowNote,
   createWorkflowResolutionProposal,
@@ -15,9 +16,12 @@ import {
   decideWorkflowCoordinationRequest,
   decideWorkflowResolutionProposal,
   fetchCaseDashboardDefinition,
+  fetchConsolidatedTimeline,
   fetchEvidenceAccessHistory,
   fetchEvidenceOcr,
   fetchGrievanceAiIntelligence,
+  fetchGrievanceAuditHistory,
+  fetchGrievanceCommunications,
   fetchGrievanceDetail,
   fetchGrievanceDuplicates,
   fetchGrievanceEvidence,
@@ -35,6 +39,8 @@ import {
   requestGrievanceSlaExtension,
   rescanGrievanceEvidence,
   resumeGrievanceSla,
+  retryCommunicationDelivery,
+  reviewCitizenCommunicationResponse,
   reviewDuplicateRelationship,
   reviewLocationRecurrence,
   reviewWorkflowRecommendation,
@@ -44,6 +50,7 @@ import {
   submitOfficerAiReview,
   submitWorkflowInfoRequest,
   transitionWorkflowStage,
+  updateCitizenContactPreferences,
   updateGrievanceDynamicFields,
   updateGrievanceLocation,
   updateGrievanceStatus,
@@ -51,6 +58,7 @@ import {
   uploadGrievanceEvidence,
   type CoordinationRequestCreateApi,
   type CoordinationRequestDecisionApi,
+  type CreateCommunicationMessageRequestApi,
   type InfoRequestCreateApi,
   type InvestigationNoteCreateRequestApi,
   type InvestigationNoteReviseRequestApi,
@@ -60,6 +68,9 @@ import {
   type RecommendationReviewRequestApi,
   type ResolutionProposalCreateApi,
   type ResolutionProposalDecisionApi,
+  type RetryDeliveryRequestApi,
+  type ReviewCitizenResponseRequestApi,
+  type UpdateContactPreferencesRequestApi,
   type WorkflowCheckpointApprovalRequestApi,
   type WorkflowStageTransitionRequestApi,
 } from '@/shared/api';
@@ -983,6 +994,91 @@ export function CaseDetailPage() {
     },
   });
 
+  const [timelineScope, setTimelineScope] = useState<'OFFICER_INTERNAL' | 'CITIZEN_SAFE'>(
+    'OFFICER_INTERNAL',
+  );
+  const [timelineCategory, setTimelineCategory] = useState<string | null>(null);
+  const [communicationFeedback, setCommunicationFeedback] = useState<string | null>(null);
+  const [communicationActionError, setCommunicationActionError] = useState<string | null>(
+    null,
+  );
+
+  const communicationsQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceCommunications(grievanceId),
+    queryFn: ({ signal }) => fetchGrievanceCommunications(grievanceId, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'timeline',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const consolidatedTimelineQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceConsolidatedTimeline(
+      grievanceId,
+      timelineScope,
+      timelineCategory,
+      1,
+    ),
+    queryFn: ({ signal }) =>
+      fetchConsolidatedTimeline(
+        grievanceId,
+        { visibilityScope: timelineScope, category: timelineCategory, page: 1 },
+        signal,
+      ),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'timeline',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const auditHistoryQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceAudit(grievanceId, 1),
+    queryFn: ({ signal }) => fetchGrievanceAuditHistory(grievanceId, { page: 1 }, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'timeline',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const communicationMutation = useMutation({
+    mutationFn: async (
+      req:
+        | { kind: 'prefs'; payload: UpdateContactPreferencesRequestApi }
+        | { kind: 'create'; payload: CreateCommunicationMessageRequestApi }
+        | { kind: 'retry'; messageId: string; payload: RetryDeliveryRequestApi }
+        | { kind: 'review'; messageId: string; payload: ReviewCitizenResponseRequestApi },
+    ) => {
+      switch (req.kind) {
+        case 'prefs':
+          return updateCitizenContactPreferences(grievanceId, req.payload);
+        case 'create':
+          return createCommunicationMessage(grievanceId, req.payload);
+        case 'retry':
+          return retryCommunicationDelivery(grievanceId, req.messageId, req.payload);
+        case 'review':
+          return reviewCitizenCommunicationResponse(
+            grievanceId,
+            req.messageId,
+            req.payload,
+          );
+      }
+    },
+    onSuccess: (updated) => {
+      setCommunicationActionError(null);
+      setCommunicationFeedback('Communication & audit trail updated.');
+      queryClient.setQueryData(
+        cipherQueryKeys.grievanceCommunications(grievanceId),
+        updated,
+      );
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
+    },
+    onError: (err: unknown) => {
+      setCommunicationFeedback(null);
+      setCommunicationActionError(
+        err instanceof ApiClientError
+          ? err.message
+          : 'Unable to persist communication action.',
+      );
+    },
+  });
+
   if (detailQuery.isPending) {
     return (
       <PageContainer>
@@ -1411,6 +1507,41 @@ export function CaseDetailPage() {
         isMutatingCaseWorkflow={workflowMutation.isPending}
         caseWorkflowFeedback={caseWorkflowFeedback}
         caseWorkflowActionError={caseWorkflowActionError}
+        caseCommunications={communicationsQuery.data ?? null}
+        caseCommunicationsLoading={communicationsQuery.isPending}
+        caseCommunicationsError={
+          communicationsQuery.error instanceof ApiClientError
+            ? communicationsQuery.error.message
+            : communicationsQuery.isError
+              ? 'Unable to load citizen communication workspace.'
+              : null
+        }
+        onRetryCaseCommunications={() => {
+          void communicationsQuery.refetch();
+        }}
+        onUpdateContactPreferences={(payload) => {
+          communicationMutation.mutate({ kind: 'prefs', payload });
+        }}
+        onCreateCommunicationMessage={(payload) => {
+          communicationMutation.mutate({ kind: 'create', payload });
+        }}
+        onRetryCommunicationDelivery={(messageId, payload) => {
+          communicationMutation.mutate({ kind: 'retry', messageId, payload });
+        }}
+        onReviewCitizenResponse={(messageId, payload) => {
+          communicationMutation.mutate({ kind: 'review', messageId, payload });
+        }}
+        isMutatingCommunications={communicationMutation.isPending}
+        communicationFeedback={communicationFeedback}
+        communicationActionError={communicationActionError}
+        consolidatedTimeline={consolidatedTimelineQuery.data ?? null}
+        consolidatedTimelineLoading={consolidatedTimelineQuery.isPending}
+        timelineScope={timelineScope}
+        timelineCategory={timelineCategory}
+        onChangeTimelineScope={setTimelineScope}
+        onChangeTimelineCategory={setTimelineCategory}
+        caseAuditHistory={auditHistoryQuery.data ?? null}
+        caseAuditLoading={auditHistoryQuery.isPending}
         canViewResearchPreview={canViewResearchPreview}
         researchPreview={researchPreviewQuery.data ?? null}
         researchPreviewLoading={researchPreviewQuery.isPending}

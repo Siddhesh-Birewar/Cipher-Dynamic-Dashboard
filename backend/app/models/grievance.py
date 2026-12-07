@@ -1337,3 +1337,221 @@ class CaseResolutionProposalModel(Base):
         DateTime(timezone=True), nullable=True
     )
     record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+
+class CaseCitizenContactProfileModel(Base):
+    """Authorized citizen contact preferences & permissions derived from intake records."""
+
+    __tablename__ = "case_citizen_contact_profiles"
+    __table_args__ = (
+        CheckConstraint(
+            "preferred_channel IN ('INTERNAL_PORTAL','EMAIL','SMS')",
+            name="valid_comm_pref_channel",
+        ),
+        CheckConstraint(
+            "phone_verification_status IN "
+            "('VERIFIED','UNVERIFIED','NOT_PROVIDED','RESTRICTED','UNAVAILABLE')",
+            name="valid_comm_phone_verif",
+        ),
+        CheckConstraint(
+            "email_verification_status IN "
+            "('VERIFIED','UNVERIFIED','NOT_PROVIDED','RESTRICTED','UNAVAILABLE')",
+            name="valid_comm_email_verif",
+        ),
+        CheckConstraint("record_version >= 1", name="valid_comm_contact_version"),
+    )
+
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        primary_key=True,
+    )
+    citizen_identifier: Mapped[str] = mapped_column(String(120), nullable=False)
+    preferred_language: Mapped[str] = mapped_column(String(16), nullable=False, default="en")
+    preferred_channel: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="INTERNAL_PORTAL"
+    )
+    phone_verification_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="NOT_PROVIDED"
+    )
+    email_verification_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="NOT_PROVIDED"
+    )
+    allow_portal_messages: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    allow_email_messages: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    allow_sms_messages: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    communication_restriction_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    contact_provenance: Mapped[str] = mapped_column(
+        String(64), nullable=False, default="INTAKE_RECORD"
+    )
+    record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseCommunicationMessageModel(Base):
+    """Persistent grievance-specific communication threads and delivery states (M17)."""
+
+    __tablename__ = "case_communication_messages"
+    __table_args__ = (
+        UniqueConstraint(
+            "grievance_id", "idempotency_key", name="uq_case_comm_grievance_idempotency"
+        ),
+        CheckConstraint(
+            "direction IN ('OUTBOUND_OFFICER','INBOUND_CITIZEN','INTERNAL_DRAFT')",
+            name="valid_comm_msg_direction",
+        ),
+        CheckConstraint(
+            "channel IN ('INTERNAL_PORTAL','EMAIL','SMS')",
+            name="valid_comm_msg_channel",
+        ),
+        CheckConstraint(
+            "delivery_status IN "
+            "('DRAFT','QUEUED','SENT','DELIVERED','FAILED','UNAVAILABLE','CANCELLED')",
+            name="valid_comm_msg_delivery_status",
+        ),
+        CheckConstraint(
+            "review_status IN "
+            "('NOT_APPLICABLE','PENDING_REVIEW','ACCEPTED','NEEDS_CLARIFICATION')",
+            name="valid_comm_msg_review_status",
+        ),
+        CheckConstraint("record_version >= 1", name="valid_comm_msg_version"),
+        Index("ix_case_comm_msg_grievance_created", "grievance_id", "created_at"),
+        Index("ix_case_comm_msg_thread", "thread_id", "created_at"),
+    )
+
+    message_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    thread_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    reply_to_message_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    linked_info_request_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    direction: Mapped[str] = mapped_column(String(24), nullable=False)
+    message_kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    is_citizen_visible: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    channel: Mapped[str] = mapped_column(String(24), nullable=False)
+    language: Mapped[str] = mapped_column(String(16), nullable=False, default="en")
+    sender_type: Mapped[str] = mapped_column(String(16), nullable=False)
+    sender_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    sender_display_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    recipient_ref: Mapped[str] = mapped_column(String(160), nullable=False)
+    template_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    template_version: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    subject: Mapped[str] = mapped_column(String(250), nullable=False)
+    original_body: Mapped[str] = mapped_column(Text, nullable=False)
+    translated_body: Mapped[str | None] = mapped_column(Text, nullable=True)
+    translation_language: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    translation_provenance: Mapped[str] = mapped_column(
+        String(40), nullable=False, default="NONE"
+    )
+    translation_reviewed_by_actor_id: Mapped[str | None] = mapped_column(
+        String(80), nullable=True
+    )
+    attachment_evidence_ids_json: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list
+    )
+    delivery_status: Mapped[str] = mapped_column(String(24), nullable=False)
+    delivery_mode_label: Mapped[str] = mapped_column(String(32), nullable=False)
+    is_simulated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    provider_name: Mapped[str] = mapped_column(String(80), nullable=False)
+    provider_message_ref: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    max_retries: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    failure_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    correlation_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    response_deadline_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    required_evidence_items_json: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list
+    )
+    review_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="NOT_APPLICABLE"
+    )
+    reviewed_by_actor_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseCommunicationDeliveryAttemptModel(Base):
+    """Append-only durable outbox/delivery attempt history per communication message."""
+
+    __tablename__ = "case_communication_delivery_attempts"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN "
+            "('DRAFT','QUEUED','SENT','DELIVERED','FAILED','UNAVAILABLE','CANCELLED')",
+            name="valid_comm_attempt_status",
+        ),
+        Index("ix_case_comm_attempt_msg", "message_id", "attempt_number"),
+    )
+
+    attempt_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    message_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("case_communication_messages.message_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    attempt_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    channel: Mapped[str] = mapped_column(String(24), nullable=False)
+    provider_name: Mapped[str] = mapped_column(String(80), nullable=False)
+    is_simulated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    status: Mapped[str] = mapped_column(String(24), nullable=False)
+    provider_message_ref: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    failure_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    acknowledged_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseAuditEntryModel(Base):
+    """Append-only grievance-scoped structured audit entries with SHA-256 hash chaining."""
+
+    __tablename__ = "case_audit_entries"
+    __table_args__ = (
+        UniqueConstraint(
+            "grievance_id", "sequence_number", name="uq_case_audit_grievance_seq"
+        ),
+        CheckConstraint("outcome IN ('SUCCESS','DENIED')", name="valid_case_audit_outcome"),
+        Index("ix_case_audit_grievance_seq", "grievance_id", "sequence_number"),
+    )
+
+    audit_entry_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    sequence_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    event_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    outcome: Mapped[str] = mapped_column(String(24), nullable=False)
+    actor_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    actor_role: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    target_resource: Mapped[str] = mapped_column(String(160), nullable=False)
+    previous_value_json: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, default=dict
+    )
+    updated_value_json: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, default=dict
+    )
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    correlation_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    relevant_record_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    source_provenance: Mapped[str] = mapped_column(String(80), nullable=False)
+    prev_entry_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    entry_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

@@ -225,6 +225,142 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/audit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve authorized immutable case audit history with hash-chain status (M19) */
+    get: operations['get_grievance_audit_history_api_v1_grievances__grievance_id__audit_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/communications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve authorized citizen contact contract, providers, templates, and threads */
+    get: operations['get_grievance_communications_api_v1_grievances__grievance_id__communications_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/communications/citizen-response': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** HMAC-authenticated trusted citizen portal response integration endpoint */
+    post: operations['post_citizen_portal_response_api_v1_grievances__grievance_id__communications_citizen_response_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/communications/contact-preferences': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update citizen communication language, channel, or permission flags */
+    patch: operations['update_citizen_contact_preferences_api_v1_grievances__grievance_id__communications_contact_preferences_patch'];
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/communications/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create and optionally dispatch an authorized citizen message or draft */
+    post: operations['create_grievance_communication_message_api_v1_grievances__grievance_id__communications_messages_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/communications/messages/{message_id}/ack': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Authenticated HMAC-verified provider delivery acknowledgment callback */
+    post: operations['acknowledge_provider_communication_delivery_api_v1_grievances__grievance_id__communications_messages__message_id__ack_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/communications/messages/{message_id}/retry': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Retry delivery for a queued, failed, or unavailable message within retry limits */
+    post: operations['retry_grievance_communication_delivery_api_v1_grievances__grievance_id__communications_messages__message_id__retry_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/communications/messages/{message_id}/review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Officer review of inbound citizen response with optional investigation resume */
+    post: operations['review_citizen_communication_response_api_v1_grievances__grievance_id__communications_messages__message_id__review_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/dashboard-definition': {
     parameters: {
       query?: never;
@@ -679,6 +815,23 @@ export interface paths {
     };
     /** Retrieve workflow and security timeline events for an authorized grievance */
     get: operations['get_grievance_timeline_api_v1_grievances__grievance_id__timeline_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/timeline/consolidated': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Consolidated chronological case timeline across all subsystems (M18) */
+    get: operations['get_consolidated_case_timeline_api_v1_grievances__grievance_id__timeline_consolidated_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1400,6 +1553,103 @@ export interface components {
       /** Unavailable Reason */
       unavailable_reason?: string | null;
     };
+    /** CaseAuditEntryModel */
+    CaseAuditEntryModel: {
+      /** Actor Id */
+      actor_id?: string | null;
+      /** Actor Role */
+      actor_role?: string | null;
+      /** Audit Entry Id */
+      audit_entry_id: string;
+      /** Correlation Id */
+      correlation_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Entry Hash */
+      entry_hash?: string | null;
+      /** Event Type */
+      event_type: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: 'SUCCESS' | 'DENIED';
+      /** Prev Entry Hash */
+      prev_entry_hash?: string | null;
+      /** Previous Value */
+      previous_value?: {
+        [key: string]: unknown;
+      };
+      /** Reason */
+      reason: string;
+      /** Relevant Record Version */
+      relevant_record_version?: number | null;
+      /** Sequence Number */
+      sequence_number?: number | null;
+      /** Source Provenance */
+      source_provenance: string;
+      /** Target Resource */
+      target_resource: string;
+      /** Updated Value */
+      updated_value?: {
+        [key: string]: unknown;
+      };
+    };
+    /** CaseAuditHistoryResponse */
+    CaseAuditHistoryResponse: {
+      /** Chain Note */
+      chain_note: string;
+      /** Chain Verified */
+      chain_verified: boolean;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Has Next */
+      has_next: boolean;
+      /** Items */
+      items?: components['schemas']['CaseAuditEntryModel'][];
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+      /** Total */
+      total: number;
+    };
+    /** CaseCommunicationWorkspaceResponse */
+    CaseCommunicationWorkspaceResponse: {
+      /**
+       * Can Mutate Communications
+       * @default false
+       */
+      can_mutate_communications: boolean;
+      /**
+       * Can Update Contact Preferences
+       * @default false
+       */
+      can_update_contact_preferences: boolean;
+      /** Citizen Portal Dependency Notice */
+      citizen_portal_dependency_notice: string;
+      /**
+       * Citizen Portal Integration Available
+       * @default false
+       */
+      citizen_portal_integration_available: boolean;
+      contact_profile: components['schemas']['CitizenContactProfileModel'];
+      /** Grievance Id */
+      grievance_id: string;
+      /** Messages */
+      messages?: components['schemas']['CommunicationMessageModel'][];
+      /** Provider Statuses */
+      provider_statuses?: components['schemas']['CommunicationProviderStatusModel'][];
+      /** Template Provenance Notice */
+      template_provenance_notice: string;
+      /** Templates */
+      templates?: components['schemas']['CommunicationTemplateModel'][];
+    };
     /**
      * CaseDashboardDefinitionResponse
      * @description Authorized metadata definition resolved for a specific grievance & caller.
@@ -2113,6 +2363,373 @@ export interface components {
       /** Reason */
       reason: string;
     };
+    /** CitizenContactProfileModel */
+    CitizenContactProfileModel: {
+      /**
+       * Allow Email Messages
+       * @default false
+       */
+      allow_email_messages: boolean;
+      /**
+       * Allow Portal Messages
+       * @default true
+       */
+      allow_portal_messages: boolean;
+      /**
+       * Allow Sms Messages
+       * @default false
+       */
+      allow_sms_messages: boolean;
+      /** Citizen Identifier */
+      citizen_identifier: string;
+      /** Communication Restriction Note */
+      communication_restriction_note?: string | null;
+      /**
+       * Contact Provenance
+       * @default INTAKE_RECORD
+       */
+      contact_provenance: string;
+      /** Display Name Authorized */
+      display_name_authorized?: string | null;
+      /** Display Name Masked */
+      display_name_masked: string;
+      /** Email Authorized */
+      email_authorized?: string | null;
+      /** Email Masked */
+      email_masked?: string | null;
+      /**
+       * Email Verification Status
+       * @default NOT_PROVIDED
+       * @enum {string}
+       */
+      email_verification_status:
+        'VERIFIED' | 'UNVERIFIED' | 'NOT_PROVIDED' | 'RESTRICTED' | 'UNAVAILABLE';
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Identity Masked
+       * @default true
+       */
+      is_identity_masked: boolean;
+      /** Phone Authorized */
+      phone_authorized?: string | null;
+      /** Phone Masked */
+      phone_masked?: string | null;
+      /**
+       * Phone Verification Status
+       * @default NOT_PROVIDED
+       * @enum {string}
+       */
+      phone_verification_status:
+        'VERIFIED' | 'UNVERIFIED' | 'NOT_PROVIDED' | 'RESTRICTED' | 'UNAVAILABLE';
+      /**
+       * Preferred Channel
+       * @default INTERNAL_PORTAL
+       * @enum {string}
+       */
+      preferred_channel: 'INTERNAL_PORTAL' | 'EMAIL' | 'SMS';
+      /**
+       * Preferred Language
+       * @default en
+       */
+      preferred_language: string;
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** CommunicationDeliveryAttemptModel */
+    CommunicationDeliveryAttemptModel: {
+      /** Acknowledged At */
+      acknowledged_at?: string | null;
+      /** Attempt Id */
+      attempt_id: string;
+      /** Attempt Number */
+      attempt_number: number;
+      /**
+       * Channel
+       * @enum {string}
+       */
+      channel: 'INTERNAL_PORTAL' | 'EMAIL' | 'SMS';
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Failure Reason */
+      failure_reason?: string | null;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Simulated
+       * @default false
+       */
+      is_simulated: boolean;
+      /** Message Id */
+      message_id: string;
+      /** Provider Message Ref */
+      provider_message_ref?: string | null;
+      /** Provider Name */
+      provider_name: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | 'DRAFT'
+        | 'QUEUED'
+        | 'SENT'
+        | 'DELIVERED'
+        | 'FAILED'
+        | 'UNAVAILABLE'
+        | 'CANCELLED';
+    };
+    /** CommunicationMessageModel */
+    CommunicationMessageModel: {
+      /** Attachment Evidence Ids */
+      attachment_evidence_ids?: string[];
+      /**
+       * Channel
+       * @enum {string}
+       */
+      channel: 'INTERNAL_PORTAL' | 'EMAIL' | 'SMS';
+      /** Correlation Id */
+      correlation_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Delivery Attempts */
+      delivery_attempts?: components['schemas']['CommunicationDeliveryAttemptModel'][];
+      /**
+       * Delivery Mode Label
+       * @enum {string}
+       */
+      delivery_mode_label: 'INTERNAL_PORTAL' | 'LOCAL_TEST_SIMULATED' | 'UNCONFIGURED';
+      /**
+       * Delivery Processing Model
+       * @default SYNCHRONOUS_REQUEST_OR_SIGNED_WEBHOOK (no background worker)
+       */
+      delivery_processing_model: string;
+      /**
+       * Delivery Status
+       * @enum {string}
+       */
+      delivery_status:
+        | 'DRAFT'
+        | 'QUEUED'
+        | 'SENT'
+        | 'DELIVERED'
+        | 'FAILED'
+        | 'UNAVAILABLE'
+        | 'CANCELLED';
+      /**
+       * Direction
+       * @enum {string}
+       */
+      direction: 'OUTBOUND_OFFICER' | 'INBOUND_CITIZEN' | 'INTERNAL_DRAFT';
+      /** Failure Reason */
+      failure_reason?: string | null;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Idempotency Key */
+      idempotency_key: string;
+      /**
+       * Is Citizen Visible
+       * @default false
+       */
+      is_citizen_visible: boolean;
+      /**
+       * Is Simulated
+       * @default false
+       */
+      is_simulated: boolean;
+      /**
+       * Language
+       * @default en
+       */
+      language: string;
+      /** Linked Info Request Id */
+      linked_info_request_id?: string | null;
+      /**
+       * Max Retries
+       * @default 3
+       */
+      max_retries: number;
+      /** Message Id */
+      message_id: string;
+      /**
+       * Message Kind
+       * @enum {string}
+       */
+      message_kind:
+        | 'CITIZEN_MESSAGE'
+        | 'OFFICER_REPLY'
+        | 'STATUS_UPDATE'
+        | 'INFO_REQUEST'
+        | 'EVIDENCE_REQUEST'
+        | 'RESOLUTION_NOTICE'
+        | 'ESCALATION_NOTICE'
+        | 'CITIZEN_CONFIRMATION'
+        | 'CITIZEN_DISPUTE'
+        | 'INTERNAL_DRAFT';
+      /** Original Body */
+      original_body: string;
+      /** Provider Message Ref */
+      provider_message_ref?: string | null;
+      /** Provider Name */
+      provider_name: string;
+      /** Recipient Ref */
+      recipient_ref: string;
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /** Reply To Message Id */
+      reply_to_message_id?: string | null;
+      /** Required Evidence Items */
+      required_evidence_items?: string[];
+      /** Response Deadline At */
+      response_deadline_at?: string | null;
+      /**
+       * Retry Count
+       * @default 0
+       */
+      retry_count: number;
+      /** Review Note */
+      review_note?: string | null;
+      /**
+       * Review Status
+       * @default NOT_APPLICABLE
+       * @enum {string}
+       */
+      review_status:
+        'NOT_APPLICABLE' | 'PENDING_REVIEW' | 'ACCEPTED' | 'NEEDS_CLARIFICATION';
+      /** Reviewed At */
+      reviewed_at?: string | null;
+      /** Reviewed By Actor Id */
+      reviewed_by_actor_id?: string | null;
+      /** Sender Display Name */
+      sender_display_name: string;
+      /** Sender Id */
+      sender_id: string;
+      /**
+       * Sender Type
+       * @enum {string}
+       */
+      sender_type: 'OFFICER' | 'CITIZEN' | 'SYSTEM';
+      /** Subject */
+      subject: string;
+      /** Template Id */
+      template_id?: string | null;
+      /** Template Version */
+      template_version?: string | null;
+      /** Thread Id */
+      thread_id: string;
+      /** Translated Body */
+      translated_body?: string | null;
+      /** Translation Language */
+      translation_language?: string | null;
+      /**
+       * Translation Provenance
+       * @default NONE
+       * @enum {string}
+       */
+      translation_provenance:
+        | 'NONE'
+        | 'AUTHORED_MULTILINGUAL_TEMPLATE'
+        | 'OFFICER_TRANSLATED'
+        | 'UNAVAILABLE_NO_PROVIDER';
+      /** Translation Reviewed By Actor Id */
+      translation_reviewed_by_actor_id?: string | null;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** CommunicationProviderStatusModel */
+    CommunicationProviderStatusModel: {
+      /** Available */
+      available: boolean;
+      /**
+       * Channel
+       * @enum {string}
+       */
+      channel: 'INTERNAL_PORTAL' | 'EMAIL' | 'SMS';
+      /**
+       * Is Simulated
+       * @default false
+       */
+      is_simulated: boolean;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: 'INTERNAL_PORTAL' | 'LOCAL_TEST_SIMULATOR' | 'UNCONFIGURED';
+      /** Provider Label */
+      provider_label: string;
+      /** Reason */
+      reason: string;
+    };
+    /** CommunicationTemplateModel */
+    CommunicationTemplateModel: {
+      /** Allowed Variables */
+      allowed_variables?: string[];
+      /**
+       * Is Verified Official Notice
+       * @default false
+       */
+      is_verified_official_notice: boolean;
+      /** Label */
+      label: string;
+      /**
+       * Message Kind
+       * @enum {string}
+       */
+      message_kind:
+        | 'CITIZEN_MESSAGE'
+        | 'OFFICER_REPLY'
+        | 'STATUS_UPDATE'
+        | 'INFO_REQUEST'
+        | 'EVIDENCE_REQUEST'
+        | 'RESOLUTION_NOTICE'
+        | 'ESCALATION_NOTICE'
+        | 'CITIZEN_CONFIRMATION'
+        | 'CITIZEN_DISPUTE'
+        | 'INTERNAL_DRAFT';
+      /**
+       * Provenance
+       * @default DEMONSTRATION
+       * @enum {string}
+       */
+      provenance: 'DEMONSTRATION' | 'VERIFIED_OFFICIAL';
+      /** Template Id */
+      template_id: string;
+      /** Template Version */
+      template_version: string;
+      /** Variants */
+      variants?: {
+        [key: string]: components['schemas']['CommunicationTemplateVariantModel'];
+      };
+    };
+    /** CommunicationTemplateVariantModel */
+    CommunicationTemplateVariantModel: {
+      /** Body */
+      body: string;
+      /** Language */
+      language: string;
+      /** Subject */
+      subject: string;
+    };
     /** ConfigurationProvenance */
     ConfigurationProvenance: {
       /** Registry Version */
@@ -2130,6 +2747,80 @@ export interface components {
       source_filename: string;
       /** Taxonomy Version */
       taxonomy_version: string;
+    };
+    /** ConsolidatedTimelineEventModel */
+    ConsolidatedTimelineEventModel: {
+      /** Actor Id */
+      actor_id: string;
+      /** Actor Name */
+      actor_name: string;
+      /** Actor Role */
+      actor_role: string;
+      /**
+       * Category
+       * @enum {string}
+       */
+      category:
+        | 'REGISTRATION'
+        | 'CLASSIFICATION'
+        | 'PRIORITY'
+        | 'ASSIGNMENT'
+        | 'EVIDENCE'
+        | 'DUPLICATE'
+        | 'SLA'
+        | 'ESCALATION'
+        | 'WORKFLOW'
+        | 'TASK'
+        | 'INFO_REQUEST'
+        | 'COMMUNICATION'
+        | 'RESOLUTION'
+        | 'LIFECYCLE';
+      /** Description */
+      description: string;
+      /** Event Id */
+      event_id: string;
+      /** Event Type */
+      event_type: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Internal Only
+       * @default false
+       */
+      is_internal_only: boolean;
+      /** Metadata */
+      metadata?: {
+        [key: string]: string;
+      };
+      /**
+       * Occurred At
+       * Format: date-time
+       */
+      occurred_at: string;
+      /** Source Provenance */
+      source_provenance: string;
+      /** Title */
+      title: string;
+    };
+    /** ConsolidatedTimelineResponse */
+    ConsolidatedTimelineResponse: {
+      /** Grievance Id */
+      grievance_id: string;
+      /** Has Next */
+      has_next: boolean;
+      /** Items */
+      items?: components['schemas']['ConsolidatedTimelineEventModel'][];
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+      /** Total */
+      total: number;
+      /**
+       * Visibility Scope
+       * @enum {string}
+       */
+      visibility_scope: 'OFFICER_INTERNAL' | 'CITIZEN_SAFE';
     };
     /** CoordinationRequestModel */
     CoordinationRequestModel: {
@@ -2184,6 +2875,82 @@ export interface components {
        * Format: date-time
        */
       updated_at: string;
+    };
+    /** CreateCommunicationMessageRequest */
+    CreateCommunicationMessageRequest: {
+      /** Attachment Evidence Ids */
+      attachment_evidence_ids?: string[];
+      /** Body */
+      body?: string | null;
+      /**
+       * Channel
+       * @default INTERNAL_PORTAL
+       * @enum {string}
+       */
+      channel: 'INTERNAL_PORTAL' | 'EMAIL' | 'SMS';
+      /** Expected Grievance Version */
+      expected_grievance_version?: number | null;
+      /** Idempotency Key */
+      idempotency_key: string;
+      /**
+       * Language
+       * @default en
+       * @enum {string}
+       */
+      language: 'en' | 'hi' | 'mr';
+      /**
+       * Message Kind
+       * @default OFFICER_REPLY
+       * @enum {string}
+       */
+      message_kind:
+        | 'OFFICER_REPLY'
+        | 'STATUS_UPDATE'
+        | 'INFO_REQUEST'
+        | 'EVIDENCE_REQUEST'
+        | 'RESOLUTION_NOTICE'
+        | 'ESCALATION_NOTICE'
+        | 'INTERNAL_DRAFT';
+      /** Reply To Message Id */
+      reply_to_message_id?: string | null;
+      /** Required Evidence Items */
+      required_evidence_items?: string[];
+      /** Response Deadline At */
+      response_deadline_at?: string | null;
+      /**
+       * Save As Draft
+       * @default false
+       */
+      save_as_draft: boolean;
+      /**
+       * Send Immediately
+       * @default true
+       */
+      send_immediately: boolean;
+      /** Subject */
+      subject?: string | null;
+      /** Template Id */
+      template_id?: string | null;
+      /** Template Variables */
+      template_variables?: {
+        [key: string]: string;
+      };
+      /** Thread Id */
+      thread_id?: string | null;
+      /**
+       * Transition To Clarification
+       * @default false
+       */
+      transition_to_clarification: boolean;
+      /** Translated Body */
+      translated_body?: string | null;
+      /** Translation Language */
+      translation_language?: ('en' | 'hi' | 'mr') | null;
+      /**
+       * Translation Reviewed
+       * @default false
+       */
+      translation_reviewed: boolean;
     };
     /** CreateCoordinationRequest */
     CreateCoordinationRequest: {
@@ -4931,6 +5698,32 @@ export interface components {
        */
       status: 'PROPOSED' | 'APPROVED' | 'REJECTED';
     };
+    /** RetryDeliveryRequest */
+    RetryDeliveryRequest: {
+      /** Expected Record Version */
+      expected_record_version: number;
+      /** Reason */
+      reason: string;
+    };
+    /** ReviewCitizenResponseRequest */
+    ReviewCitizenResponseRequest: {
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'ACCEPTED' | 'NEEDS_CLARIFICATION';
+      /** Expected Grievance Version */
+      expected_grievance_version?: number | null;
+      /** Expected Message Version */
+      expected_message_version: number;
+      /**
+       * Resume Investigation
+       * @default false
+       */
+      resume_investigation: boolean;
+      /** Review Note */
+      review_note: string;
+    };
     /** ReviewRecommendationRequest */
     ReviewRecommendationRequest: {
       /**
@@ -5269,6 +6062,23 @@ export interface components {
       widget_count: number;
       /** Workspace Config Count */
       workspace_config_count: number;
+    };
+    /** UpdateContactPreferencesRequest */
+    UpdateContactPreferencesRequest: {
+      /** Allow Email Messages */
+      allow_email_messages?: boolean | null;
+      /** Allow Portal Messages */
+      allow_portal_messages?: boolean | null;
+      /** Allow Sms Messages */
+      allow_sms_messages?: boolean | null;
+      /** Expected Record Version */
+      expected_record_version: number;
+      /** Preferred Channel */
+      preferred_channel?: ('INTERNAL_PORTAL' | 'EMAIL' | 'SMS') | null;
+      /** Preferred Language */
+      preferred_language?: ('en' | 'hi' | 'mr') | null;
+      /** Reason */
+      reason: string;
     };
     /** UpdateTaskRequest */
     UpdateTaskRequest: {
@@ -5916,6 +6726,353 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['OfficerAiReviewResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_audit_history_api_v1_grievances__grievance_id__audit_get: {
+    parameters: {
+      query?: {
+        event_type?: string | null;
+        page?: number;
+        page_size?: number;
+      };
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseAuditHistoryResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_communications_api_v1_grievances__grievance_id__communications_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseCommunicationWorkspaceResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  post_citizen_portal_response_api_v1_grievances__grievance_id__communications_citizen_response_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        'x-cipher-portal-signature'?: string | null;
+      };
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommunicationMessageModel'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  update_citizen_contact_preferences_api_v1_grievances__grievance_id__communications_contact_preferences_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateContactPreferencesRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseCommunicationWorkspaceResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  create_grievance_communication_message_api_v1_grievances__grievance_id__communications_messages_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateCommunicationMessageRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseCommunicationWorkspaceResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  acknowledge_provider_communication_delivery_api_v1_grievances__grievance_id__communications_messages__message_id__ack_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        'x-cipher-webhook-signature'?: string | null;
+      };
+      path: {
+        grievance_id: string;
+        message_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommunicationMessageModel'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  retry_grievance_communication_delivery_api_v1_grievances__grievance_id__communications_messages__message_id__retry_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        message_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RetryDeliveryRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseCommunicationWorkspaceResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  review_citizen_communication_response_api_v1_grievances__grievance_id__communications_messages__message_id__review_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        message_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewCitizenResponseRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseCommunicationWorkspaceResponse'];
         };
       };
       /** @description Validation Error */
@@ -7193,6 +8350,51 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CaseTimelineResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_consolidated_case_timeline_api_v1_grievances__grievance_id__timeline_consolidated_get: {
+    parameters: {
+      query?: {
+        visibility_scope?: 'OFFICER_INTERNAL' | 'CITIZEN_SAFE';
+        category?: string | null;
+        page?: number;
+        page_size?: number;
+      };
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConsolidatedTimelineResponse'];
         };
       };
       /** @description Validation Error */

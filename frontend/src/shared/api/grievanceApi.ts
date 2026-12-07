@@ -680,3 +680,105 @@ export function decideWorkflowResolutionProposal(
     { method: 'POST', body: payload },
   );
 }
+
+// B08 Citizen Communication, Consolidated Timeline & Audit
+export type CaseCommunicationWorkspaceApiResponse =
+  components['schemas']['CaseCommunicationWorkspaceResponse'];
+export type UpdateContactPreferencesRequestApi =
+  components['schemas']['UpdateContactPreferencesRequest'];
+export type CreateCommunicationMessageRequestApi =
+  components['schemas']['CreateCommunicationMessageRequest'];
+export type RetryDeliveryRequestApi = components['schemas']['RetryDeliveryRequest'];
+export type ReviewCitizenResponseRequestApi =
+  components['schemas']['ReviewCitizenResponseRequest'];
+export type ConsolidatedTimelineApiResponse =
+  components['schemas']['ConsolidatedTimelineResponse'];
+export type CaseAuditHistoryApiResponse =
+  components['schemas']['CaseAuditHistoryResponse'];
+
+export function fetchGrievanceCommunications(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CaseCommunicationWorkspaceApiResponse> {
+  return apiRequest<CaseCommunicationWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/communications`,
+    { signal },
+  );
+}
+
+export function updateCitizenContactPreferences(
+  grievanceId: string,
+  payload: UpdateContactPreferencesRequestApi,
+): Promise<CaseCommunicationWorkspaceApiResponse> {
+  return apiRequest<CaseCommunicationWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/communications/contact-preferences`,
+    { method: 'PATCH', body: payload },
+  );
+}
+
+export function createCommunicationMessage(
+  grievanceId: string,
+  payload: CreateCommunicationMessageRequestApi,
+): Promise<CaseCommunicationWorkspaceApiResponse> {
+  return apiRequest<CaseCommunicationWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/communications/messages`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function retryCommunicationDelivery(
+  grievanceId: string,
+  messageId: string,
+  payload: RetryDeliveryRequestApi,
+): Promise<CaseCommunicationWorkspaceApiResponse> {
+  return apiRequest<CaseCommunicationWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/communications/messages/${encodeURIComponent(messageId)}/retry`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function reviewCitizenCommunicationResponse(
+  grievanceId: string,
+  messageId: string,
+  payload: ReviewCitizenResponseRequestApi,
+): Promise<CaseCommunicationWorkspaceApiResponse> {
+  return apiRequest<CaseCommunicationWorkspaceApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/communications/messages/${encodeURIComponent(messageId)}/review`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function fetchConsolidatedTimeline(
+  grievanceId: string,
+  options: {
+    visibilityScope?: 'OFFICER_INTERNAL' | 'CITIZEN_SAFE';
+    category?: string | null;
+    page?: number;
+    pageSize?: number;
+  } = {},
+  signal?: AbortSignal,
+): Promise<ConsolidatedTimelineApiResponse> {
+  const params = new URLSearchParams();
+  params.set('visibility_scope', options.visibilityScope ?? 'OFFICER_INTERNAL');
+  if (options.category) params.set('category', options.category);
+  params.set('page', String(options.page ?? 1));
+  params.set('page_size', String(options.pageSize ?? 25));
+  return apiRequest<ConsolidatedTimelineApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/timeline/consolidated?${params.toString()}`,
+    { signal },
+  );
+}
+
+export function fetchGrievanceAuditHistory(
+  grievanceId: string,
+  options: { page?: number; pageSize?: number } = {},
+  signal?: AbortSignal,
+): Promise<CaseAuditHistoryApiResponse> {
+  const params = new URLSearchParams();
+  params.set('page', String(options.page ?? 1));
+  params.set('page_size', String(options.pageSize ?? 25));
+  return apiRequest<CaseAuditHistoryApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/audit?${params.toString()}`,
+    { signal },
+  );
+}

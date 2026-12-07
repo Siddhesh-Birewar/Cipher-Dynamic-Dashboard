@@ -1,0 +1,11 @@
+# B08-PLAN.md — Citizen Communication, Case Timeline & Audit (`M02-05`, `M17`–`M19`)
+
+- **Branch:** `feature/b08-citizen-communication-audit` (branched from CI-verified B07 commit `c63df86eadf9e7d9cbfefb1130a10bd502c86740`, `CIPHER CI` run `47904448693` SUCCESS)
+- **Strategy:** Backend-first (PostgreSQL 16 + Alembic `0010_case_comm_timeline_audit` + OpenAPI/TS contract sync + minimal functional DS01 UI panel on `Comms & Timeline` tab). DS02 remains deferred.
+- **Authorization Note:** Executed on feature branch `feature/b08-citizen-communication-audit` under Siddhesh Birewar's confirmed development access; independent PR review from Swaroop Maluskar remains required before merging shared changes into `main`.
+
+## Scope & Architecture
+1. **Authorized Citizen Contact Profile (`M02-05`):** Persists language/channel preferences and communication permissions (`case_citizen_contact_profiles`), hydrating honestly from `grievance_intake_records` (`VERIFIED|UNVERIFIED|NOT_PROVIDED|RESTRICTED|UNAVAILABLE`), masking identity/phone/email unless sensitive clearance exists, and never logging PII.
+2. **Communication Service & Provider Abstraction (`M17`):** `shared/configs/communications/communication_templates.v1.json` (`en`/`hi`/`mr`, `DEMONSTRATION` provenance, safe `{{var}}` rendering rejecting injection tokens), `InternalPortalProvider`, default `UnconfiguredExternalProvider` (`UNAVAILABLE`), and dev/test-only `LocalTestCommunicationProvider` (`is_simulated=True`, `QUEUED`, requiring HMAC-signed `X-Cipher-Webhook-Signature` ack for `DELIVERED`). Integrates B07 `request_additional_info` into `case_communication_messages` without auto-pausing SLA.
+3. **Consolidated Timeline & Hash-Chained Audit (`M18`–`M19`):** `GET /timeline/consolidated` consolidates registration, triage, assignment, SLA, escalations, workflow, tasks, notes, communications, and resolution events with `OFFICER_INTERNAL` vs `CITIZEN_SAFE` visibility filtering before pagination. `GET /audit` retrieves `case_audit_entries` with SHA-256 hash-chain verification (`chain_verified`), correlation IDs, diffs excluding PII/secrets, and merged `audit_logs`.
+4. **Functional DS01 UI:** `CaseCommunicationAuditPanel.tsx` on `Comms & Timeline` tab (`--cipher-*` tokens only, zero hardcoded hex).

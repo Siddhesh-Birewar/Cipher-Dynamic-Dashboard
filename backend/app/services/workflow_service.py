@@ -58,6 +58,7 @@ class InvestigationWorkflowService:
         store: InMemoryWorkflowStore | PostgresWorkflowStore | None = None,
         duplicate_store: Any | None = None,
         sla_service: Any | None = None,
+        communication_service: Any | None = None,
     ) -> None:
         self._repo = repo
         self._grievance_service = grievance_service
@@ -68,6 +69,7 @@ class InvestigationWorkflowService:
         )
         self._duplicate_store = duplicate_store
         self._sla_service = sla_service
+        self._communication_service = communication_service
 
     def _require_existing(self, grievance_id: str) -> StoredGrievance:
         item = self._repo.get_by_id(grievance_id)
@@ -891,13 +893,15 @@ class InvestigationWorkflowService:
             request_id=request_id,
         )
         now = datetime.now(UTC)
+        b08_linked = self._communication_service is not None
+        status_tag = "B08_COMMUNICATION_LINKED" if b08_linked else "NOT_DELIVERED_PENDING_B08"
         note = InvestigationNoteModel(
             note_id=f"not_{uuid.uuid4().hex[:14]}",
             grievance_id=item.grievance_id,
             note_type="INFO_REQUEST",
             visibility="CITIZEN_PREPARED_DRAFT",
             body=(
-                f"[NOT_DELIVERED_PENDING_B08] Requested additional information: "
+                f"[{status_tag}] Requested additional information: "
                 f"{payload.requested_items.strip()}"
             ),
             evidence_ids=[],
@@ -916,12 +920,39 @@ class InvestigationWorkflowService:
             persona_id=actor.persona_id,
             target_resource=f"grievance:{grievance_id}:info-request:{note.note_id}",
             outcome="SUCCESS",
-            reason_code="INFO_REQUEST_PERSISTED_PENDING_B08",
+            reason_code=(
+                "INFO_REQUEST_LINKED_TO_B08"
+                if b08_linked
+                else "INFO_REQUEST_PERSISTED_PENDING_B08"
+            ),
             request_id=request_id,
             created_at=now,
         )
         self._store.create_note(note=note, audit_entry=audit_entry)
         self._audit_log.append_committed_entry(audit_entry)
+        if self._communication_service is not None:
+            from app.schemas.communication import CreateCommunicationMessageRequest
+
+            self._communication_service.create_message(
+                actor=actor,
+                grievance_id=grievance_id,
+                payload=CreateCommunicationMessageRequest(
+                    message_kind="INFO_REQUEST",
+                    channel="INTERNAL_PORTAL",
+                    language="en",
+                    save_as_draft=False,
+                    send_immediately=True,
+                    subject=f"Additional information requested for {item.case_reference}",
+                    body=(
+                        f"{payload.requested_items.strip()}\n\n"
+                        f"Reason: {payload.reason.strip()}"
+                    ),
+                    transition_to_clarification=False,
+                    idempotency_key=f"wf_info_{note.note_id}",
+                ),
+                request_id=request_id,
+                linked_info_request_id=note.note_id,
+            )
         refreshed = self._require_existing(grievance_id)
         return self._build_response(item=refreshed, actor=actor, wf=wf, state=state)
 
