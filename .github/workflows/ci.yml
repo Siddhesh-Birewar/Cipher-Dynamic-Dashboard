@@ -11,6 +11,7 @@ on:
       - feature/case-prediction-integration
       - feature/unified-dashboard-integration
       - feature/unified-case-dashboard-development
+      - feature/ds01-canonical-design-system
   push:
     branches:
       - feature/dashboard-foundation
@@ -20,6 +21,7 @@ on:
       - feature/case-prediction-integration
       - feature/unified-dashboard-integration
       - feature/unified-case-dashboard-development
+      - feature/ds01-canonical-design-system
 
 permissions:
   contents: read
