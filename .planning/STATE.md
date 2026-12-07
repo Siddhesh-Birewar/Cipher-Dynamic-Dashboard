@@ -11,8 +11,8 @@ See: .planning/PROJECT.md (updated 2026-12-04)
 
 Phase: Post-D06 Unified Integration (D07-A Admin + B00–B04 Case Intelligence + T00–T14-R1 Runtime `2.1.2-t14-r1`)
 Plan: `.planning/UNIFIED_DASHBOARD_INTEGRATION_PLAN.md`
-Status: Integrated & verified on `feature/unified-dashboard-integration` (Awaiting dual-owner PR review before `main` merge or `B05`/`B06` continuation; PR `#2` kept open & untouched)
-Last activity: 2026-12-07 — Merged `origin/feature/admin-dashboard` (`5befbdb`) onto `5c778d1`, resolved `router.py` & `postgres_grievance_repo.py`, implemented Compatibility Fixes 1–6, regenerated OpenAPI (`34` paths / `37` ops) & TS types, passed ML/Backend/Frontend suites and Desktop/Mobile E2E browser verification
+Status: Final Verification & PR Preparation Complete on `feature/unified-dashboard-integration` (Awaiting Dual-Owner PR Review before `main` or `B05`/`B06`; PR `#2` kept open & untouched)
+Last activity: 2026-12-07 — Restored SHA-256-verified ML runtime bundle (`2.1.2-t14-r1`), fixed assignment lifecycle `is_training_eligible=False`, flagged pre-existing `grievance_service.py:945` policy for dual-owner sign-off, ran full suites (`Backend 100/11`, `ML 61/2`, `Frontend 70`), verified live full-stack smoke + research preview (`1440x900` & `390x844`), and reconciled `M01`–`M22` (`53 IMPLEMENTED / 142`)
 
 Progress: [███████░░░] 75%
 

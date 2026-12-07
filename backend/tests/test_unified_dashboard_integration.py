@@ -231,6 +231,34 @@ def test_fix1_fix2_fix3_assignment_prediction_audit_lifecycle_and_conflict(
     assert ("DYNAMIC_FIELDS_UPDATED", "OFFICER_ASSIGNED") not in event_types
     assert ("DYNAMIC_FIELDS_UPDATED", "OFFICER_UNASSIGNED") not in event_types
 
+    # Operational (non-demo) grievances must NEVER auto-mark lifecycle rows training-eligible
+    # solely because is_demo is False.
+    repo = client.app.state.grievance_repo
+    op_case = repo.get_by_id("CIP-DEMO-2026-0043")
+    assert op_case is not None
+    op_case.is_demo = False
+    try:
+        op_assign = client.patch(
+            "/api/v1/admin/grievances/CIP-DEMO-2026-0043/assignment",
+            headers={"X-CSRF-Token": csrf},
+            json={
+                "assigned_officer_id": "actor_dev_fin_fraud_officer",
+                "reason": "Verify operational assignment keeps is_training_eligible=False",
+                "expected_version": v1 + 2,
+            },
+        )
+        assert op_assign.status_code == 200
+        op_lc = client.get("/api/v1/grievances/CIP-DEMO-2026-0043/lifecycle").json()["events"]
+        op_assign_evts = [
+            e
+            for e in op_lc
+            if e["event_kind"] == "OFFICER_ASSIGNED" and e["provenance"] == "OPERATIONAL"
+        ]
+        assert len(op_assign_evts) == 1
+        assert op_assign_evts[0]["is_training_eligible"] is False
+    finally:
+        op_case.is_demo = True
+
 
 def test_fix4_officer_workloads_scoped_across_domain_jurisdiction_workspace_and_clearance(
     client: TestClient,

@@ -441,6 +441,9 @@ class AdminGrievanceService:
                 "persona_id": actor.persona_id,
             },
         )
+        # Assignment lifecycle events never auto-qualify operational cases for ML training
+        # solely because is_demo=False; training eligibility requires verified operational
+        # provenance, data quality validation, privacy review, and explicit authorization.
         lifecycle_event = GrievanceLifecycleEventRecord(
             lifecycle_event_id=build_lifecycle_event_id(),
             grievance_id=item.grievance_id,
@@ -452,7 +455,7 @@ class AdminGrievanceService:
             actor_id=actor.actor_id,
             actor_role=actor_role,
             provenance="DEMO_SIMULATION" if item.is_demo else "OPERATIONAL",
-            is_training_eligible=not item.is_demo,
+            is_training_eligible=False,
             notes=reason_clean,
         )
         audit_entry = self._audit_log.build_entry(
