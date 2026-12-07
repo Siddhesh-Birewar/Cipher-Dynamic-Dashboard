@@ -46,6 +46,9 @@ from app.services.ocr_provider import resolve_ocr_provider
 from app.services.postgres_duplicate_store import PostgresDuplicateRelationshipStore
 from app.services.postgres_grievance_repo import PostgresGrievanceRepository
 from app.services.resolution_prediction_service import ResolutionPredictionService
+from app.services.sla_policy_engine import SlaPolicyEngine
+from app.services.sla_service import SlaMonitoringService
+from app.services.sla_store import InMemorySlaStore, PostgresSlaStore
 
 logger = logging.getLogger("cipher.http")
 
@@ -142,6 +145,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             audit_log=app.state.audit_log,
             settings=resolved_settings,
             duplicate_store=duplicate_store,
+        )
+        sla_policy_engine = SlaPolicyEngine(
+            resolved_settings.shared_configs_dir / "sla" / "sla_policies.v1.json"
+        )
+        sla_store: PostgresSlaStore | InMemorySlaStore = (
+            PostgresSlaStore(db_manager) if use_pg else InMemorySlaStore()
+        )
+        app.state.sla_policy_engine = sla_policy_engine
+        app.state.sla_store = sla_store
+        app.state.sla_service = SlaMonitoringService(
+            repo=app.state.grievance_repo,
+            audit_log=app.state.audit_log,
+            policy_engine=sla_policy_engine,
+            store=sla_store,
         )
         logger.info(
             "CIPHER backend foundation initialized (env=%s, auth_mode=%s, persistence=%s)",

@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "cipher_demo_sla_policies_v1",
+  "policy_provenance": "DEMONSTRATION",
+  "is_verified_official_policy": false,
+  "provenance_notice": "Demonstration SLA durations for engineering validation only. Do not treat as verified statutory or government-mandated SLA timelines.",
+  "policies": [
+    {
+      "policy_id": "SLA-DEMO-CYBER-FIN-FRAUD",
+      "policy_version": "1.0.0-demo",
+      "domain_id": "CYBERCRIME",
+      "category_id": "CYBER_FINANCIAL_FRAUD",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "clock_start_trigger": "SUBMITTED_AT",
+      "resolution_deadline_hours": 24,
+      "warning_threshold_pct": 75.0,
+      "unassigned_warning_hours": 6.0,
+      "pause_allowed": true,
+      "allowed_pause_statuses": ["CLARIFICATION_REQUESTED", "IN_REVIEW", "ASSIGNED"],
+      "max_extension_hours": 48,
+      "max_extensions_count": 2,
+      "stage_deadlines_hours": {
+        "STAGE_INTAKE": 2,
+        "STAGE_NODAL_FREEZE": 4,
+        "STAGE_INVESTIGATION": 16,
+        "STAGE_RESOLUTION": 24
+      }
+    },
+    {
+      "policy_id": "SLA-DEMO-CYBER-DEFAULT",
+      "policy_version": "1.0.0-demo",
+      "domain_id": "CYBERCRIME",
+      "category_id": null,
+      "effective_from": "2026-01-01T00:00:00Z",
+      "clock_start_trigger": "SUBMITTED_AT",
+      "resolution_deadline_hours": 72,
+      "warning_threshold_pct": 75.0,
+      "unassigned_warning_hours": 12.0,
+      "pause_allowed": true,
+      "allowed_pause_statuses": ["CLARIFICATION_REQUESTED", "IN_REVIEW", "ASSIGNED"],
+      "max_extension_hours": 72,
+      "max_extensions_count": 2,
+      "stage_deadlines_hours": {
+        "STAGE_INTAKE": 6,
+        "STAGE_TRIAGE": 12,
+        "STAGE_INVESTIGATION": 48,
+        "STAGE_RESOLUTION": 72
+      }
+    },
+    {
+      "policy_id": "SLA-DEMO-CHILD-CSAM",
+      "policy_version": "1.0.0-demo",
+      "domain_id": "CHILD_PROTECTION",
+      "category_id": "RESTRICTED_CSAM",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "clock_start_trigger": "SUBMITTED_AT",
+      "resolution_deadline_hours": 12,
+      "warning_threshold_pct": 60.0,
+      "unassigned_warning_hours": 2.0,
+      "pause_allowed": false,
+      "allowed_pause_statuses": [],
+      "max_extension_hours": 12,
+      "max_extensions_count": 1,
+      "stage_deadlines_hours": {
+        "STAGE_INTAKE": 1,
+        "STAGE_SAFEGUARDING_TRIAGE": 2,
+        "STAGE_INVESTIGATION": 8,
+        "STAGE_RESOLUTION": 12
+      }
+    },
+    {
+      "policy_id": "SLA-DEMO-CHILD-DEFAULT",
+      "policy_version": "1.0.0-demo",
+      "domain_id": "CHILD_PROTECTION",
+      "category_id": null,
+      "effective_from": "2026-01-01T00:00:00Z",
+      "clock_start_trigger": "SUBMITTED_AT",
+      "resolution_deadline_hours": 24,
+      "warning_threshold_pct": 65.0,
+      "unassigned_warning_hours": 4.0,
+      "pause_allowed": false,
+      "allowed_pause_statuses": [],
+      "max_extension_hours": 24,
+      "max_extensions_count": 1,
+      "stage_deadlines_hours": {
+        "STAGE_INTAKE": 2,
+        "STAGE_INVESTIGATION": 16,
+        "STAGE_RESOLUTION": 24
+      }
+    },
+    {
+      "policy_id": "SLA-DEMO-WOMEN-SAFETY-DEFAULT",
+      "policy_version": "1.0.0-demo",
+      "domain_id": "WOMEN_SAFETY",
+      "category_id": null,
+      "effective_from": "2026-01-01T00:00:00Z",
+      "clock_start_trigger": "SUBMITTED_AT",
+      "resolution_deadline_hours": 48,
+      "warning_threshold_pct": 70.0,
+      "unassigned_warning_hours": 6.0,
+      "pause_allowed": true,
+      "allowed_pause_statuses": ["CLARIFICATION_REQUESTED"],
+      "max_extension_hours": 24,
+      "max_extensions_count": 1,
+      "stage_deadlines_hours": {
+        "STAGE_INTAKE": 4,
+        "STAGE_INVESTIGATION": 32,
+        "STAGE_RESOLUTION": 48
+      }
+    },
+    {
+      "policy_id": "SLA-DEMO-PROPERTY-DEFAULT",
+      "policy_version": "1.0.0-demo",
+      "domain_id": "PROPERTY_THEFT",
+      "category_id": null,
+      "effective_from": "2026-01-01T00:00:00Z",
+      "clock_start_trigger": "SUBMITTED_AT",
+      "resolution_deadline_hours": 120,
+      "warning_threshold_pct": 80.0,
+      "unassigned_warning_hours": 24.0,
+      "pause_allowed": true,
+      "allowed_pause_statuses": ["CLARIFICATION_REQUESTED", "IN_REVIEW", "ASSIGNED"],
+      "max_extension_hours": 120,
+      "max_extensions_count": 2,
+      "stage_deadlines_hours": {
+        "STAGE_INTAKE": 12,
+        "STAGE_INVESTIGATION": 72,
+        "STAGE_RESOLUTION": 120
+      }
+    }
+  ]
+}

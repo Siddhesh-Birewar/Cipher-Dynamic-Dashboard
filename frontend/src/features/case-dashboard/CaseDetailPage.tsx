@@ -3,8 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
+  actOnGrievanceSlaEscalation,
   ApiClientError,
   cipherQueryKeys,
+  decideGrievanceSlaExtension,
   fetchCaseDashboardDefinition,
   fetchEvidenceAccessHistory,
   fetchEvidenceOcr,
@@ -16,11 +18,15 @@ import {
   fetchGrievanceIntake,
   fetchGrievanceLocation,
   fetchGrievancePriorityAssessment,
+  fetchGrievanceSla,
   fetchResolutionPrediction,
   fetchResolutionPredictionResearchPreview,
   invalidateCrossDashboardCaseQueries,
   overrideGrievancePriority,
+  pauseGrievanceSla,
+  requestGrievanceSlaExtension,
   rescanGrievanceEvidence,
+  resumeGrievanceSla,
   reviewDuplicateRelationship,
   reviewLocationRecurrence,
   runEvidenceOcr,
@@ -769,6 +775,84 @@ export function CaseDetailPage() {
     },
   });
 
+  const [caseSlaFeedback, setCaseSlaFeedback] = useState<string | null>(null);
+  const [caseSlaActionError, setCaseSlaActionError] = useState<string | null>(null);
+
+  const caseSlaQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceSla(grievanceId),
+    queryFn: ({ signal }) => fetchGrievanceSla(grievanceId, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'prediction',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const slaMutation = useMutation({
+    mutationFn: async (
+      req:
+        | { kind: 'pause'; reason: string; expectedVersion: number }
+        | { kind: 'resume'; reason: string; expectedVersion: number }
+        | { kind: 'request_ext'; hours: number; reason: string; expectedVersion: number }
+        | {
+            kind: 'decide_ext';
+            eventId: string;
+            decision: 'APPROVE' | 'REJECT';
+            reason: string;
+            expectedVersion: number;
+          }
+        | {
+            kind: 'escalation';
+            escalationId: string;
+            action: 'ACKNOWLEDGE' | 'RESOLVE';
+            reason: string;
+            expectedVersion: number;
+          },
+    ) => {
+      if (req.kind === 'pause') {
+        return pauseGrievanceSla(grievanceId, {
+          reason: req.reason,
+          expected_record_version: req.expectedVersion,
+        });
+      }
+      if (req.kind === 'resume') {
+        return resumeGrievanceSla(grievanceId, {
+          reason: req.reason,
+          expected_record_version: req.expectedVersion,
+        });
+      }
+      if (req.kind === 'request_ext') {
+        return requestGrievanceSlaExtension(grievanceId, {
+          extension_hours: req.hours,
+          reason: req.reason,
+          expected_record_version: req.expectedVersion,
+        });
+      }
+      if (req.kind === 'decide_ext') {
+        return decideGrievanceSlaExtension(grievanceId, req.eventId, {
+          decision: req.decision,
+          reason: req.reason,
+          expected_record_version: req.expectedVersion,
+        });
+      }
+      return actOnGrievanceSlaEscalation(grievanceId, req.escalationId, {
+        action: req.action,
+        reason: req.reason,
+        expected_record_version: req.expectedVersion,
+      });
+    },
+    onSuccess: (updated) => {
+      setCaseSlaActionError(null);
+      setCaseSlaFeedback('SLA action recorded and synchronized.');
+      queryClient.setQueryData(cipherQueryKeys.grievanceSla(grievanceId), updated);
+      invalidateCrossDashboardCaseQueries(queryClient, grievanceId);
+    },
+    onError: (err: unknown) => {
+      setCaseSlaFeedback(null);
+      setCaseSlaActionError(
+        err instanceof ApiClientError ? err.message : 'Unable to execute SLA action.',
+      );
+    },
+  });
+
   if (detailQuery.isPending) {
     return (
       <PageContainer>
@@ -941,6 +1025,13 @@ export function CaseDetailPage() {
         ? 'Unable to retrieve duplicate detection candidates.'
         : null;
 
+  const caseSlaErrorMessage =
+    caseSlaQuery.error instanceof ApiClientError
+      ? caseSlaQuery.error.message
+      : caseSlaQuery.isError
+        ? 'Unable to retrieve authoritative SLA status.'
+        : null;
+
   const predictionErrorMessage =
     predictionQuery.error instanceof ApiClientError
       ? predictionQuery.error.message
@@ -1100,6 +1191,42 @@ export function CaseDetailPage() {
         onRetryPrediction={() => {
           void predictionQuery.refetch();
         }}
+        caseSla={caseSlaQuery.data ?? null}
+        caseSlaLoading={caseSlaQuery.isPending}
+        caseSlaErrorMessage={caseSlaErrorMessage}
+        onRetryCaseSla={() => {
+          void caseSlaQuery.refetch();
+        }}
+        onPauseCaseSla={(reason, expectedVersion) => {
+          slaMutation.mutate({ kind: 'pause', reason, expectedVersion });
+        }}
+        onResumeCaseSla={(reason, expectedVersion) => {
+          slaMutation.mutate({ kind: 'resume', reason, expectedVersion });
+        }}
+        onRequestCaseSlaExtension={(hours, reason, expectedVersion) => {
+          slaMutation.mutate({ kind: 'request_ext', hours, reason, expectedVersion });
+        }}
+        onDecideCaseSlaExtension={(eventId, decision, reason, expectedVersion) => {
+          slaMutation.mutate({
+            kind: 'decide_ext',
+            eventId,
+            decision,
+            reason,
+            expectedVersion,
+          });
+        }}
+        onActCaseSlaEscalation={(escalationId, action, reason, expectedVersion) => {
+          slaMutation.mutate({
+            kind: 'escalation',
+            escalationId,
+            action,
+            reason,
+            expectedVersion,
+          });
+        }}
+        isMutatingCaseSla={slaMutation.isPending}
+        caseSlaFeedback={caseSlaFeedback}
+        caseSlaActionError={caseSlaActionError}
         canViewResearchPreview={canViewResearchPreview}
         researchPreview={researchPreviewQuery.data ?? null}
         researchPreviewLoading={researchPreviewQuery.isPending}

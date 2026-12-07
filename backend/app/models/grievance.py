@@ -64,7 +64,8 @@ class GrievanceModel(Base):
             name="valid_severity",
         ),
         CheckConstraint(
-            "sla_state IN ('ON_TRACK','AT_RISK','BREACHED')",
+            "sla_state IN ('ON_TRACK','AT_RISK','BREACHED',"
+            "'PAUSED','COMPLETED','UNAVAILABLE')",
             name="valid_sla_state",
         ),
         Index("ix_grievances_domain_restricted", "domain_id", "is_restricted"),
@@ -947,3 +948,155 @@ class GrievanceRelationshipReviewModel(Base):
     target_version_at_review: Mapped[int] = mapped_column(Integer, nullable=False)
     link_version_after: Mapped[int] = mapped_column(Integer, nullable=False)
     reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseSlaRecordModel(Base):
+    """Persistent SLA policy snapshot, pause accumulator, and effective deadline per case."""
+
+    __tablename__ = "case_sla_records"
+    __table_args__ = (
+        CheckConstraint(
+            "policy_provenance IN ('DEMONSTRATION','VERIFIED_OFFICIAL','UNAVAILABLE')",
+            name="valid_case_sla_provenance",
+        ),
+        CheckConstraint(
+            "computed_state IN "
+            "('ON_TRACK','AT_RISK','BREACHED','PAUSED','COMPLETED','UNAVAILABLE')",
+            name="valid_case_sla_computed_state",
+        ),
+        CheckConstraint("total_paused_seconds >= 0", name="valid_case_sla_paused_nonneg"),
+        CheckConstraint("total_extension_hours >= 0", name="valid_case_sla_ext_nonneg"),
+        CheckConstraint("record_version >= 1", name="valid_case_sla_version"),
+        UniqueConstraint("grievance_id", name="uq_case_sla_grievance"),
+        Index("ix_case_sla_state_deadline", "computed_state", "effective_deadline_at"),
+    )
+
+    sla_record_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    policy_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    policy_version: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    policy_provenance: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="DEMONSTRATION"
+    )
+    clock_started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    original_deadline_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    effective_deadline_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    current_stage_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    current_stage_deadline_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    is_paused: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    paused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    total_paused_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    total_extension_hours: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    approved_extensions_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    computed_state: Mapped[str] = mapped_column(String(16), nullable=False, default="ON_TRACK")
+    breached_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    responsible_officer_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseSlaEventModel(Base):
+    """Append-only SLA pause, resume, extension request/decision, and breach event log."""
+
+    __tablename__ = "case_sla_events"
+    __table_args__ = (
+        CheckConstraint(
+            "event_type IN ('PAUSE','RESUME','EXTENSION_REQUESTED',"
+            "'EXTENSION_APPROVED','EXTENSION_REJECTED','STAGE_DEADLINE_CHANGED',"
+            "'BREACH_RECORDED')",
+            name="valid_case_sla_event_type",
+        ),
+        CheckConstraint(
+            "event_status IN ('RECORDED','PENDING_APPROVAL','APPROVED','REJECTED')",
+            name="valid_case_sla_event_status",
+        ),
+        CheckConstraint("length(trim(reason)) > 0", name="valid_case_sla_event_reason"),
+        UniqueConstraint("idempotency_key", name="uq_case_sla_event_idempotency"),
+        Index("ix_case_sla_events_grievance_time", "grievance_id", "created_at"),
+    )
+
+    event_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    event_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    event_status: Mapped[str] = mapped_column(String(24), nullable=False, default="RECORDED")
+    actor_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    actor_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    actor_role: Mapped[str] = mapped_column(String(80), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    previous_state: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    new_state: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    previous_deadline_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    new_deadline_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    extension_hours: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    idempotency_key: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    metadata_json: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CaseSlaEscalationModel(Base):
+    """Deduplicated rule-based SLA escalation alerts with acknowledge/resolve trail."""
+
+    __tablename__ = "case_sla_escalations"
+    __table_args__ = (
+        CheckConstraint(
+            "trigger_code IN ('APPROACHING_DEADLINE','BREACHED_DEADLINE',"
+            "'STAGE_DELAY','UNASSIGNED_APPROACHING')",
+            name="valid_case_sla_esc_trigger",
+        ),
+        CheckConstraint(
+            "status IN ('OPEN','ACKNOWLEDGED','RESOLVED')",
+            name="valid_case_sla_esc_status",
+        ),
+        CheckConstraint("record_version >= 1", name="valid_case_sla_esc_version"),
+        UniqueConstraint("grievance_id", "dedupe_key", name="uq_case_sla_esc_dedupe"),
+        Index("ix_case_sla_esc_grievance_status", "grievance_id", "status"),
+    )
+
+    escalation_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    grievance_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("grievances.grievance_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    trigger_code: Mapped[str] = mapped_column(String(32), nullable=False)
+    dedupe_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="OPEN")
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    triggered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    responsible_officer_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    acknowledged_by_actor_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    acknowledged_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    acknowledgment_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    resolved_by_actor_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    resolution_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    record_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

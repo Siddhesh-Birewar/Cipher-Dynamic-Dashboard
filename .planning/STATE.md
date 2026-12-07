@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** Authorized multi-domain grievance triage, investigation, and resolution via one schema-driven app with strict server-side access control and honest, human-verified AI assistance.
-**Current focus:** B05 Historical Case Memory & Duplicate Detection (`feature/b05-historical-duplicate-backend`) Complete on DS01 + Unified + ML Baseline — Ready for Coordinated PR Review Before Merge to `main`
+**Current focus:** B06 SLA Monitoring, Deadline Management, and Escalation (`feature/b06-sla-monitoring`) Complete — Ready for Coordinated PR Review Before Merge to `main`
 
 ## Current Position
 
-Phase: B05 Complete (`M09` Historical Case Memory + `M10` Duplicate Detection + Alembic `0007_case_historical_duplicates` + OpenAPI `37` paths / `40` ops + DS01 Canonical Design System + ML Runtime `2.1.2-t14-r1`)
-Plan: `.planning/tracks/case-dashboard/B05-SUMMARY.md`
-Status: B05 Backend, PostgreSQL 16 Persistence, Shared API Routes, B04 Recurrence Deduplication, OpenAPI/TS Sync, and Frontend Live Wiring Complete on `feature/b05-historical-duplicate-backend` (Awaiting Dual-Owner PR Review before `main`; `PR #2` and source branches untouched)
-Last activity: 2026-12-08 — Completed B05 (`0007_case_historical_duplicates` upgrade/downgrade/upgrade on live PostgreSQL 16.16, `PostgresDuplicateRelationshipStore`, `+3` additive B05 endpoints -> `37` paths / `40` ops, `can_review_duplicates` RBAC, B04 `LocationService` recurrence deduplication, frontend live wiring in `CaseDetailPage.tsx`), reconciled `M01`–`M22` (`66 IMPLEMENTED / 142`).
+Phase: B06 Complete (`M12` SLA Monitoring + Alembic `0008_case_sla_monitoring` + OpenAPI `43` paths / `46` ops + B05 + DS01 + ML Runtime `2.1.2-t14-r1`)
+Plan: `.planning/tracks/case-dashboard/B06-SUMMARY.md`
+Status: B06 Backend Policy Engine, PostgreSQL 16 Persistence, Additive SLA APIs, OpenAPI/TS Sync, and Functional M12 Panel Complete on `feature/b06-sla-monitoring` (`CASE-M12-04` preserved as `BLOCKED`)
+Last activity: 2026-12-08 — Completed B06 (`0008_case_sla_monitoring` verified `0007 -> 0008 -> 0007 -> 0008` on live PostgreSQL 16.16, `SlaPolicyEngine`, `PostgresSlaStore`, `SlaMonitoringService`, `+6` additive SLA endpoints -> `43` paths / `46` ops, `can_manage_sla` RBAC, `CaseSlaPanel.tsx`), reconciled `M01`–`M22` (`72 IMPLEMENTED / 142`, `CASE-M12-04` `BLOCKED`).
 
 Progress: [███████░░░] 75%
 

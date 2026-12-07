@@ -19,7 +19,9 @@ KnownStatusLiteral = Literal[
 
 PriorityLiteral = Literal["P1", "P2", "P3", "P4"]
 SeverityLiteral = Literal["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]
-SlaStateLiteral = Literal["ON_TRACK", "AT_RISK", "BREACHED"]
+SlaStateLiteral = Literal[
+    "ON_TRACK", "AT_RISK", "BREACHED", "PAUSED", "COMPLETED", "UNAVAILABLE"
+]
 
 
 class PredictionStatusModel(BaseModel):

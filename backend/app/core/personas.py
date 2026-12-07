@@ -100,6 +100,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_edit_location=True,
             can_review_location_recurrence=True,
             can_review_duplicates=True,
+            can_manage_sla=True,
             can_view_research_preview=True,
         ),
     ),
@@ -137,6 +138,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_edit_location=True,
             can_review_location_recurrence=True,
             can_review_duplicates=True,
+            can_manage_sla=True,
             can_view_research_preview=True,
         ),
     ),
@@ -168,6 +170,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_edit_location=False,
             can_review_location_recurrence=True,
             can_review_duplicates=True,
+            can_manage_sla=False,
         ),
     ),
     "DEV_WOMEN_SAFETY_OFFICER": PersonaDefinition(
@@ -198,6 +201,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_edit_location=True,
             can_review_location_recurrence=True,
             can_review_duplicates=True,
+            can_manage_sla=True,
         ),
     ),
     "DEV_CHILD_PROTECTION_OFFICER": PersonaDefinition(
@@ -228,6 +232,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_edit_location=True,
             can_review_location_recurrence=True,
             can_review_duplicates=True,
+            can_manage_sla=True,
         ),
     ),
     "DEV_GENERAL_ADMIN": PersonaDefinition(
@@ -258,6 +263,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_edit_location=True,
             can_review_location_recurrence=True,
             can_review_duplicates=True,
+            can_manage_sla=True,
             can_view_research_preview=True,
         ),
     ),
@@ -293,6 +299,7 @@ DEV_PERSONAS: dict[str, PersonaDefinition] = {
             can_edit_location=True,
             can_review_location_recurrence=True,
             can_review_duplicates=True,
+            can_manage_sla=True,
         ),
     ),
     "DEV_READONLY_AUDITOR": PersonaDefinition(

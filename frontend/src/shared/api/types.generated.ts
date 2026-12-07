@@ -551,6 +551,108 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/sla': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve authoritative SLA status, deadlines, history, and escalations (M12) */
+    get: operations['get_grievance_sla_api_v1_grievances__grievance_id__sla_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/sla/escalations/{escalation_id}/action': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Acknowledge or resolve a rule-based SLA escalation alert */
+    post: operations['act_on_grievance_sla_escalation_api_v1_grievances__grievance_id__sla_escalations__escalation_id__action_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/sla/extensions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit an SLA deadline extension request for supervisory decision */
+    post: operations['request_grievance_sla_extension_api_v1_grievances__grievance_id__sla_extensions_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/sla/extensions/{event_id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve or reject a pending SLA deadline extension request */
+    post: operations['decide_grievance_sla_extension_api_v1_grievances__grievance_id__sla_extensions__event_id__decision_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/sla/pause': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Pause SLA clock when authorized by role and policy */
+    post: operations['pause_grievance_sla_api_v1_grievances__grievance_id__sla_pause_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/sla/resume': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Resume a paused SLA clock with audit rationale */
+    post: operations['resume_grievance_sla_api_v1_grievances__grievance_id__sla_resume_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/status': {
     parameters: {
       query?: never;
@@ -1576,6 +1678,109 @@ export interface components {
       /** Unavailable Reason */
       unavailable_reason?: string | null;
       urgency_assessment?: components['schemas']['UrgencyAssessmentItem'] | null;
+    };
+    /**
+     * CaseSlaStatusResponse
+     * @description Authoritative B06 SLA status, deadline breakdown, history, and escalations.
+     */
+    CaseSlaStatusResponse: {
+      /**
+       * Approved Extensions Count
+       * @default 0
+       */
+      approved_extensions_count: number;
+      /**
+       * Availability Status
+       * @default AVAILABLE
+       * @enum {string}
+       */
+      availability_status: 'AVAILABLE' | 'UNAVAILABLE';
+      available_actions: components['schemas']['SlaAvailableActionsModel'];
+      /** Clock Started At */
+      clock_started_at?: string | null;
+      /**
+       * Computed At
+       * Format: date-time
+       */
+      computed_at: string;
+      /** Current Stage Deadline At */
+      current_stage_deadline_at?: string | null;
+      /** Current Stage Id */
+      current_stage_id?: string | null;
+      /** Effective Deadline At */
+      effective_deadline_at?: string | null;
+      /** Elapsed Hours */
+      elapsed_hours?: number | null;
+      /** Escalations */
+      escalations?: components['schemas']['SlaEscalationItemModel'][];
+      /** Events */
+      events?: components['schemas']['SlaEventItemModel'][];
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Is Paused
+       * @default false
+       */
+      is_paused: boolean;
+      /**
+       * Ml Breach Probability Notice
+       * @default Operational ML SLA breach probability remains BLOCKED pending empirical validation (CASE-M12-04). Indicators shown are strictly deterministic rule-based states.
+       */
+      ml_breach_probability_notice: string;
+      /**
+       * Ml Breach Probability Status
+       * @default BLOCKED_UNAVAILABLE
+       * @constant
+       */
+      ml_breach_probability_status: 'BLOCKED_UNAVAILABLE';
+      /** Original Deadline At */
+      original_deadline_at?: string | null;
+      /**
+       * Overdue Hours
+       * @default 0
+       */
+      overdue_hours: number;
+      /** Paused At */
+      paused_at?: string | null;
+      /** Pending Extension Event Id */
+      pending_extension_event_id?: string | null;
+      policy: components['schemas']['SlaPolicySummaryModel'];
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /** Remaining Hours */
+      remaining_hours?: number | null;
+      /** Responsible Officer Id */
+      responsible_officer_id?: string | null;
+      /** Responsible Officer Name */
+      responsible_officer_name?: string | null;
+      /**
+       * Sla State
+       * @enum {string}
+       */
+      sla_state:
+        'ON_TRACK' | 'AT_RISK' | 'BREACHED' | 'PAUSED' | 'COMPLETED' | 'UNAVAILABLE';
+      /**
+       * Stage Overdue
+       * @default false
+       */
+      stage_overdue: boolean;
+      /** Time Consumed Pct */
+      time_consumed_pct?: number | null;
+      /**
+       * Total Extension Hours
+       * @default 0
+       */
+      total_extension_hours: number;
+      /**
+       * Total Paused Hours
+       * @default 0
+       */
+      total_paused_hours: number;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
     };
     /**
      * CaseTimelineEvent
@@ -2607,7 +2812,8 @@ export interface components {
        * Sla State
        * @enum {string}
        */
-      sla_state: 'ON_TRACK' | 'AT_RISK' | 'BREACHED';
+      sla_state:
+        'ON_TRACK' | 'AT_RISK' | 'BREACHED' | 'PAUSED' | 'COMPLETED' | 'UNAVAILABLE';
       /**
        * Status
        * @enum {string}
@@ -2746,7 +2952,8 @@ export interface components {
        * Sla State
        * @enum {string}
        */
-      sla_state: 'ON_TRACK' | 'AT_RISK' | 'BREACHED';
+      sla_state:
+        'ON_TRACK' | 'AT_RISK' | 'BREACHED' | 'PAUSED' | 'COMPLETED' | 'UNAVAILABLE';
       /**
        * Status
        * @enum {string}
@@ -3614,6 +3821,11 @@ export interface components {
       /** Can Export Masked */
       can_export_masked: boolean;
       /**
+       * Can Manage Sla
+       * @default false
+       */
+      can_manage_sla: boolean;
+      /**
        * Can Review Duplicates
        * @default false
        */
@@ -4023,6 +4235,223 @@ export interface components {
       unavailable_reason: string;
       /** Uncertainty Info */
       uncertainty_info?: string | null;
+    };
+    /**
+     * SlaAvailableActionsModel
+     * @description Server-computed capability flags for the active caller on this case's SLA.
+     */
+    SlaAvailableActionsModel: {
+      /**
+       * Can Decide Extension
+       * @default false
+       */
+      can_decide_extension: boolean;
+      /**
+       * Can Manage Escalations
+       * @default false
+       */
+      can_manage_escalations: boolean;
+      /**
+       * Can Pause
+       * @default false
+       */
+      can_pause: boolean;
+      /**
+       * Can Request Extension
+       * @default false
+       */
+      can_request_extension: boolean;
+      /**
+       * Can Resume
+       * @default false
+       */
+      can_resume: boolean;
+    };
+    /** SlaEscalationActionPayload */
+    SlaEscalationActionPayload: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action: 'ACKNOWLEDGE' | 'RESOLVE';
+      /** Expected Record Version */
+      expected_record_version: number;
+      /** Reason */
+      reason: string;
+    };
+    /**
+     * SlaEscalationItemModel
+     * @description Rule-based SLA escalation alert distinct from emergency priority.
+     */
+    SlaEscalationItemModel: {
+      /** Acknowledged At */
+      acknowledged_at?: string | null;
+      /** Acknowledged By Actor Id */
+      acknowledged_by_actor_id?: string | null;
+      /** Acknowledgment Note */
+      acknowledgment_note?: string | null;
+      /** Escalation Id */
+      escalation_id: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Record Version
+       * @default 1
+       */
+      record_version: number;
+      /** Resolution Note */
+      resolution_note?: string | null;
+      /** Resolved At */
+      resolved_at?: string | null;
+      /** Resolved By Actor Id */
+      resolved_by_actor_id?: string | null;
+      /** Responsible Officer Id */
+      responsible_officer_id?: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED';
+      /** Summary */
+      summary: string;
+      /**
+       * Trigger Code
+       * @enum {string}
+       */
+      trigger_code:
+        | 'APPROACHING_DEADLINE'
+        | 'BREACHED_DEADLINE'
+        | 'STAGE_DELAY'
+        | 'UNASSIGNED_APPROACHING';
+      /**
+       * Triggered At
+       * Format: date-time
+       */
+      triggered_at: string;
+    };
+    /**
+     * SlaEventItemModel
+     * @description Append-only SLA pause, resume, extension, or breach event record.
+     */
+    SlaEventItemModel: {
+      /** Actor Id */
+      actor_id: string;
+      /** Actor Name */
+      actor_name: string;
+      /** Actor Role */
+      actor_role: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Event Id */
+      event_id: string;
+      /**
+       * Event Status
+       * @default RECORDED
+       * @enum {string}
+       */
+      event_status: 'RECORDED' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED';
+      /**
+       * Event Type
+       * @enum {string}
+       */
+      event_type:
+        | 'PAUSE'
+        | 'RESUME'
+        | 'EXTENSION_REQUESTED'
+        | 'EXTENSION_APPROVED'
+        | 'EXTENSION_REJECTED'
+        | 'STAGE_DEADLINE_CHANGED'
+        | 'BREACH_RECORDED';
+      /** Extension Hours */
+      extension_hours?: number | null;
+      /** Grievance Id */
+      grievance_id: string;
+      /** New Deadline At */
+      new_deadline_at?: string | null;
+      /** New State */
+      new_state?: string | null;
+      /** Previous Deadline At */
+      previous_deadline_at?: string | null;
+      /** Previous State */
+      previous_state?: string | null;
+      /** Reason */
+      reason: string;
+    };
+    /** SlaExtensionDecisionPayload */
+    SlaExtensionDecisionPayload: {
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: 'APPROVE' | 'REJECT';
+      /** Expected Record Version */
+      expected_record_version: number;
+      /** Reason */
+      reason: string;
+    };
+    /** SlaExtensionRequestPayload */
+    SlaExtensionRequestPayload: {
+      /** Expected Record Version */
+      expected_record_version: number;
+      /** Extension Hours */
+      extension_hours: number;
+      /** Reason */
+      reason: string;
+    };
+    /** SlaPauseRequest */
+    SlaPauseRequest: {
+      /** Expected Record Version */
+      expected_record_version: number;
+      /** Reason */
+      reason: string;
+    };
+    /**
+     * SlaPolicySummaryModel
+     * @description Metadata and provenance for the applied SLA policy.
+     */
+    SlaPolicySummaryModel: {
+      /** Effective From */
+      effective_from?: string | null;
+      /**
+       * Is Verified Official Policy
+       * @default false
+       */
+      is_verified_official_policy: boolean;
+      /** Max Extension Hours */
+      max_extension_hours?: number | null;
+      /** Max Extensions Count */
+      max_extensions_count?: number | null;
+      /**
+       * Pause Allowed
+       * @default false
+       */
+      pause_allowed: boolean;
+      /** Policy Id */
+      policy_id?: string | null;
+      /**
+       * Policy Provenance
+       * @default UNAVAILABLE
+       * @enum {string}
+       */
+      policy_provenance: 'DEMONSTRATION' | 'VERIFIED_OFFICIAL' | 'UNAVAILABLE';
+      /** Policy Version */
+      policy_version?: string | null;
+      /** Provenance Notice */
+      provenance_notice: string;
+      /** Resolution Deadline Hours */
+      resolution_deadline_hours?: number | null;
+      /** Warning Threshold Pct */
+      warning_threshold_pct?: number | null;
+    };
+    /** SlaResumeRequest */
+    SlaResumeRequest: {
+      /** Expected Record Version */
+      expected_record_version: number;
+      /** Reason */
+      reason: string;
     };
     /**
      * SopPrecedentReferenceModel
@@ -5635,6 +6064,268 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ResearchPreviewContract'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_grievance_sla_api_v1_grievances__grievance_id__sla_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseSlaStatusResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  act_on_grievance_sla_escalation_api_v1_grievances__grievance_id__sla_escalations__escalation_id__action_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        escalation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SlaEscalationActionPayload'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseSlaStatusResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  request_grievance_sla_extension_api_v1_grievances__grievance_id__sla_extensions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SlaExtensionRequestPayload'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseSlaStatusResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  decide_grievance_sla_extension_api_v1_grievances__grievance_id__sla_extensions__event_id__decision_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+        event_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SlaExtensionDecisionPayload'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseSlaStatusResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  pause_grievance_sla_api_v1_grievances__grievance_id__sla_pause_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SlaPauseRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseSlaStatusResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  resume_grievance_sla_api_v1_grievances__grievance_id__sla_resume_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SlaResumeRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseSlaStatusResponse'];
         };
       };
       /** @description Validation Error */

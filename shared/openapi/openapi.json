@@ -2391,6 +2391,265 @@
         "title": "CasePriorityAssessmentResponse",
         "type": "object"
       },
+      "CaseSlaStatusResponse": {
+        "additionalProperties": false,
+        "description": "Authoritative B06 SLA status, deadline breakdown, history, and escalations.",
+        "properties": {
+          "approved_extensions_count": {
+            "default": 0,
+            "title": "Approved Extensions Count",
+            "type": "integer"
+          },
+          "availability_status": {
+            "default": "AVAILABLE",
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE"
+            ],
+            "title": "Availability Status",
+            "type": "string"
+          },
+          "available_actions": {
+            "$ref": "#/components/schemas/SlaAvailableActionsModel"
+          },
+          "clock_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock Started At"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "current_stage_deadline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Stage Deadline At"
+          },
+          "current_stage_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Stage Id"
+          },
+          "effective_deadline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Deadline At"
+          },
+          "elapsed_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Hours"
+          },
+          "escalations": {
+            "items": {
+              "$ref": "#/components/schemas/SlaEscalationItemModel"
+            },
+            "title": "Escalations",
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/SlaEventItemModel"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_paused": {
+            "default": false,
+            "title": "Is Paused",
+            "type": "boolean"
+          },
+          "ml_breach_probability_notice": {
+            "default": "Operational ML SLA breach probability remains BLOCKED pending empirical validation (CASE-M12-04). Indicators shown are strictly deterministic rule-based states.",
+            "title": "Ml Breach Probability Notice",
+            "type": "string"
+          },
+          "ml_breach_probability_status": {
+            "const": "BLOCKED_UNAVAILABLE",
+            "default": "BLOCKED_UNAVAILABLE",
+            "title": "Ml Breach Probability Status",
+            "type": "string"
+          },
+          "original_deadline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Deadline At"
+          },
+          "overdue_hours": {
+            "default": 0.0,
+            "title": "Overdue Hours",
+            "type": "number"
+          },
+          "paused_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused At"
+          },
+          "pending_extension_event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Extension Event Id"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/SlaPolicySummaryModel"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "remaining_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining Hours"
+          },
+          "responsible_officer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible Officer Id"
+          },
+          "responsible_officer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible Officer Name"
+          },
+          "sla_state": {
+            "enum": [
+              "ON_TRACK",
+              "AT_RISK",
+              "BREACHED",
+              "PAUSED",
+              "COMPLETED",
+              "UNAVAILABLE"
+            ],
+            "title": "Sla State",
+            "type": "string"
+          },
+          "stage_overdue": {
+            "default": false,
+            "title": "Stage Overdue",
+            "type": "boolean"
+          },
+          "time_consumed_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Consumed Pct"
+          },
+          "total_extension_hours": {
+            "default": 0,
+            "title": "Total Extension Hours",
+            "type": "integer"
+          },
+          "total_paused_hours": {
+            "default": 0.0,
+            "title": "Total Paused Hours",
+            "type": "number"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "sla_state",
+          "policy",
+          "available_actions",
+          "computed_at"
+        ],
+        "title": "CaseSlaStatusResponse",
+        "type": "object"
+      },
       "CaseTimelineEvent": {
         "description": "Chronological grievance workflow or authorization audit event.",
         "properties": {
@@ -4764,7 +5023,10 @@
             "enum": [
               "ON_TRACK",
               "AT_RISK",
-              "BREACHED"
+              "BREACHED",
+              "PAUSED",
+              "COMPLETED",
+              "UNAVAILABLE"
             ],
             "title": "Sla State",
             "type": "string"
@@ -5064,7 +5326,10 @@
             "enum": [
               "ON_TRACK",
               "AT_RISK",
-              "BREACHED"
+              "BREACHED",
+              "PAUSED",
+              "COMPLETED",
+              "UNAVAILABLE"
             ],
             "title": "Sla State",
             "type": "string"
@@ -7180,6 +7445,11 @@
             "title": "Can Export Masked",
             "type": "boolean"
           },
+          "can_manage_sla": {
+            "default": false,
+            "title": "Can Manage Sla",
+            "type": "boolean"
+          },
           "can_review_duplicates": {
             "default": false,
             "title": "Can Review Duplicates",
@@ -8230,6 +8500,551 @@
           "unavailable_reason"
         ],
         "title": "ResolutionPredictionContract",
+        "type": "object"
+      },
+      "SlaAvailableActionsModel": {
+        "additionalProperties": false,
+        "description": "Server-computed capability flags for the active caller on this case's SLA.",
+        "properties": {
+          "can_decide_extension": {
+            "default": false,
+            "title": "Can Decide Extension",
+            "type": "boolean"
+          },
+          "can_manage_escalations": {
+            "default": false,
+            "title": "Can Manage Escalations",
+            "type": "boolean"
+          },
+          "can_pause": {
+            "default": false,
+            "title": "Can Pause",
+            "type": "boolean"
+          },
+          "can_request_extension": {
+            "default": false,
+            "title": "Can Request Extension",
+            "type": "boolean"
+          },
+          "can_resume": {
+            "default": false,
+            "title": "Can Resume",
+            "type": "boolean"
+          }
+        },
+        "title": "SlaAvailableActionsModel",
+        "type": "object"
+      },
+      "SlaEscalationActionPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "ACKNOWLEDGE",
+              "RESOLVE"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "expected_record_version"
+        ],
+        "title": "SlaEscalationActionPayload",
+        "type": "object"
+      },
+      "SlaEscalationItemModel": {
+        "additionalProperties": false,
+        "description": "Rule-based SLA escalation alert distinct from emergency priority.",
+        "properties": {
+          "acknowledged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged At"
+          },
+          "acknowledged_by_actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged By Actor Id"
+          },
+          "acknowledgment_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledgment Note"
+          },
+          "escalation_id": {
+            "title": "Escalation Id",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "record_version": {
+            "default": 1,
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "resolved_by_actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved By Actor Id"
+          },
+          "responsible_officer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible Officer Id"
+          },
+          "status": {
+            "enum": [
+              "OPEN",
+              "ACKNOWLEDGED",
+              "RESOLVED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "trigger_code": {
+            "enum": [
+              "APPROACHING_DEADLINE",
+              "BREACHED_DEADLINE",
+              "STAGE_DELAY",
+              "UNASSIGNED_APPROACHING"
+            ],
+            "title": "Trigger Code",
+            "type": "string"
+          },
+          "triggered_at": {
+            "format": "date-time",
+            "title": "Triggered At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "escalation_id",
+          "grievance_id",
+          "trigger_code",
+          "status",
+          "summary",
+          "triggered_at"
+        ],
+        "title": "SlaEscalationItemModel",
+        "type": "object"
+      },
+      "SlaEventItemModel": {
+        "additionalProperties": false,
+        "description": "Append-only SLA pause, resume, extension, or breach event record.",
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "actor_role": {
+            "title": "Actor Role",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_status": {
+            "default": "RECORDED",
+            "enum": [
+              "RECORDED",
+              "PENDING_APPROVAL",
+              "APPROVED",
+              "REJECTED"
+            ],
+            "title": "Event Status",
+            "type": "string"
+          },
+          "event_type": {
+            "enum": [
+              "PAUSE",
+              "RESUME",
+              "EXTENSION_REQUESTED",
+              "EXTENSION_APPROVED",
+              "EXTENSION_REJECTED",
+              "STAGE_DEADLINE_CHANGED",
+              "BREACH_RECORDED"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "extension_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extension Hours"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "new_deadline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Deadline At"
+          },
+          "new_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New State"
+          },
+          "previous_deadline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Deadline At"
+          },
+          "previous_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous State"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "grievance_id",
+          "event_type",
+          "actor_id",
+          "actor_name",
+          "actor_role",
+          "reason",
+          "created_at"
+        ],
+        "title": "SlaEventItemModel",
+        "type": "object"
+      },
+      "SlaExtensionDecisionPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "reason",
+          "expected_record_version"
+        ],
+        "title": "SlaExtensionDecisionPayload",
+        "type": "object"
+      },
+      "SlaExtensionRequestPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          },
+          "extension_hours": {
+            "maximum": 240.0,
+            "minimum": 1.0,
+            "title": "Extension Hours",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "extension_hours",
+          "reason",
+          "expected_record_version"
+        ],
+        "title": "SlaExtensionRequestPayload",
+        "type": "object"
+      },
+      "SlaPauseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "expected_record_version"
+        ],
+        "title": "SlaPauseRequest",
+        "type": "object"
+      },
+      "SlaPolicySummaryModel": {
+        "additionalProperties": false,
+        "description": "Metadata and provenance for the applied SLA policy.",
+        "properties": {
+          "effective_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "is_verified_official_policy": {
+            "default": false,
+            "title": "Is Verified Official Policy",
+            "type": "boolean"
+          },
+          "max_extension_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Extension Hours"
+          },
+          "max_extensions_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Extensions Count"
+          },
+          "pause_allowed": {
+            "default": false,
+            "title": "Pause Allowed",
+            "type": "boolean"
+          },
+          "policy_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Id"
+          },
+          "policy_provenance": {
+            "default": "UNAVAILABLE",
+            "enum": [
+              "DEMONSTRATION",
+              "VERIFIED_OFFICIAL",
+              "UNAVAILABLE"
+            ],
+            "title": "Policy Provenance",
+            "type": "string"
+          },
+          "policy_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Version"
+          },
+          "provenance_notice": {
+            "title": "Provenance Notice",
+            "type": "string"
+          },
+          "resolution_deadline_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Deadline Hours"
+          },
+          "warning_threshold_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning Threshold Pct"
+          }
+        },
+        "required": [
+          "provenance_notice"
+        ],
+        "title": "SlaPolicySummaryModel",
+        "type": "object"
+      },
+      "SlaResumeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_record_version": {
+            "minimum": 1.0,
+            "title": "Expected Record Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "expected_record_version"
+        ],
+        "title": "SlaResumeRequest",
         "type": "object"
       },
       "SopPrecedentReferenceModel": {
@@ -11044,6 +11859,386 @@
         "summary": "Retrieve non-operational synthetic research preview (dev/test authorized only)",
         "tags": [
           "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/sla": {
+      "get": {
+        "operationId": "get_grievance_sla_api_v1_grievances__grievance_id__sla_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSlaStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Retrieve authoritative SLA status, deadlines, history, and escalations (M12)",
+        "tags": [
+          "SLA Monitoring & Escalation"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/sla/escalations/{escalation_id}/action": {
+      "post": {
+        "operationId": "act_on_grievance_sla_escalation_api_v1_grievances__grievance_id__sla_escalations__escalation_id__action_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "escalation_id",
+            "required": true,
+            "schema": {
+              "title": "Escalation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlaEscalationActionPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSlaStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Acknowledge or resolve a rule-based SLA escalation alert",
+        "tags": [
+          "SLA Monitoring & Escalation"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/sla/extensions": {
+      "post": {
+        "operationId": "request_grievance_sla_extension_api_v1_grievances__grievance_id__sla_extensions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlaExtensionRequestPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSlaStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Submit an SLA deadline extension request for supervisory decision",
+        "tags": [
+          "SLA Monitoring & Escalation"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/sla/extensions/{event_id}/decision": {
+      "post": {
+        "operationId": "decide_grievance_sla_extension_api_v1_grievances__grievance_id__sla_extensions__event_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlaExtensionDecisionPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSlaStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Approve or reject a pending SLA deadline extension request",
+        "tags": [
+          "SLA Monitoring & Escalation"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/sla/pause": {
+      "post": {
+        "operationId": "pause_grievance_sla_api_v1_grievances__grievance_id__sla_pause_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlaPauseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSlaStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Pause SLA clock when authorized by role and policy",
+        "tags": [
+          "SLA Monitoring & Escalation"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/sla/resume": {
+      "post": {
+        "operationId": "resume_grievance_sla_api_v1_grievances__grievance_id__sla_resume_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlaResumeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSlaStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Resume a paused SLA clock with audit rationale",
+        "tags": [
+          "SLA Monitoring & Escalation"
         ]
       }
     },

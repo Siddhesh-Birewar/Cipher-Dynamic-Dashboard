@@ -16,6 +16,7 @@ class PermissionSummary(BaseModel):
     can_edit_location: bool = False
     can_review_location_recurrence: bool = False
     can_review_duplicates: bool = False
+    can_manage_sla: bool = False
     can_view_research_preview: bool = False
 
 

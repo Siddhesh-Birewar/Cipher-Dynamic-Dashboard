@@ -436,6 +436,76 @@ export function reviewDuplicateRelationship(
   );
 }
 
+export type CaseSlaStatusApiResponse = components['schemas']['CaseSlaStatusResponse'];
+export type SlaPauseRequestApi = components['schemas']['SlaPauseRequest'];
+export type SlaResumeRequestApi = components['schemas']['SlaResumeRequest'];
+export type SlaExtensionRequestApi = components['schemas']['SlaExtensionRequestPayload'];
+export type SlaExtensionDecisionApi =
+  components['schemas']['SlaExtensionDecisionPayload'];
+export type SlaEscalationActionApi = components['schemas']['SlaEscalationActionPayload'];
+
+export function fetchGrievanceSla(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CaseSlaStatusApiResponse> {
+  return apiRequest<CaseSlaStatusApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/sla`,
+    { signal },
+  );
+}
+
+export function pauseGrievanceSla(
+  grievanceId: string,
+  payload: SlaPauseRequestApi,
+): Promise<CaseSlaStatusApiResponse> {
+  return apiRequest<CaseSlaStatusApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/sla/pause`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function resumeGrievanceSla(
+  grievanceId: string,
+  payload: SlaResumeRequestApi,
+): Promise<CaseSlaStatusApiResponse> {
+  return apiRequest<CaseSlaStatusApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/sla/resume`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function requestGrievanceSlaExtension(
+  grievanceId: string,
+  payload: SlaExtensionRequestApi,
+): Promise<CaseSlaStatusApiResponse> {
+  return apiRequest<CaseSlaStatusApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/sla/extensions`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function decideGrievanceSlaExtension(
+  grievanceId: string,
+  eventId: string,
+  payload: SlaExtensionDecisionApi,
+): Promise<CaseSlaStatusApiResponse> {
+  return apiRequest<CaseSlaStatusApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/sla/extensions/${encodeURIComponent(eventId)}/decision`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function actOnGrievanceSlaEscalation(
+  grievanceId: string,
+  escalationId: string,
+  payload: SlaEscalationActionApi,
+): Promise<CaseSlaStatusApiResponse> {
+  return apiRequest<CaseSlaStatusApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/sla/escalations/${encodeURIComponent(escalationId)}/action`,
+    { method: 'POST', body: payload },
+  );
+}
+
 export function reviewLocationRecurrence(
   grievanceId: string,
   payload: LocationRecurrenceReviewRequestApi,

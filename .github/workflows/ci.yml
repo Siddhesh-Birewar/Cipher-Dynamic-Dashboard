@@ -13,6 +13,7 @@ on:
       - feature/unified-case-dashboard-development
       - feature/ds01-canonical-design-system
       - feature/b05-historical-duplicate-backend
+      - feature/b06-sla-monitoring
   push:
     branches:
       - feature/dashboard-foundation
@@ -24,6 +25,7 @@ on:
       - feature/unified-case-dashboard-development
       - feature/ds01-canonical-design-system
       - feature/b05-historical-duplicate-backend
+      - feature/b06-sla-monitoring
 
 permissions:
   contents: read

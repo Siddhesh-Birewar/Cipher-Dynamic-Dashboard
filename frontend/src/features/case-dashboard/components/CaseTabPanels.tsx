@@ -8,6 +8,7 @@ import {
 } from '@/engine';
 import type {
   CaseIntakeResponse,
+  CaseSlaStatusApiResponse,
   GrievanceDetail,
   ResearchPreviewContract,
 } from '@/shared/api';
@@ -20,6 +21,7 @@ import { EmptyState, ErrorState, LoadingSkeleton } from '@/shared/components/fee
 import { ContentGrid } from '@/shared/components/layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
 import { CaseActionsPanel } from './CaseActionsPanel';
+import { CaseSlaPanel } from './CaseSlaPanel';
 import { AiCaseSummaryPanel } from './AiCaseSummaryPanel';
 import { ComplainantInformation } from './ComplainantInformation';
 import { CaseUnavailablePanel } from './CaseUnavailablePanel';
@@ -128,6 +130,32 @@ export interface CaseTabPanelsProps {
   predictionLoading?: boolean;
   predictionErrorMessage?: string | null;
   onRetryPrediction?: () => void;
+  caseSla?: CaseSlaStatusApiResponse | null;
+  caseSlaLoading?: boolean;
+  caseSlaErrorMessage?: string | null;
+  onRetryCaseSla?: () => void;
+  onPauseCaseSla?: (reason: string, expectedVersion: number) => void;
+  onResumeCaseSla?: (reason: string, expectedVersion: number) => void;
+  onRequestCaseSlaExtension?: (
+    hours: number,
+    reason: string,
+    expectedVersion: number,
+  ) => void;
+  onDecideCaseSlaExtension?: (
+    eventId: string,
+    decision: 'APPROVE' | 'REJECT',
+    reason: string,
+    expectedVersion: number,
+  ) => void;
+  onActCaseSlaEscalation?: (
+    escalationId: string,
+    action: 'ACKNOWLEDGE' | 'RESOLVE',
+    reason: string,
+    expectedVersion: number,
+  ) => void;
+  isMutatingCaseSla?: boolean;
+  caseSlaFeedback?: string | null;
+  caseSlaActionError?: string | null;
   canViewResearchPreview?: boolean;
   researchPreview?: ResearchPreviewContract | null;
   researchPreviewLoading?: boolean;
@@ -238,6 +266,18 @@ export function CaseTabPanels({
   predictionLoading = false,
   predictionErrorMessage = null,
   onRetryPrediction,
+  caseSla = null,
+  caseSlaLoading = false,
+  caseSlaErrorMessage = null,
+  onRetryCaseSla,
+  onPauseCaseSla,
+  onResumeCaseSla,
+  onRequestCaseSlaExtension,
+  onDecideCaseSlaExtension,
+  onActCaseSlaEscalation,
+  isMutatingCaseSla = false,
+  caseSlaFeedback = null,
+  caseSlaActionError = null,
   canViewResearchPreview = false,
   researchPreview = null,
   researchPreviewLoading = false,
@@ -707,19 +747,53 @@ export function CaseTabPanels({
               />
             )}
 
-            {slaWidget ? (
+            {caseSla && 'policy' in caseSla && Boolean(caseSla.policy) ? (
+              <CaseSlaPanel
+                sla={caseSla}
+                isLoading={caseSlaLoading}
+                errorMessage={caseSlaErrorMessage}
+                onRetry={
+                  onRetryCaseSla ??
+                  onRetryPrediction ??
+                  (() => {
+                    /* noop */
+                  })
+                }
+                onPause={onPauseCaseSla}
+                onResume={onResumeCaseSla}
+                onRequestExtension={onRequestCaseSlaExtension}
+                onDecideExtension={onDecideCaseSlaExtension}
+                onActEscalation={onActCaseSlaEscalation}
+                isMutating={isMutatingCaseSla}
+                actionFeedback={caseSlaFeedback}
+                actionError={caseSlaActionError}
+              />
+            ) : slaWidget ? (
               <WidgetRenderer
                 widget={slaWidget}
                 grievance={detail}
                 workflow={definition?.workflow}
                 prediction={prediction}
               />
+            ) : caseSlaLoading || caseSlaErrorMessage ? (
+              <CaseSlaPanel
+                sla={caseSla}
+                isLoading={caseSlaLoading}
+                errorMessage={caseSlaErrorMessage}
+                onRetry={
+                  onRetryCaseSla ??
+                  onRetryPrediction ??
+                  (() => {
+                    /* noop */
+                  })
+                }
+              />
             ) : (
               <CaseUnavailablePanel
                 title="SLA Policy & Escalations"
                 moduleCode="M12"
                 milestone="B06"
-                reason="Detailed stage SLA breakdowns and authorized extension history arrive in milestone B06."
+                reason="SLA monitoring status unavailable."
               />
             )}
           </ContentGrid>

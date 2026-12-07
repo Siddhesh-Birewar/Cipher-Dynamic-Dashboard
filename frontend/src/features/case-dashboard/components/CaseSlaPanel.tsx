@@ -1,0 +1,450 @@
+import { useState } from 'react';
+import { AlertTriangle, Clock, PauseCircle, PlayCircle, ShieldAlert } from 'lucide-react';
+import type { CaseSlaStatusApiResponse } from '@/shared/api';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  KeyValueList,
+} from '@/shared/components/data-display';
+import {
+  ErrorState,
+  LoadingSkeleton,
+  UnavailableState,
+} from '@/shared/components/feedback';
+import { Button, Input, Label } from '@/shared/components/ui';
+import { cn } from '@/shared/utils/cn';
+import { formatCaseTimestamp } from './formatCaseDate';
+
+export interface CaseSlaPanelProps {
+  sla: CaseSlaStatusApiResponse | null;
+  isLoading: boolean;
+  errorMessage: string | null;
+  onRetry: () => void;
+  onPause?: (reason: string, expectedVersion: number) => void;
+  onResume?: (reason: string, expectedVersion: number) => void;
+  onRequestExtension?: (hours: number, reason: string, expectedVersion: number) => void;
+  onDecideExtension?: (
+    eventId: string,
+    decision: 'APPROVE' | 'REJECT',
+    reason: string,
+    expectedVersion: number,
+  ) => void;
+  onActEscalation?: (
+    escalationId: string,
+    action: 'ACKNOWLEDGE' | 'RESOLVE',
+    reason: string,
+    expectedVersion: number,
+  ) => void;
+  isMutating?: boolean;
+  actionFeedback?: string | null;
+  actionError?: string | null;
+}
+
+function slaStateBadgeClass(state: string): string {
+  if (state === 'BREACHED') {
+    return 'border-[var(--cipher-critical)]/45 bg-[var(--cipher-critical-subtle)] text-[var(--cipher-critical)]';
+  }
+  if (state === 'AT_RISK') {
+    return 'border-[var(--cipher-warning)]/45 bg-[var(--cipher-warning-subtle)] text-[var(--cipher-warning)]';
+  }
+  if (state === 'ON_TRACK' || state === 'COMPLETED') {
+    return 'border-[var(--cipher-success)]/45 bg-[var(--cipher-success-subtle)] text-[var(--cipher-success)]';
+  }
+  return 'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] text-[var(--cipher-text-secondary)]';
+}
+
+function formatDurationHours(hours: number | null | undefined): string {
+  if (typeof hours !== 'number' || !Number.isFinite(hours)) {
+    return 'Unavailable';
+  }
+  const abs = Math.abs(hours);
+  if (abs >= 48) {
+    return `${hours.toFixed(1)}h (${(hours / 24).toFixed(1)}d)`;
+  }
+  return `${hours.toFixed(1)}h`;
+}
+
+export function CaseSlaPanel({
+  sla,
+  isLoading,
+  errorMessage,
+  onRetry,
+  onPause,
+  onResume,
+  onRequestExtension,
+  onDecideExtension,
+  onActEscalation,
+  isMutating = false,
+  actionFeedback = null,
+  actionError = null,
+}: CaseSlaPanelProps) {
+  const [reason, setReason] = useState('');
+  const [extensionHours, setExtensionHours] = useState('12');
+
+  if (isLoading && !sla) {
+    return <LoadingSkeleton lines={5} label="Loading authoritative SLA status" />;
+  }
+  if (errorMessage && !sla) {
+    return (
+      <ErrorState
+        title="Unable to load SLA monitoring status"
+        description={errorMessage}
+        onRetry={onRetry}
+      />
+    );
+  }
+  if (!sla) {
+    return null;
+  }
+
+  if (sla.availability_status === 'UNAVAILABLE' || sla.sla_state === 'UNAVAILABLE') {
+    return (
+      <UnavailableState
+        title="SLA Policy Unavailable (M12)"
+        badgeText="UNAVAILABLE"
+        reason={
+          sla.unavailable_reason ??
+          'No verified or demonstration SLA policy is configured for this domain/category.'
+        }
+      />
+    );
+  }
+
+  const effectiveTs = sla.effective_deadline_at
+    ? formatCaseTimestamp(sla.effective_deadline_at)
+    : null;
+  const originalTs = sla.original_deadline_at
+    ? formatCaseTimestamp(sla.original_deadline_at)
+    : null;
+  const stageTs = sla.current_stage_deadline_at
+    ? formatCaseTimestamp(sla.current_stage_deadline_at)
+    : null;
+  const reasonTrimmed = reason.trim();
+  const reasonValid = reasonTrimmed.length >= 10;
+  const parsedExtHours = Number.parseInt(extensionHours, 10);
+
+  return (
+    <Card aria-label="SLA Monitoring, Deadlines, and Escalations">
+      <CardHeader>
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <CardTitle className="flex items-center gap-1.5">
+              <Clock className="h-4 w-4 text-[var(--cipher-accent)]" aria-hidden="true" />
+              SLA Monitoring &amp; Deadline Management (M12)
+            </CardTitle>
+            <span
+              className={cn(
+                'inline-flex items-center rounded-[var(--cipher-radius-xs)] border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide',
+                slaStateBadgeClass(sla.sla_state),
+              )}
+            >
+              {sla.sla_state.replace('_', ' ')}
+            </span>
+            {sla.policy.policy_provenance === 'DEMONSTRATION' ? (
+              <span className="inline-flex items-center rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-warning)]/45 bg-[var(--cipher-warning-subtle)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--cipher-warning)]">
+                Demonstration Policy
+              </span>
+            ) : null}
+          </div>
+          <CardDescription>
+            Deterministic rule-based deadlines separated from empirical ML resolution
+            predictions.
+          </CardDescription>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        <KeyValueList
+          items={[
+            {
+              label: 'Effective Deadline',
+              value: effectiveTs ? effectiveTs.localDisplay : 'Unavailable',
+              mono: true,
+            },
+            {
+              label: sla.overdue_hours > 0 ? 'Overdue Duration' : 'Time Remaining',
+              value:
+                sla.overdue_hours > 0
+                  ? `Overdue by ${formatDurationHours(sla.overdue_hours)}`
+                  : formatDurationHours(sla.remaining_hours),
+              mono: true,
+            },
+            {
+              label: 'Stage Deadline',
+              value: stageTs
+                ? `${sla.current_stage_id ?? 'Stage'} · ${stageTs.localDisplay}${sla.stage_overdue ? ' (Overdue)' : ''}`
+                : 'No stage deadline configured',
+              mono: true,
+            },
+            {
+              label: 'Time Consumed / Extensions',
+              value: `${String(sla.time_consumed_pct ?? 0)}% consumed · +${String(sla.total_extension_hours)}h ext · ${String(sla.total_paused_hours)}h paused`,
+              mono: true,
+            },
+          ]}
+        />
+
+        {/* Active Escalations */}
+        {(sla.escalations ?? []).length > 0 ? (
+          <div className="space-y-2 border-t border-[var(--cipher-border)] pt-3">
+            <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--cipher-text-primary)]">
+              <ShieldAlert
+                className="h-3.5 w-3.5 text-[var(--cipher-critical)]"
+                aria-hidden="true"
+              />
+              Rule-Based SLA Escalations ({(sla.escalations ?? []).length})
+            </h4>
+            <ul className="space-y-2">
+              {(sla.escalations ?? []).map((esc) => (
+                <li
+                  key={esc.escalation_id}
+                  className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-2.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono font-semibold text-[var(--cipher-text-primary)]">
+                      {esc.trigger_code}
+                    </span>
+                    <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--cipher-text-secondary)]">
+                      {esc.status}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[var(--cipher-text-secondary)]">
+                    {esc.summary}
+                  </p>
+                  {sla.available_actions.can_manage_escalations &&
+                  esc.status !== 'RESOLVED' &&
+                  onActEscalation ? (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {esc.status === 'OPEN' ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          disabled={!reasonValid || isMutating}
+                          onClick={() => {
+                            onActEscalation(
+                              esc.escalation_id,
+                              'ACKNOWLEDGE',
+                              reasonTrimmed,
+                              esc.record_version,
+                            );
+                          }}
+                        >
+                          Acknowledge
+                        </Button>
+                      ) : null}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={!reasonValid || isMutating}
+                        onClick={() => {
+                          onActEscalation(
+                            esc.escalation_id,
+                            'RESOLVE',
+                            reasonTrimmed,
+                            esc.record_version,
+                          );
+                        }}
+                      >
+                        Resolve Escalation
+                      </Button>
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {/* Authorized Controls */}
+        {sla.available_actions.can_pause ||
+        sla.available_actions.can_resume ||
+        sla.available_actions.can_request_extension ||
+        sla.available_actions.can_decide_extension ? (
+          <div className="space-y-2.5 border-t border-[var(--cipher-border)] pt-3">
+            <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+              <div className="space-y-1">
+                <Label htmlFor="sla-action-reason">
+                  Mandatory Audit Rationale (min 10 characters)
+                </Label>
+                <Input
+                  id="sla-action-reason"
+                  value={reason}
+                  onChange={(e) => {
+                    setReason(e.target.value);
+                  }}
+                  placeholder="Enter supervisory or investigative rationale for SLA action..."
+                />
+              </div>
+              {sla.available_actions.can_request_extension ? (
+                <div className="space-y-1">
+                  <Label htmlFor="sla-ext-hours">Extension (Hours)</Label>
+                  <Input
+                    id="sla-ext-hours"
+                    type="number"
+                    min={1}
+                    max={240}
+                    value={extensionHours}
+                    onChange={(e) => {
+                      setExtensionHours(e.target.value);
+                    }}
+                    className="w-28 font-mono"
+                  />
+                </div>
+              ) : null}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {sla.available_actions.can_pause && onPause ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={!reasonValid || isMutating}
+                  onClick={() => {
+                    onPause(reasonTrimmed, sla.record_version);
+                  }}
+                >
+                  <PauseCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  Pause SLA
+                </Button>
+              ) : null}
+              {sla.available_actions.can_resume && onResume ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="primary"
+                  disabled={!reasonValid || isMutating}
+                  onClick={() => {
+                    onResume(reasonTrimmed, sla.record_version);
+                  }}
+                >
+                  <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  Resume SLA
+                </Button>
+              ) : null}
+              {sla.available_actions.can_request_extension && onRequestExtension ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={
+                    !reasonValid ||
+                    !Number.isFinite(parsedExtHours) ||
+                    parsedExtHours < 1 ||
+                    isMutating
+                  }
+                  onClick={() => {
+                    onRequestExtension(parsedExtHours, reasonTrimmed, sla.record_version);
+                  }}
+                >
+                  Request Extension
+                </Button>
+              ) : null}
+              {sla.available_actions.can_decide_extension &&
+              sla.pending_extension_event_id &&
+              onDecideExtension ? (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="primary"
+                    disabled={!reasonValid || isMutating}
+                    onClick={() => {
+                      onDecideExtension(
+                        sla.pending_extension_event_id ?? '',
+                        'APPROVE',
+                        reasonTrimmed,
+                        sla.record_version,
+                      );
+                    }}
+                  >
+                    Approve Pending Extension
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    disabled={!reasonValid || isMutating}
+                    onClick={() => {
+                      onDecideExtension(
+                        sla.pending_extension_event_id ?? '',
+                        'REJECT',
+                        reasonTrimmed,
+                        sla.record_version,
+                      );
+                    }}
+                  >
+                    Reject Pending Extension
+                  </Button>
+                </>
+              ) : null}
+            </div>
+
+            {actionFeedback ? (
+              <p className="text-xs font-medium text-[var(--cipher-success)]">
+                {actionFeedback}
+              </p>
+            ) : null}
+            {actionError ? (
+              <p className="text-xs font-medium text-[var(--cipher-critical)]">
+                {actionError}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* Extension & Pause History */}
+        {(sla.events ?? []).length > 0 ? (
+          <div className="space-y-1.5 border-t border-[var(--cipher-border)] pt-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--cipher-text-primary)]">
+              Extension &amp; Pause History ({(sla.events ?? []).length})
+            </h4>
+            <ul className="space-y-1.5 text-xs">
+              {(sla.events ?? []).slice(0, 6).map((ev) => (
+                <li
+                  key={ev.event_id}
+                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] px-2.5 py-1.5"
+                >
+                  <span className="font-medium text-[var(--cipher-text-primary)]">
+                    {ev.event_type} ({ev.event_status}) — {ev.reason}
+                  </span>
+                  <span className="font-mono text-[11px] text-[var(--cipher-text-secondary)]">
+                    {ev.actor_name}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {/* On-Demand Policy Source & Version + ML Breach Separation */}
+        <details className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-2.5 text-xs">
+          <summary className="cursor-pointer font-semibold text-[var(--cipher-text-primary)]">
+            Policy Source, Version &amp; ML Breach Separation
+          </summary>
+          <div className="mt-2 space-y-1.5 text-[var(--cipher-text-secondary)]">
+            <p className="font-mono text-[11px]">
+              Policy: {sla.policy.policy_id ?? 'None'} · v
+              {sla.policy.policy_version ?? 'N/A'} ({sla.policy.policy_provenance})
+            </p>
+            {originalTs ? (
+              <p className="font-mono text-[11px]">
+                Original Deadline (Preserved): {originalTs.utcIso}
+              </p>
+            ) : null}
+            <p>{sla.policy.provenance_notice}</p>
+            <p className="flex items-start gap-1.5 text-[var(--cipher-warning)]">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{sla.ml_breach_probability_notice}</span>
+            </p>
+          </div>
+        </details>
+      </CardContent>
+    </Card>
+  );
+}
