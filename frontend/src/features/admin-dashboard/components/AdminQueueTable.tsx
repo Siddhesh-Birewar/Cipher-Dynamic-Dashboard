@@ -1,4 +1,5 @@
-import { ArrowUpRight, RotateCcw } from 'lucide-react';
+import type { MouseEvent } from 'react';
+import { ArrowUpRight, PanelRightOpen, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ApiClientError, GrievanceListItem } from '@/shared/api';
 import {
@@ -65,6 +66,21 @@ export function AdminQueueTable({
     return <LoadingSkeleton lines={6} label="Loading authorized grievances" />;
   }
 
+  function handleTableContainerClick(event: MouseEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+    if (target.closest('a, button, input, select, textarea')) {
+      return;
+    }
+    const rowEl = target.closest('tbody tr');
+    if (!rowEl) return;
+    const marker = rowEl.querySelector<HTMLElement>('[data-grievance-id]');
+    const gid = marker?.dataset.grievanceId;
+    if (gid) {
+      onSelectCase(gid);
+    }
+  }
+
   const columns: DataTableColumn<GrievanceListItem>[] = [
     {
       key: 'case',
@@ -74,6 +90,7 @@ export function AdminQueueTable({
         const isSelected = selectedCaseId === row.grievance_id;
         return (
           <div
+            data-grievance-id={row.grievance_id}
             data-emergency-row={row.is_emergency ? 'true' : 'false'}
             data-selected-row={isSelected ? 'true' : 'false'}
             className={cn(
@@ -146,50 +163,71 @@ export function AdminQueueTable({
       key: 'action',
       header: 'Inspect',
       align: 'right',
-      render: (row) => (
-        <Button variant="secondary" size="sm" className="whitespace-nowrap" asChild>
-          <Link
-            to={`/dashboard/cases/${row.grievance_id}`}
-            state={{ returnTo }}
-            onClick={() => {
-              onSelectCase(row.grievance_id);
-            }}
-          >
-            Open Case
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </Button>
-      ),
+      render: (row) => {
+        const isSelected = selectedCaseId === row.grievance_id;
+        return (
+          <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+            <Button
+              type="button"
+              variant={isSelected ? 'primary' : 'outline'}
+              size="sm"
+              aria-label={`Quick Triage ${row.case_reference}`}
+              aria-expanded={isSelected}
+              onClick={(event) => {
+                event.stopPropagation();
+                onSelectCase(row.grievance_id);
+              }}
+            >
+              <PanelRightOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              Quick Triage
+            </Button>
+            <Button variant="secondary" size="sm" className="whitespace-nowrap" asChild>
+              <Link
+                to={`/dashboard/cases/${row.grievance_id}`}
+                state={{ returnTo }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                }}
+              >
+                Open Case
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+        );
+      },
     },
   ];
 
   return (
     <>
-      <DataTable
-        caption="Server-authorized grievance queue"
-        columns={columns}
-        rows={rows}
-        getRowKey={(row) => row.grievance_id}
-        className="[&_tbody_tr:has([data-emergency-row='true'])]:bg-[var(--cipher-critical-subtle)]/20 [&_tbody_tr:has([data-emergency-row='true']):hover]:bg-[var(--cipher-critical-subtle)]/35 [&_tbody_tr:has([data-selected-row='true'])]:bg-[var(--cipher-surface-elevated)]"
-        emptyState={
-          <EmptyState
-            title="No matching authorized grievances"
-            description={
-              hasActiveFilters
-                ? 'No authorized grievances match your active search or filter criteria.'
-                : 'Adjust search/filter parameters or inspect only records permitted for your active persona.'
-            }
-            action={
-              hasActiveFilters ? (
-                <Button variant="secondary" size="sm" onClick={onResetFilters}>
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Reset Filters
-                </Button>
-              ) : undefined
-            }
-          />
-        }
-      />
+      <div onClick={handleTableContainerClick}>
+        <DataTable
+          caption="Server-authorized grievance queue"
+          columns={columns}
+          rows={rows}
+          getRowKey={(row) => row.grievance_id}
+          className="[&_tbody_tr]:cursor-pointer [&_tbody_tr:has([data-emergency-row='true'])]:bg-[var(--cipher-critical-subtle)]/20 [&_tbody_tr:has([data-emergency-row='true']):hover]:bg-[var(--cipher-critical-subtle)]/35 [&_tbody_tr:has([data-selected-row='true'])]:bg-[var(--cipher-surface-elevated)] [&_tbody_tr:has([data-selected-row='true'])]:ring-1 [&_tbody_tr:has([data-selected-row='true'])]:ring-inset [&_tbody_tr:has([data-selected-row='true'])]:ring-[var(--cipher-accent)]/60"
+          emptyState={
+            <EmptyState
+              title="No matching authorized grievances"
+              description={
+                hasActiveFilters
+                  ? 'No authorized grievances match your active search or filter criteria.'
+                  : 'Adjust search/filter parameters or inspect only records permitted for your active persona.'
+              }
+              action={
+                hasActiveFilters ? (
+                  <Button variant="secondary" size="sm" onClick={onResetFilters}>
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Reset Filters
+                  </Button>
+                ) : undefined
+              }
+            />
+          }
+        />
+      </div>
       <PaginationControl
         page={page}
         pageSize={pageSize}

@@ -13,6 +13,7 @@ import { PageContainer, PageHeader } from '@/shared/components/layout';
 import { AdminOverviewKpis } from './components/AdminOverviewKpis';
 import { AdminQueueTable } from './components/AdminQueueTable';
 import { AdminQueueToolbar } from './components/AdminQueueToolbar';
+import { QuickTriageDrawer } from './components/QuickTriageDrawer';
 import { WorkspaceMetadataBar, WorkspaceSwitcher } from './components/WorkspaceSwitcher';
 import {
   ADMIN_PAGE_SIZE,
@@ -230,6 +231,14 @@ export function AdminDashboardPage() {
           }}
         />
       </div>
+
+      <QuickTriageDrawer
+        grievanceId={selectedCaseId}
+        returnTo={returnTo}
+        onClose={() => {
+          setSelectedCaseId(null);
+        }}
+      />
     </PageContainer>
   );
 }

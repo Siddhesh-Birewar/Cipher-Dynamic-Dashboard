@@ -28,6 +28,47 @@ export const PRIORITY_FILTER_OPTIONS: AdminSelectOption[] = [
   { value: 'P4', label: 'P4 · Low' },
 ];
 
+export const ALLOWED_STATUS_TRANSITIONS: Record<string, readonly string[]> = {
+  SUBMITTED: ['TRIAGE', 'IN_REVIEW', 'ASSIGNED', 'ESCALATED'],
+  TRIAGE: ['IN_REVIEW', 'CLARIFICATION_REQUESTED', 'ASSIGNED', 'ESCALATED', 'CLOSED'],
+  IN_REVIEW: ['CLARIFICATION_REQUESTED', 'ASSIGNED', 'ESCALATED', 'RESOLVED', 'CLOSED'],
+  CLARIFICATION_REQUESTED: ['IN_REVIEW', 'ASSIGNED', 'ESCALATED', 'CLOSED'],
+  ASSIGNED: ['IN_REVIEW', 'CLARIFICATION_REQUESTED', 'ESCALATED', 'RESOLVED'],
+  ESCALATED: ['IN_REVIEW', 'ASSIGNED', 'RESOLVED', 'CLOSED'],
+  RESOLVED: ['REOPENED', 'CLOSED'],
+  REOPENED: ['IN_REVIEW', 'ASSIGNED', 'ESCALATED', 'RESOLVED'],
+  CLOSED: ['REOPENED'],
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  SUBMITTED: 'Submitted',
+  TRIAGE: 'Triage',
+  IN_REVIEW: 'In Review',
+  CLARIFICATION_REQUESTED: 'Clarification Requested',
+  ASSIGNED: 'Assigned',
+  ESCALATED: 'Escalated',
+  RESOLVED: 'Resolved',
+  REOPENED: 'Reopened',
+  CLOSED: 'Closed',
+};
+
+export function formatStatusOptionLabel(status: string): string {
+  return STATUS_LABELS[status] ?? status;
+}
+
+export function formatShortTimestamp(isoTimestamp: string): string {
+  const parsed = new Date(isoTimestamp);
+  if (Number.isNaN(parsed.getTime())) {
+    return isoTimestamp;
+  }
+  return parsed.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export const FALLBACK_DOMAIN_OPTIONS: AdminSelectOption[] = [
   { value: 'ALL', label: 'All Authorized Domains' },
   { value: 'CYBERCRIME', label: 'Cybercrime' },
