@@ -1,6 +1,24 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from app.schemas.grievance import CaseTimelineEvent, GrievanceDetail
+
+AdminQueueSortByLiteral = Literal[
+    "sla_due_at",
+    "priority",
+    "created_at",
+    "updated_at",
+    "status",
+]
+AdminQueueSortDirLiteral = Literal["asc", "desc"]
+AdminSlaFilterLiteral = Literal[
+    "AT_RISK_OR_BREACHED",
+    "BREACHED",
+    "AT_RISK",
+    "ON_TRACK",
+    "PAUSED",
+]
 
 
 class EligibleOfficerItem(BaseModel):

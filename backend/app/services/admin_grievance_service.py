@@ -1,7 +1,10 @@
 from datetime import UTC, datetime
 
 from app.core.audit import InMemoryAuditLog
-from app.core.authz import authorize_case_read, can_actor_access_grievance
+from app.core.authz import (
+    authorize_case_read,
+    can_actor_access_grievance,
+)
 from app.core.config_registry import BackendConfigRegistry
 from app.core.errors import AppError
 from app.core.personas import (
@@ -10,13 +13,21 @@ from app.core.personas import (
     list_active_persona_definitions,
 )
 from app.schemas.admin import (
+    AdminQueueSortByLiteral,
+    AdminQueueSortDirLiteral,
+    AdminSlaFilterLiteral,
     EligibleOfficerItem,
     EligibleOfficersResponse,
     GrievanceAssignmentUpdate,
     GrievanceAssignmentUpdateResponse,
 )
 from app.schemas.auth import AdministratorIdentity
-from app.schemas.grievance import CaseTimelineEvent, GrievanceDetail
+from app.schemas.grievance import (
+    CaseTimelineEvent,
+    GrievanceDetail,
+    GrievanceListItem,
+    PaginatedGrievanceResponse,
+)
 from app.services.grievance_repo import (
     GrievanceRepository,
     StoredGrievance,
@@ -27,6 +38,7 @@ from app.services.grievance_service import ALLOWED_STATUS_TRANSITIONS, Grievance
 from app.services.postgres_grievance_repo import PostgresGrievanceRepository
 
 CLOSED_STATUSES = {"RESOLVED", "CLOSED"}
+PRIORITY_SORT_ORDER = {"P1": 0, "P2": 1, "P3": 2, "P4": 3}
 
 
 class AdminGrievanceService:
@@ -431,4 +443,173 @@ class AdminGrievanceService:
             grievance=self._to_grievance_detail(actor, updated_item),
             timeline_event=timeline_event,
             audit_event_id=audit_entry.audit_id,
+        )
+
+    @staticmethod
+    def _to_list_item(item: StoredGrievance) -> GrievanceListItem:
+        return GrievanceListItem(
+            grievance_id=item.grievance_id,
+            case_reference=item.case_reference,
+            title=item.title,
+            domain_id=item.domain_id,
+            domain_label=item.domain_label,
+            category_id=item.category_id,
+            category_label=item.category_label,
+            workspace_id=item.workspace_id,
+            status=item.status,
+            priority=item.priority,
+            severity=item.severity,
+            is_emergency=item.is_emergency,
+            is_restricted=item.is_restricted,
+            jurisdiction_id=item.jurisdiction_id,
+            jurisdiction_label=item.jurisdiction_label,
+            department_id=item.department_id,
+            assigned_officer_id=item.assigned_officer_id,
+            assigned_officer_name=item.assigned_officer_name,
+            sla_state=item.sla_state,
+            sla_remaining_hours=item.sla_remaining_hours,
+            submitted_at=item.submitted_at,
+            updated_at=item.updated_at,
+            version=item.version,
+        )
+
+    def _list_admin_in_memory(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        search: str | None,
+        domain: str | None,
+        status_filter: str | None,
+        priority: str | None,
+        emergency_only: bool,
+        unassigned_only: bool,
+        sla_state: AdminSlaFilterLiteral | None,
+        assigned_officer_id: str | None,
+        sort_by: AdminQueueSortByLiteral,
+        sort_dir: AdminQueueSortDirLiteral,
+        pin_emergency_first: bool,
+        page: int,
+        page_size: int,
+    ) -> tuple[list[StoredGrievance], int]:
+        search_lower = search.strip().lower() if search else ""
+        filtered: list[StoredGrievance] = []
+
+        for item in self._repo.list_all():
+            if not can_actor_access_grievance(actor, item)[0]:
+                continue
+            if domain and item.domain_id != domain:
+                continue
+            if status_filter and item.status != status_filter:
+                continue
+            if priority and item.priority != priority:
+                continue
+            if emergency_only and not item.is_emergency:
+                continue
+            if unassigned_only and item.assigned_officer_id is not None:
+                continue
+            if (
+                assigned_officer_id is not None
+                and item.assigned_officer_id != assigned_officer_id
+            ):
+                continue
+            if sla_state == "AT_RISK_OR_BREACHED":
+                if item.sla_state not in {"AT_RISK", "BREACHED"}:
+                    continue
+            elif sla_state is not None and item.sla_state != sla_state:
+                continue
+            if search_lower:
+                haystack = (
+                    f"{item.grievance_id} {item.title} {item.category_label} "
+                    f"{item.domain_label} {item.jurisdiction_label}"
+                ).lower()
+                if search_lower not in haystack:
+                    continue
+            filtered.append(item)
+
+        # Stable multi-pass Timsort mirroring SQL ORDER BY exactly.
+        filtered.sort(key=lambda r: r.grievance_id)
+        filtered.sort(key=lambda r: r.submitted_at, reverse=True)
+
+        reverse_dir = sort_dir == "desc"
+        if sort_by == "sla_due_at":
+            filtered.sort(key=lambda r: r.sla_remaining_hours, reverse=reverse_dir)
+            filtered.sort(key=lambda r: r.sla_state == "PAUSED")
+        elif sort_by == "priority":
+            filtered.sort(
+                key=lambda r: PRIORITY_SORT_ORDER.get(r.priority, 99),
+                reverse=reverse_dir,
+            )
+        elif sort_by == "created_at":
+            filtered.sort(key=lambda r: r.submitted_at, reverse=reverse_dir)
+        elif sort_by == "updated_at":
+            filtered.sort(key=lambda r: r.updated_at, reverse=reverse_dir)
+        elif sort_by == "status":
+            filtered.sort(key=lambda r: r.status, reverse=reverse_dir)
+
+        if pin_emergency_first:
+            filtered.sort(key=lambda r: r.is_emergency, reverse=True)
+
+        total = len(filtered)
+        start = (page - 1) * page_size
+        return filtered[start : start + page_size], total
+
+    def list_admin_grievances(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        search: str | None = None,
+        domain: str | None = None,
+        status_filter: str | None = None,
+        priority: str | None = None,
+        emergency_only: bool = False,
+        unassigned_only: bool = False,
+        sla_state: AdminSlaFilterLiteral | None = None,
+        assigned_officer_id: str | None = None,
+        sort_by: AdminQueueSortByLiteral = "sla_due_at",
+        sort_dir: AdminQueueSortDirLiteral = "asc",
+        pin_emergency_first: bool = True,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> PaginatedGrievanceResponse:
+        if isinstance(self._repo, PostgresGrievanceRepository):
+            rows, total = self._repo.list_admin_authorized(
+                actor=actor,
+                search=search,
+                domain=domain,
+                status_filter=status_filter,
+                priority=priority,
+                emergency_only=emergency_only,
+                unassigned_only=unassigned_only,
+                sla_state=sla_state,
+                assigned_officer_id=assigned_officer_id,
+                sort_by=sort_by,
+                sort_dir=sort_dir,
+                pin_emergency_first=pin_emergency_first,
+                page=page,
+                page_size=page_size,
+            )
+        else:
+            rows, total = self._list_admin_in_memory(
+                actor=actor,
+                search=search,
+                domain=domain,
+                status_filter=status_filter,
+                priority=priority,
+                emergency_only=emergency_only,
+                unassigned_only=unassigned_only,
+                sla_state=sla_state,
+                assigned_officer_id=assigned_officer_id,
+                sort_by=sort_by,
+                sort_dir=sort_dir,
+                pin_emergency_first=pin_emergency_first,
+                page=page,
+                page_size=page_size,
+            )
+        end = page * page_size
+        return PaginatedGrievanceResponse(
+            items=[self._to_list_item(item) for item in rows],
+            total=total,
+            page=page,
+            page_size=page_size,
+            has_next=end < total,
         )

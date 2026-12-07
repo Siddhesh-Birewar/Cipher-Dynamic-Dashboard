@@ -238,6 +238,110 @@ class PostgresGrievanceRepository:
             rows = session.scalars(ordered).all()
             return [_model_to_stored(row) for row in rows], total
 
+    def list_admin_authorized(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        search: str | None = None,
+        domain: str | None = None,
+        status_filter: str | None = None,
+        priority: str | None = None,
+        emergency_only: bool = False,
+        unassigned_only: bool = False,
+        sla_state: str | None = None,
+        assigned_officer_id: str | None = None,
+        sort_by: Literal[
+            "sla_due_at", "priority", "created_at", "updated_at", "status"
+        ] = "sla_due_at",
+        sort_dir: Literal["asc", "desc"] = "asc",
+        pin_emergency_first: bool = True,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> tuple[list[StoredGrievance], int]:
+        """List authorized cases with admin-specific SLA/assignment filters and sorting."""
+        priority_rank = case(
+            (GrievanceModel.priority == "P1", 0),
+            (GrievanceModel.priority == "P2", 1),
+            (GrievanceModel.priority == "P3", 2),
+            (GrievanceModel.priority == "P4", 3),
+            else_=99,
+        )
+        is_paused = case((GrievanceModel.sla_state == "PAUSED", 1), else_=0)
+
+        with self._db_manager.session_factory() as session:
+            base_stmt = self._apply_filters(
+                select(GrievanceModel),
+                actor=actor,
+                search=search,
+                domain=domain,
+                status_filter=status_filter,
+                priority=priority,
+                emergency_only=emergency_only,
+            )
+            extra_conditions: list[Any] = []
+            if unassigned_only:
+                extra_conditions.append(GrievanceModel.assigned_officer_id.is_(None))
+            if assigned_officer_id is not None:
+                extra_conditions.append(
+                    GrievanceModel.assigned_officer_id == assigned_officer_id
+                )
+            if sla_state == "AT_RISK_OR_BREACHED":
+                extra_conditions.append(GrievanceModel.sla_state.in_(("AT_RISK", "BREACHED")))
+            elif sla_state is not None:
+                extra_conditions.append(GrievanceModel.sla_state == sla_state)
+
+            if extra_conditions:
+                base_stmt = base_stmt.where(and_(*extra_conditions))
+
+            count_stmt = select(func.count()).select_from(base_stmt.subquery())
+            total = int(session.scalar(count_stmt) or 0)
+
+            order_clauses: list[Any] = []
+            if pin_emergency_first:
+                order_clauses.append(GrievanceModel.is_emergency.desc())
+
+            if sort_by == "sla_due_at":
+                order_clauses.append(is_paused.asc())
+                order_clauses.append(
+                    GrievanceModel.sla_remaining_hours.asc()
+                    if sort_dir == "asc"
+                    else GrievanceModel.sla_remaining_hours.desc()
+                )
+            elif sort_by == "priority":
+                order_clauses.append(
+                    priority_rank.asc() if sort_dir == "asc" else priority_rank.desc()
+                )
+            elif sort_by == "created_at":
+                order_clauses.append(
+                    GrievanceModel.submitted_at.asc()
+                    if sort_dir == "asc"
+                    else GrievanceModel.submitted_at.desc()
+                )
+            elif sort_by == "updated_at":
+                order_clauses.append(
+                    GrievanceModel.updated_at.asc()
+                    if sort_dir == "asc"
+                    else GrievanceModel.updated_at.desc()
+                )
+            elif sort_by == "status":
+                order_clauses.append(
+                    GrievanceModel.status.asc()
+                    if sort_dir == "asc"
+                    else GrievanceModel.status.desc()
+                )
+
+            order_clauses.extend(
+                [GrievanceModel.submitted_at.desc(), GrievanceModel.grievance_id.asc()]
+            )
+
+            ordered = (
+                base_stmt.order_by(*order_clauses)
+                .offset((page - 1) * page_size)
+                .limit(page_size)
+            )
+            rows = session.scalars(ordered).all()
+            return [_model_to_stored(row) for row in rows], total
+
     def _load_children(
         self, session: Session, grievance_id: str
     ) -> tuple[list[CaseTimelineEvent], list[GrievanceLifecycleEventRecord]]:
