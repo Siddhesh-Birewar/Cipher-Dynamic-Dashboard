@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "cipher-design-tokens",
+  "version": "1.0.0",
+  "source": "DESIGN.md",
+  "themeMode": "light-first",
+  "colors": {
+    "canonical": {
+      "ivory": "#F8F7F3",
+      "surface": "#FFFFFF",
+      "navy": "#17283E",
+      "navyHover": "#1F3552",
+      "navySecondary": "#293D53",
+      "slateMuted": "#697586",
+      "brass": "#B38B52",
+      "brassSoft": "#F6F1E7",
+      "stoneWarm": "#EAE6DE",
+      "borderWarm": "#E8E4DC",
+      "tealDeep": "#287B69",
+      "tealTint": "#EDF6F4",
+      "amberMuted": "#C58A25",
+      "amberTint": "#FBF5EA",
+      "redSignal": "#B94B47",
+      "redTint": "#FCF3F2"
+    },
+    "semantic": {
+      "bg": "#F8F7F3",
+      "surface": "#FFFFFF",
+      "surfaceElevated": "#EAE6DE",
+      "surfaceHover": "#F2EFE8",
+      "border": "#E8E4DC",
+      "borderStrong": "#C8C1B4",
+      "textPrimary": "#17283E",
+      "textSecondary": "#697586",
+      "textMutedAA": "#556274",
+      "textInverse": "#FFFFFF",
+      "accent": "#17283E",
+      "accentHover": "#1F3552",
+      "accentSubtle": "#F6F1E7",
+      "brassTextAA": "#7D5D2E",
+      "focusRing": "#B38B52",
+      "success": "#287B69",
+      "successTextAA": "#1F6354",
+      "successSubtle": "#EDF6F4",
+      "warning": "#C58A25",
+      "warningTextAA": "#8A5D12",
+      "warningSubtle": "#FBF5EA",
+      "critical": "#B94B47",
+      "criticalTextAA": "#9B3835",
+      "criticalSubtle": "#FCF3F2",
+      "info": "#293D53",
+      "infoSubtle": "#EEF2F6"
+    },
+    "charts": {
+      "series": ["#17283E", "#287B69", "#B38B52", "#B94B47", "#4E6785"],
+      "grid": "#E8E4DC",
+      "axis": "#556274"
+    }
+  },
+  "typography": {
+    "heading": "'Manrope', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif",
+    "headingTracking": "-0.015em",
+    "sans": "'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif",
+    "mono": "'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+    "devanagariSafe": {
+      "fontFamily": "'Noto Sans Devanagari', 'Inter', sans-serif",
+      "lineHeight": 1.72,
+      "letterSpacing": "0"
+    }
+  },
+  "spacing": {
+    "1": "0.25rem",
+    "2": "0.5rem",
+    "3": "0.75rem",
+    "4": "1rem",
+    "5": "1.25rem",
+    "6": "1.5rem",
+    "8": "2rem"
+  },
+  "radii": {
+    "xs": "2px",
+    "sm": "4px",
+    "md": "6px",
+    "lg": "8px"
+  },
+  "layout": {
+    "sidebarWidth": "248px",
+    "sidebarCollapsedWidth": "64px",
+    "headerHeight": "56px",
+    "breakpoints": {
+      "mobile": "390px",
+      "tablet": "768px",
+      "laptop": "1024px",
+      "desktop": "1280px",
+      "wide": "1440px"
+    }
+  },
+  "motion": {
+    "fast": "120ms",
+    "normal": "180ms",
+    "easing": "cubic-bezier(0.2, 0, 0, 1)",
+    "reducedMotion": "0ms"
+  }
+}
