@@ -1,6 +1,6 @@
 import type { components } from './types.generated';
 import type { GrievanceQueryFilters, LocationQueryFilters } from './queryKeys';
-import { apiRequest, uploadMultipartWithProgress } from './client';
+import { apiDownloadBlob, apiRequest, uploadMultipartWithProgress } from './client';
 
 export type GrievanceListItem = components['schemas']['GrievanceListItem'];
 export type GrievanceDetail = components['schemas']['GrievanceDetail'];
@@ -780,5 +780,61 @@ export function fetchGrievanceAuditHistory(
   return apiRequest<CaseAuditHistoryApiResponse>(
     `/api/v1/grievances/${encodeURIComponent(grievanceId)}/audit?${params.toString()}`,
     { signal },
+  );
+}
+
+export type CaseAnalyticsApiResponse = components['schemas']['CaseAnalyticsResponse'];
+export type CaseReportPreviewApiResponse =
+  components['schemas']['CaseReportPreviewResponse'];
+export type ReportGenerateRequestApi = components['schemas']['ReportGenerateRequest'];
+export type ExportGenerateRequestApi = components['schemas']['ExportGenerateRequest'];
+export type ReportTypeApiLiteral = ReportGenerateRequestApi['report_type'];
+export type RedactionProfileApiLiteral = ReportGenerateRequestApi['redaction_profile'];
+
+export function fetchCaseAnalytics(
+  grievanceId: string,
+  signal?: AbortSignal,
+): Promise<CaseAnalyticsApiResponse> {
+  return apiRequest<CaseAnalyticsApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/analytics`,
+    { signal },
+  );
+}
+
+export function previewCaseReport(
+  grievanceId: string,
+  payload: ReportGenerateRequestApi,
+): Promise<CaseReportPreviewApiResponse> {
+  return apiRequest<CaseReportPreviewApiResponse>(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/reports/preview`,
+    { method: 'POST', body: payload },
+  );
+}
+
+export function downloadCaseReportPdf(
+  grievanceId: string,
+  payload: ReportGenerateRequestApi,
+): Promise<{ blob: Blob; filename: string }> {
+  return apiDownloadBlob(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/reports/pdf`,
+    {
+      method: 'POST',
+      body: payload,
+      fallbackFilename: `${grievanceId}_${payload.report_type.toLowerCase()}.pdf`,
+    },
+  );
+}
+
+export function downloadCaseExport(
+  grievanceId: string,
+  payload: ExportGenerateRequestApi,
+): Promise<{ blob: Blob; filename: string }> {
+  return apiDownloadBlob(
+    `/api/v1/grievances/${encodeURIComponent(grievanceId)}/exports`,
+    {
+      method: 'POST',
+      body: payload,
+      fallbackFilename: `${grievanceId}_${payload.report_type.toLowerCase()}.${payload.export_format.toLowerCase()}`,
+    },
   );
 }

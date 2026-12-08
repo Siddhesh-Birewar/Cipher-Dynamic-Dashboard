@@ -304,6 +304,103 @@ function mockStandardFetch(options?: {
         }),
       );
     }
+    if (url.endsWith(`/api/v1/grievances/${grievanceId}/analytics`)) {
+      return Promise.resolve(
+        jsonResponse({
+          grievance_id: grievanceId,
+          case_reference: grievanceId,
+          title: 'Mock Case',
+          status: 'UNDER_REVIEW',
+          priority: 'HIGH',
+          severity: 'MEDIUM',
+          domain_label: 'Cybercrime',
+          category_label: 'Financial Fraud',
+          is_restricted: isRestricted,
+          is_demo: true,
+          ml_prediction_status: 'UNAVAILABLE',
+          ml_prediction_notice:
+            'Operational ML predictions remain UNAVAILABLE (CASE-M12-04). Metrics here are deterministic.',
+          sla_workflow_provenance_notice:
+            'SLA policy provenance: DEMONSTRATION; Workflow provenance: DEMONSTRATION.',
+          completeness: {
+            applicable_fields_count: 1,
+            populated_fields_count: 1,
+            missing_fields_count: 0,
+            excluded_not_applicable_count: 0,
+            excluded_restricted_count: isRestricted ? 1 : 0,
+            excluded_unavailable_count: 0,
+            overall_completeness_pct: 100.0,
+            required_applicable_count: 1,
+            required_populated_count: 1,
+            required_completeness_pct: 100.0,
+            missing_required_labels: [],
+            by_category: [],
+            field_details: [],
+            completeness_vs_progress_note: '1/1 applicable fields populated.',
+          },
+          investigation_time: {
+            submitted_at: '2026-12-05T00:00:00Z',
+            first_assigned_at: null,
+            first_resolved_at: null,
+            verified_closed_at: null,
+            reopened_at: null,
+            computed_at: '2026-12-05T02:00:00Z',
+            is_closed: false,
+            is_reopened: false,
+            reopening_cycles: 0,
+            total_calendar_elapsed_hours: 2.0,
+            time_to_first_assignment_hours: null,
+            time_to_first_resolution_hours: null,
+            sla_paused_hours: 0.0,
+            active_investigation_hours: 2.0,
+            sla_elapsed_hours: 2.0,
+            sla_remaining_hours: 46.0,
+            sla_overdue_hours: 0.0,
+            sla_state: 'ON_TRACK',
+            clock_anomaly_detected: false,
+            clock_anomaly_notes: [],
+            missing_timestamp_fields: ['first_assigned_at'],
+            stage_durations: [],
+            timing_basis_note: 'Calendar hours minus paused hours.',
+          },
+          workflow_progress: {
+            workflow_id: 'WF_TEST',
+            workflow_label: 'Domain Workflow',
+            workflow_provenance: 'DEMONSTRATION',
+            current_stage_id: 'STAGE_TRIAGE',
+            overall_progress_pct: 100.0,
+            required_stages_total: 1,
+            required_stages_completed: 1,
+            total_tasks: 1,
+            completed_tasks: 1,
+            pending_tasks: 0,
+            in_progress_tasks: 0,
+            cancelled_tasks: 0,
+            open_coordination_requests: 0,
+            open_info_requests: 0,
+            unreviewed_citizen_responses: 0,
+            total_notes: 0,
+            pending_recommendations: 0,
+            resolution_proposals_count: 0,
+            stage_breakdown: [],
+          },
+          risk_indicators: [],
+          active_risk_count: 0,
+          highest_risk_severity: 'LOW',
+          related_grievances: {
+            duplicate_candidates_count: 0,
+            confirmed_duplicates_count: 0,
+            historical_matches_count: 0,
+            location_recurrence_count: 0,
+            location_recurrence_status: 'NONE',
+            hidden_restricted_excluded: true,
+            corpus_isolation_notice: 'Restricted excluded.',
+            items: [],
+          },
+          generated_at: '2026-12-05T02:00:00Z',
+        }),
+      );
+    }
     if (url.endsWith(`/api/v1/grievances/${grievanceId}`)) {
       return Promise.resolve(jsonResponse(detail));
     }
@@ -360,10 +457,12 @@ describe('B00 Individual Case Intelligence Dashboard Layout', () => {
       screen.getByRole('heading', { name: /Resolution Time Prediction \(M11\)/i }),
     ).toBeInTheDocument();
 
-    // Switch to Analytics & Reports tab (grounded completeness metrics + honest B09 export state).
+    // Switch to Analytics & Reports tab (B09 live M20 analytics + M21 export controls).
     await user.click(screen.getByRole('tab', { name: /Reports/i }));
-    expect(await screen.findByText(/100% telemetry coverage/i)).toBeInTheDocument();
-    expect(screen.getAllByText('1 / 1')).toHaveLength(2);
+    expect(
+      await screen.findByText(/Category-Aware Completeness Breakdown \(M20\)/i),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('100.0%')).toHaveLength(2);
 
     const axeResults = await axe.run(container, {
       rules: { 'color-contrast': { enabled: false } },
@@ -387,7 +486,7 @@ describe('B00 Individual Case Intelligence Dashboard Layout', () => {
       await screen.findByText(/Restricted Special Cell Safeguards/i),
     ).toBeInTheDocument();
     expect(screen.getByText('Read-Only Access')).toBeInTheDocument();
-    expect(screen.getByText(/Public exports permanently blocked/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Excluded Restricted: 1/i)).toBeInTheDocument();
 
     // Also test empty sections & config error recovery.
     vi.stubGlobal('fetch', mockStandardFetch({ failDefinition: true }));

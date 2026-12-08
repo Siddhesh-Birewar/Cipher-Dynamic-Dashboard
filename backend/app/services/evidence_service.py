@@ -253,7 +253,7 @@ class EvidenceService:
                 or not self._storage.object_exists(row.opaque_storage_key)
             )
         ):
-            audit_evt = self._audit_log.record(
+            audit_evt = self._audit_log.build_entry(
                 event_type="EVIDENCE_STORAGE_MISSING",
                 actor_id=actor.actor_id,
                 persona_id=actor.persona_id,
@@ -262,7 +262,7 @@ class EvidenceService:
                 reason_code="MISSING_STORAGE_OBJECT",
                 request_id=request_id,
             )
-            return self._repo.mark_evidence_storage_issue(
+            updated = self._repo.mark_evidence_storage_issue(
                 grievance_id=row.grievance_id,
                 evidence_id=row.evidence_id,
                 availability_status="MISSING_STORAGE_OBJECT",
@@ -272,6 +272,8 @@ class EvidenceService:
                 updated_at=datetime.now(UTC),
                 audit_record=audit_evt,
             )
+            self._audit_log.append_committed_entry(audit_evt)
+            return updated
         return row
 
     def reconcile_orphan_quarantine(self, *, min_age_seconds: int = 3600) -> int:
@@ -675,7 +677,7 @@ class EvidenceService:
         if not row.opaque_quarantine_id or not self._storage.quarantine_exists(
             row.opaque_quarantine_id
         ):
-            audit_evt = self._audit_log.record(
+            audit_evt = self._audit_log.build_entry(
                 event_type="SCAN_UPDATED",
                 actor_id=actor.actor_id,
                 persona_id=actor.persona_id,
@@ -692,6 +694,7 @@ class EvidenceService:
                 updated_at=now,
                 audit_record=audit_evt,
             )
+            self._audit_log.append_committed_entry(audit_evt)
             return EvidenceRescanResponse(
                 evidence=self._to_metadata_dto(updated, actor=actor),
                 audit_event_id=audit_evt.audit_id,

@@ -121,6 +121,74 @@ export async function apiRequest<T>(
   return (await response.json()) as T;
 }
 
+function extractDownloadFilename(headerValue: string | null, fallback: string): string {
+  if (!headerValue) {
+    return fallback;
+  }
+  const match = /filename="?([^";\n]+)"?/i.exec(headerValue);
+  return match && match[1] ? match[1].trim() : fallback;
+}
+
+export async function apiDownloadBlob(
+  path: string,
+  options: { method?: 'POST' | 'GET'; body?: unknown; fallbackFilename: string },
+): Promise<{ blob: Blob; filename: string }> {
+  const baseUrl = getApiBaseUrl();
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const url = `${baseUrl}${normalizedPath}`;
+  const method = options.method ?? 'POST';
+
+  const headers: Record<string, string> = {};
+  if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (MUTATING_METHODS.has(method)) {
+    const csrf = getCsrfToken();
+    if (csrf) {
+      headers['X-CSRF-Token'] = csrf;
+    }
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers,
+      credentials: 'include',
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    });
+  } catch {
+    throw new ApiClientError({
+      message: 'Unable to reach CIPHER backend service.',
+      status: 0,
+      code: 'NETWORK_UNAVAILABLE',
+      isNetworkError: true,
+    });
+  }
+
+  if (!response.ok) {
+    const payload = await parseErrorResponse(response);
+    throw new ApiClientError({
+      message:
+        payload?.error?.message ??
+        payload?.detail ??
+        `Download failed with HTTP ${String(response.status)}.`,
+      status: response.status,
+      code: payload?.error?.code ?? `HTTP_${String(response.status)}`,
+      requestId:
+        payload?.error?.request_id ?? response.headers.get('X-Request-ID') ?? undefined,
+      details: payload?.error?.details,
+    });
+  }
+
+  const blob = await response.blob();
+  const filename = extractDownloadFilename(
+    response.headers.get('Content-Disposition'),
+    options.fallbackFilename,
+  );
+  return { blob, filename };
+}
+
 export function fetchLiveness(signal?: AbortSignal): Promise<LivenessResponse> {
   return apiRequest<LivenessResponse>('/health/live', { signal });
 }

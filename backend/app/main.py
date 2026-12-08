@@ -27,6 +27,7 @@ from app.core.errors import (
 )
 from app.core.logging import configure_logging, request_id_ctx
 from app.db.seed import seed_development_data
+from app.services.analytics_service import CaseAnalyticsService
 from app.services.auth import create_auth_service
 from app.services.case_historical_duplicate_service import (
     CaseHistoricalDuplicateService,
@@ -52,6 +53,7 @@ from app.services.location_service import LocationService
 from app.services.ocr_provider import resolve_ocr_provider
 from app.services.postgres_duplicate_store import PostgresDuplicateRelationshipStore
 from app.services.postgres_grievance_repo import PostgresGrievanceRepository
+from app.services.report_service import CaseReportService
 from app.services.resolution_prediction_service import ResolutionPredictionService
 from app.services.sla_policy_engine import SlaPolicyEngine
 from app.services.sla_service import SlaMonitoringService
@@ -211,6 +213,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             duplicate_store=duplicate_store,
             sla_service=app.state.sla_service,
             communication_service=app.state.communication_service,
+        )
+        app.state.analytics_service = CaseAnalyticsService(
+            settings=resolved_settings,
+            repo=app.state.grievance_repo,
+            grievance_service=app.state.grievance_service,
+            audit_log=app.state.audit_log,
+            sla_service=app.state.sla_service,
+            workflow_service=app.state.workflow_service,
+            communication_service=app.state.communication_service,
+            evidence_service=app.state.evidence_service,
+            location_service=app.state.location_service,
+            historical_duplicate_service=app.state.historical_duplicate_service,
+        )
+        app.state.report_service = CaseReportService(
+            settings=resolved_settings,
+            repo=app.state.grievance_repo,
+            grievance_service=app.state.grievance_service,
+            audit_log=app.state.audit_log,
+            analytics_service=app.state.analytics_service,
+            sla_service=app.state.sla_service,
+            workflow_service=app.state.workflow_service,
+            communication_service=app.state.communication_service,
+            evidence_service=app.state.evidence_service,
+            location_service=app.state.location_service,
         )
         logger.info(
             "CIPHER backend foundation initialized (env=%s, auth_mode=%s, persistence=%s)",

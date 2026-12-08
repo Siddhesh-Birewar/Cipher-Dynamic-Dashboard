@@ -225,6 +225,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/analytics': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Compute M20 completeness, investigation timing, progress, risks & links */
+    get: operations['get_case_analytics_api_v1_grievances__grievance_id__analytics_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/audit': {
     parameters: {
       query?: never;
@@ -533,6 +550,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/grievances/{grievance_id}/exports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Export bounded server-redacted case report data as JSON or formula-safe CSV */
+    post: operations['export_case_report_data_api_v1_grievances__grievance_id__exports_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/grievances/{grievance_id}/historical-cases': {
     parameters: {
       query?: never;
@@ -647,6 +681,40 @@ export interface paths {
     get: operations['get_grievance_priority_assessment_api_v1_grievances__grievance_id__priority_assessment_get'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/reports/pdf': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Generate and download server-redacted A4 PDF report */
+    post: operations['download_case_report_pdf_api_v1_grievances__grievance_id__reports_pdf_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/grievances/{grievance_id}/reports/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Generate server-redacted structured M21 report preview */
+    post: operations['preview_case_report_api_v1_grievances__grievance_id__reports_preview_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1553,6 +1621,64 @@ export interface components {
       /** Unavailable Reason */
       unavailable_reason?: string | null;
     };
+    /**
+     * CaseAnalyticsResponse
+     * @description Unified M20 authoritative case analytics response.
+     */
+    CaseAnalyticsResponse: {
+      /** Active Risk Count */
+      active_risk_count: number;
+      /** Case Reference */
+      case_reference: string;
+      /** Category Label */
+      category_label: string;
+      completeness: components['schemas']['CaseCompletenessAnalyticsModel'];
+      /** Domain Label */
+      domain_label: string;
+      /**
+       * Generated At
+       * Format: date-time
+       */
+      generated_at: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /**
+       * Highest Risk Severity
+       * @default LOW
+       * @enum {string}
+       */
+      highest_risk_severity: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL';
+      investigation_time: components['schemas']['CaseInvestigationTimeAnalyticsModel'];
+      /** Is Demo */
+      is_demo: boolean;
+      /** Is Restricted */
+      is_restricted: boolean;
+      /**
+       * Ml Prediction Notice
+       * @default Operational ML predictions remain UNAVAILABLE (CASE-M12-04). Analytics metrics and risk indicators here are strictly deterministic rule-based.
+       */
+      ml_prediction_notice: string;
+      /**
+       * Ml Prediction Status
+       * @default UNAVAILABLE
+       * @constant
+       */
+      ml_prediction_status: 'UNAVAILABLE';
+      /** Priority */
+      priority: string;
+      related_grievances: components['schemas']['CaseRelatedAnalyticsModel'];
+      /** Risk Indicators */
+      risk_indicators?: components['schemas']['DeterministicRiskIndicatorModel'][];
+      /** Severity */
+      severity: string;
+      /** Sla Workflow Provenance Notice */
+      sla_workflow_provenance_notice: string;
+      /** Status */
+      status: string;
+      /** Title */
+      title: string;
+      workflow_progress: components['schemas']['CaseWorkflowProgressAnalyticsModel'];
+    };
     /** CaseAuditEntryModel */
     CaseAuditEntryModel: {
       /** Actor Id */
@@ -1649,6 +1775,40 @@ export interface components {
       template_provenance_notice: string;
       /** Templates */
       templates?: components['schemas']['CommunicationTemplateModel'][];
+    };
+    /**
+     * CaseCompletenessAnalyticsModel
+     * @description Dynamic category-aware completeness distinct from workflow progress.
+     */
+    CaseCompletenessAnalyticsModel: {
+      /** Applicable Fields Count */
+      applicable_fields_count: number;
+      /** By Category */
+      by_category?: components['schemas']['CompletenessCategoryBreakdownModel'][];
+      /** Completeness Vs Progress Note */
+      completeness_vs_progress_note: string;
+      /** Excluded Not Applicable Count */
+      excluded_not_applicable_count: number;
+      /** Excluded Restricted Count */
+      excluded_restricted_count: number;
+      /** Excluded Unavailable Count */
+      excluded_unavailable_count: number;
+      /** Field Details */
+      field_details?: components['schemas']['FieldCompletenessDetailModel'][];
+      /** Missing Fields Count */
+      missing_fields_count: number;
+      /** Missing Required Labels */
+      missing_required_labels?: string[];
+      /** Overall Completeness Pct */
+      overall_completeness_pct?: number | null;
+      /** Populated Fields Count */
+      populated_fields_count: number;
+      /** Required Applicable Count */
+      required_applicable_count: number;
+      /** Required Completeness Pct */
+      required_completeness_pct?: number | null;
+      /** Required Populated Count */
+      required_populated_count: number;
     };
     /**
      * CaseDashboardDefinitionResponse
@@ -1895,6 +2055,82 @@ export interface components {
       voice_transcript_language?: string | null;
       /** Voice Transcript Text */
       voice_transcript_text?: string | null;
+    };
+    /**
+     * CaseInvestigationTimeAnalyticsModel
+     * @description Timezone-aware investigation timing separating calendar, active, and SLA time.
+     */
+    CaseInvestigationTimeAnalyticsModel: {
+      /** Active Investigation Hours */
+      active_investigation_hours?: number | null;
+      /**
+       * Clock Anomaly Detected
+       * @default false
+       */
+      clock_anomaly_detected: boolean;
+      /** Clock Anomaly Notes */
+      clock_anomaly_notes?: string[];
+      /**
+       * Computed At
+       * Format: date-time
+       */
+      computed_at: string;
+      /** First Assigned At */
+      first_assigned_at?: string | null;
+      /** First Resolved At */
+      first_resolved_at?: string | null;
+      /**
+       * Is Closed
+       * @default false
+       */
+      is_closed: boolean;
+      /**
+       * Is Reopened
+       * @default false
+       */
+      is_reopened: boolean;
+      /** Missing Timestamp Fields */
+      missing_timestamp_fields?: string[];
+      /** Reopened At */
+      reopened_at?: string | null;
+      /**
+       * Reopening Cycles
+       * @default 0
+       */
+      reopening_cycles: number;
+      /** Sla Elapsed Hours */
+      sla_elapsed_hours?: number | null;
+      /**
+       * Sla Overdue Hours
+       * @default 0
+       */
+      sla_overdue_hours: number;
+      /**
+       * Sla Paused Hours
+       * @default 0
+       */
+      sla_paused_hours: number;
+      /** Sla Remaining Hours */
+      sla_remaining_hours?: number | null;
+      /**
+       * Sla State
+       * @default UNAVAILABLE
+       */
+      sla_state: string;
+      /** Stage Durations */
+      stage_durations?: components['schemas']['DurationStageEntryModel'][];
+      /** Submitted At */
+      submitted_at?: string | null;
+      /** Time To First Assignment Hours */
+      time_to_first_assignment_hours?: number | null;
+      /** Time To First Resolution Hours */
+      time_to_first_resolution_hours?: number | null;
+      /** Timing Basis Note */
+      timing_basis_note: string;
+      /** Total Calendar Elapsed Hours */
+      total_calendar_elapsed_hours?: number | null;
+      /** Verified Closed At */
+      verified_closed_at?: string | null;
     };
     /**
      * CaseLocationIntelligenceResponse
@@ -2151,6 +2387,106 @@ export interface components {
       urgency_assessment?: components['schemas']['UrgencyAssessmentItem'] | null;
     };
     /**
+     * CaseRelatedAnalyticsModel
+     * @description Authorized B04 location recurrence + B05 duplicate/historical summary.
+     */
+    CaseRelatedAnalyticsModel: {
+      /**
+       * Confirmed Duplicates Count
+       * @default 0
+       */
+      confirmed_duplicates_count: number;
+      /** Corpus Isolation Notice */
+      corpus_isolation_notice: string;
+      /**
+       * Duplicate Candidates Count
+       * @default 0
+       */
+      duplicate_candidates_count: number;
+      /**
+       * Hidden Restricted Excluded
+       * @default true
+       */
+      hidden_restricted_excluded: boolean;
+      /**
+       * Historical Matches Count
+       * @default 0
+       */
+      historical_matches_count: number;
+      /** Items */
+      items?: components['schemas']['RelatedGrievanceSummaryItemModel'][];
+      /**
+       * Location Recurrence Count
+       * @default 0
+       */
+      location_recurrence_count: number;
+      /**
+       * Location Recurrence Status
+       * @default NONE
+       */
+      location_recurrence_status: string;
+    };
+    /**
+     * CaseReportPreviewResponse
+     * @description Canonical structured report payload returned by preview and wrapped in JSON export.
+     */
+    CaseReportPreviewResponse: {
+      /** Analytics Snapshot */
+      analytics_snapshot?: {
+        [key: string]: unknown;
+      };
+      /** Case Reference */
+      case_reference: string;
+      /** Effective Redaction Rules */
+      effective_redaction_rules?: string[];
+      /** Excluded Fields Summary */
+      excluded_fields_summary?: string[];
+      /**
+       * Export Schema Version
+       * @default 1.0.0
+       */
+      export_schema_version: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Is Restricted Case */
+      is_restricted_case: boolean;
+      provenance: components['schemas']['ReportProvenanceBannerModel'];
+      /** Record Limit Applied */
+      record_limit_applied: number;
+      /** Records Included Count */
+      records_included_count: number;
+      /**
+       * Records Truncated
+       * @default false
+       */
+      records_truncated: boolean;
+      /**
+       * Redaction Profile
+       * @enum {string}
+       */
+      redaction_profile:
+        | 'INTERNAL_INVESTIGATION'
+        | 'SUPERVISOR_AUTHORIZED'
+        | 'CITIZEN_SAFE'
+        | 'REDACTED_EXTERNAL';
+      /** Report Id */
+      report_id: string;
+      /** Report Title */
+      report_title: string;
+      /**
+       * Report Type
+       * @enum {string}
+       */
+      report_type:
+        | 'CASE_SUMMARY'
+        | 'DETAILED_INVESTIGATION'
+        | 'INVESTIGATION_HISTORY'
+        | 'EVIDENCE_INVENTORY'
+        | 'RESOLUTION_SUMMARY';
+      /** Sections */
+      sections?: components['schemas']['ReportSectionModel'][];
+    };
+    /**
      * CaseSlaStatusResponse
      * @description Authoritative B06 SLA status, deadline breakdown, history, and escalations.
      */
@@ -2293,6 +2629,54 @@ export interface components {
       events: components['schemas']['CaseTimelineEvent'][];
       /** Grievance Id */
       grievance_id: string;
+    };
+    /**
+     * CaseWorkflowProgressAnalyticsModel
+     * @description Workflow and action progress derived strictly from B07 persisted records.
+     */
+    CaseWorkflowProgressAnalyticsModel: {
+      /** Cancelled Tasks */
+      cancelled_tasks: number;
+      /** Completed Tasks */
+      completed_tasks: number;
+      /** Current Stage Id */
+      current_stage_id: string;
+      /** In Progress Tasks */
+      in_progress_tasks: number;
+      /** Open Coordination Requests */
+      open_coordination_requests: number;
+      /** Open Info Requests */
+      open_info_requests: number;
+      /** Overall Progress Pct */
+      overall_progress_pct: number;
+      /** Pending Recommendations */
+      pending_recommendations: number;
+      /** Pending Tasks */
+      pending_tasks: number;
+      /** Required Stages Completed */
+      required_stages_completed: number;
+      /** Required Stages Total */
+      required_stages_total: number;
+      /** Resolution Proposals Count */
+      resolution_proposals_count: number;
+      /** Stage Breakdown */
+      stage_breakdown?: components['schemas']['WorkflowProgressStageBreakdownModel'][];
+      /** Total Notes */
+      total_notes: number;
+      /** Total Tasks */
+      total_tasks: number;
+      /** Unreviewed Citizen Responses */
+      unreviewed_citizen_responses: number;
+      /** Workflow Id */
+      workflow_id: string;
+      /** Workflow Label */
+      workflow_label: string;
+      /**
+       * Workflow Provenance
+       * @default DEMONSTRATION
+       * @enum {string}
+       */
+      workflow_provenance: 'DEMONSTRATION' | 'VERIFIED_OFFICIAL';
     };
     /** CaseWorkflowResponse */
     CaseWorkflowResponse: {
@@ -2730,6 +3114,26 @@ export interface components {
       /** Subject */
       subject: string;
     };
+    /**
+     * CompletenessCategoryBreakdownModel
+     * @description Completeness rollup per analytical domain.
+     */
+    CompletenessCategoryBreakdownModel: {
+      /** Applicable Count */
+      applicable_count: number;
+      /** Bucket Key */
+      bucket_key: string;
+      /** Completeness Pct */
+      completeness_pct?: number | null;
+      /** Excluded Count */
+      excluded_count: number;
+      /** Label */
+      label: string;
+      /** Missing Count */
+      missing_count: number;
+      /** Populated Count */
+      populated_count: number;
+    };
     /** ConfigurationProvenance */
     ConfigurationProvenance: {
       /** Registry Version */
@@ -3099,6 +3503,35 @@ export interface components {
       status: 'ok' | 'unavailable';
     };
     /**
+     * DeterministicRiskIndicatorModel
+     * @description Explainable deterministic rule-based attention/risk signal (never ML prediction).
+     */
+    DeterministicRiskIndicatorModel: {
+      /** Indicator Code */
+      indicator_code: string;
+      /**
+       * Is Statistical Prediction
+       * @default false
+       * @constant
+       */
+      is_statistical_prediction: false;
+      /** Observed Value */
+      observed_value: string;
+      /** Rationale */
+      rationale: string;
+      /**
+       * Severity
+       * @enum {string}
+       */
+      severity: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL';
+      /** Threshold Rule */
+      threshold_rule: string;
+      /** Title */
+      title: string;
+      /** Triggered */
+      triggered: boolean;
+    };
+    /**
      * DevelopmentPersonaOption
      * @description Non-secret canonical development persona option for isolated dev/test login.
      */
@@ -3392,6 +3825,30 @@ export interface components {
       time_basis: 'INCIDENT_OCCURRED_AT' | 'REGISTERED_AT';
       /** Within Window */
       within_window: boolean;
+    };
+    /**
+     * DurationStageEntryModel
+     * @description Merged timezone-aware duration breakdown per status or workflow stage.
+     */
+    DurationStageEntryModel: {
+      /** Duration Hours */
+      duration_hours: number;
+      /**
+       * Has Missing Timestamps
+       * @default false
+       */
+      has_missing_timestamps: boolean;
+      /** Interval Count */
+      interval_count: number;
+      /**
+       * Is Current
+       * @default false
+       */
+      is_current: boolean;
+      /** Label */
+      label: string;
+      /** Stage Key */
+      stage_key: string;
     };
     /**
      * DynamicFieldValuesUpdateRequest
@@ -3815,6 +4272,41 @@ export interface components {
       op: 'exists';
     };
     /**
+     * ExportGenerateRequest
+     * @description Authoritative bounded export request (CSV/JSON).
+     */
+    ExportGenerateRequest: {
+      /**
+       * Export Format
+       * @enum {string}
+       */
+      export_format: 'JSON' | 'CSV';
+      /**
+       * Max Records
+       * @default 250
+       */
+      max_records: number;
+      /**
+       * Redaction Profile
+       * @enum {string}
+       */
+      redaction_profile:
+        | 'INTERNAL_INVESTIGATION'
+        | 'SUPERVISOR_AUTHORIZED'
+        | 'CITIZEN_SAFE'
+        | 'REDACTED_EXTERNAL';
+      /**
+       * Report Type
+       * @enum {string}
+       */
+      report_type:
+        | 'CASE_SUMMARY'
+        | 'DETAILED_INVESTIGATION'
+        | 'INVESTIGATION_HISTORY'
+        | 'EVIDENCE_INVENTORY'
+        | 'RESOLUTION_SUMMARY';
+    };
+    /**
      * ExtractedEntityItem
      * @description Typed entity mentioned in intake records with explicit masking state.
      */
@@ -3897,6 +4389,29 @@ export interface components {
       source_reference?: components['schemas']['SourceReferenceItem'] | null;
       /** Statement */
       statement: string;
+    };
+    /**
+     * FieldCompletenessDetailModel
+     * @description Per-field completeness classification aligned to category & authorization.
+     */
+    FieldCompletenessDetailModel: {
+      /** Counts Toward Denominator */
+      counts_toward_denominator: boolean;
+      /** Field Key */
+      field_key: string;
+      /** Label */
+      label: string;
+      /** Note */
+      note?: string | null;
+      /** Required */
+      required: boolean;
+      /** Section */
+      section: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'POPULATED' | 'MISSING' | 'NOT_APPLICABLE' | 'RESTRICTED' | 'UNAVAILABLE';
     };
     /** FieldValidationRule */
     FieldValidationRule: {
@@ -5360,6 +5875,149 @@ export interface components {
       timestamp: string;
     };
     /**
+     * RelatedGrievanceSummaryItemModel
+     * @description Authorized summary of a spatial cluster or historical duplicate match.
+     */
+    RelatedGrievanceSummaryItemModel: {
+      /** Case Reference */
+      case_reference: string;
+      /** Category Label */
+      category_label: string;
+      /** Grievance Id */
+      grievance_id: string;
+      /** Jurisdiction Label */
+      jurisdiction_label: string;
+      /**
+       * Relationship Kind
+       * @enum {string}
+       */
+      relationship_kind: 'DUPLICATE_CANDIDATE' | 'SPATIAL_CLUSTER_MATCH';
+      /** Review Decision */
+      review_decision?: string | null;
+      /** Similarity Or Distance Note */
+      similarity_or_distance_note: string;
+      /** Status */
+      status: string;
+    };
+    /**
+     * ReportGenerateRequest
+     * @description Authoritative request for structured report preview or PDF generation.
+     */
+    ReportGenerateRequest: {
+      /**
+       * Include Related Summary
+       * @default true
+       */
+      include_related_summary: boolean;
+      /**
+       * Max Timeline Events
+       * @default 100
+       */
+      max_timeline_events: number;
+      /**
+       * Redaction Profile
+       * @enum {string}
+       */
+      redaction_profile:
+        | 'INTERNAL_INVESTIGATION'
+        | 'SUPERVISOR_AUTHORIZED'
+        | 'CITIZEN_SAFE'
+        | 'REDACTED_EXTERNAL';
+      /**
+       * Report Type
+       * @enum {string}
+       */
+      report_type:
+        | 'CASE_SUMMARY'
+        | 'DETAILED_INVESTIGATION'
+        | 'INVESTIGATION_HISTORY'
+        | 'EVIDENCE_INVENTORY'
+        | 'RESOLUTION_SUMMARY';
+    };
+    /**
+     * ReportProvenanceBannerModel
+     * @description Explicit institutional provenance & non-endorsement notice inside every report.
+     */
+    ReportProvenanceBannerModel: {
+      /** Data Provenance Label */
+      data_provenance_label: string;
+      /**
+       * Generated At
+       * Format: date-time
+       */
+      generated_at: string;
+      /** Generated By Actor Id */
+      generated_by_actor_id: string;
+      /** Generated By Role */
+      generated_by_role: string;
+      /** Is Demo Record */
+      is_demo_record: boolean;
+      /**
+       * Ml Prediction Status
+       * @default UNAVAILABLE
+       * @constant
+       */
+      ml_prediction_status: 'UNAVAILABLE';
+      /**
+       * Official Endorsement Disclaimer
+       * @default NOT AN OFFICIALLY SIGNED OR ELECTRONICALLY ENDORSED RECORD. Generated on demand by CIPHER operational case workspace.
+       */
+      official_endorsement_disclaimer: string;
+      /** Provenance Notice */
+      provenance_notice: string;
+      /**
+       * Redaction Profile Applied
+       * @enum {string}
+       */
+      redaction_profile_applied:
+        | 'INTERNAL_INVESTIGATION'
+        | 'SUPERVISOR_AUTHORIZED'
+        | 'CITIZEN_SAFE'
+        | 'REDACTED_EXTERNAL';
+      /**
+       * Sla Workflow Provenance
+       * @enum {string}
+       */
+      sla_workflow_provenance: 'DEMONSTRATION' | 'VERIFIED_OFFICIAL' | 'UNAVAILABLE';
+      /**
+       * System Name
+       * @default CIPHER Public Grievance Analytics & Reporting
+       */
+      system_name: string;
+    };
+    /**
+     * ReportSectionModel
+     * @description Structured report section after mandatory server-side redaction.
+     */
+    ReportSectionModel: {
+      /** Key Values */
+      key_values?: {
+        [key: string]: string;
+      }[];
+      /** Paragraphs */
+      paragraphs?: string[];
+      /** Section Id */
+      section_id: string;
+      /** Tables */
+      tables?: components['schemas']['ReportTableModel'][];
+      /** Title */
+      title: string;
+    };
+    /**
+     * ReportTableModel
+     * @description Tabular section shared identically across preview, PDF, and CSV/JSON exports.
+     */
+    ReportTableModel: {
+      /** Columns */
+      columns: string[];
+      /** Rows */
+      rows?: string[][];
+      /** Table Id */
+      table_id: string;
+      /** Title */
+      title: string;
+    };
+    /**
      * ResearchDurationDistribution
      * @description Explicit quantile summary separating counterfactual survival vs observable CIF.
      */
@@ -6116,6 +6774,30 @@ export interface components {
       /** Summary */
       summary: string;
     };
+    /**
+     * WorkflowProgressStageBreakdownModel
+     * @description Per-stage task completion & checkpoint readiness.
+     */
+    WorkflowProgressStageBreakdownModel: {
+      /** Checkpoint Approved */
+      checkpoint_approved: boolean;
+      /** Completed Tasks */
+      completed_tasks: number;
+      /** Is Completed */
+      is_completed: boolean;
+      /** Is Current */
+      is_current: boolean;
+      /** Label */
+      label: string;
+      /** Order */
+      order: number;
+      /** Required */
+      required: boolean;
+      /** Stage Id */
+      stage_id: string;
+      /** Total Tasks */
+      total_tasks: number;
+    };
     /** WorkflowStageStateModel */
     WorkflowStageStateModel: {
       /** Allowed Next Stages */
@@ -6726,6 +7408,46 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['OfficerAiReviewResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  get_case_analytics_api_v1_grievances__grievance_id__analytics_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseAnalyticsResponse'];
         };
       };
       /** @description Validation Error */
@@ -7599,6 +8321,51 @@ export interface operations {
       };
     };
   };
+  export_case_report_data_api_v1_grievances__grievance_id__exports_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExportGenerateRequest'];
+      };
+    };
+    responses: {
+      /** @description Download bounded server-redacted JSON or CSV export. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+          'text/csv': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
   get_grievance_historical_cases_api_v1_grievances__grievance_id__historical_cases_get: {
     parameters: {
       query?: {
@@ -7922,6 +8689,94 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CasePriorityAssessmentResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  download_case_report_pdf_api_v1_grievances__grievance_id__reports_pdf_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReportGenerateRequest'];
+      };
+    };
+    responses: {
+      /** @description Download generated server-redacted A4 PDF report. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/pdf': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiProblemResponse'];
+        };
+      };
+    };
+  };
+  preview_case_report_api_v1_grievances__grievance_id__reports_preview_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grievance_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReportGenerateRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseReportPreviewResponse'];
         };
       };
       /** @description Validation Error */

@@ -1068,6 +1068,128 @@
         "title": "CaseAiIntelligenceResponse",
         "type": "object"
       },
+      "CaseAnalyticsResponse": {
+        "additionalProperties": false,
+        "description": "Unified M20 authoritative case analytics response.",
+        "properties": {
+          "active_risk_count": {
+            "minimum": 0.0,
+            "title": "Active Risk Count",
+            "type": "integer"
+          },
+          "case_reference": {
+            "title": "Case Reference",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "completeness": {
+            "$ref": "#/components/schemas/CaseCompletenessAnalyticsModel"
+          },
+          "domain_label": {
+            "title": "Domain Label",
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "highest_risk_severity": {
+            "default": "LOW",
+            "enum": [
+              "LOW",
+              "MODERATE",
+              "HIGH",
+              "CRITICAL"
+            ],
+            "title": "Highest Risk Severity",
+            "type": "string"
+          },
+          "investigation_time": {
+            "$ref": "#/components/schemas/CaseInvestigationTimeAnalyticsModel"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "is_restricted": {
+            "title": "Is Restricted",
+            "type": "boolean"
+          },
+          "ml_prediction_notice": {
+            "default": "Operational ML predictions remain UNAVAILABLE (CASE-M12-04). Analytics metrics and risk indicators here are strictly deterministic rule-based.",
+            "title": "Ml Prediction Notice",
+            "type": "string"
+          },
+          "ml_prediction_status": {
+            "const": "UNAVAILABLE",
+            "default": "UNAVAILABLE",
+            "title": "Ml Prediction Status",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "string"
+          },
+          "related_grievances": {
+            "$ref": "#/components/schemas/CaseRelatedAnalyticsModel"
+          },
+          "risk_indicators": {
+            "items": {
+              "$ref": "#/components/schemas/DeterministicRiskIndicatorModel"
+            },
+            "title": "Risk Indicators",
+            "type": "array"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "sla_workflow_provenance_notice": {
+            "title": "Sla Workflow Provenance Notice",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "workflow_progress": {
+            "$ref": "#/components/schemas/CaseWorkflowProgressAnalyticsModel"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "case_reference",
+          "title",
+          "status",
+          "priority",
+          "severity",
+          "domain_label",
+          "category_label",
+          "is_restricted",
+          "is_demo",
+          "sla_workflow_provenance_notice",
+          "completeness",
+          "investigation_time",
+          "workflow_progress",
+          "active_risk_count",
+          "related_grievances",
+          "generated_at"
+        ],
+        "title": "CaseAnalyticsResponse",
+        "type": "object"
+      },
       "CaseAuditEntryModel": {
         "additionalProperties": false,
         "properties": {
@@ -1316,6 +1438,116 @@
           "citizen_portal_dependency_notice"
         ],
         "title": "CaseCommunicationWorkspaceResponse",
+        "type": "object"
+      },
+      "CaseCompletenessAnalyticsModel": {
+        "additionalProperties": false,
+        "description": "Dynamic category-aware completeness distinct from workflow progress.",
+        "properties": {
+          "applicable_fields_count": {
+            "minimum": 0.0,
+            "title": "Applicable Fields Count",
+            "type": "integer"
+          },
+          "by_category": {
+            "items": {
+              "$ref": "#/components/schemas/CompletenessCategoryBreakdownModel"
+            },
+            "title": "By Category",
+            "type": "array"
+          },
+          "completeness_vs_progress_note": {
+            "title": "Completeness Vs Progress Note",
+            "type": "string"
+          },
+          "excluded_not_applicable_count": {
+            "minimum": 0.0,
+            "title": "Excluded Not Applicable Count",
+            "type": "integer"
+          },
+          "excluded_restricted_count": {
+            "minimum": 0.0,
+            "title": "Excluded Restricted Count",
+            "type": "integer"
+          },
+          "excluded_unavailable_count": {
+            "minimum": 0.0,
+            "title": "Excluded Unavailable Count",
+            "type": "integer"
+          },
+          "field_details": {
+            "items": {
+              "$ref": "#/components/schemas/FieldCompletenessDetailModel"
+            },
+            "title": "Field Details",
+            "type": "array"
+          },
+          "missing_fields_count": {
+            "minimum": 0.0,
+            "title": "Missing Fields Count",
+            "type": "integer"
+          },
+          "missing_required_labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Required Labels",
+            "type": "array"
+          },
+          "overall_completeness_pct": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall Completeness Pct"
+          },
+          "populated_fields_count": {
+            "minimum": 0.0,
+            "title": "Populated Fields Count",
+            "type": "integer"
+          },
+          "required_applicable_count": {
+            "minimum": 0.0,
+            "title": "Required Applicable Count",
+            "type": "integer"
+          },
+          "required_completeness_pct": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Completeness Pct"
+          },
+          "required_populated_count": {
+            "minimum": 0.0,
+            "title": "Required Populated Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "applicable_fields_count",
+          "populated_fields_count",
+          "missing_fields_count",
+          "excluded_not_applicable_count",
+          "excluded_restricted_count",
+          "excluded_unavailable_count",
+          "required_applicable_count",
+          "required_populated_count",
+          "completeness_vs_progress_note"
+        ],
+        "title": "CaseCompletenessAnalyticsModel",
         "type": "object"
       },
       "CaseDashboardDefinitionResponse": {
@@ -1962,6 +2194,217 @@
           "submitted_at"
         ],
         "title": "CaseIntakeResponse",
+        "type": "object"
+      },
+      "CaseInvestigationTimeAnalyticsModel": {
+        "additionalProperties": false,
+        "description": "Timezone-aware investigation timing separating calendar, active, and SLA time.",
+        "properties": {
+          "active_investigation_hours": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Investigation Hours"
+          },
+          "clock_anomaly_detected": {
+            "default": false,
+            "title": "Clock Anomaly Detected",
+            "type": "boolean"
+          },
+          "clock_anomaly_notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Clock Anomaly Notes",
+            "type": "array"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "first_assigned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Assigned At"
+          },
+          "first_resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Resolved At"
+          },
+          "is_closed": {
+            "default": false,
+            "title": "Is Closed",
+            "type": "boolean"
+          },
+          "is_reopened": {
+            "default": false,
+            "title": "Is Reopened",
+            "type": "boolean"
+          },
+          "missing_timestamp_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Timestamp Fields",
+            "type": "array"
+          },
+          "reopened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reopened At"
+          },
+          "reopening_cycles": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Reopening Cycles",
+            "type": "integer"
+          },
+          "sla_elapsed_hours": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sla Elapsed Hours"
+          },
+          "sla_overdue_hours": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Sla Overdue Hours",
+            "type": "number"
+          },
+          "sla_paused_hours": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Sla Paused Hours",
+            "type": "number"
+          },
+          "sla_remaining_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sla Remaining Hours"
+          },
+          "sla_state": {
+            "default": "UNAVAILABLE",
+            "title": "Sla State",
+            "type": "string"
+          },
+          "stage_durations": {
+            "items": {
+              "$ref": "#/components/schemas/DurationStageEntryModel"
+            },
+            "title": "Stage Durations",
+            "type": "array"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "time_to_first_assignment_hours": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time To First Assignment Hours"
+          },
+          "time_to_first_resolution_hours": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time To First Resolution Hours"
+          },
+          "timing_basis_note": {
+            "title": "Timing Basis Note",
+            "type": "string"
+          },
+          "total_calendar_elapsed_hours": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Calendar Elapsed Hours"
+          },
+          "verified_closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Closed At"
+          }
+        },
+        "required": [
+          "computed_at",
+          "timing_basis_note"
+        ],
+        "title": "CaseInvestigationTimeAnalyticsModel",
         "type": "object"
       },
       "CaseLocationIntelligenceResponse": {
@@ -2641,6 +3084,173 @@
         "title": "CasePriorityAssessmentResponse",
         "type": "object"
       },
+      "CaseRelatedAnalyticsModel": {
+        "additionalProperties": false,
+        "description": "Authorized B04 location recurrence + B05 duplicate/historical summary.",
+        "properties": {
+          "confirmed_duplicates_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Confirmed Duplicates Count",
+            "type": "integer"
+          },
+          "corpus_isolation_notice": {
+            "title": "Corpus Isolation Notice",
+            "type": "string"
+          },
+          "duplicate_candidates_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Duplicate Candidates Count",
+            "type": "integer"
+          },
+          "hidden_restricted_excluded": {
+            "default": true,
+            "title": "Hidden Restricted Excluded",
+            "type": "boolean"
+          },
+          "historical_matches_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Historical Matches Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RelatedGrievanceSummaryItemModel"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "location_recurrence_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Location Recurrence Count",
+            "type": "integer"
+          },
+          "location_recurrence_status": {
+            "default": "NONE",
+            "title": "Location Recurrence Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "corpus_isolation_notice"
+        ],
+        "title": "CaseRelatedAnalyticsModel",
+        "type": "object"
+      },
+      "CaseReportPreviewResponse": {
+        "additionalProperties": false,
+        "description": "Canonical structured report payload returned by preview and wrapped in JSON export.",
+        "properties": {
+          "analytics_snapshot": {
+            "additionalProperties": true,
+            "title": "Analytics Snapshot",
+            "type": "object"
+          },
+          "case_reference": {
+            "title": "Case Reference",
+            "type": "string"
+          },
+          "effective_redaction_rules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Effective Redaction Rules",
+            "type": "array"
+          },
+          "excluded_fields_summary": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Excluded Fields Summary",
+            "type": "array"
+          },
+          "export_schema_version": {
+            "default": "1.0.0",
+            "title": "Export Schema Version",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "is_restricted_case": {
+            "title": "Is Restricted Case",
+            "type": "boolean"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ReportProvenanceBannerModel"
+          },
+          "record_limit_applied": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Record Limit Applied",
+            "type": "integer"
+          },
+          "records_included_count": {
+            "minimum": 0.0,
+            "title": "Records Included Count",
+            "type": "integer"
+          },
+          "records_truncated": {
+            "default": false,
+            "title": "Records Truncated",
+            "type": "boolean"
+          },
+          "redaction_profile": {
+            "enum": [
+              "INTERNAL_INVESTIGATION",
+              "SUPERVISOR_AUTHORIZED",
+              "CITIZEN_SAFE",
+              "REDACTED_EXTERNAL"
+            ],
+            "title": "Redaction Profile",
+            "type": "string"
+          },
+          "report_id": {
+            "title": "Report Id",
+            "type": "string"
+          },
+          "report_title": {
+            "title": "Report Title",
+            "type": "string"
+          },
+          "report_type": {
+            "enum": [
+              "CASE_SUMMARY",
+              "DETAILED_INVESTIGATION",
+              "INVESTIGATION_HISTORY",
+              "EVIDENCE_INVENTORY",
+              "RESOLUTION_SUMMARY"
+            ],
+            "title": "Report Type",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ReportSectionModel"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "report_id",
+          "grievance_id",
+          "case_reference",
+          "report_type",
+          "report_title",
+          "redaction_profile",
+          "record_limit_applied",
+          "records_included_count",
+          "is_restricted_case",
+          "provenance"
+        ],
+        "title": "CaseReportPreviewResponse",
+        "type": "object"
+      },
       "CaseSlaStatusResponse": {
         "additionalProperties": false,
         "description": "Authoritative B06 SLA status, deadline breakdown, history, and escalations.",
@@ -2982,6 +3592,132 @@
           "events"
         ],
         "title": "CaseTimelineResponse",
+        "type": "object"
+      },
+      "CaseWorkflowProgressAnalyticsModel": {
+        "additionalProperties": false,
+        "description": "Workflow and action progress derived strictly from B07 persisted records.",
+        "properties": {
+          "cancelled_tasks": {
+            "minimum": 0.0,
+            "title": "Cancelled Tasks",
+            "type": "integer"
+          },
+          "completed_tasks": {
+            "minimum": 0.0,
+            "title": "Completed Tasks",
+            "type": "integer"
+          },
+          "current_stage_id": {
+            "title": "Current Stage Id",
+            "type": "string"
+          },
+          "in_progress_tasks": {
+            "minimum": 0.0,
+            "title": "In Progress Tasks",
+            "type": "integer"
+          },
+          "open_coordination_requests": {
+            "minimum": 0.0,
+            "title": "Open Coordination Requests",
+            "type": "integer"
+          },
+          "open_info_requests": {
+            "minimum": 0.0,
+            "title": "Open Info Requests",
+            "type": "integer"
+          },
+          "overall_progress_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Overall Progress Pct",
+            "type": "number"
+          },
+          "pending_recommendations": {
+            "minimum": 0.0,
+            "title": "Pending Recommendations",
+            "type": "integer"
+          },
+          "pending_tasks": {
+            "minimum": 0.0,
+            "title": "Pending Tasks",
+            "type": "integer"
+          },
+          "required_stages_completed": {
+            "minimum": 0.0,
+            "title": "Required Stages Completed",
+            "type": "integer"
+          },
+          "required_stages_total": {
+            "minimum": 0.0,
+            "title": "Required Stages Total",
+            "type": "integer"
+          },
+          "resolution_proposals_count": {
+            "minimum": 0.0,
+            "title": "Resolution Proposals Count",
+            "type": "integer"
+          },
+          "stage_breakdown": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowProgressStageBreakdownModel"
+            },
+            "title": "Stage Breakdown",
+            "type": "array"
+          },
+          "total_notes": {
+            "minimum": 0.0,
+            "title": "Total Notes",
+            "type": "integer"
+          },
+          "total_tasks": {
+            "minimum": 0.0,
+            "title": "Total Tasks",
+            "type": "integer"
+          },
+          "unreviewed_citizen_responses": {
+            "minimum": 0.0,
+            "title": "Unreviewed Citizen Responses",
+            "type": "integer"
+          },
+          "workflow_id": {
+            "title": "Workflow Id",
+            "type": "string"
+          },
+          "workflow_label": {
+            "title": "Workflow Label",
+            "type": "string"
+          },
+          "workflow_provenance": {
+            "default": "DEMONSTRATION",
+            "enum": [
+              "DEMONSTRATION",
+              "VERIFIED_OFFICIAL"
+            ],
+            "title": "Workflow Provenance",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow_id",
+          "workflow_label",
+          "current_stage_id",
+          "overall_progress_pct",
+          "required_stages_total",
+          "required_stages_completed",
+          "total_tasks",
+          "completed_tasks",
+          "pending_tasks",
+          "in_progress_tasks",
+          "cancelled_tasks",
+          "open_coordination_requests",
+          "open_info_requests",
+          "unreviewed_citizen_responses",
+          "total_notes",
+          "pending_recommendations",
+          "resolution_proposals_count"
+        ],
+        "title": "CaseWorkflowProgressAnalyticsModel",
         "type": "object"
       },
       "CaseWorkflowResponse": {
@@ -3911,6 +4647,63 @@
         "title": "CommunicationTemplateVariantModel",
         "type": "object"
       },
+      "CompletenessCategoryBreakdownModel": {
+        "additionalProperties": false,
+        "description": "Completeness rollup per analytical domain.",
+        "properties": {
+          "applicable_count": {
+            "minimum": 0.0,
+            "title": "Applicable Count",
+            "type": "integer"
+          },
+          "bucket_key": {
+            "title": "Bucket Key",
+            "type": "string"
+          },
+          "completeness_pct": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completeness Pct"
+          },
+          "excluded_count": {
+            "minimum": 0.0,
+            "title": "Excluded Count",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "missing_count": {
+            "minimum": 0.0,
+            "title": "Missing Count",
+            "type": "integer"
+          },
+          "populated_count": {
+            "minimum": 0.0,
+            "title": "Populated Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bucket_key",
+          "label",
+          "applicable_count",
+          "populated_count",
+          "missing_count",
+          "excluded_count"
+        ],
+        "title": "CompletenessCategoryBreakdownModel",
+        "type": "object"
+      },
       "ConfigurationProvenance": {
         "properties": {
           "registry_version": {
@@ -4795,6 +5588,63 @@
         "title": "DependencyHealth",
         "type": "object"
       },
+      "DeterministicRiskIndicatorModel": {
+        "additionalProperties": false,
+        "description": "Explainable deterministic rule-based attention/risk signal (never ML prediction).",
+        "properties": {
+          "indicator_code": {
+            "title": "Indicator Code",
+            "type": "string"
+          },
+          "is_statistical_prediction": {
+            "const": false,
+            "default": false,
+            "title": "Is Statistical Prediction",
+            "type": "boolean"
+          },
+          "observed_value": {
+            "title": "Observed Value",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "LOW",
+              "MODERATE",
+              "HIGH",
+              "CRITICAL"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "threshold_rule": {
+            "title": "Threshold Rule",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "triggered": {
+            "title": "Triggered",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "indicator_code",
+          "title",
+          "triggered",
+          "severity",
+          "rationale",
+          "threshold_rule",
+          "observed_value"
+        ],
+        "title": "DeterministicRiskIndicatorModel",
+        "type": "object"
+      },
       "DevelopmentPersonaOption": {
         "description": "Non-secret canonical development persona option for isolated dev/test login.",
         "properties": {
@@ -5474,6 +6324,48 @@
           "within_window"
         ],
         "title": "DuplicateTemporalSignalModel",
+        "type": "object"
+      },
+      "DurationStageEntryModel": {
+        "additionalProperties": false,
+        "description": "Merged timezone-aware duration breakdown per status or workflow stage.",
+        "properties": {
+          "duration_hours": {
+            "minimum": 0.0,
+            "title": "Duration Hours",
+            "type": "number"
+          },
+          "has_missing_timestamps": {
+            "default": false,
+            "title": "Has Missing Timestamps",
+            "type": "boolean"
+          },
+          "interval_count": {
+            "minimum": 0.0,
+            "title": "Interval Count",
+            "type": "integer"
+          },
+          "is_current": {
+            "default": false,
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "stage_key": {
+            "title": "Stage Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage_key",
+          "label",
+          "duration_hours",
+          "interval_count"
+        ],
+        "title": "DurationStageEntryModel",
         "type": "object"
       },
       "DynamicFieldValuesUpdateRequest": {
@@ -6448,6 +7340,55 @@
         "title": "ExistsCondition",
         "type": "object"
       },
+      "ExportGenerateRequest": {
+        "additionalProperties": false,
+        "description": "Authoritative bounded export request (CSV/JSON).",
+        "properties": {
+          "export_format": {
+            "enum": [
+              "JSON",
+              "CSV"
+            ],
+            "title": "Export Format",
+            "type": "string"
+          },
+          "max_records": {
+            "default": 250,
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Max Records",
+            "type": "integer"
+          },
+          "redaction_profile": {
+            "enum": [
+              "INTERNAL_INVESTIGATION",
+              "SUPERVISOR_AUTHORIZED",
+              "CITIZEN_SAFE",
+              "REDACTED_EXTERNAL"
+            ],
+            "title": "Redaction Profile",
+            "type": "string"
+          },
+          "report_type": {
+            "enum": [
+              "CASE_SUMMARY",
+              "DETAILED_INVESTIGATION",
+              "INVESTIGATION_HISTORY",
+              "EVIDENCE_INVENTORY",
+              "RESOLUTION_SUMMARY"
+            ],
+            "title": "Report Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_type",
+          "export_format",
+          "redaction_profile"
+        ],
+        "title": "ExportGenerateRequest",
+        "type": "object"
+      },
       "ExtractedEntityItem": {
         "additionalProperties": false,
         "description": "Typed entity mentioned in intake records with explicit masking state.",
@@ -6624,6 +7565,64 @@
           "claim_type"
         ],
         "title": "ExtractedFactItem",
+        "type": "object"
+      },
+      "FieldCompletenessDetailModel": {
+        "additionalProperties": false,
+        "description": "Per-field completeness classification aligned to category & authorization.",
+        "properties": {
+          "counts_toward_denominator": {
+            "title": "Counts Toward Denominator",
+            "type": "boolean"
+          },
+          "field_key": {
+            "title": "Field Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "POPULATED",
+              "MISSING",
+              "NOT_APPLICABLE",
+              "RESTRICTED",
+              "UNAVAILABLE"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field_key",
+          "label",
+          "section",
+          "required",
+          "status",
+          "counts_toward_denominator"
+        ],
+        "title": "FieldCompletenessDetailModel",
         "type": "object"
       },
       "FieldValidationRule": {
@@ -10116,6 +11115,271 @@
         "title": "ReadinessResponse",
         "type": "object"
       },
+      "RelatedGrievanceSummaryItemModel": {
+        "additionalProperties": false,
+        "description": "Authorized summary of a spatial cluster or historical duplicate match.",
+        "properties": {
+          "case_reference": {
+            "title": "Case Reference",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "grievance_id": {
+            "title": "Grievance Id",
+            "type": "string"
+          },
+          "jurisdiction_label": {
+            "title": "Jurisdiction Label",
+            "type": "string"
+          },
+          "relationship_kind": {
+            "enum": [
+              "DUPLICATE_CANDIDATE",
+              "SPATIAL_CLUSTER_MATCH"
+            ],
+            "title": "Relationship Kind",
+            "type": "string"
+          },
+          "review_decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Decision"
+          },
+          "similarity_or_distance_note": {
+            "title": "Similarity Or Distance Note",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grievance_id",
+          "case_reference",
+          "relationship_kind",
+          "status",
+          "category_label",
+          "jurisdiction_label",
+          "similarity_or_distance_note"
+        ],
+        "title": "RelatedGrievanceSummaryItemModel",
+        "type": "object"
+      },
+      "ReportGenerateRequest": {
+        "additionalProperties": false,
+        "description": "Authoritative request for structured report preview or PDF generation.",
+        "properties": {
+          "include_related_summary": {
+            "default": true,
+            "title": "Include Related Summary",
+            "type": "boolean"
+          },
+          "max_timeline_events": {
+            "default": 100,
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Max Timeline Events",
+            "type": "integer"
+          },
+          "redaction_profile": {
+            "enum": [
+              "INTERNAL_INVESTIGATION",
+              "SUPERVISOR_AUTHORIZED",
+              "CITIZEN_SAFE",
+              "REDACTED_EXTERNAL"
+            ],
+            "title": "Redaction Profile",
+            "type": "string"
+          },
+          "report_type": {
+            "enum": [
+              "CASE_SUMMARY",
+              "DETAILED_INVESTIGATION",
+              "INVESTIGATION_HISTORY",
+              "EVIDENCE_INVENTORY",
+              "RESOLUTION_SUMMARY"
+            ],
+            "title": "Report Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_type",
+          "redaction_profile"
+        ],
+        "title": "ReportGenerateRequest",
+        "type": "object"
+      },
+      "ReportProvenanceBannerModel": {
+        "additionalProperties": false,
+        "description": "Explicit institutional provenance & non-endorsement notice inside every report.",
+        "properties": {
+          "data_provenance_label": {
+            "title": "Data Provenance Label",
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "generated_by_actor_id": {
+            "title": "Generated By Actor Id",
+            "type": "string"
+          },
+          "generated_by_role": {
+            "title": "Generated By Role",
+            "type": "string"
+          },
+          "is_demo_record": {
+            "title": "Is Demo Record",
+            "type": "boolean"
+          },
+          "ml_prediction_status": {
+            "const": "UNAVAILABLE",
+            "default": "UNAVAILABLE",
+            "title": "Ml Prediction Status",
+            "type": "string"
+          },
+          "official_endorsement_disclaimer": {
+            "default": "NOT AN OFFICIALLY SIGNED OR ELECTRONICALLY ENDORSED RECORD. Generated on demand by CIPHER operational case workspace.",
+            "title": "Official Endorsement Disclaimer",
+            "type": "string"
+          },
+          "provenance_notice": {
+            "title": "Provenance Notice",
+            "type": "string"
+          },
+          "redaction_profile_applied": {
+            "enum": [
+              "INTERNAL_INVESTIGATION",
+              "SUPERVISOR_AUTHORIZED",
+              "CITIZEN_SAFE",
+              "REDACTED_EXTERNAL"
+            ],
+            "title": "Redaction Profile Applied",
+            "type": "string"
+          },
+          "sla_workflow_provenance": {
+            "enum": [
+              "DEMONSTRATION",
+              "VERIFIED_OFFICIAL",
+              "UNAVAILABLE"
+            ],
+            "title": "Sla Workflow Provenance",
+            "type": "string"
+          },
+          "system_name": {
+            "default": "CIPHER Public Grievance Analytics & Reporting",
+            "title": "System Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "is_demo_record",
+          "data_provenance_label",
+          "sla_workflow_provenance",
+          "redaction_profile_applied",
+          "provenance_notice",
+          "generated_at",
+          "generated_by_actor_id",
+          "generated_by_role"
+        ],
+        "title": "ReportProvenanceBannerModel",
+        "type": "object"
+      },
+      "ReportSectionModel": {
+        "additionalProperties": false,
+        "description": "Structured report section after mandatory server-side redaction.",
+        "properties": {
+          "key_values": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Key Values",
+            "type": "array"
+          },
+          "paragraphs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Paragraphs",
+            "type": "array"
+          },
+          "section_id": {
+            "title": "Section Id",
+            "type": "string"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/ReportTableModel"
+            },
+            "title": "Tables",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "section_id",
+          "title"
+        ],
+        "title": "ReportSectionModel",
+        "type": "object"
+      },
+      "ReportTableModel": {
+        "additionalProperties": false,
+        "description": "Tabular section shared identically across preview, PDF, and CSV/JSON exports.",
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "table_id": {
+            "title": "Table Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table_id",
+          "title",
+          "columns"
+        ],
+        "title": "ReportTableModel",
+        "type": "object"
+      },
       "ResearchDurationDistribution": {
         "additionalProperties": false,
         "description": "Explicit quantile summary separating counterfactual survival vs observable CIF.",
@@ -12217,6 +13481,63 @@
         "title": "UrgencyAssessmentItem",
         "type": "object"
       },
+      "WorkflowProgressStageBreakdownModel": {
+        "additionalProperties": false,
+        "description": "Per-stage task completion & checkpoint readiness.",
+        "properties": {
+          "checkpoint_approved": {
+            "title": "Checkpoint Approved",
+            "type": "boolean"
+          },
+          "completed_tasks": {
+            "minimum": 0.0,
+            "title": "Completed Tasks",
+            "type": "integer"
+          },
+          "is_completed": {
+            "title": "Is Completed",
+            "type": "boolean"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "stage_id": {
+            "title": "Stage Id",
+            "type": "string"
+          },
+          "total_tasks": {
+            "minimum": 0.0,
+            "title": "Total Tasks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage_id",
+          "label",
+          "order",
+          "required",
+          "is_current",
+          "is_completed",
+          "checkpoint_approved",
+          "total_tasks",
+          "completed_tasks"
+        ],
+        "title": "WorkflowProgressStageBreakdownModel",
+        "type": "object"
+      },
       "WorkflowStageStateModel": {
         "additionalProperties": false,
         "properties": {
@@ -13366,6 +14687,58 @@
         "summary": "Record authorized officer AI review decision (ACCEPTED/CORRECTED/REJECTED)",
         "tags": [
           "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/analytics": {
+      "get": {
+        "operationId": "get_case_analytics_api_v1_grievances__grievance_id__analytics_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAnalyticsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Compute M20 completeness, investigation timing, progress, risks & links",
+        "tags": [
+          "Shared Case Analytics & Reports (B09)"
         ]
       }
     },
@@ -14671,6 +16044,65 @@
         ]
       }
     },
+    "/api/v1/grievances/{grievance_id}/exports": {
+      "post": {
+        "operationId": "export_case_report_data_api_v1_grievances__grievance_id__exports_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportGenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {},
+              "text/csv": {}
+            },
+            "description": "Download bounded server-redacted JSON or CSV export."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Export bounded server-redacted case report data as JSON or formula-safe CSV",
+        "tags": [
+          "Shared Case Analytics & Reports (B09)"
+        ]
+      }
+    },
     "/api/v1/grievances/{grievance_id}/historical-cases": {
       "get": {
         "operationId": "get_grievance_historical_cases_api_v1_grievances__grievance_id__historical_cases_get",
@@ -15288,6 +16720,126 @@
         "summary": "Retrieve operational priority/severity alongside advisory assessment (M06)",
         "tags": [
           "Shared Grievances"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/reports/pdf": {
+      "post": {
+        "operationId": "download_case_report_pdf_api_v1_grievances__grievance_id__reports_pdf_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportGenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Download generated server-redacted A4 PDF report."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Generate and download server-redacted A4 PDF report",
+        "tags": [
+          "Shared Case Analytics & Reports (B09)"
+        ]
+      }
+    },
+    "/api/v1/grievances/{grievance_id}/reports/preview": {
+      "post": {
+        "operationId": "preview_case_report_api_v1_grievances__grievance_id__reports_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grievance_id",
+            "required": true,
+            "schema": {
+              "title": "Grievance Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportGenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseReportPreviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Generate server-redacted structured M21 report preview",
+        "tags": [
+          "Shared Case Analytics & Reports (B09)"
         ]
       }
     },

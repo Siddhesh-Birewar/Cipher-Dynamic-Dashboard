@@ -16,6 +16,7 @@ on:
       - feature/b06-sla-monitoring
       - feature/b07-investigation-workflow
       - feature/b08-citizen-communication-audit
+      - feature/b09-case-analytics-reports
   push:
     branches:
       - feature/dashboard-foundation
@@ -30,6 +31,7 @@ on:
       - feature/b06-sla-monitoring
       - feature/b07-investigation-workflow
       - feature/b08-citizen-communication-audit
+      - feature/b09-case-analytics-reports
 
 permissions:
   contents: read

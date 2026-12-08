@@ -254,6 +254,18 @@ class InMemoryCommunicationStore:
         bucket.append(row)
         return row
 
+    def record_standalone_audit(
+        self,
+        *,
+        audit_entry: Any | None = None,
+        case_audit: AuditRecordRequest | None = None,
+        timeline_event: dict[str, Any] | None = None,
+    ) -> AuditEntrySchema | None:
+        _ = (audit_entry, timeline_event)
+        if case_audit is None:
+            return None
+        return self._append_case_audit(case_audit)
+
     def list_messages(self, grievance_id: str) -> list[CommunicationMessageModel]:
         msgs = self._messages.get(grievance_id, [])
         out: list[CommunicationMessageModel] = []
@@ -950,3 +962,19 @@ class PostgresCommunicationStore:
                 .scalars()
                 .all()
             )
+
+    def record_standalone_audit(
+        self,
+        *,
+        audit_entry: Any | None = None,
+        case_audit: AuditRecordRequest | None = None,
+        timeline_event: dict[str, Any] | None = None,
+    ) -> None:
+        with self._db.session_factory() as session:
+            self._add_side_effects(
+                session,
+                audit_entry=audit_entry,
+                case_audit=case_audit,
+                timeline_event=timeline_event,
+            )
+            session.commit()

@@ -15,6 +15,9 @@ import {
   decideGrievanceSlaExtension,
   decideWorkflowCoordinationRequest,
   decideWorkflowResolutionProposal,
+  downloadCaseExport,
+  downloadCaseReportPdf,
+  fetchCaseAnalytics,
   fetchCaseDashboardDefinition,
   fetchConsolidatedTimeline,
   fetchEvidenceAccessHistory,
@@ -56,9 +59,12 @@ import {
   updateGrievanceStatus,
   updateWorkflowTask,
   uploadGrievanceEvidence,
+  previewCaseReport,
+  type CaseReportPreviewApiResponse,
   type CoordinationRequestCreateApi,
   type CoordinationRequestDecisionApi,
   type CreateCommunicationMessageRequestApi,
+  type ExportGenerateRequestApi,
   type InfoRequestCreateApi,
   type InvestigationNoteCreateRequestApi,
   type InvestigationNoteReviseRequestApi,
@@ -66,6 +72,7 @@ import {
   type InvestigationTaskUpdateRequestApi,
   type KnownGrievanceStatusApi,
   type RecommendationReviewRequestApi,
+  type ReportGenerateRequestApi,
   type ResolutionProposalCreateApi,
   type ResolutionProposalDecisionApi,
   type RetryDeliveryRequestApi,
@@ -1002,6 +1009,75 @@ export function CaseDetailPage() {
   const [communicationActionError, setCommunicationActionError] = useState<string | null>(
     null,
   );
+  const [reportPreview, setReportPreview] = useState<CaseReportPreviewApiResponse | null>(
+    null,
+  );
+  const [reportFeedback, setReportFeedback] = useState<string | null>(null);
+  const [reportError, setReportError] = useState<string | null>(null);
+
+  const analyticsQuery = useQuery({
+    queryKey: cipherQueryKeys.grievanceAnalytics(grievanceId),
+    queryFn: ({ signal }) => fetchCaseAnalytics(grievanceId, signal),
+    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'reports',
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const previewReportMutation = useMutation({
+    mutationFn: (payload: ReportGenerateRequestApi) =>
+      previewCaseReport(grievanceId, payload),
+    onSuccess: (preview) => {
+      setReportError(null);
+      setReportPreview(preview);
+      setReportFeedback(
+        `Generated redacted preview (${preview.report_type} · ${preview.redaction_profile}).`,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceAuditPrefix(grievanceId),
+      });
+    },
+    onError: (err: unknown) => {
+      setReportFeedback(null);
+      setReportError(
+        err instanceof ApiClientError ? err.message : 'Unable to preview report.',
+      );
+    },
+  });
+
+  const downloadFileMutation = useMutation({
+    mutationFn: async (
+      req:
+        | { kind: 'pdf'; payload: ReportGenerateRequestApi }
+        | { kind: 'export'; payload: ExportGenerateRequestApi },
+    ) => {
+      return req.kind === 'pdf'
+        ? downloadCaseReportPdf(grievanceId, req.payload)
+        : downloadCaseExport(grievanceId, req.payload);
+    },
+    onSuccess: ({ blob, filename }) => {
+      setReportError(null);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      setReportFeedback(`Downloaded ${filename}.`);
+      void queryClient.invalidateQueries({
+        queryKey: cipherQueryKeys.grievanceAuditPrefix(grievanceId),
+      });
+    },
+    onError: (err: unknown) => {
+      setReportFeedback(null);
+      setReportError(
+        err instanceof ApiClientError
+          ? err.message
+          : 'Unable to download redacted report or export.',
+      );
+    },
+  });
 
   const communicationsQuery = useQuery({
     queryKey: cipherQueryKeys.grievanceCommunications(grievanceId),
@@ -1570,6 +1646,32 @@ export function CaseDetailPage() {
         mutationFeedback={mutationFeedback}
         mutationError={mutationError}
         onSubmitStatus={handleStatusSubmit}
+        caseAnalytics={analyticsQuery.data ?? null}
+        caseAnalyticsLoading={analyticsQuery.isPending}
+        caseAnalyticsError={
+          analyticsQuery.error instanceof ApiClientError
+            ? analyticsQuery.error.message
+            : analyticsQuery.isError
+              ? 'Unable to load case analytics.'
+              : null
+        }
+        onRetryCaseAnalytics={() => {
+          void analyticsQuery.refetch();
+        }}
+        reportPreview={reportPreview}
+        isPreviewingReport={previewReportMutation.isPending}
+        isDownloadingReport={downloadFileMutation.isPending}
+        reportFeedback={reportFeedback}
+        reportError={reportError}
+        onPreviewReport={(payload) => {
+          previewReportMutation.mutate(payload);
+        }}
+        onDownloadPdf={(payload) => {
+          downloadFileMutation.mutate({ kind: 'pdf', payload });
+        }}
+        onDownloadExport={(payload) => {
+          downloadFileMutation.mutate({ kind: 'export', payload });
+        }}
       />
     </PageContainer>
   );

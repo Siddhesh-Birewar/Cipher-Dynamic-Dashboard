@@ -8,14 +8,14 @@
 
 ## 1. Revised Individual Dashboard Requirement Summary (`142` Total Preserved)
 
-| Classification | Post-ML Baseline | Post-Unified | Post-B05 | Post-B06 | Post-B07 | Post-B08 | Delta (B08) |
-|---|---|---|---|---|---|---|---|
-| **`IMPLEMENTED`** | `52` | `53` | `66` | `72` | `94` | **`111`** | **`+17`** (`M02-05`, `M17-01..04,06`, `M18-01..03,05,07,08`, `M19-01..03,05,06`) |
-| **`PARTIAL`** | `32` | `32` | `32` | `26` | `16` | **`13`** | **`-3`** (`+1 M17-05`, `-4 M18/M19`) |
-| **`FOUNDATION_AVAILABLE`** | `16` | `16` | `3` | `3` | `3` | **`2`** | **`-1`** (`M19-03`) |
-| **`BLOCKED`** | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | **`1`** (`CASE-M12-04`) | `0` |
-| **`NOT_IMPLEMENTED`** | `41` | `40` | `40` | `40` | `28` | **`15`** | **`-13`** |
-| **Total Approved (`M01`–`M22`)** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`0`** |
+| Classification | Post-ML Baseline | Post-Unified | Post-B05 | Post-B06 | Post-B07 | Post-B08 | Post-B09 | Delta (B09) |
+|---|---|---|---|---|---|---|---|---|
+| **`IMPLEMENTED`** | `52` | `53` | `66` | `72` | `94` | `111` | **`121`** | **`+10`** (`M20-01..05`, `M21-01..05`) |
+| **`PARTIAL`** | `32` | `32` | `32` | `26` | `16` | `13` | **`12`** | **`-1`** (`M20-01` graduated) |
+| **`FOUNDATION_AVAILABLE`** | `16` | `16` | `3` | `3` | `3` | `2` | **`2`** | `0` |
+| **`BLOCKED`** | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | **`1`** (`CASE-M12-04`) | `0` |
+| **`NOT_IMPLEMENTED`** | `41` | `40` | `40` | `40` | `28` | `15` | **`6`** | **`-9`** (`M20-02..05`, `M21-01..05`) |
+| **Total Approved (`M01`–`M22`)** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`0`** |
 
 ---
 
@@ -33,6 +33,17 @@ Only modules affected by integrating `origin/feature/admin-dashboard` (`5befbdb`
 | `CASE-M19-03` | `M19` | Record previous and updated field values | `PARTIAL` | **`PARTIAL`** | `AuditLogModel.details_json` now atomically records `previous_officer_id`, `new_officer_id`, `department_id`, and `grievance_version_after`; full field-diff coverage across `dynamic_fields` stays scheduled for `B08`. |
 | `CASE-M19-05` | `M19` | Require and record reason for sensitive overrides | `PARTIAL` | **`PARTIAL`** | Officer assignment/unassignment now validates mandatory reason (`>= 3` chars) and persists it in timeline + lifecycle; SLA extension (`B06`) & transfer (`B07`) reasons remain future. |
 | `CASE-M22-05` | `M22` | Provide error handling and retry | `PARTIAL` | **`PARTIAL`** | Added `409 VERSION_CONFLICT` detection & `Refresh Case` controls in `QuickTriageAssignment` & `QuickTriageActions`, cross-dashboard invalidation (`invalidateCrossDashboardCaseQueries`), and strict `sanitizeAdminReturnToPath`; `PROP-09` idempotency remains scheduled for `B10`. |
+
+| `CASE-M20-01` | `M20` | Dynamic category-specific field completeness metrics | `PARTIAL` | **`IMPLEMENTED`** | `CaseAnalyticsService._compute_completeness` dynamically computes completeness across visible category fields, intake, location, and operational records, excluding `NOT_APPLICABLE`, `RESTRICTED`, and `UNAVAILABLE` from denominators without penalizing anonymous/restricted cases (`CASE_SUMMARY` & Tab 7). |
+| `CASE-M20-02` | `M20` | Investigation duration and stage-time analytics | `NOT_IMPLEMENTED` | **`IMPLEMENTED`** | `CaseAnalyticsService._compute_investigation_time` normalizes UTC timestamps, merges overlapping intervals, clamps negative skews (`clock_anomaly_detected`), avoids fabricating missing timestamps, separates calendar vs. active vs. SLA time, and handles reopenings. |
+| `CASE-M20-03` | `M20` | Workflow and investigation action progress analytics | `NOT_IMPLEMENTED` | **`IMPLEMENTED`** | `CaseAnalyticsService._compute_workflow_progress` aggregates persisted B07 stages, tasks, notes, recommendations, coordination requests, and B08 pending citizen communications. |
+| `CASE-M20-04` | `M20` | Deterministic risk & attention indicators | `NOT_IMPLEMENTED` | **`IMPLEMENTED`** | Computes 10 deterministic rule-based risk indicators (`is_statistical_prediction=False`) while keeping operational ML predictions `UNAVAILABLE`. |
+| `CASE-M20-05` | `M20` | Authorized related-grievance pattern analytics | `NOT_IMPLEMENTED` | **`IMPLEMENTED`** | Reuses B04/B05 within caller RBAC/ABAC boundaries, excluding restricted cases and offline ML corpora. |
+| `CASE-M21-01` | `M21` | Structured case report generation (`CASE_SUMMARY`..`RESOLUTION_SUMMARY`) | `NOT_IMPLEMENTED` | **`IMPLEMENTED`** | `CaseReportService` builds all 5 report types via a shared structured pipeline with provenance and non-endorsement disclaimers. |
+| `CASE-M21-02` | `M21` | Multi-profile PII redaction prior to PDF/export generation | `NOT_IMPLEMENTED` | **`IMPLEMENTED`** | Server enforces `INTERNAL_INVESTIGATION`, `SUPERVISOR_AUTHORIZED`, `CITIZEN_SAFE`, and `REDACTED_EXTERNAL` before rendering PDF/JSON/CSV and blocks unauthorized restricted-case exports (`403` + `REPORT_EXPORT_DENIED`). |
+| `CASE-M21-03` | `M21` | Multilingual A4 PDF rendering (`fpdf2` + `uharfbuzz`) | `NOT_IMPLEMENTED` | **`IMPLEMENTED`** | `pdf_renderer.py` renders A4 multi-page PDFs with SIL OFL `NotoSans` + `NotoSansDevanagari`, English/Hindi/Marathi shaping, repeated table headers, `Page X of Y`, and scrubbed metadata. |
+| `CASE-M21-04` | `M21` | Bounded CSV/JSON structured exports with formula safety | `NOT_IMPLEMENTED` | **`IMPLEMENTED`** | `POST /exports` enforces `<= 500` record limits, schema versioning (`1.0.0`), and formula neutralization (`'`) on CSV cells. |
+| `CASE-M21-05` | `M21` | Clean evidence inventory & atomic audit trail | `NOT_IMPLEMENTED` | **`IMPLEMENTED`** | Excludes quarantined/blocked artifacts and raw storage paths, excludes T13 synthetic outputs, and writes `ANALYTICS_ACCESSED`/`REPORT_*` audit entries into hash-chained PostgreSQL audit logs. |
 
 ---
 

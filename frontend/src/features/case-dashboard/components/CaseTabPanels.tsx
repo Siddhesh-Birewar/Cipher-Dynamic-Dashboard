@@ -7,15 +7,18 @@ import {
   type ResolutionPredictionContract,
 } from '@/engine';
 import type {
+  CaseAnalyticsApiResponse,
   CaseAuditHistoryApiResponse,
   CaseCommunicationWorkspaceApiResponse,
   CaseIntakeResponse,
+  CaseReportPreviewApiResponse,
   CaseSlaStatusApiResponse,
   CaseWorkflowWorkspaceApiResponse,
   ConsolidatedTimelineApiResponse,
   CoordinationRequestCreateApi,
   CoordinationRequestDecisionApi,
   CreateCommunicationMessageRequestApi,
+  ExportGenerateRequestApi,
   GrievanceDetail,
   InfoRequestCreateApi,
   InvestigationNoteCreateRequestApi,
@@ -23,6 +26,7 @@ import type {
   InvestigationTaskCreateRequestApi,
   InvestigationTaskUpdateRequestApi,
   RecommendationReviewRequestApi,
+  ReportGenerateRequestApi,
   ResearchPreviewContract,
   ResolutionProposalCreateApi,
   ResolutionProposalDecisionApi,
@@ -32,15 +36,12 @@ import type {
   WorkflowCheckpointApprovalRequestApi,
   WorkflowStageTransitionRequestApi,
 } from '@/shared/api';
-import {
-  InformationCard,
-  KeyValueList,
-  MetricCard,
-} from '@/shared/components/data-display';
+import { InformationCard, KeyValueList } from '@/shared/components/data-display';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
 import { ContentGrid } from '@/shared/components/layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
 import { CaseActionsPanel } from './CaseActionsPanel';
+import { CaseAnalyticsReportsPanel } from './CaseAnalyticsReportsPanel';
 import { CaseCommunicationAuditPanel } from './CaseCommunicationAuditPanel';
 import { CaseSlaPanel } from './CaseSlaPanel';
 import { CaseWorkflowWorkspacePanel } from './CaseWorkflowWorkspacePanel';
@@ -258,6 +259,18 @@ export interface CaseTabPanelsProps {
   mutationFeedback: string | null;
   mutationError: string | null;
   onSubmitStatus: (event: SyntheticEvent) => void;
+  caseAnalytics?: CaseAnalyticsApiResponse | null;
+  caseAnalyticsLoading?: boolean;
+  caseAnalyticsError?: string | null;
+  onRetryCaseAnalytics?: () => void;
+  reportPreview?: CaseReportPreviewApiResponse | null;
+  isPreviewingReport?: boolean;
+  isDownloadingReport?: boolean;
+  reportFeedback?: string | null;
+  reportError?: string | null;
+  onPreviewReport?: (payload: ReportGenerateRequestApi) => void;
+  onDownloadPdf?: (payload: ReportGenerateRequestApi) => void;
+  onDownloadExport?: (payload: ExportGenerateRequestApi) => void;
 }
 
 function isFieldPopulated(val: unknown): boolean {
@@ -418,6 +431,18 @@ export function CaseTabPanels({
   mutationFeedback,
   mutationError,
   onSubmitStatus,
+  caseAnalytics = null,
+  caseAnalyticsLoading = false,
+  caseAnalyticsError = null,
+  onRetryCaseAnalytics,
+  reportPreview = null,
+  isPreviewingReport = false,
+  isDownloadingReport = false,
+  reportFeedback = null,
+  reportError = null,
+  onPreviewReport,
+  onDownloadPdf,
+  onDownloadExport,
 }: CaseTabPanelsProps) {
   const fieldValues = (detail.dynamic_fields ?? {}) as Record<string, unknown>;
   const caseContext: Record<string, unknown> = {
@@ -463,11 +488,14 @@ export function CaseTabPanels({
     isFieldPopulated(fieldValues[f.field_id]),
   ).length;
   const totalVisibleFields = visibleFields.length;
-  const completionPct =
-    totalVisibleFields > 0 ? Math.round((populatedCount / totalVisibleFields) * 100) : 0;
 
-  const stages = definition?.workflow.stages ?? [];
-  const completedStages = stages.filter((s) => s.completion_state === 'COMPLETED').length;
+  const safeAnalytics =
+    caseAnalytics &&
+    typeof caseAnalytics === 'object' &&
+    'completeness' in caseAnalytics &&
+    'risk_indicators' in caseAnalytics
+      ? caseAnalytics
+      : null;
   const recentTimeline = detail.recent_timeline ?? [];
   const defaultAiIntel = buildUnavailableAiIntelligence(detail);
   const defaultPriorityAssessment = buildUnavailablePriorityAssessment(detail);
@@ -1106,43 +1134,22 @@ export function CaseTabPanels({
       {/* TAB 7: Case Analytics & Reports */}
       <TabsContent value="reports" className="space-y-4">
         <h2 className="sr-only">Analytics &amp; Reports</h2>
-        <ContentGrid columns={2}>
-          <InformationCard
-            title="Case Completeness & Workflow Progress (M20 Grounded)"
-            description="Computed strictly from live visible configuration fields and workflow state."
-          >
-            <ContentGrid columns={2}>
-              <MetricCard
-                label="Visible Fields Populated"
-                value={`${String(populatedCount)} / ${String(totalVisibleFields)}`}
-                helperText={`${String(completionPct)}% telemetry coverage`}
-                tone="info"
-              />
-              <MetricCard
-                label="Workflow Stages Completed"
-                value={`${String(completedStages)} / ${String(stages.length)}`}
-                helperText={`Current stage: ${detail.workflow_stage_id}`}
-                tone="success"
-              />
-            </ContentGrid>
-          </InformationCard>
-
-          <CaseUnavailablePanel
-            title="Reports & PII-Redacted PDF Exports"
-            moduleCode="M21"
-            milestone="B09"
-            description={
-              detail.is_restricted
-                ? 'Public exports permanently blocked for restricted special-cell cases'
-                : 'Summary, investigation history, and evidence inventory PDFs'
-            }
-            reason={
-              detail.is_restricted
-                ? 'Restricted clearance policy blocks unredacted exports; controlled summary views arrive in B09.'
-                : 'Server-side PII-redacted case summary and evidence inventory exports arrive in milestone B09.'
-            }
-          />
-        </ContentGrid>
+        <CaseAnalyticsReportsPanel
+          analytics={safeAnalytics}
+          analyticsLoading={caseAnalyticsLoading}
+          analyticsError={caseAnalyticsError}
+          onRetryAnalytics={() => {
+            onRetryCaseAnalytics?.();
+          }}
+          reportPreview={reportPreview}
+          isPreviewLoading={isPreviewingReport}
+          isDownloadingReport={isDownloadingReport}
+          reportFeedback={reportFeedback}
+          reportError={reportError}
+          onPreviewReport={onPreviewReport}
+          onDownloadPdf={onDownloadPdf}
+          onDownloadExport={onDownloadExport}
+        />
       </TabsContent>
     </Tabs>
   );

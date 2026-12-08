@@ -114,6 +114,8 @@ export const cipherQueryKeys = {
     ['grievances', 'audit', grievanceId] as const,
   grievanceAudit: (grievanceId: string, page: number) =>
     ['grievances', 'audit', grievanceId, page] as const,
+  grievanceAnalytics: (grievanceId: string) =>
+    ['grievances', 'analytics', grievanceId] as const,
 };
 
 /**
@@ -141,6 +143,7 @@ export function invalidateCrossDashboardCaseQueries(
     cipherQueryKeys.grievanceCommunications(grievanceId),
     cipherQueryKeys.grievanceConsolidatedTimelinePrefix(grievanceId),
     cipherQueryKeys.grievanceAuditPrefix(grievanceId),
+    cipherQueryKeys.grievanceAnalytics(grievanceId),
   ] as const;
 
   for (const queryKey of keysToInvalidate) {

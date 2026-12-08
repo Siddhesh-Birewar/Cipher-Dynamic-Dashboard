@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** Authorized multi-domain grievance triage, investigation, and resolution via one schema-driven app with strict server-side access control and honest, human-verified AI assistance.
-**Current focus:** B08 Citizen Communication, Case Timeline & Audit (`feature/b08-citizen-communication-audit`) Complete — Ready for Coordinated PR Review Before Merge to `main`
+**Current focus:** B09 Case Analytics, Reports & Secure Data Export (`feature/b09-case-analytics-reports`) Complete — Ready for Coordinated PR Review Before Merge to `main`
 
 ## Current Position
 
-Phase: B08 Complete (`M02-05`, `M17`–`M19` Citizen Contact, Communication Service, Providers, Multilingual Templates, Consolidated Timeline & Hash-Chained Audit + Alembic `0010_case_comm_timeline_audit` + OpenAPI `65` paths / `68` ops + B07 + B06 + B05 + DS01 + ML Runtime `2.1.2-t14-r1`)
-Plan: `.planning/tracks/case-dashboard/B08-SUMMARY.md`
-Status: B08 Backend Services, PostgreSQL 16 Persistence (`30` app tables), Additive Communication/Timeline/Audit APIs (`+9`), OpenAPI/TS Sync, and Functional `Comms & Timeline` UI Panel Verified on `feature/b08-citizen-communication-audit` (`CASE-M12-04` preserved as `BLOCKED`; external gateways `UNCONFIGURED` by default; `is_training_eligible=False` fail-closed)
-Last activity: 2026-12-08 — Completed B08 (`0010_case_comm_timeline_audit` verified `0009 -> 0010 -> 0009 -> 0010` on live PostgreSQL 16.16, `CommunicationService`, `CommunicationTemplateEngine`, `CommunicationProviderRouter`, `PostgresCommunicationStore` with SHA-256 hash chaining, B07 info-request linkage, `+9` endpoints -> `65` paths / `68` ops, `CaseCommunicationAuditPanel.tsx`, live browser smoke test passed), reconciled `M01`–`M22` (`111 IMPLEMENTED / 142`, `CASE-M12-04` `BLOCKED`).
+Phase: B09 Complete (`M20` Deterministic Case Analytics + `M21` Server-Redacted Reports, Multilingual Devanagari A4 PDFs, CSV/JSON Exports + OpenAPI `69` paths / `72` ops + Alembic `0010_case_comm_timeline_audit` `30` tables + B08 + B07 + B06 + B05 + DS01 + ML Runtime `2.1.2-t14-r1`)
+Plan: `.planning/tracks/case-dashboard/B09-SUMMARY.md`
+Status: B09 Backend Services (`CaseAnalyticsService`, `CaseReportService`, `pdf_renderer.py`), SIL OFL Noto + Devanagari Font Bundling (`fpdf2` + `uharfbuzz`), Additive APIs (`+4`), OpenAPI/TS Sync, and Functional DS01 `Analytics & Reports` Tab Verified on `feature/b09-case-analytics-reports` (`CASE-M12-04` preserved as `BLOCKED`; operational ML `UNAVAILABLE`; `is_training_eligible=False` fail-closed)
+Last activity: 2026-12-08 — Completed B09 (`GET /analytics`, `POST /reports/preview`, `POST /reports/pdf`, `POST /exports`, server-enforced redaction profiles before rendering, CSV formula injection neutralization, English+Hindi+Marathi PDF visual verification, PostgreSQL 16 atomic audit chaining, `CaseAnalyticsReportsPanel.tsx`, and live browser smoke test), reconciled `M01`–`M22` (`121 IMPLEMENTED / 142`, `CASE-M12-04` `BLOCKED`).
 
-Progress: [█████████░] 88%
+Progress: [██████████] 94%
 
 ## Performance Metrics
 
