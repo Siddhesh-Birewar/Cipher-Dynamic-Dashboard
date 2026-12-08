@@ -464,8 +464,6 @@ export function CaseTabPanels({
   };
 
   const widgets = definition?.widgets ?? [];
-  const workflowWidget = widgets.find((w) => w.widget_type === 'WORKFLOW_PROGRESS');
-  const assignmentWidget = widgets.find((w) => w.widget_type === 'ASSIGNMENT_PANEL');
   const predictionWidget = widgets.find(
     (w) => w.widget_type === 'PREDICTION_AVAILABILITY',
   );
@@ -881,6 +879,7 @@ export function CaseTabPanels({
         Array.isArray(caseWorkflow.stages) ? (
           <CaseWorkflowWorkspacePanel
             workflow={caseWorkflow}
+            detail={detail}
             grievanceVersion={detail.version}
             isLoading={caseWorkflowLoading}
             errorMessage={caseWorkflowErrorMessage}
@@ -906,58 +905,34 @@ export function CaseTabPanels({
             actionFeedback={caseWorkflowFeedback}
             actionError={caseWorkflowActionError}
           />
+        ) : caseWorkflowLoading ? (
+          <LoadingSkeleton lines={5} label="Loading dynamic investigation workflow" />
         ) : (
-          <>
-            <ContentGrid columns={2}>
-              {workflowWidget ? (
-                <WidgetRenderer
-                  widget={workflowWidget}
-                  grievance={detail}
-                  workflow={definition?.workflow}
-                  prediction={prediction}
-                />
-              ) : (
-                <CaseUnavailablePanel
-                  title="Category Workflow Stages"
-                  moduleCode="M13"
-                  milestone="B07"
-                  reason="Dynamic workflow configuration did not supply stage definitions for this record."
-                />
-              )}
-
-              {assignmentWidget ? (
-                <WidgetRenderer
-                  widget={assignmentWidget}
-                  grievance={detail}
-                  workflow={definition?.workflow}
-                  prediction={prediction}
-                />
-              ) : (
-                <InformationCard
-                  title="Department & Officer Ownership"
-                  description="Current server-authorized owner"
-                >
-                  <KeyValueList
-                    items={[
-                      { label: 'Department ID', value: detail.department_id, mono: true },
-                      {
-                        label: 'Assigned Officer',
-                        value: detail.assigned_officer_name ?? 'Unassigned',
-                      },
-                    ]}
-                  />
-                </InformationCard>
-              )}
-            </ContentGrid>
-
+          <div className="space-y-4">
             <CaseUnavailablePanel
-              title="AI Action Recommendations"
-              moduleCode="M14"
+              title="Dynamic Investigation Workflow"
+              moduleCode="M13 · M16"
               milestone="B07"
-              description="Assistive next-step suggestions requiring explicit human sign-off"
-              reason="AI investigation recommendations and accept/modify/dismiss controls arrive in milestone B07. Autonomous execution remains strictly prohibited."
+              reason={
+                caseWorkflowErrorMessage ??
+                'Dynamic investigation workflow state is currently unavailable for this record.'
+              }
             />
-          </>
+            <InformationCard
+              title="Department & Officer Ownership (M16-04)"
+              description="Current server-authorized unit and officer allocation"
+            >
+              <KeyValueList
+                items={[
+                  { label: 'Department ID', value: detail.department_id, mono: true },
+                  {
+                    label: 'Assigned Officer',
+                    value: detail.assigned_officer_name ?? 'Unassigned',
+                  },
+                ]}
+              />
+            </InformationCard>
+          </div>
         )}
 
         <PriorityAssessmentPanel
