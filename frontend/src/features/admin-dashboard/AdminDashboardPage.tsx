@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Users } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   ApiClientError,
@@ -9,6 +10,7 @@ import {
 } from '@/shared/api';
 import { useAuthSession } from '@/shared/auth';
 import { PageContainer, PageHeader } from '@/shared/components/layout';
+import { Button } from '@/shared/components/ui';
 import { adminQueryKeys, listAdminGrievances } from './api/adminApi';
 import { AdminOverviewKpis } from './components/AdminOverviewKpis';
 import { AdminQueueTable } from './components/AdminQueueTable';
@@ -16,6 +18,7 @@ import { AdminQueueToolbar } from './components/AdminQueueToolbar';
 import { DepartmentAnalytics } from './components/DepartmentAnalytics';
 import { OperationalReadinessPanel } from './components/OperationalReadinessPanel';
 import { QuickTriageDrawer } from './components/QuickTriageDrawer';
+import { UnitWorkloadDrawer } from './components/UnitWorkloadDrawer';
 import { WorkspaceMetadataBar, WorkspaceSwitcher } from './components/WorkspaceSwitcher';
 import {
   ADMIN_PAGE_SIZE,
@@ -36,6 +39,7 @@ export function AdminDashboardPage() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
+  const [workloadOpen, setWorkloadOpen] = useState(false);
 
   const userWorkspaces = user?.workspace_ids ?? [];
   const defaultWorkspace = userWorkspaces[0];
@@ -166,21 +170,31 @@ export function AdminDashboardPage() {
           </div>
         }
         actions={
-          parsedState.workspaceId ? (
-            <WorkspaceSwitcher
-              workspaceIds={userWorkspaces}
-              activeWorkspaceId={parsedState.workspaceId}
-              onWorkspaceChange={(nextWs) => {
-                updateUrlState({ workspace: nextWs });
-              }}
-            />
-          ) : undefined
+          <div className="flex flex-wrap items-center gap-2">
+            {user?.permissions.can_assign_cases ? (
+              <Button
+                variant="outline"
+                size="sm"
+                className="min-h-10 sm:min-h-8"
+                onClick={() => {
+                  setWorkloadOpen(true);
+                }}
+              >
+                <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                Unit Workload
+              </Button>
+            ) : null}
+            {parsedState.workspaceId ? (
+              <WorkspaceSwitcher
+                workspaceIds={userWorkspaces}
+                activeWorkspaceId={parsedState.workspaceId}
+                onWorkspaceChange={(nextWs) => {
+                  updateUrlState({ workspace: nextWs });
+                }}
+              />
+            ) : null}
+          </div>
         }
-      />
-
-      <WorkspaceMetadataBar
-        workspaceDef={workspaceDef}
-        restrictedAggregateNote={overview?.restricted_aggregate_note}
       />
 
       <AdminOverviewKpis
@@ -304,6 +318,18 @@ export function AdminDashboardPage() {
         }}
       />
 
+      <details className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] px-4 py-2.5">
+        <summary className="cursor-pointer text-xs font-medium text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]">
+          Workspace Schema &amp; Sensitivity Restrictions
+        </summary>
+        <div className="pt-3">
+          <WorkspaceMetadataBar
+            workspaceDef={workspaceDef}
+            restrictedAggregateNote={overview?.restricted_aggregate_note}
+          />
+        </div>
+      </details>
+
       <OperationalReadinessPanel
         canExportMasked={Boolean(user?.permissions.can_export_masked)}
       />
@@ -315,6 +341,8 @@ export function AdminDashboardPage() {
           setSelectedCaseId(null);
         }}
       />
+
+      <UnitWorkloadDrawer open={workloadOpen} onOpenChange={setWorkloadOpen} />
     </PageContainer>
   );
 }

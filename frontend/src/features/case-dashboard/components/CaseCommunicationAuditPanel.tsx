@@ -42,6 +42,7 @@ export interface CaseCommunicationAuditPanelProps {
   onChangeTimelineCategory: (category: string | null) => void;
   auditHistory: CaseAuditHistoryApiResponse | null;
   auditLoading: boolean;
+  mode?: 'full' | 'communication';
 }
 
 function StatusChip({
@@ -80,6 +81,82 @@ function deliveryTone(
   return 'neutral';
 }
 
+export function CaseAuditHistorySection({
+  auditHistory,
+  auditLoading,
+}: {
+  auditHistory: CaseAuditHistoryApiResponse | null;
+  auditLoading: boolean;
+}) {
+  const hasEntries = (auditHistory?.items?.length ?? 0) > 0;
+  const resolvedChainNote =
+    hasEntries && auditHistory?.chain_note === 'No chained audit entries recorded yet.'
+      ? `SHA-256 tamper-evident ledger active (${String(auditHistory.total)} entries recorded).`
+      : (auditHistory?.chain_note ??
+        'Append-only structured audit trail excluding tokens and raw PII.');
+
+  return (
+    <InformationCard
+      title="Authorized Case Audit History (M19)"
+      description={resolvedChainNote}
+    >
+      <div className="space-y-3">
+        {auditHistory ? (
+          <ContentGrid columns={2}>
+            <MetricCard
+              label="Audit Entries"
+              value={String(auditHistory.total)}
+              helperText="Case-scoped records"
+              tone="info"
+            />
+            <MetricCard
+              label="SHA-256 Chain"
+              value={auditHistory.chain_verified ? 'VERIFIED' : 'CHECK FAILED'}
+              helperText="Application hash-chain"
+              tone={auditHistory.chain_verified ? 'success' : 'warning'}
+            />
+          </ContentGrid>
+        ) : null}
+        {auditLoading && !auditHistory ? (
+          <LoadingSkeleton lines={4} label="Loading audit history" />
+        ) : (
+          <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
+            {(auditHistory?.items ?? []).map((entry) => (
+              <div
+                key={entry.audit_entry_id}
+                className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] p-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <StatusChip tone={entry.outcome === 'SUCCESS' ? 'success' : 'danger'}>
+                      {entry.event_type}
+                    </StatusChip>
+                    {entry.sequence_number !== null &&
+                    entry.sequence_number !== undefined ? (
+                      <span className="font-mono text-[10px] text-[var(--cipher-text-muted)]">
+                        #{String(entry.sequence_number)}
+                      </span>
+                    ) : null}
+                  </div>
+                  <span className="font-mono text-[10px] text-[var(--cipher-text-muted)]">
+                    {entry.correlation_id}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-[var(--cipher-text-primary)]">
+                  {entry.reason}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[var(--cipher-text-muted)]">
+                  Actor: {entry.actor_id ?? 'system'} · {entry.created_at}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </InformationCard>
+  );
+}
+
 export function CaseCommunicationAuditPanel({
   caseReference,
   grievanceVersion,
@@ -102,6 +179,7 @@ export function CaseCommunicationAuditPanel({
   onChangeTimelineCategory,
   auditHistory,
   auditLoading,
+  mode = 'full',
 }: CaseCommunicationAuditPanelProps) {
   const [channel, setChannel] = useState<'INTERNAL_PORTAL' | 'EMAIL' | 'SMS'>(
     'INTERNAL_PORTAL',
@@ -516,145 +594,90 @@ export function CaseCommunicationAuditPanel({
         </div>
       </InformationCard>
 
-      {/* M18 Consolidated Chronological Timeline & M19 Audit History */}
-      <ContentGrid columns={2}>
-        <InformationCard
-          title="Consolidated Case Timeline (M18)"
-          description="Unified chronological feed across registration, triage, SLA, workflow, evidence, and communications."
-        >
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex gap-1.5">
-                <Button
-                  size="sm"
-                  variant={timelineScope === 'OFFICER_INTERNAL' ? 'primary' : 'secondary'}
-                  onClick={() => {
-                    onChangeTimelineScope('OFFICER_INTERNAL');
-                  }}
-                >
-                  Officer View
-                </Button>
-                <Button
-                  size="sm"
-                  variant={timelineScope === 'CITIZEN_SAFE' ? 'primary' : 'secondary'}
-                  onClick={() => {
-                    onChangeTimelineScope('CITIZEN_SAFE');
-                  }}
-                >
-                  Citizen-Safe View
-                </Button>
-              </div>
-              <select
-                value={timelineCategory ?? ''}
-                onChange={(e) => {
-                  onChangeTimelineCategory(e.target.value || null);
-                }}
-                aria-label="Filter consolidated timeline by category"
-                className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
-              >
-                <option value="">All Categories</option>
-                <option value="COMMUNICATION">Communication</option>
-                <option value="WORKFLOW">Workflow</option>
-                <option value="SLA">SLA</option>
-                <option value="ASSIGNMENT">Assignment</option>
-                <option value="RESOLUTION">Resolution</option>
-              </select>
-            </div>
-            {timelineLoading && !timeline ? (
-              <LoadingSkeleton lines={4} label="Loading consolidated timeline" />
-            ) : (
-              <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
-                {(timeline?.items ?? []).map((ev) => (
-                  <div
-                    key={ev.event_id}
-                    className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] p-2.5"
+      {/* M18 Consolidated Chronological Timeline & M19 Audit History (full standalone mode only) */}
+      {mode === 'full' ? (
+        <ContentGrid columns={2}>
+          <InformationCard
+            title="Consolidated Case Timeline (M18)"
+            description="Unified chronological feed across registration, triage, SLA, workflow, evidence, and communications."
+          >
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex gap-1.5">
+                  <Button
+                    size="sm"
+                    variant={
+                      timelineScope === 'OFFICER_INTERNAL' ? 'primary' : 'secondary'
+                    }
+                    onClick={() => {
+                      onChangeTimelineScope('OFFICER_INTERNAL');
+                    }}
                   >
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <StatusChip tone="info">{ev.category}</StatusChip>
-                      <span className="text-xs font-semibold text-[var(--cipher-text-primary)]">
-                        {ev.title}
-                      </span>
-                      {ev.is_internal_only ? (
-                        <StatusChip tone="warning">INTERNAL</StatusChip>
-                      ) : null}
-                    </div>
-                    <p className="mt-1 text-xs text-[var(--cipher-text-secondary)]">
-                      {ev.description}
-                    </p>
-                    <p className="mt-1 text-[11px] text-[var(--cipher-text-muted)]">
-                      {ev.actor_name} · {ev.occurred_at} · {ev.source_provenance}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </InformationCard>
-
-        <InformationCard
-          title="Authorized Case Audit History (M19)"
-          description={
-            auditHistory?.chain_note ??
-            'Append-only structured audit trail excluding tokens and raw PII.'
-          }
-        >
-          <div className="space-y-3">
-            {auditHistory ? (
-              <ContentGrid columns={2}>
-                <MetricCard
-                  label="Audit Entries"
-                  value={String(auditHistory.total)}
-                  helperText="Case-scoped records"
-                  tone="info"
-                />
-                <MetricCard
-                  label="SHA-256 Chain"
-                  value={auditHistory.chain_verified ? 'VERIFIED' : 'CHECK FAILED'}
-                  helperText="Application hash-chain"
-                  tone={auditHistory.chain_verified ? 'success' : 'warning'}
-                />
-              </ContentGrid>
-            ) : null}
-            {auditLoading && !auditHistory ? (
-              <LoadingSkeleton lines={4} label="Loading audit history" />
-            ) : (
-              <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
-                {(auditHistory?.items ?? []).map((entry) => (
-                  <div
-                    key={entry.audit_entry_id}
-                    className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] p-2.5"
+                    Officer View
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={timelineScope === 'CITIZEN_SAFE' ? 'primary' : 'secondary'}
+                    onClick={() => {
+                      onChangeTimelineScope('CITIZEN_SAFE');
+                    }}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    Citizen-Safe View
+                  </Button>
+                </div>
+                <select
+                  value={timelineCategory ?? ''}
+                  onChange={(e) => {
+                    onChangeTimelineCategory(e.target.value || null);
+                  }}
+                  aria-label="Filter consolidated timeline by category"
+                  className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
+                >
+                  <option value="">All Categories</option>
+                  <option value="COMMUNICATION">Communication</option>
+                  <option value="WORKFLOW">Workflow</option>
+                  <option value="SLA">SLA</option>
+                  <option value="ASSIGNMENT">Assignment</option>
+                  <option value="RESOLUTION">Resolution</option>
+                </select>
+              </div>
+              {timelineLoading && !timeline ? (
+                <LoadingSkeleton lines={4} label="Loading consolidated timeline" />
+              ) : (
+                <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
+                  {(timeline?.items ?? []).map((ev) => (
+                    <div
+                      key={ev.event_id}
+                      className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] p-2.5"
+                    >
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <StatusChip
-                          tone={entry.outcome === 'SUCCESS' ? 'success' : 'danger'}
-                        >
-                          {entry.event_type}
-                        </StatusChip>
-                        {entry.sequence_number !== null &&
-                        entry.sequence_number !== undefined ? (
-                          <span className="font-mono text-[10px] text-[var(--cipher-text-muted)]">
-                            #{String(entry.sequence_number)}
-                          </span>
+                        <StatusChip tone="info">{ev.category}</StatusChip>
+                        <span className="text-xs font-semibold text-[var(--cipher-text-primary)]">
+                          {ev.title}
+                        </span>
+                        {ev.is_internal_only ? (
+                          <StatusChip tone="warning">INTERNAL</StatusChip>
                         ) : null}
                       </div>
-                      <span className="font-mono text-[10px] text-[var(--cipher-text-muted)]">
-                        {entry.correlation_id}
-                      </span>
+                      <p className="mt-1 text-xs text-[var(--cipher-text-secondary)]">
+                        {ev.description}
+                      </p>
+                      <p className="mt-1 text-[11px] text-[var(--cipher-text-muted)]">
+                        {ev.actor_name} · {ev.occurred_at} · {ev.source_provenance}
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs text-[var(--cipher-text-primary)]">
-                      {entry.reason}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-[var(--cipher-text-muted)]">
-                      Actor: {entry.actor_id ?? 'system'} · {entry.created_at}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </InformationCard>
-      </ContentGrid>
+                  ))}
+                </div>
+              )}
+            </div>
+          </InformationCard>
+
+          <CaseAuditHistorySection
+            auditHistory={auditHistory}
+            auditLoading={auditLoading}
+          />
+        </ContentGrid>
+      ) : null}
     </div>
   );
 }

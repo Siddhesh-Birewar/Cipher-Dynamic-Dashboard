@@ -1126,7 +1126,10 @@ export function CaseDetailPage() {
   const auditHistoryQuery = useQuery({
     queryKey: cipherQueryKeys.grievanceAudit(grievanceId, 1),
     queryFn: ({ signal }) => fetchGrievanceAuditHistory(grievanceId, { page: 1 }, signal),
-    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'timeline',
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      (activeTab === 'timeline' || activeTab === 'reports'),
     staleTime: 0,
     gcTime: 0,
   });

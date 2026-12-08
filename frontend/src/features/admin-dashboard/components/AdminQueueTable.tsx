@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { ArrowUpRight, PanelRightOpen, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ApiClientError, GrievanceListItem } from '@/shared/api';
@@ -18,8 +18,10 @@ import {
 } from '@/shared/components/grievance';
 import { Button } from '@/shared/components/ui';
 import { cn } from '@/shared/utils/cn';
+import { formatDepartmentLabel } from '@/shared/utils/grievance-presentation';
 import { formatSlaHours } from '../utils/adminQueueHelpers';
 import { AdminPriorityBadge } from './AdminPriorityBadge';
+import { AdminQueueMobileCards } from './AdminQueueMobileCards';
 
 export interface AdminQueueTableProps {
   rows: GrievanceListItem[];
@@ -37,6 +39,30 @@ export interface AdminQueueTableProps {
   onRetry: () => void;
 }
 
+function useIsNarrowViewport(): boolean {
+  const [narrow, setNarrow] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 767px)').matches
+      : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = () => {
+      setNarrow(mq.matches);
+    };
+    mq.addEventListener('change', onChange);
+    return () => {
+      mq.removeEventListener('change', onChange);
+    };
+  }, []);
+
+  return narrow;
+}
+
 export function AdminQueueTable({
   rows,
   total,
@@ -52,6 +78,8 @@ export function AdminQueueTable({
   onResetFilters,
   onRetry,
 }: AdminQueueTableProps) {
+  const isMobile = useIsNarrowViewport();
+
   if (error) {
     return (
       <ErrorState
@@ -116,7 +144,7 @@ export function AdminQueueTable({
       key: 'subject',
       header: 'Subject & Domain',
       render: (row) => (
-        <div className="min-w-[180px] max-w-[280px] space-y-1">
+        <div className="min-w-0 max-w-[260px] space-y-1">
           <p className="break-words text-sm font-medium leading-snug text-[var(--cipher-text-primary)]">
             {row.title}
           </p>
@@ -130,33 +158,33 @@ export function AdminQueueTable({
       ),
     },
     {
-      key: 'priority',
-      header: 'Priority & Status',
+      key: 'status_sla',
+      header: 'Priority, Status & SLA',
       render: (row) => (
-        <div className="flex flex-wrap gap-1.5">
-          <AdminPriorityBadge priority={row.priority} />
-          <StatusBadge status={row.status} compact />
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap gap-1.5">
+            <AdminPriorityBadge priority={row.priority} />
+            <StatusBadge status={row.status} compact />
+          </div>
+          <div>
+            <SLAIndicator
+              state={row.sla_state}
+              remainingLabel={formatSlaHours(row.sla_remaining_hours, row.sla_state)}
+            />
+          </div>
         </div>
       ),
     },
     {
-      key: 'sla',
-      header: 'SLA',
-      render: (row) => (
-        <SLAIndicator
-          state={row.sla_state}
-          remainingLabel={formatSlaHours(row.sla_remaining_hours, row.sla_state)}
-        />
-      ),
-    },
-    {
       key: 'assignment',
-      header: 'Assignment',
+      header: 'Unit & Officer',
       render: (row) => (
-        <AssignmentIndicator
-          department={row.department_id}
-          officerName={row.assigned_officer_name}
-        />
+        <div className="min-w-0 max-w-[180px]">
+          <AssignmentIndicator
+            department={formatDepartmentLabel(row.department_id)}
+            officerName={row.assigned_officer_name}
+          />
+        </div>
       ),
     },
     {
@@ -166,7 +194,7 @@ export function AdminQueueTable({
       render: (row) => {
         const isSelected = selectedCaseId === row.grievance_id;
         return (
-          <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+          <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
             <Button
               type="button"
               variant={isSelected ? 'primary' : 'outline'}
@@ -201,33 +229,45 @@ export function AdminQueueTable({
 
   return (
     <>
-      <div onClick={handleTableContainerClick}>
-        <DataTable
-          caption="Server-authorized grievance queue"
-          columns={columns}
+      {isMobile ? (
+        <AdminQueueMobileCards
           rows={rows}
-          getRowKey={(row) => row.grievance_id}
-          className="[&_tbody_tr]:cursor-pointer [&_tbody_tr:has([data-emergency-row='true'])]:bg-[var(--cipher-critical-subtle)]/20 [&_tbody_tr:has([data-emergency-row='true']):hover]:bg-[var(--cipher-critical-subtle)]/35 [&_tbody_tr:has([data-selected-row='true'])]:bg-[var(--cipher-surface-elevated)] [&_tbody_tr:has([data-selected-row='true'])]:ring-1 [&_tbody_tr:has([data-selected-row='true'])]:ring-inset [&_tbody_tr:has([data-selected-row='true'])]:ring-[var(--cipher-accent)]/60"
-          emptyState={
-            <EmptyState
-              title="No matching authorized grievances"
-              description={
-                hasActiveFilters
-                  ? 'No authorized grievances match your active search or filter criteria.'
-                  : 'Adjust search/filter parameters or inspect only records permitted for your active persona.'
-              }
-              action={
-                hasActiveFilters ? (
-                  <Button variant="secondary" size="sm" onClick={onResetFilters}>
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    Reset Filters
-                  </Button>
-                ) : undefined
-              }
-            />
-          }
+          hasActiveFilters={hasActiveFilters}
+          returnTo={returnTo}
+          selectedCaseId={selectedCaseId}
+          onSelectCase={onSelectCase}
+          onResetFilters={onResetFilters}
         />
-      </div>
+      ) : (
+        <div onClick={handleTableContainerClick}>
+          <DataTable
+            caption="Server-authorized grievance queue"
+            columns={columns}
+            rows={rows}
+            getRowKey={(row) => row.grievance_id}
+            className="[&_tbody_tr]:cursor-pointer [&_tbody_tr:has([data-emergency-row='true'])]:bg-[var(--cipher-critical-subtle)]/20 [&_tbody_tr:has([data-emergency-row='true']):hover]:bg-[var(--cipher-critical-subtle)]/35 [&_tbody_tr:has([data-selected-row='true'])]:bg-[var(--cipher-surface-elevated)] [&_tbody_tr:has([data-selected-row='true'])]:ring-1 [&_tbody_tr:has([data-selected-row='true'])]:ring-inset [&_tbody_tr:has([data-selected-row='true'])]:ring-[var(--cipher-accent)]/60"
+            emptyState={
+              <EmptyState
+                title="No matching authorized grievances"
+                description={
+                  hasActiveFilters
+                    ? 'No authorized grievances match your active search or filter criteria.'
+                    : 'Adjust search/filter parameters or inspect only records permitted for your active persona.'
+                }
+                action={
+                  hasActiveFilters ? (
+                    <Button variant="secondary" size="sm" onClick={onResetFilters}>
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Reset Filters
+                    </Button>
+                  ) : undefined
+                }
+              />
+            }
+          />
+        </div>
+      )}
+
       <PaginationControl
         page={page}
         pageSize={pageSize}

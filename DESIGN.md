@@ -144,3 +144,23 @@ This repository is a frontend demonstration prototype. It intentionally does **n
 - Production authentication or server-enforced RBAC (`Demo Mode` presentation separation only)
 - Live ML/LLM inference or live OPA policy evaluation
 - External agency, banking, or messaging integrations (CCTNS, ICJS, I4C, NCRP, CFCFRMS, CEIR, SMS/WhatsApp/Email gateways)
+
+---
+
+## 7. DS02 Editorial Workspace Architecture (Production React Frontend)
+
+Implemented in `frontend/src/**` on top of the canonical DS01 token set (`shared/design-tokens/cipher-tokens.v1.json`) and approved Template 01 reference (`docs/design/references/cipher-editorial-prototype.html`).
+
+### 7.1 Token & Shell Grammar
+- **Color Palette (DS01 + Editorial Extensions in `tokens.css`):** Warm Ivory canvas (`--cipher-bg: #f8f7f3`), Crisp White main reading surface (`--cipher-surface: #ffffff`), Deep Navy rail (`--cipher-rail-bg: #17283e`, active `--cipher-rail-active-bg: #293d53`, accent icon `--cipher-rail-active-icon: #e1c28f`), Antique Brass (`--cipher-brass: #b38b52`, soft focus `#f6f1e7`), Deep Teal success (`#287b69`), Amber notice (`#8a5d12`), Signal Red critical (`#b94b47`). Literal hex values remain strictly confined to `tokens.css` and `tokens.ts` (`npm run lint:design`).
+- **Editorial Shell (`AppShell.tsx` + `editorial.css`):** Fixed `60px` desktop (`48px` mobile `<= 800px`) solid Navy navigation rail with `44×44px` hit targets, `58px` white top navigation bar with case breadcrumb (`← All grievances`) and right-hand Connectivity + Profile/Dev Tools controls (`import.meta.env.DEV`-gated). `/login` renders centered without shell chrome when unauthenticated.
+
+### 7.2 Case Workspace & Time Intelligence
+- **Two-Column Case Grid (`CaseDetailPage.tsx`):** Sticky `244px` (`210px` at `<= 1100px`, drawer trigger at `<= 800px`) Ivory `CitizenProfileSidebar` paired with the max-`1180px` White `.cipher-main-col`.
+- **7 Editorial Tabs (`caseTabsMeta.ts` / `CaseTabPanels.tsx`):** `Overview`, `Evidence`, `Intelligence`, `Investigation`, `Timeline & SLA`, `Communication`, and `Reports & Audit` with underline `.cipher-editorial-tab` styling and URL alias normalization (`workflow`, `investigation`, `prediction`, `sla`, `timeline`, `communication`, `reports`, `audit`).
+- **Unsaved Changes Guard (`useUnsavedChangesGuard.tsx`):** Tracks dirty `DynamicFormRenderer` edits and prompts `<ConfirmationDialog>` before tab switching or `beforeunload`.
+- **Timeline & Four-Concept Governance Separation (`CaseTimelineSlaTab.tsx`):** Unifies persistent case age, active investigation elapsed hours, interval-merged stage durations (rendering `0%` width for `< 1m` / `0.0h` stages), chronological consolidated timeline (`M18` with sort, date groups, category/visibility filters, pagination, deep links), B06 SLA controls (`M12`), and isolated Research Prediction Preview (`2.1.2-t14-r1`) while preserving operational ML `UNAVAILABLE` / `CASE-M12-04` `BLOCKED`.
+
+### 7.3 Shared-Owner Admin Dashboard Boundaries
+- `frontend/src/features/admin-dashboard/**` carries shared ownership with **Swaroop Maluskar**. DS02 refines desktop table width to 5 compact columns (`AdminQueueTable.tsx`), switches cleanly to `AdminQueueMobileCards` on `<768px` viewports, adds `UnitWorkloadDrawer.tsx`, and preserves all URL filter synchronization, KPI toggles, `DepartmentAnalytics`, and `QuickTriageDrawer` contracts. Coordinate PR review with Swaroop before merging to `main`.
+

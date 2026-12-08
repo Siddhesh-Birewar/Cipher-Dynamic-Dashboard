@@ -47,7 +47,10 @@ import {
 } from '@/shared/utils/grievance-presentation';
 import { CaseActionsPanel } from './CaseActionsPanel';
 import { CaseAnalyticsReportsPanel } from './CaseAnalyticsReportsPanel';
-import { CaseCommunicationAuditPanel } from './CaseCommunicationAuditPanel';
+import {
+  CaseAuditHistorySection,
+  CaseCommunicationAuditPanel,
+} from './CaseCommunicationAuditPanel';
 import { CaseTimelineSlaTab } from './CaseTimelineSlaTab';
 import { CaseWorkflowWorkspacePanel } from './CaseWorkflowWorkspacePanel';
 import { AiCaseSummaryPanel } from './AiCaseSummaryPanel';
@@ -1064,6 +1067,7 @@ export function CaseTabPanels({
                 : null
             }
             auditLoading={caseAuditLoading}
+            mode="communication"
           />
         ) : (
           <ContentGrid columns={2}>
@@ -1115,25 +1119,44 @@ export function CaseTabPanels({
         )}
       </TabsContent>
 
-      {/* TAB 7: Case Analytics & Reports */}
-      <TabsContent value="reports" className="space-y-4">
+      {/* TAB 7: Case Analytics, Reports & Audit Ledger */}
+      <TabsContent value="reports" className="space-y-4 pt-2">
         <h2 className="sr-only">Analytics &amp; Reports</h2>
-        <CaseAnalyticsReportsPanel
-          analytics={safeAnalytics}
-          analyticsLoading={caseAnalyticsLoading}
-          analyticsError={caseAnalyticsError}
-          onRetryAnalytics={() => {
-            onRetryCaseAnalytics?.();
-          }}
-          reportPreview={reportPreview}
-          isPreviewLoading={isPreviewingReport}
-          isDownloadingReport={isDownloadingReport}
-          reportFeedback={reportFeedback}
-          reportError={reportError}
-          onPreviewReport={onPreviewReport}
-          onDownloadPdf={onDownloadPdf}
-          onDownloadExport={onDownloadExport}
-        />
+        <EditorialSection
+          eyebrow="Case Analytics & Redacted Exports (M20 · M21)"
+          title="Completeness, Duration Analytics & Redacted Reports"
+        >
+          <CaseAnalyticsReportsPanel
+            analytics={safeAnalytics}
+            analyticsLoading={caseAnalyticsLoading}
+            analyticsError={caseAnalyticsError}
+            onRetryAnalytics={() => {
+              onRetryCaseAnalytics?.();
+            }}
+            reportPreview={reportPreview}
+            isPreviewLoading={isPreviewingReport}
+            isDownloadingReport={isDownloadingReport}
+            reportFeedback={reportFeedback}
+            reportError={reportError}
+            onPreviewReport={onPreviewReport}
+            onDownloadPdf={onDownloadPdf}
+            onDownloadExport={onDownloadExport}
+          />
+        </EditorialSection>
+
+        <EditorialSection
+          eyebrow="Tamper-Evident Ledger (M19)"
+          title="Hash-Chained Case Audit History"
+        >
+          <CaseAuditHistorySection
+            auditHistory={
+              caseAuditHistory && 'chain_verified' in caseAuditHistory
+                ? caseAuditHistory
+                : null
+            }
+            auditLoading={caseAuditLoading}
+          />
+        </EditorialSection>
       </TabsContent>
     </Tabs>
   );

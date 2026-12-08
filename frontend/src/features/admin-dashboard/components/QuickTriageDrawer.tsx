@@ -273,7 +273,7 @@ export function QuickTriageDrawer({
       <div
         data-testid="quick-triage-backdrop"
         aria-hidden="true"
-        className="fixed inset-0 bg-[var(--cipher-backdrop)]"
+        className="fixed inset-0 bg-[var(--cipher-drawer-backdrop)]"
         onClick={onClose}
       />
 
@@ -281,9 +281,9 @@ export function QuickTriageDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-triage-drawer-title"
-        className="relative z-10 flex h-full w-full max-w-xl flex-col border-l border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)] shadow-[var(--cipher-shadow-lg)]"
+        className="relative z-10 flex h-full w-full max-w-[460px] flex-col border-l border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] shadow-[var(--cipher-shadow-lg)]"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)] px-5 py-4">
+        <header className="flex items-start justify-between gap-3 border-b border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] px-5 py-4">
           <div className="min-w-0 space-y-1">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--cipher-text-secondary)]">
               Quick Triage Inspector
@@ -297,6 +297,7 @@ export function QuickTriageDrawer({
           </div>
           <IconButton
             aria-label="Close Quick Triage drawer"
+            className="min-h-11 min-w-11"
             icon={<X className="h-4 w-4" aria-hidden="true" />}
             onClick={onClose}
           />
