@@ -13,64 +13,56 @@ const ADMIN_PRIORITY_META: Record<string, PriorityDisplayMeta> = {
   P1: {
     label: 'P1 · Critical',
     shortLabel: 'P1 · Critical',
-    toneClass:
-      'border-[var(--cipher-critical)]/45 bg-[var(--cipher-critical-subtle)] text-[var(--cipher-critical)]',
+    toneClass: 'text-[var(--cipher-critical)] font-semibold',
     icon: 'flame',
     isFallback: false,
   },
   CRITICAL: {
     label: 'P1 · Critical',
     shortLabel: 'P1 · Critical',
-    toneClass:
-      'border-[var(--cipher-critical)]/45 bg-[var(--cipher-critical-subtle)] text-[var(--cipher-critical)]',
+    toneClass: 'text-[var(--cipher-critical)] font-semibold',
     icon: 'flame',
     isFallback: false,
   },
   P2: {
     label: 'P2 · High',
     shortLabel: 'P2 · High',
-    toneClass:
-      'border-[var(--cipher-warning)]/40 bg-[var(--cipher-warning-subtle)] text-[var(--cipher-warning)]',
+    toneClass: 'text-[var(--cipher-warning)] font-semibold',
     icon: 'alert-triangle',
     isFallback: false,
   },
   HIGH: {
     label: 'P2 · High',
     shortLabel: 'P2 · High',
-    toneClass:
-      'border-[var(--cipher-warning)]/40 bg-[var(--cipher-warning-subtle)] text-[var(--cipher-warning)]',
+    toneClass: 'text-[var(--cipher-warning)] font-semibold',
     icon: 'alert-triangle',
     isFallback: false,
   },
   P3: {
     label: 'P3 · Medium',
     shortLabel: 'P3 · Medium',
-    toneClass:
-      'border-[var(--cipher-info)]/40 bg-[var(--cipher-info-subtle)] text-[var(--cipher-info)]',
+    toneClass: 'text-[var(--cipher-info)] font-medium',
     icon: 'chevron-up',
     isFallback: false,
   },
   MEDIUM: {
     label: 'P3 · Medium',
     shortLabel: 'P3 · Medium',
-    toneClass:
-      'border-[var(--cipher-info)]/40 bg-[var(--cipher-info-subtle)] text-[var(--cipher-info)]',
+    toneClass: 'text-[var(--cipher-info)] font-medium',
     icon: 'chevron-up',
     isFallback: false,
   },
   P4: {
     label: 'P4 · Low',
     shortLabel: 'P4 · Low',
-    toneClass:
-      'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] text-[var(--cipher-text-secondary)]',
+    toneClass: 'text-[var(--cipher-text-secondary)] font-medium',
     icon: 'chevron-down',
     isFallback: false,
   },
   LOW: {
     label: 'P4 · Low',
     shortLabel: 'P4 · Low',
-    toneClass:
-      'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] text-[var(--cipher-text-secondary)]',
+    toneClass: 'text-[var(--cipher-text-secondary)] font-medium',
     icon: 'chevron-down',
     isFallback: false,
   },
@@ -101,8 +93,7 @@ export function AdminPriorityBadge({ priority, className }: AdminPriorityBadgePr
   const meta: PriorityDisplayMeta = ADMIN_PRIORITY_META[normalized] ?? {
     label: normalized || 'Unspecified',
     shortLabel: normalized || 'Unspecified',
-    toneClass:
-      'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] text-[var(--cipher-text-secondary)]',
+    toneClass: 'text-[var(--cipher-text-secondary)] font-medium',
     icon: 'help-circle',
     isFallback: true,
   };
@@ -113,7 +104,7 @@ export function AdminPriorityBadge({ priority, className }: AdminPriorityBadgePr
       aria-label={`Priority: ${meta.label}`}
       data-fallback={meta.isFallback ? 'true' : 'false'}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-[var(--cipher-radius-xs)] border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+        'inline-flex items-center gap-1 text-xs whitespace-nowrap',
         meta.toneClass,
         className,
       )}

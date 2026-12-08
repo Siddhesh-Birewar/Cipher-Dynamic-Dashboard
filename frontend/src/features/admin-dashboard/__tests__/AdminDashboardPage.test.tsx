@@ -432,7 +432,8 @@ describe('AdminDashboardPage Milestone 1A', () => {
       expect(grievanceRequests.some((u) => u.includes('emergency_only=true'))).toBe(true);
     });
 
-    // Select Priority P1 filter -> adds priority=P1 chip & URL param
+    // Open Filters popover and select Priority P1 filter -> adds priority=P1 chip & URL param
+    await user.click(screen.getByRole('button', { name: /^Filters/i }));
     const prioritySelect = screen.getByRole('combobox', { name: 'Priority' });
     await user.click(prioritySelect);
     await user.click(await screen.findByRole('option', { name: 'P1 · Critical' }));

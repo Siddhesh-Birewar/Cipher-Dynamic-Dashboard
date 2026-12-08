@@ -15,7 +15,7 @@ export function OperationalReadinessPanel({
     >
       <SectionHeader
         title="Operational Readiness & Upcoming Capabilities"
-        description="Features explicitly deferred until dedicated backend endpoints or validated ML artifacts are available."
+        description="Capabilities deferred until dedicated backend endpoints or validated ML models are available."
       />
 
       <ContentGrid columns={3}>

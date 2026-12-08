@@ -1,7 +1,4 @@
-import { AlertTriangle, Clock, FolderKanban, UserMinus } from 'lucide-react';
 import type { DepartmentOverviewResponse } from '@/shared/api';
-import { MetricCard } from '@/shared/components/data-display';
-import { ContentGrid } from '@/shared/components/layout';
 import { cn } from '@/shared/utils/cn';
 
 export interface AdminOverviewKpisProps {
@@ -16,8 +13,8 @@ export interface AdminOverviewKpisProps {
   onToggleSlaAtRiskOrBreached: () => void;
 }
 
-const CARD_BUTTON_BASE =
-  'block w-full cursor-pointer rounded-[var(--cipher-radius-md)] text-left transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cipher-focus-ring)]';
+const SEGMENT_BASE =
+  'group flex flex-col justify-between gap-1 px-4 py-3 text-left transition-colors hover:bg-[var(--cipher-editorial-row)]/70 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--cipher-focus-ring)] cursor-pointer border-b-2';
 
 export function AdminOverviewKpis({
   overview,
@@ -34,38 +31,25 @@ export function AdminOverviewKpis({
   const slaAtRiskActive = slaState === 'AT_RISK_OR_BREACHED';
 
   return (
-    <ContentGrid columns={4}>
+    <div className="grid grid-cols-2 divide-x divide-y divide-[var(--cipher-editorial-line)] overflow-hidden rounded-[var(--cipher-radius-md)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] lg:grid-cols-4 lg:divide-y-0">
       <button
         type="button"
         aria-pressed={allAccessibleActive}
         aria-label="Accessible Cases — click to clear quick filters and show all authorized cases"
         onClick={onResetQuickFilters}
-        className={CARD_BUTTON_BASE}
+        className={cn(
+          SEGMENT_BASE,
+          allAccessibleActive
+            ? 'border-b-[var(--cipher-info)] bg-[var(--cipher-editorial-row)]/40'
+            : 'border-b-transparent',
+        )}
       >
-        <MetricCard
-          label="Accessible Cases"
-          value={overview ? String(overview.total_accessible_cases) : '—'}
-          tone="info"
-          icon={<FolderKanban className="h-4 w-4" />}
-          badge={
-            <span
-              className={cn(
-                'rounded-[var(--cipher-radius-xs)] border px-1.5 py-0.5 text-[10px] font-semibold uppercase',
-                allAccessibleActive
-                  ? 'border-[var(--cipher-info)]/50 bg-[var(--cipher-info-subtle)] text-[var(--cipher-info)]'
-                  : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] text-[var(--cipher-text-secondary)]',
-              )}
-            >
-              {allAccessibleActive ? 'All Active' : 'Show All'}
-            </span>
-          }
-          helperText="Click to clear queue filters"
-          className={cn(
-            'h-full transition-colors hover:bg-[var(--cipher-surface-elevated)]/60',
-            allAccessibleActive &&
-              'border-[var(--cipher-info)] ring-2 ring-[var(--cipher-info)]/60',
-          )}
-        />
+        <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--cipher-text-secondary)]">
+          Accessible Cases
+        </span>
+        <span className="font-[var(--cipher-font-heading)] text-2xl font-semibold tabular-nums text-[var(--cipher-text-primary)]">
+          {overview ? String(overview.total_accessible_cases) : '—'}
+        </span>
       </button>
 
       <button
@@ -73,36 +57,26 @@ export function AdminOverviewKpis({
         aria-pressed={emergencyOnly}
         aria-label="Emergency Flagged — click to toggle emergency cases filter"
         onClick={onToggleEmergencyOnly}
-        className={CARD_BUTTON_BASE}
+        className={cn(
+          SEGMENT_BASE,
+          emergencyOnly
+            ? 'border-b-[var(--cipher-critical)] bg-[var(--cipher-critical-subtle)]/35'
+            : 'border-b-transparent',
+        )}
       >
-        <MetricCard
-          label="Emergency Flagged"
-          value={overview ? String(overview.emergency_cases) : '—'}
-          tone="critical"
-          icon={<AlertTriangle className="h-4 w-4" />}
-          badge={
-            <span
-              className={cn(
-                'rounded-[var(--cipher-radius-xs)] border px-1.5 py-0.5 text-[10px] font-semibold uppercase',
-                emergencyOnly
-                  ? 'border-[var(--cipher-critical)]/60 bg-[var(--cipher-critical-subtle)] text-[var(--cipher-critical)]'
-                  : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] text-[var(--cipher-text-secondary)]',
-              )}
-            >
-              {emergencyOnly ? 'Filtered' : 'Filter'}
-            </span>
-          }
-          helperText={
-            emergencyOnly
-              ? 'Showing emergency cases only (click to clear)'
-              : 'Click to filter emergency cases'
-          }
+        <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--cipher-text-secondary)]">
+          Emergency Flagged
+        </span>
+        <span
           className={cn(
-            'h-full transition-colors hover:bg-[var(--cipher-surface-elevated)]/60',
-            emergencyOnly &&
-              'border-[var(--cipher-critical)] ring-2 ring-[var(--cipher-critical)]/65',
+            'font-[var(--cipher-font-heading)] text-2xl font-semibold tabular-nums',
+            (overview?.emergency_cases ?? 0) > 0
+              ? 'text-[var(--cipher-critical)]'
+              : 'text-[var(--cipher-text-primary)]',
           )}
-        />
+        >
+          {overview ? String(overview.emergency_cases) : '—'}
+        </span>
       </button>
 
       <button
@@ -110,36 +84,26 @@ export function AdminOverviewKpis({
         aria-pressed={unassignedOnly}
         aria-label="Unassigned Cases — click to toggle unassigned cases filter"
         onClick={onToggleUnassignedOnly}
-        className={CARD_BUTTON_BASE}
+        className={cn(
+          SEGMENT_BASE,
+          unassignedOnly
+            ? 'border-b-[var(--cipher-warning)] bg-[var(--cipher-warning-subtle)]/35'
+            : 'border-b-transparent',
+        )}
       >
-        <MetricCard
-          label="Unassigned Cases"
-          value={overview ? String(overview.unassigned_cases) : '—'}
-          tone="warning"
-          icon={<UserMinus className="h-4 w-4" />}
-          badge={
-            <span
-              className={cn(
-                'rounded-[var(--cipher-radius-xs)] border px-1.5 py-0.5 text-[10px] font-semibold uppercase',
-                unassignedOnly
-                  ? 'border-[var(--cipher-warning)]/60 bg-[var(--cipher-warning-subtle)] text-[var(--cipher-warning)]'
-                  : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] text-[var(--cipher-text-secondary)]',
-              )}
-            >
-              {unassignedOnly ? 'Filtered' : 'Filter'}
-            </span>
-          }
-          helperText={
-            unassignedOnly
-              ? 'Showing unassigned cases only (click to clear)'
-              : 'Click to filter unassigned cases'
-          }
+        <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--cipher-text-secondary)]">
+          Unassigned Cases
+        </span>
+        <span
           className={cn(
-            'h-full transition-colors hover:bg-[var(--cipher-surface-elevated)]/60',
-            unassignedOnly &&
-              'border-[var(--cipher-warning)] ring-2 ring-[var(--cipher-warning)]/60',
+            'font-[var(--cipher-font-heading)] text-2xl font-semibold tabular-nums',
+            (overview?.unassigned_cases ?? 0) > 0
+              ? 'text-[var(--cipher-warning)]'
+              : 'text-[var(--cipher-text-primary)]',
           )}
-        />
+        >
+          {overview ? String(overview.unassigned_cases) : '—'}
+        </span>
       </button>
 
       <button
@@ -147,37 +111,27 @@ export function AdminOverviewKpis({
         aria-pressed={slaAtRiskActive}
         aria-label="SLA At Risk / Breached — click to toggle at-risk or breached SLA filter"
         onClick={onToggleSlaAtRiskOrBreached}
-        className={CARD_BUTTON_BASE}
+        className={cn(
+          SEGMENT_BASE,
+          slaAtRiskActive
+            ? 'border-b-[var(--cipher-warning)] bg-[var(--cipher-warning-subtle)]/35'
+            : 'border-b-transparent',
+        )}
       >
-        <MetricCard
-          label="SLA At Risk / Breached"
-          value={overview ? String(overview.sla_at_risk_or_breached) : '—'}
-          tone="warning"
-          icon={<Clock className="h-4 w-4" />}
-          badge={
-            <span
-              className={cn(
-                'rounded-[var(--cipher-radius-xs)] border px-1.5 py-0.5 text-[10px] font-semibold uppercase',
-                slaAtRiskActive
-                  ? 'border-[var(--cipher-warning)]/60 bg-[var(--cipher-warning-subtle)] text-[var(--cipher-warning)]'
-                  : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] text-[var(--cipher-text-secondary)]',
-              )}
-            >
-              {slaAtRiskActive ? 'Filtered' : 'Filter'}
-            </span>
-          }
-          helperText={
-            slaAtRiskActive
-              ? 'Showing at-risk & breached SLA (click to clear)'
-              : 'Click to filter SLA risk / breached'
-          }
+        <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--cipher-text-secondary)]">
+          SLA At Risk / Breached
+        </span>
+        <span
           className={cn(
-            'h-full transition-colors hover:bg-[var(--cipher-surface-elevated)]/60',
-            slaAtRiskActive &&
-              'border-[var(--cipher-warning)] ring-2 ring-[var(--cipher-warning)]/60',
+            'font-[var(--cipher-font-heading)] text-2xl font-semibold tabular-nums',
+            (overview?.sla_at_risk_or_breached ?? 0) > 0
+              ? 'text-[var(--cipher-warning)]'
+              : 'text-[var(--cipher-text-primary)]',
           )}
-        />
+        >
+          {overview ? String(overview.sla_at_risk_or_breached) : '—'}
+        </span>
       </button>
-    </ContentGrid>
+    </div>
   );
 }

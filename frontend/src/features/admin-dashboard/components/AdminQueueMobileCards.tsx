@@ -2,18 +2,11 @@ import { ArrowUpRight, PanelRightOpen, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { GrievanceListItem } from '@/shared/api';
 import { EmptyState } from '@/shared/components/feedback';
-import {
-  AssignmentIndicator,
-  CaseReference,
-  DomainBadge,
-  EmergencyIndicator,
-  SLAIndicator,
-  StatusBadge,
-} from '@/shared/components/grievance';
+import { AssignmentIndicator } from '@/shared/components/grievance';
 import { Button } from '@/shared/components/ui';
+import { formatJurisdictionCodeHuman } from '@/shared/utils/ds03-presentation';
 import { formatDepartmentLabel } from '@/shared/utils/grievance-presentation';
-import { formatSlaHours } from '../utils/adminQueueHelpers';
-import { AdminPriorityBadge } from './AdminPriorityBadge';
+import { EmergencyRowMarker, QueueRowStatusSla } from './AdminQueueRowMeta';
 
 export interface AdminQueueMobileCardsProps {
   rows: GrievanceListItem[];
@@ -61,16 +54,21 @@ export function AdminQueueMobileCards({
           <article
             key={row.grievance_id}
             data-grievance-id={row.grievance_id}
+            data-emergency-row={row.is_emergency ? 'true' : 'false'}
             className="space-y-3 p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CaseReference trackingCode={row.case_reference} />
-              <div className="flex flex-wrap items-center gap-1.5">
-                {row.is_emergency ? (
-                  <EmergencyIndicator active label="Emergency" />
-                ) : null}
+              <Link
+                to={`/dashboard/cases/${row.grievance_id}`}
+                state={{ returnTo }}
+                className="font-mono text-xs font-semibold text-[var(--cipher-brass-link)] hover:underline"
+              >
+                {row.case_reference}
+              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                {row.is_emergency ? <EmergencyRowMarker /> : null}
                 {row.is_restricted ? (
-                  <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-critical)]/45 bg-[var(--cipher-critical-subtle)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--cipher-critical)]">
+                  <span className="text-[11px] font-semibold text-[var(--cipher-critical)]">
                     Restricted
                   </span>
                 ) : null}
@@ -79,24 +77,26 @@ export function AdminQueueMobileCards({
 
             <div className="space-y-1">
               <h3 className="text-sm font-semibold leading-snug text-[var(--cipher-text-primary)]">
-                {row.title}
+                <Link
+                  to={`/dashboard/cases/${row.grievance_id}`}
+                  state={{ returnTo }}
+                  className="hover:text-[var(--cipher-brass-link)] hover:underline"
+                >
+                  {row.title}
+                </Link>
               </h3>
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--cipher-text-secondary)]">
-                <DomainBadge domain={row.domain_id} />
-                <span>
-                  {row.category_label} · {row.jurisdiction_id}
-                </span>
-              </div>
+              <p className="text-[11px] text-[var(--cipher-text-secondary)]">
+                {row.domain_label} · {row.category_label} ·{' '}
+                {formatJurisdictionCodeHuman(row.jurisdiction_id)}
+              </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              <AdminPriorityBadge priority={row.priority} />
-              <StatusBadge status={row.status} compact />
-              <SLAIndicator
-                state={row.sla_state}
-                remainingLabel={formatSlaHours(row.sla_remaining_hours, row.sla_state)}
-              />
-            </div>
+            <QueueRowStatusSla
+              priority={row.priority}
+              status={row.status}
+              slaState={row.sla_state}
+              slaRemainingHours={row.sla_remaining_hours}
+            />
 
             <AssignmentIndicator
               department={formatDepartmentLabel(row.department_id)}
@@ -124,8 +124,12 @@ export function AdminQueueMobileCards({
                 className="min-h-11 flex-1 whitespace-nowrap"
                 asChild
               >
-                <Link to={`/dashboard/cases/${row.grievance_id}`} state={{ returnTo }}>
-                  Open Case
+                <Link
+                  to={`/dashboard/cases/${row.grievance_id}`}
+                  state={{ returnTo }}
+                  aria-label={`Open Case ${row.case_reference}`}
+                >
+                  Open
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </Button>

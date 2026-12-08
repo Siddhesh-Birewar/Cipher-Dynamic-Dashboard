@@ -149,26 +149,7 @@ export function AdminDashboardPage() {
             ? `Authorized Department Queue — ${workspaceDef.display_name}`
             : 'Authorized Department Queue'
         }
-        subtitle={
-          user
-            ? `Server-authorized grievances for ${user.display_name} (${user.department_name}).`
-            : 'Server-authorized grievance queue.'
-        }
         breadcrumbs={[{ label: 'Dashboards' }, { label: 'Authorized Queue' }]}
-        badge={
-          <div className="flex flex-wrap items-center gap-1.5">
-            {user ? (
-              <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-info)]/45 bg-[var(--cipher-info-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--cipher-info)]">
-                {user.role_label}
-              </span>
-            ) : null}
-            {workspaceDef?.dashboard_id ? (
-              <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--cipher-text-secondary)]">
-                {workspaceDef.dashboard_id}
-              </span>
-            ) : null}
-          </div>
-        }
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {user?.permissions.can_assign_cases ? (
@@ -296,43 +277,49 @@ export function AdminDashboardPage() {
         />
       </section>
 
-      <DepartmentAnalytics
-        overview={overview}
-        isLoading={overviewQuery.isPending}
-        error={overviewError}
-        activeDomain={parsedState.domain}
-        activeStatus={parsedState.status}
-        hasSensitiveClearance={Boolean(user?.sensitive_clearance)}
-        onToggleDomain={(domainKey) => {
-          updateUrlState({
-            domain: parsedState.domain === domainKey ? 'ALL' : domainKey,
-          });
-        }}
-        onToggleStatus={(statusKey) => {
-          updateUrlState({
-            status: parsedState.status === statusKey ? 'ALL' : statusKey,
-          });
-        }}
-        onRetry={() => {
-          void overviewQuery.refetch();
-        }}
-      />
-
       <details className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] px-4 py-2.5">
-        <summary className="cursor-pointer text-xs font-medium text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]">
-          Workspace Schema &amp; Sensitivity Restrictions
+        <summary className="cursor-pointer select-none text-xs font-medium text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]">
+          Department analytics
         </summary>
         <div className="pt-3">
-          <WorkspaceMetadataBar
-            workspaceDef={workspaceDef}
-            restrictedAggregateNote={overview?.restricted_aggregate_note}
+          <DepartmentAnalytics
+            overview={overview}
+            isLoading={overviewQuery.isPending}
+            error={overviewError}
+            activeDomain={parsedState.domain}
+            activeStatus={parsedState.status}
+            hasSensitiveClearance={Boolean(user?.sensitive_clearance)}
+            onToggleDomain={(domainKey) => {
+              updateUrlState({
+                domain: parsedState.domain === domainKey ? 'ALL' : domainKey,
+              });
+            }}
+            onToggleStatus={(statusKey) => {
+              updateUrlState({
+                status: parsedState.status === statusKey ? 'ALL' : statusKey,
+              });
+            }}
+            onRetry={() => {
+              void overviewQuery.refetch();
+            }}
           />
         </div>
       </details>
 
-      <OperationalReadinessPanel
-        canExportMasked={Boolean(user?.permissions.can_export_masked)}
-      />
+      <details className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] px-4 py-2.5">
+        <summary className="cursor-pointer select-none text-xs font-medium text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]">
+          System &amp; workspace information
+        </summary>
+        <div className="space-y-4 pt-3">
+          <WorkspaceMetadataBar
+            workspaceDef={workspaceDef}
+            restrictedAggregateNote={overview?.restricted_aggregate_note}
+          />
+          <OperationalReadinessPanel
+            canExportMasked={Boolean(user?.permissions.can_export_masked)}
+          />
+        </div>
+      </details>
 
       <QuickTriageDrawer
         grievanceId={selectedCaseId}

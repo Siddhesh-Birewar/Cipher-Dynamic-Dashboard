@@ -8,20 +8,12 @@ import {
   type DataTableColumn,
 } from '@/shared/components/data-display';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
-import {
-  AssignmentIndicator,
-  CaseReference,
-  DomainBadge,
-  EmergencyIndicator,
-  SLAIndicator,
-  StatusBadge,
-} from '@/shared/components/grievance';
+import { AssignmentIndicator } from '@/shared/components/grievance';
 import { Button } from '@/shared/components/ui';
-import { cn } from '@/shared/utils/cn';
+import { formatJurisdictionCodeHuman } from '@/shared/utils/ds03-presentation';
 import { formatDepartmentLabel } from '@/shared/utils/grievance-presentation';
-import { formatSlaHours } from '../utils/adminQueueHelpers';
-import { AdminPriorityBadge } from './AdminPriorityBadge';
 import { AdminQueueMobileCards } from './AdminQueueMobileCards';
+import { EmergencyRowMarker, QueueRowStatusSla } from './AdminQueueRowMeta';
 
 export interface AdminQueueTableProps {
   rows: GrievanceListItem[];
@@ -121,21 +113,28 @@ export function AdminQueueTable({
             data-grievance-id={row.grievance_id}
             data-emergency-row={row.is_emergency ? 'true' : 'false'}
             data-selected-row={isSelected ? 'true' : 'false'}
-            className={cn(
-              'space-y-1 whitespace-nowrap',
-              row.is_emergency &&
-                'border-l-[3px] border-l-[var(--cipher-critical)] pl-2.5',
-            )}
+            className="space-y-1 whitespace-nowrap"
           >
-            <CaseReference trackingCode={row.case_reference} />
-            <div className="flex flex-wrap gap-1">
-              {row.is_emergency ? <EmergencyIndicator active label="Emergency" /> : null}
-              {row.is_restricted ? (
-                <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-critical)]/45 bg-[var(--cipher-critical-subtle)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--cipher-critical)]">
-                  Restricted
-                </span>
-              ) : null}
-            </div>
+            <Link
+              to={`/dashboard/cases/${row.grievance_id}`}
+              state={{ returnTo }}
+              onClick={(event) => {
+                event.stopPropagation();
+              }}
+              className="font-mono text-xs font-semibold text-[var(--cipher-brass-link)] hover:underline focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)]"
+            >
+              {row.case_reference}
+            </Link>
+            {row.is_emergency || row.is_restricted ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {row.is_emergency ? <EmergencyRowMarker /> : null}
+                {row.is_restricted ? (
+                  <span className="text-[11px] font-semibold text-[var(--cipher-critical)]">
+                    Restricted
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         );
       },
@@ -144,16 +143,21 @@ export function AdminQueueTable({
       key: 'subject',
       header: 'Subject & Domain',
       render: (row) => (
-        <div className="min-w-0 max-w-[260px] space-y-1">
-          <p className="break-words text-sm font-medium leading-snug text-[var(--cipher-text-primary)]">
+        <div className="min-w-0 max-w-[300px] space-y-1">
+          <Link
+            to={`/dashboard/cases/${row.grievance_id}`}
+            state={{ returnTo }}
+            onClick={(event) => {
+              event.stopPropagation();
+            }}
+            className="block break-words text-sm font-medium leading-snug text-[var(--cipher-text-primary)] hover:text-[var(--cipher-brass-link)] hover:underline focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)]"
+          >
             {row.title}
+          </Link>
+          <p className="text-[11px] leading-tight text-[var(--cipher-text-secondary)]">
+            {row.domain_label} · {row.category_label} ·{' '}
+            {formatJurisdictionCodeHuman(row.jurisdiction_id)}
           </p>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <DomainBadge domain={row.domain_id} />
-            <span className="text-[11px] leading-tight text-[var(--cipher-text-secondary)]">
-              {row.category_label} · {row.jurisdiction_id}
-            </span>
-          </div>
         </div>
       ),
     },
@@ -161,18 +165,12 @@ export function AdminQueueTable({
       key: 'status_sla',
       header: 'Priority, Status & SLA',
       render: (row) => (
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap gap-1.5">
-            <AdminPriorityBadge priority={row.priority} />
-            <StatusBadge status={row.status} compact />
-          </div>
-          <div>
-            <SLAIndicator
-              state={row.sla_state}
-              remainingLabel={formatSlaHours(row.sla_remaining_hours, row.sla_state)}
-            />
-          </div>
-        </div>
+        <QueueRowStatusSla
+          priority={row.priority}
+          status={row.status}
+          slaState={row.sla_state}
+          slaRemainingHours={row.sla_remaining_hours}
+        />
       ),
     },
     {
@@ -197,7 +195,7 @@ export function AdminQueueTable({
           <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
             <Button
               type="button"
-              variant={isSelected ? 'primary' : 'outline'}
+              variant={isSelected ? 'primary' : 'ghost'}
               size="sm"
               aria-label={`Quick Triage ${row.case_reference}`}
               aria-expanded={isSelected}
@@ -213,11 +211,12 @@ export function AdminQueueTable({
               <Link
                 to={`/dashboard/cases/${row.grievance_id}`}
                 state={{ returnTo }}
+                aria-label={`Open Case ${row.case_reference}`}
                 onClick={(event) => {
                   event.stopPropagation();
                 }}
               >
-                Open Case
+                Open
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </Button>
@@ -245,7 +244,7 @@ export function AdminQueueTable({
             columns={columns}
             rows={rows}
             getRowKey={(row) => row.grievance_id}
-            className="[&_tbody_tr]:cursor-pointer [&_tbody_tr:has([data-emergency-row='true'])]:bg-[var(--cipher-critical-subtle)]/20 [&_tbody_tr:has([data-emergency-row='true']):hover]:bg-[var(--cipher-critical-subtle)]/35 [&_tbody_tr:has([data-selected-row='true'])]:bg-[var(--cipher-surface-elevated)] [&_tbody_tr:has([data-selected-row='true'])]:ring-1 [&_tbody_tr:has([data-selected-row='true'])]:ring-inset [&_tbody_tr:has([data-selected-row='true'])]:ring-[var(--cipher-accent)]/60"
+            className="[&_tbody_tr]:cursor-pointer [&_tbody_tr:hover]:bg-[var(--cipher-editorial-row)]/50 [&_tbody_tr:has([data-selected-row='true'])]:bg-[var(--cipher-surface-elevated)] [&_tbody_tr:has([data-selected-row='true'])]:ring-1 [&_tbody_tr:has([data-selected-row='true'])]:ring-inset [&_tbody_tr:has([data-selected-row='true'])]:ring-[var(--cipher-accent)]/60"
             emptyState={
               <EmptyState
                 title="No matching authorized grievances"

@@ -5,6 +5,7 @@ import {
   Flame,
   Pin,
   RotateCcw,
+  SlidersHorizontal,
   UserMinus,
   X,
 } from 'lucide-react';
@@ -86,6 +87,7 @@ export function AdminQueueToolbar({
 }: AdminQueueToolbarProps) {
   const [prevSearchProp, setPrevSearchProp] = useState(search);
   const [searchDraft, setSearchDraft] = useState(search);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   if (search !== prevSearchProp) {
@@ -119,16 +121,19 @@ export function AdminQueueToolbar({
 
   const hasNonDefaultSort =
     sortBy !== DEFAULT_SORT_BY || sortDir !== DEFAULT_SORT_DIR || !pinEmergencyFirst;
+  const advancedFilterCount =
+    (domain !== 'ALL' ? 1 : 0) +
+    (status !== 'ALL' ? 1 : 0) +
+    (priority !== 'ALL' ? 1 : 0) +
+    (slaState !== 'ALL' ? 1 : 0) +
+    (emergencyOnly ? 1 : 0) +
+    (unassignedOnly ? 1 : 0);
 
   return (
     <div className="space-y-3">
       <TableHeader
         title="Grievance Queue"
-        subtitle={
-          isRefreshing
-            ? 'Refreshing authorized queue...'
-            : 'URL-synchronized filters and server-side sorting preserve context when navigating into Case Intelligence.'
-        }
+        subtitle={isRefreshing ? 'Refreshing authorized queue...' : undefined}
         className="border-b-0 px-0 pt-0 pb-0"
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -194,110 +199,136 @@ export function AdminQueueToolbar({
         }
       />
 
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <SearchInput
           value={searchDraft}
           onChange={handleSearchInputChange}
           placeholder="Search case ID or title..."
-          className="w-full sm:w-64"
+          className="w-full sm:w-72"
         />
-        <FilterControl
-          label="Domain"
-          value={domain}
-          onChange={onDomainChange}
-          options={domainOptions}
-        />
-        <FilterControl
-          label="Status"
-          value={status}
-          onChange={onStatusChange}
-          options={STATUS_FILTER_OPTIONS}
-        />
-        <FilterControl
-          label="Priority"
-          value={priority}
-          onChange={onPriorityChange}
-          options={PRIORITY_FILTER_OPTIONS}
-        />
-        <FilterControl
-          label="SLA"
-          value={slaState}
-          onChange={onSlaStateChange}
-          options={SLA_FILTER_OPTIONS}
-        />
-
-        <div
-          className={cn(
-            'flex h-9 items-center gap-2 rounded-[var(--cipher-radius-sm)] border px-3 transition-colors',
-            emergencyOnly
-              ? 'border-[var(--cipher-critical)]/50 bg-[var(--cipher-critical-subtle)]'
-              : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)]',
-          )}
-        >
-          <Flame
-            className={cn(
-              'h-3.5 w-3.5 shrink-0',
-              emergencyOnly
-                ? 'text-[var(--cipher-critical)]'
-                : 'text-[var(--cipher-text-secondary)]',
-            )}
-            aria-hidden="true"
-          />
-          <Label
-            htmlFor="admin-emergency-only-switch"
-            className={cn(
-              'cursor-pointer whitespace-nowrap',
-              emergencyOnly
-                ? 'text-[var(--cipher-critical)]'
-                : 'text-[var(--cipher-text-primary)]',
-            )}
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant={filtersOpen || advancedFilterCount > 0 ? 'secondary' : 'outline'}
+            size="sm"
+            aria-expanded={filtersOpen}
+            aria-controls="admin-queue-filters-panel"
+            onClick={() => {
+              setFiltersOpen((prev) => !prev);
+            }}
+            className="h-9"
           >
-            Emergency Only
-          </Label>
-          <Switch
-            id="admin-emergency-only-switch"
-            checked={emergencyOnly}
-            onCheckedChange={onEmergencyOnlyChange}
-            aria-label="Filter emergency cases only"
-          />
-        </div>
-
-        <div
-          className={cn(
-            'flex h-9 items-center gap-2 rounded-[var(--cipher-radius-sm)] border px-3 transition-colors',
-            unassignedOnly
-              ? 'border-[var(--cipher-warning)]/50 bg-[var(--cipher-warning-subtle)]'
-              : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)]',
-          )}
-        >
-          <UserMinus
-            className={cn(
-              'h-3.5 w-3.5 shrink-0',
-              unassignedOnly
-                ? 'text-[var(--cipher-warning)]'
-                : 'text-[var(--cipher-text-secondary)]',
-            )}
-            aria-hidden="true"
-          />
-          <Label
-            htmlFor="admin-unassigned-only-switch"
-            className={cn(
-              'cursor-pointer whitespace-nowrap',
-              unassignedOnly
-                ? 'text-[var(--cipher-warning)]'
-                : 'text-[var(--cipher-text-primary)]',
-            )}
-          >
-            Unassigned Only
-          </Label>
-          <Switch
-            id="admin-unassigned-only-switch"
-            checked={unassignedOnly}
-            onCheckedChange={onUnassignedOnlyChange}
-            aria-label="Filter unassigned cases only"
-          />
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              Filters{advancedFilterCount > 0 ? ` (${String(advancedFilterCount)})` : ''}
+            </span>
+          </Button>
         </div>
       </div>
+
+      {filtersOpen ? (
+        <div
+          id="admin-queue-filters-panel"
+          className="flex flex-wrap items-center gap-2.5 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] p-3"
+        >
+          <FilterControl
+            label="Domain"
+            value={domain}
+            onChange={onDomainChange}
+            options={domainOptions}
+          />
+          <FilterControl
+            label="Status"
+            value={status}
+            onChange={onStatusChange}
+            options={STATUS_FILTER_OPTIONS}
+          />
+          <FilterControl
+            label="Priority"
+            value={priority}
+            onChange={onPriorityChange}
+            options={PRIORITY_FILTER_OPTIONS}
+          />
+          <FilterControl
+            label="SLA"
+            value={slaState}
+            onChange={onSlaStateChange}
+            options={SLA_FILTER_OPTIONS}
+          />
+
+          <div
+            className={cn(
+              'flex h-9 items-center gap-2 rounded-[var(--cipher-radius-sm)] border px-3 transition-colors',
+              emergencyOnly
+                ? 'border-[var(--cipher-critical)]/50 bg-[var(--cipher-critical-subtle)]'
+                : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)]',
+            )}
+          >
+            <Flame
+              className={cn(
+                'h-3.5 w-3.5 shrink-0',
+                emergencyOnly
+                  ? 'text-[var(--cipher-critical)]'
+                  : 'text-[var(--cipher-text-secondary)]',
+              )}
+              aria-hidden="true"
+            />
+            <Label
+              htmlFor="admin-emergency-only-switch"
+              className={cn(
+                'cursor-pointer whitespace-nowrap',
+                emergencyOnly
+                  ? 'text-[var(--cipher-critical)]'
+                  : 'text-[var(--cipher-text-primary)]',
+              )}
+            >
+              Emergency Only
+            </Label>
+            <Switch
+              id="admin-emergency-only-switch"
+              checked={emergencyOnly}
+              onCheckedChange={onEmergencyOnlyChange}
+              aria-label="Filter emergency cases only"
+            />
+          </div>
+
+          <div
+            className={cn(
+              'flex h-9 items-center gap-2 rounded-[var(--cipher-radius-sm)] border px-3 transition-colors',
+              unassignedOnly
+                ? 'border-[var(--cipher-warning)]/50 bg-[var(--cipher-warning-subtle)]'
+                : 'border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)]',
+            )}
+          >
+            <UserMinus
+              className={cn(
+                'h-3.5 w-3.5 shrink-0',
+                unassignedOnly
+                  ? 'text-[var(--cipher-warning)]'
+                  : 'text-[var(--cipher-text-secondary)]',
+              )}
+              aria-hidden="true"
+            />
+            <Label
+              htmlFor="admin-unassigned-only-switch"
+              className={cn(
+                'cursor-pointer whitespace-nowrap',
+                unassignedOnly
+                  ? 'text-[var(--cipher-warning)]'
+                  : 'text-[var(--cipher-text-primary)]',
+              )}
+            >
+              Unassigned Only
+            </Label>
+            <Switch
+              id="admin-unassigned-only-switch"
+              checked={unassignedOnly}
+              onCheckedChange={onUnassignedOnlyChange}
+              aria-label="Filter unassigned cases only"
+            />
+          </div>
+        </div>
+      ) : null}
 
       {activeChips.length > 0 || hasNonDefaultSort ? (
         <div

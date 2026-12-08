@@ -169,6 +169,9 @@ describe('AdminDashboardPage Milestone 1C Department Analytics & Operational Rea
 
     const { container } = renderAdminAnalyticsApp('/dashboard/admin?page=3');
 
+    await user.click(screen.getByText('Department analytics'));
+    await user.click(screen.getByText('System & workspace information'));
+
     const analyticsSection = await screen.findByRole('region', {
       name: /Department Analytics/i,
     });
@@ -315,7 +318,11 @@ describe('AdminDashboardPage Milestone 1C Department Analytics & Operational Rea
     });
     vi.stubGlobal('fetch', fetchMock);
 
+    const user = userEvent.setup();
     const { container } = renderAdminAnalyticsApp('/dashboard/admin');
+
+    await user.click(screen.getByText('Department analytics'));
+    await user.click(screen.getByText('System & workspace information'));
 
     expect(
       await screen.findByText(/No authorized domain aggregates available\./i),

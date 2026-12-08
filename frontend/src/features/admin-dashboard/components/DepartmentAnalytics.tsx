@@ -216,10 +216,10 @@ export function DepartmentAnalytics({
     <section aria-label="Department Analytics" className="space-y-3">
       <SectionHeader
         title="Department Analytics"
-        description="Live distribution across authorized grievances. Select any bar to cross-filter the queue."
+        description="Select a category to cross-filter the grievance queue."
         actions={
           !hasSensitiveClearance ? (
-            <span className="inline-flex items-center gap-1.5 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1 text-[11px] text-[var(--cipher-text-secondary)]">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--cipher-text-muted)]">
               <ShieldAlert
                 className="h-3.5 w-3.5 shrink-0 text-[var(--cipher-warning)]"
                 aria-hidden="true"

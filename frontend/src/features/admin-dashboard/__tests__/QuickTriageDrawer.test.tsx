@@ -325,8 +325,8 @@ describe('AdminDashboardPage Milestone 1B Quick Triage Drawer', () => {
 
     renderAdminApp('/dashboard/admin?domain=CYBERCRIME&page=2');
 
-    const titleCell = await screen.findByText('Unauthorized UPI Collect Request Fraud');
-    await user.click(titleCell);
+    const domainCell = await screen.findByText(/Online Financial Fraud/i);
+    await user.click(domainCell);
 
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toBeInTheDocument();
