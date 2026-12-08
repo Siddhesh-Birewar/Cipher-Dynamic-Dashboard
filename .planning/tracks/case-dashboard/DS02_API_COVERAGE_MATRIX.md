@@ -6,12 +6,12 @@
 ## Summary by Classification (`72` Total Operations)
 | Classification | Count | Handling in DS02 Editorial Workspace |
 |---|---:|---|
-| **Direct user-facing** | `52` | Actively triggered by officer/supervisor UI actions & workspace views |
-| **Indirectly consumed** | `7` | Invoked automatically by auth session lifecycle, shell connectivity, or embedded file viewers/downloads |
-| **Internal or infrastructure** | `2` | Kubernetes/liveness/readiness probes (`/health/live`, `/health/ready`); intentionally NOT exposed in officer UI |
-| **Restricted administrative** | `7` | Shown/executable exclusively to authorized roles/supervisors (`ADMIN`, `can_assign_cases`, `can_manage_sla`, supervisor approvals) |
+| **Direct user-facing** | `50` | Actively triggered by officer/supervisor UI actions & workspace views |
+| **Indirectly consumed** | `9` | Invoked automatically by auth session lifecycle, shell connectivity, schema hydration, legacy `/grievances` helper, or embedded file viewers/downloads |
+| **Internal or infrastructure** | `1` | Container liveness probe (`/health/live`); intentionally NOT exposed in officer UI |
+| **Restricted administrative** | `9` | Shown/executable exclusively to authorized roles/supervisors (`ADMIN`, `can_assign_cases`, `can_manage_sla`, supervisor approvals) |
 | **Research-only** | `1` | `GET /resolution-prediction/research-preview` strictly gated to `can_view_research_preview` on `is_demo` cases in non-prod |
-| **Unavailable due to external dependencies (Webhooks)** | `3` | External HMAC webhooks (`citizen-response`, `messages/{id}/ack`) + legacy `GET /grievances` superseded by `/admin/grievances` *(wait: `GET /grievances` is listed cleanly as legacy/indirect queue)* |
+| **Unavailable due to external dependencies (Webhooks)** | `2` | External HMAC webhooks (`citizen-response`, `messages/{id}/ack`) pending external provider integration |
 
 ---
 

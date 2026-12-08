@@ -1,0 +1,343 @@
+import { useState } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { ApiClientError, type GrievanceDetail } from '@/shared/api';
+import {
+  EditorialDrawer,
+  EditorialFacts,
+  MutationErrorBanner,
+} from '@/shared/components/editorial';
+import { TooltipProvider } from '@/shared/components/ui';
+import { CaseTimelineSlaTab } from '@/features/case-dashboard/components/CaseTimelineSlaTab';
+import { useUnsavedChangesGuard } from '@/features/case-dashboard/hooks/useUnsavedChangesGuard';
+import {
+  formatDepartmentLabel,
+  formatRelativeElapsed,
+  formatStageLabel,
+} from '@/shared/utils/grievance-presentation';
+
+const BASE_DETAIL: GrievanceDetail = {
+  grievance_id: 'CIP-DEMO-2026-0042',
+  case_reference: 'CIP-DEMO-2026-0042',
+  title: 'Unauthorized UPI Fraud (Fictional)',
+  summary: 'Sanitized summary',
+  domain_id: 'CYBERCRIME',
+  domain_label: 'Cybercrime',
+  category_id: 'CYBER_FINANCIAL_FRAUD',
+  category_label: 'Online Financial Fraud',
+  workspace_id: 'CYBERCRIME_WORKSPACE',
+  status: 'IN_REVIEW',
+  priority: 'P1',
+  severity: 'CRITICAL',
+  is_emergency: true,
+  is_restricted: false,
+  jurisdiction_id: 'DIST-01',
+  jurisdiction_label: 'District-01 Metro North',
+  department_id: 'DEPT_CYBER_FIN_FRAUD',
+  citizen_contact_masked: '+91-XXXX-0042',
+  incident_location_label: 'Sector 4',
+  intake_channel: 'Web Portal',
+  evidence_count: 1,
+  assigned_officer_id: 'actor_1',
+  assigned_officer_name: 'M. Joshi',
+  sla_state: 'BREACHED',
+  sla_remaining_hours: -14.5,
+  submitted_at: '2026-12-01T08:00:00Z',
+  updated_at: '2026-12-02T10:00:00Z',
+  prediction_status: {
+    available: false,
+    status: 'UNAVAILABLE',
+    reason: 'Operational ML predictions remain disabled (CASE-M12-04).',
+  },
+  allowed_next_statuses: ['ASSIGNED'],
+  can_current_user_mutate: true,
+  classification_status: 'CLASSIFIED',
+  is_demo: true,
+  workflow_stage_id: 'STAGE_INVESTIGATION',
+  version: 2,
+  dynamic_fields: {},
+  recent_timeline: [],
+};
+
+function UnsavedHarness() {
+  const guard = useUnsavedChangesGuard();
+  const [tab, setTab] = useState('overview');
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => {
+          guard.setDirty(true);
+        }}
+      >
+        Mark dirty
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          guard.guardAction(() => {
+            setTab('evidence');
+          });
+        }}
+      >
+        Switch tab
+      </button>
+      <span data-testid="active-tab">{tab}</span>
+      {guard.dialog}
+    </div>
+  );
+}
+
+describe('DS02 Editorial Workspace unit contracts', () => {
+  it('formats department codes, workflow stage codes, and elapsed durations cleanly', () => {
+    expect(formatDepartmentLabel('DEPT-CYBER-FIN-FRAUD')).toBe(
+      'Cyber Financial Fraud Cell',
+    );
+    expect(formatStageLabel('STAGE_INVESTIGATION')).toBe('Investigation');
+    const twoHoursLater = Date.parse('2026-12-01T10:30:00Z');
+    expect(formatRelativeElapsed('2026-12-01T08:00:00Z', twoHoursLater)).toBe(
+      '2h 30m ago',
+    );
+  });
+
+  it('renders EditorialFacts, EditorialDrawer, and 409 MutationErrorBanner reload action', () => {
+    const onReloadLatest = vi.fn();
+    const { rerender } = render(
+      <TooltipProvider>
+        <EditorialFacts
+          items={[
+            { label: 'Case Age', value: '4d 2h', hint: 'Dec 01, 2026' },
+            { label: 'SLA Posture', value: 'Breached', tone: 'critical' },
+          ]}
+        />
+        <MutationErrorBanner
+          error={
+            new ApiClientError({
+              status: 409,
+              code: 'VERSION_CONFLICT',
+              message: 'Stale version 2 provided.',
+              requestId: 'req_409_test',
+            })
+          }
+          onReloadLatest={onReloadLatest}
+        />
+        <EditorialDrawer
+          open={false}
+          onOpenChange={vi.fn()}
+          title="Sample Editorial Drawer"
+        >
+          <p>Drawer body content</p>
+        </EditorialDrawer>
+      </TooltipProvider>,
+    );
+
+    expect(screen.getByText('4d 2h')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Record updated elsewhere \(version conflict\)/i),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Reload latest/i }));
+    expect(onReloadLatest).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <TooltipProvider>
+        <EditorialDrawer open onOpenChange={vi.fn()} title="Sample Editorial Drawer">
+          <p>Drawer body content</p>
+        </EditorialDrawer>
+      </TooltipProvider>,
+    );
+    expect(screen.getByText('Drawer body content')).toBeInTheDocument();
+  });
+
+  it('guards dirty edits with a discard confirmation dialog', () => {
+    render(<UnsavedHarness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Mark dirty' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch tab' }));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(screen.getByTestId('active-tab')).toHaveTextContent('overview');
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(screen.getByTestId('active-tab')).toHaveTextContent('evidence');
+  });
+
+  it('renders CaseTimelineSlaTab sorting, zero-duration bar suppression, category filter & deep link', () => {
+    const onJumpTab = vi.fn();
+    const onChangeCategory = vi.fn();
+
+    render(
+      <CaseTimelineSlaTab
+        detail={BASE_DETAIL}
+        prediction={null}
+        predictionLoading={false}
+        predictionErrorMessage={null}
+        onRetryPrediction={vi.fn()}
+        caseSla={null}
+        caseSlaLoading={false}
+        caseSlaErrorMessage={null}
+        isMutatingCaseSla={false}
+        caseSlaFeedback={null}
+        caseSlaActionError={null}
+        caseAnalytics={{
+          grievance_id: 'CIP-DEMO-2026-0042',
+          case_reference: 'CIP-DEMO-2026-0042',
+          title: 'Unauthorized UPI Transaction Fraud',
+          status: 'IN_PROGRESS',
+          priority: 'HIGH',
+          severity: 'HIGH',
+          domain_label: 'Cybercrime',
+          category_label: 'Online Financial Fraud',
+          is_demo: true,
+          is_restricted: false,
+          generated_at: '2026-12-08T12:00:00Z',
+          ml_prediction_status: 'UNAVAILABLE',
+          ml_prediction_notice: 'Operational ML disabled',
+          sla_workflow_provenance_notice: 'DEMO',
+          completeness: {
+            applicable_fields_count: 1,
+            populated_fields_count: 1,
+            missing_fields_count: 0,
+            excluded_not_applicable_count: 0,
+            excluded_restricted_count: 0,
+            excluded_unavailable_count: 0,
+            required_applicable_count: 1,
+            required_populated_count: 1,
+            required_completeness_pct: 100,
+            overall_completeness_pct: 100,
+            by_category: [],
+            field_details: [],
+            missing_required_labels: [],
+            completeness_vs_progress_note: 'Deterministic',
+          },
+          workflow_progress: {
+            workflow_id: 'WF',
+            workflow_label: 'WF',
+            workflow_provenance: 'DEMONSTRATION',
+            current_stage_id: 'STAGE_INVESTIGATION',
+            overall_progress_pct: 50,
+            required_stages_total: 2,
+            required_stages_completed: 1,
+            completed_tasks: 0,
+            pending_tasks: 0,
+            in_progress_tasks: 0,
+            cancelled_tasks: 0,
+            total_tasks: 0,
+            open_coordination_requests: 0,
+            open_info_requests: 0,
+            unreviewed_citizen_responses: 0,
+            total_notes: 0,
+            pending_recommendations: 0,
+            resolution_proposals_count: 0,
+            stage_breakdown: [],
+          },
+          investigation_time: {
+            submitted_at: '2026-12-01T08:00:00Z',
+            first_assigned_at: '2026-12-01T08:00:00Z',
+            first_resolved_at: null,
+            verified_closed_at: null,
+            reopened_at: null,
+            computed_at: '2026-12-08T12:00:00Z',
+            total_calendar_elapsed_hours: 10,
+            time_to_first_assignment_hours: 0,
+            time_to_first_resolution_hours: null,
+            active_investigation_hours: 10,
+            sla_paused_hours: 0,
+            sla_elapsed_hours: 10,
+            sla_remaining_hours: 62,
+            sla_overdue_hours: 0,
+            sla_state: 'ON_TRACK',
+            is_closed: false,
+            is_reopened: false,
+            reopening_cycles: 0,
+            clock_anomaly_detected: false,
+            clock_anomaly_notes: [],
+            missing_timestamp_fields: [],
+            timing_basis_note: 'Measured intervals',
+            stage_durations: [
+              {
+                stage_key: 'STAGE_INTAKE',
+                label: 'Intake Stage',
+                duration_hours: 0,
+                interval_count: 1,
+                is_current: false,
+                has_missing_timestamps: false,
+              },
+              {
+                stage_key: 'STAGE_INVESTIGATION',
+                label: 'Investigation Stage',
+                duration_hours: 10,
+                interval_count: 1,
+                is_current: true,
+                has_missing_timestamps: false,
+              },
+            ],
+          },
+          risk_indicators: [],
+          active_risk_count: 0,
+          highest_risk_severity: 'LOW',
+          related_grievances: {
+            duplicate_candidates_count: 0,
+            confirmed_duplicates_count: 0,
+            historical_matches_count: 0,
+            location_recurrence_count: 0,
+            location_recurrence_status: 'BELOW_THRESHOLD',
+            hidden_restricted_excluded: true,
+            corpus_isolation_notice: 'Isolated',
+            items: [],
+          },
+        }}
+        consolidatedTimeline={{
+          grievance_id: 'CIP-DEMO-2026-0042',
+          visibility_scope: 'OFFICER_INTERNAL',
+          page: 1,
+          page_size: 25,
+          total: 2,
+          has_next: false,
+          items: [
+            {
+              event_id: 'evt_1',
+              grievance_id: 'CIP-DEMO-2026-0042',
+              occurred_at: '2026-12-01T08:00:00Z',
+              category: 'REGISTRATION',
+              event_type: 'CASE_REGISTERED',
+              title: 'Registered',
+              description: 'Initial intake registered',
+              actor_id: 'system',
+              actor_name: 'Portal Intake',
+              actor_role: 'System',
+              is_internal_only: false,
+              source_provenance: 'OPERATIONAL',
+              metadata: { channel: 'Web Portal' },
+            },
+            {
+              event_id: 'evt_2',
+              grievance_id: 'CIP-DEMO-2026-0042',
+              occurred_at: '2026-12-02T10:00:00Z',
+              category: 'EVIDENCE',
+              event_type: 'EVIDENCE_UPLOADED',
+              title: 'Evidence Uploaded',
+              description: 'Clean receipt attached',
+              actor_id: 'actor_1',
+              actor_name: 'M. Joshi',
+              actor_role: 'Officer',
+              is_internal_only: true,
+              source_provenance: 'OPERATIONAL',
+              metadata: { filename: 'receipt.pdf' },
+            },
+          ],
+        }}
+        timelineScope="OFFICER_INTERNAL"
+        timelineCategory={null}
+        onChangeTimelineCategory={onChangeCategory}
+        onJumpTab={onJumpTab}
+      />,
+    );
+
+    expect(screen.getByText('< 1m (0.0h)')).toBeInTheDocument();
+    expect(screen.getByText('Clean receipt attached')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Newest first' }));
+    expect(screen.getByRole('button', { name: 'Oldest first' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Open Evidence Vault/i }));
+    expect(onJumpTab).toHaveBeenCalledWith('evidence');
+    fireEvent.click(screen.getByRole('button', { name: 'EVIDENCE' }));
+    expect(onChangeCategory).toHaveBeenCalledWith('EVIDENCE');
+    expect(screen.getByText(/Four-Concept Separation:/i)).toBeInTheDocument();
+  });
+});

@@ -42,7 +42,7 @@ export interface AdminQueueTableProps {
 function useIsNarrowViewport(): boolean {
   const [narrow, setNarrow] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(max-width: 767px)').matches
+      ? window.matchMedia('(max-width: 900px)').matches
       : false,
   );
 
@@ -50,7 +50,7 @@ function useIsNarrowViewport(): boolean {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
       return;
     }
-    const mq = window.matchMedia('(max-width: 767px)');
+    const mq = window.matchMedia('(max-width: 900px)');
     const onChange = () => {
       setNarrow(mq.matches);
     };
