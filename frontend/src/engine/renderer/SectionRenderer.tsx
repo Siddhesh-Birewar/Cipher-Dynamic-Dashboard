@@ -13,6 +13,7 @@ export interface SectionRendererProps {
   isSavingFields?: boolean;
   saveError?: string | null;
   saveSuccess?: string | null;
+  onDirtyChange?: (isDirty: boolean) => void;
   onSaveFields?: (values: Record<string, unknown>) => void;
 }
 
@@ -24,6 +25,7 @@ export function SectionRenderer({
   isSavingFields = false,
   saveError = null,
   saveSuccess = null,
+  onDirtyChange,
   onSaveFields,
 }: SectionRendererProps) {
   const fields = useMemo(() => section.fields ?? [], [section.fields]);
@@ -69,6 +71,7 @@ export function SectionRenderer({
               isSubmitting={isSavingFields}
               serverError={saveError}
               serverSuccess={saveSuccess}
+              onDirtyChange={onDirtyChange}
               onSubmitValues={onSaveFields}
             />
           </div>

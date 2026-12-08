@@ -37,9 +37,14 @@ import type {
   WorkflowStageTransitionRequestApi,
 } from '@/shared/api';
 import { InformationCard, KeyValueList } from '@/shared/components/data-display';
+import { EditorialFacts, EditorialSection } from '@/shared/components/editorial';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
 import { ContentGrid } from '@/shared/components/layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
+import {
+  formatStageLabel,
+  formatStatusHuman,
+} from '@/shared/utils/grievance-presentation';
 import { CaseActionsPanel } from './CaseActionsPanel';
 import { CaseAnalyticsReportsPanel } from './CaseAnalyticsReportsPanel';
 import { CaseCommunicationAuditPanel } from './CaseCommunicationAuditPanel';
@@ -250,6 +255,7 @@ export interface CaseTabPanelsProps {
   isSavingFields: boolean;
   saveFieldError: string | null;
   saveFieldSuccess: string | null;
+  onFieldsDirtyChange?: (dirty: boolean) => void;
   onSaveFields: (values: Record<string, unknown>) => void;
   effectiveSelectedStatus: string;
   onSelectStatus: (status: string) => void;
@@ -422,6 +428,7 @@ export function CaseTabPanels({
   isSavingFields,
   saveFieldError,
   saveFieldSuccess,
+  onFieldsDirtyChange,
   onSaveFields,
   effectiveSelectedStatus,
   onSelectStatus,
@@ -542,23 +549,76 @@ export function CaseTabPanels({
       }}
       className="space-y-4"
     >
-      <div className="overflow-x-auto pb-1">
+      <div className="overflow-x-auto border-b border-[var(--cipher-editorial-line)]">
         <TabsList
           aria-label="Case intelligence workspace sections"
-          className="w-max sm:w-full sm:flex-wrap"
+          className="flex w-max min-w-full items-center gap-6 rounded-none border-0 bg-transparent p-0"
         >
           {CASE_TABS.map((tab) => (
-            <TabsTrigger key={tab.id} value={tab.id} title={tab.modules}>
-              <span className="hidden md:inline">{tab.label}</span>
-              <span className="md:hidden">{tab.shortLabel}</span>
+            <TabsTrigger
+              key={tab.id}
+              value={tab.id}
+              aria-label={tab.label}
+              title={tab.modules}
+              className="cipher-editorial-tab rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 py-2.5 text-xs font-medium shadow-none data-[state=active]:border-[var(--cipher-brass)] data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-[var(--cipher-text-primary)] data-[state=active]:shadow-none"
+            >
+              {tab.shortLabel}
             </TabsTrigger>
           ))}
         </TabsList>
       </div>
 
       {/* TAB 1: Overview, Complainant/Header Metadata, Original Grievance & Dynamic Sections */}
-      <TabsContent value="overview" className="space-y-4">
+      <TabsContent value="overview" className="space-y-2 pt-2">
         <h2 className="sr-only">Overview &amp; Intake</h2>
+
+        <EditorialSection
+          eyebrow="Case Snapshot"
+          title="Current Posture & Workload"
+          description="Authoritative overview across dynamic intake fields, attached evidence, and current stage."
+        >
+          <EditorialFacts
+            columns={4}
+            items={[
+              {
+                label: 'Current Stage',
+                value: formatStageLabel(detail.workflow_stage_id),
+                hint: formatStatusHuman(detail.status),
+              },
+              {
+                label: 'Telemetry Populated',
+                value: `${String(populatedCount)} / ${String(totalVisibleFields)}`,
+                hint: definition?.is_fallback
+                  ? 'Fallback schema active'
+                  : 'Domain schema active',
+              },
+              {
+                label: 'Evidence Files',
+                value: String(detail.evidence_count),
+                hint: 'Vault attachments',
+              },
+              {
+                label: 'SLA Posture',
+                value: caseSla
+                  ? caseSla.sla_state === 'BREACHED'
+                    ? `${String(Number(caseSla.overdue_hours.toFixed(1)))}h`
+                    : `${String(Number((caseSla.remaining_hours ?? 0).toFixed(1)))}h`
+                  : `${String(Math.abs(detail.sla_remaining_hours))}h`,
+                tone:
+                  (caseSla?.sla_state ?? detail.sla_state) === 'BREACHED'
+                    ? 'critical'
+                    : (caseSla?.sla_state ?? detail.sla_state) === 'AT_RISK'
+                      ? 'warning'
+                      : 'default',
+                hint:
+                  (caseSla?.sla_state ?? detail.sla_state) === 'BREACHED'
+                    ? 'Overdue'
+                    : 'Remaining target',
+              },
+            ]}
+          />
+        </EditorialSection>
+
         {renderDefinitionFallbackNotice()}
 
         {definition ? (
@@ -570,51 +630,59 @@ export function CaseTabPanels({
           />
         ) : null}
 
-        <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5">
-            <ComplainantInformation
-              detail={detail}
-              canViewSensitiveFields={canViewSensitiveFields}
-              intake={intake}
-              intakeLoading={intakeLoading}
-              intakeErrorMessage={intakeErrorMessage}
-              onRetryIntake={onRetryIntake}
-            />
+        <EditorialSection eyebrow="Intake Record" title="Citizen Submission & Statement">
+          <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-5">
+              <ComplainantInformation
+                detail={detail}
+                canViewSensitiveFields={canViewSensitiveFields}
+                intake={intake}
+                intakeLoading={intakeLoading}
+                intakeErrorMessage={intakeErrorMessage}
+                onRetryIntake={onRetryIntake}
+              />
+            </div>
+            <div className="lg:col-span-7">
+              <OriginalGrievance
+                detail={detail}
+                intake={intake}
+                intakeLoading={intakeLoading}
+                intakeErrorMessage={intakeErrorMessage}
+                onRetryIntake={onRetryIntake}
+              />
+            </div>
           </div>
-          <div className="lg:col-span-7">
-            <OriginalGrievance
-              detail={detail}
-              intake={intake}
-              intakeLoading={intakeLoading}
-              intakeErrorMessage={intakeErrorMessage}
-              onRetryIntake={onRetryIntake}
-            />
-          </div>
-        </div>
+        </EditorialSection>
 
         {definition ? (
-          visibleSections.length === 0 ? (
-            <EmptyState
-              title="No Visible Domain Telemetry Sections"
-              description="No schema-driven fields match your current role permissions or case conditions."
-            />
-          ) : (
-            <div className="space-y-4">
-              {definition.sections.map((section) => (
-                <SectionRenderer
-                  key={section.section_id}
-                  section={section}
-                  fieldValues={fieldValues}
-                  caseContext={caseContext}
-                  actorContext={actorContext}
-                  isSavingFields={isSavingFields}
-                  saveError={saveFieldError}
-                  saveSuccess={saveFieldSuccess}
-                  onSaveFields={onSaveFields}
-                />
-              ))}
-            </div>
-          )
+          <EditorialSection
+            eyebrow="Schema-Driven Fields"
+            title="Domain Telemetry & Structured Intake"
+          >
+            {visibleSections.length === 0 ? (
+              <EmptyState
+                title="No Visible Domain Telemetry Sections"
+                description="No schema-driven fields match your current role permissions or case conditions."
+              />
+            ) : (
+              <div className="space-y-4">
+                {definition.sections.map((section) => (
+                  <SectionRenderer
+                    key={section.section_id}
+                    section={section}
+                    fieldValues={fieldValues}
+                    caseContext={caseContext}
+                    actorContext={actorContext}
+                    isSavingFields={isSavingFields}
+                    saveError={saveFieldError}
+                    saveSuccess={saveFieldSuccess}
+                    onDirtyChange={onFieldsDirtyChange}
+                    onSaveFields={onSaveFields}
+                  />
+                ))}
+              </div>
+            )}
+          </EditorialSection>
         ) : null}
 
         {overviewExtraWidgets.length > 0 ? (
@@ -631,41 +699,48 @@ export function CaseTabPanels({
           </ContentGrid>
         ) : null}
 
-        <InformationCard
-          title="Case Intelligence & Priority Readiness Summary"
-          description="Cross-module availability across AI summarization (M04), dynamic schema fields (M05), and priority assessment (M06)"
+        <EditorialSection
+          eyebrow="Readiness & Next Step"
+          title="Module Readiness & Workflow Transition"
         >
-          <KeyValueList
-            items={[
-              {
-                label: 'AI Summary & Extractions (M04)',
-                value:
-                  aiIntelligence !== undefined && aiIntelligence !== null
-                    ? 'Validated Provider Payload Loaded (See AI & Intelligence tab)'
-                    : `${defaultAiIntel.availability_status} (${defaultAiIntel.review_status})`,
-              },
-              {
-                label: 'Priority & Severity Intelligence (M06)',
-                value:
-                  priorityAssessment !== undefined && priorityAssessment !== null
-                    ? `Current: ${detail.priority} / ${detail.severity} · Assessment Loaded`
-                    : `Current: ${detail.priority} / ${detail.severity} · Advisory ${defaultPriorityAssessment.availability_status}`,
-              },
-              {
-                label: 'Domain Telemetry Completeness (M05)',
-                value: `${String(populatedCount)} / ${String(totalVisibleFields)} visible fields populated`,
-              },
-              {
-                label: 'Fallback Mode',
-                value: definition?.is_fallback
-                  ? 'Active (DEFAULT_GENERIC_CASE)'
-                  : 'Domain-Specific Schema Active',
-              },
-            ]}
-          />
-        </InformationCard>
+          <div className="space-y-4">
+            <InformationCard
+              title="Case Intelligence & Priority Readiness Summary"
+              description="Cross-module availability across AI summarization (M04), dynamic schema fields (M05), and priority assessment (M06)"
+            >
+              <KeyValueList
+                items={[
+                  {
+                    label: 'AI Summary & Extractions (M04)',
+                    value:
+                      aiIntelligence !== undefined && aiIntelligence !== null
+                        ? 'Validated Provider Payload Loaded (See AI & Intelligence tab)'
+                        : `${defaultAiIntel.availability_status} (${defaultAiIntel.review_status})`,
+                  },
+                  {
+                    label: 'Priority & Severity Intelligence (M06)',
+                    value:
+                      priorityAssessment !== undefined && priorityAssessment !== null
+                        ? `Current: ${detail.priority} / ${detail.severity} · Assessment Loaded`
+                        : `Current: ${detail.priority} / ${detail.severity} · Advisory ${defaultPriorityAssessment.availability_status}`,
+                  },
+                  {
+                    label: 'Domain Telemetry Completeness (M05)',
+                    value: `${String(populatedCount)} / ${String(totalVisibleFields)} visible fields populated`,
+                  },
+                  {
+                    label: 'Fallback Mode',
+                    value: definition?.is_fallback
+                      ? 'Active (DEFAULT_GENERIC_CASE)'
+                      : 'Domain-Specific Schema Active',
+                  },
+                ]}
+              />
+            </InformationCard>
 
-        {renderActionsCard()}
+            {renderActionsCard()}
+          </div>
+        </EditorialSection>
       </TabsContent>
 
       {/* TAB 2: Evidence & Location Intelligence */}

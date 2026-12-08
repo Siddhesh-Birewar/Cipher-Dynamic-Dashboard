@@ -24,6 +24,7 @@ export interface DynamicFormRendererProps {
   isSubmitting?: boolean;
   serverError?: string | null;
   serverSuccess?: string | null;
+  onDirtyChange?: (isDirty: boolean) => void;
   onSubmitValues: (values: Record<string, unknown>) => void;
 }
 
@@ -104,6 +105,7 @@ export function DynamicFormRenderer({
   isSubmitting = false,
   serverError = null,
   serverSuccess = null,
+  onDirtyChange,
   onSubmitValues,
 }: DynamicFormRendererProps) {
   const [draft, setDraft] = useState<Record<string, unknown>>(() => ({
@@ -150,6 +152,7 @@ export function DynamicFormRenderer({
 
   function handleFieldChange(fieldId: string, nextVal: unknown) {
     setDraft((prev) => ({ ...prev, [fieldId]: nextVal }));
+    onDirtyChange?.(true);
     setFieldErrors((prev) => {
       if (!(fieldId in prev)) return prev;
       return Object.fromEntries(Object.entries(prev).filter(([key]) => key !== fieldId));
@@ -186,6 +189,7 @@ export function DynamicFormRenderer({
     if (Object.keys(errors).length > 0) {
       return;
     }
+    onDirtyChange?.(false);
     onSubmitValues(payload);
   }
 

@@ -42,7 +42,7 @@ export function CaseActionsPanel({
   return (
     <InformationCard
       title="Authorized Workflow Status Transition"
-      description="Protected by server RBAC+ABAC policy, optimistic version checks, and X-CSRF-Token verification. Escalation, manual priority overrides, and assignment modals arrive in B07."
+      description="Protected by server RBAC+ABAC policy, optimistic version locking, and X-CSRF-Token verification."
     >
       {!detail.can_current_user_mutate ? (
         <div className="space-y-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-3 text-xs text-[var(--cipher-text-secondary)]">

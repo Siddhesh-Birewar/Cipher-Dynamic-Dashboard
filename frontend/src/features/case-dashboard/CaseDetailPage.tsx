@@ -91,10 +91,12 @@ import {
 import { PageContainer, PageHeader } from '@/shared/components/layout';
 import { Button } from '@/shared/components/ui';
 import { CasePersistentHeader } from './components/CasePersistentHeader';
+import { CitizenProfileSidebar } from './components/CitizenProfileSidebar';
 import {
   type OfficerReviewDecisionInput,
   type PriorityOverrideInput,
 } from './components/caseIntelligenceContracts';
+import { useUnsavedChangesGuard } from './hooks/useUnsavedChangesGuard';
 import { CaseTabPanels } from './components/CaseTabPanels';
 import { type CaseTabId, normalizeCaseTab } from './components/caseTabsMeta';
 import type {
@@ -127,6 +129,7 @@ export function CaseDetailPage() {
 
   const backTarget = extractBackToQueueTarget(location.state);
   const activeTab = normalizeCaseTab(searchParams.get('tab'));
+  const unsavedGuard = useUnsavedChangesGuard();
 
   const detailQuery = useQuery({
     queryKey: cipherQueryKeys.grievanceDetail(grievanceId),
@@ -463,6 +466,7 @@ export function CaseDetailPage() {
       }),
     onSuccess: (updatedDetail) => {
       setFieldSaveError(null);
+      unsavedGuard.setDirty(false);
       setFieldSaveFeedback(
         `Domain fields saved (Version ${String(updatedDetail.version)}).`,
       );
@@ -824,7 +828,7 @@ export function CaseDetailPage() {
   const caseSlaQuery = useQuery({
     queryKey: cipherQueryKeys.grievanceSla(grievanceId),
     queryFn: ({ signal }) => fetchGrievanceSla(grievanceId, signal),
-    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'prediction',
+    enabled: Boolean(grievanceId) && Boolean(detail),
     staleTime: 0,
     gcTime: 0,
   });
@@ -1235,13 +1239,16 @@ export function CaseDetailPage() {
   }
 
   function handleTabChange(nextTab: CaseTabId) {
-    const next = new URLSearchParams(searchParams);
-    if (nextTab === 'overview') {
-      next.delete('tab');
-    } else {
-      next.set('tab', nextTab);
-    }
-    setSearchParams(next, { replace: true, state: { returnTo: backTarget } });
+    if (nextTab === activeTab) return;
+    unsavedGuard.guardAction(() => {
+      const next = new URLSearchParams(searchParams);
+      if (nextTab === 'overview') {
+        next.delete('tab');
+      } else {
+        next.set('tab', nextTab);
+      }
+      setSearchParams(next, { replace: true, state: { returnTo: backTarget } });
+    });
   }
 
   function handleStatusSubmit(event: SyntheticEvent) {
@@ -1368,311 +1375,326 @@ export function CaseDetailPage() {
       : {};
 
   return (
-    <PageContainer>
-      <CasePersistentHeader
+    <div className="cipher-workspace">
+      <CitizenProfileSidebar
         detail={detail}
-        definition={resolvedDefinition}
-        backTarget={backTarget}
+        intake={intakeQuery.data ?? null}
+        communications={communicationsQuery.data ?? null}
+        activeTab={activeTab}
+        onJumpTab={handleTabChange}
       />
 
-      <CaseTabPanels
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        detail={detail}
-        canViewSensitiveFields={Boolean(user?.permissions.can_view_sensitive_fields)}
-        canEscalateCases={Boolean(user?.permissions.can_escalate_cases)}
-        intake={intakeQuery.data ?? null}
-        intakeLoading={intakeQuery.isPending}
-        intakeErrorMessage={intakeErrorMessage}
-        onRetryIntake={() => {
-          void intakeQuery.refetch();
-        }}
-        aiIntelligence={aiIntelligenceQuery.data ?? null}
-        aiIntelligenceLoading={aiIntelligenceQuery.isPending}
-        aiIntelligenceErrorMessage={aiIntelligenceErrorMessage}
-        onRetryAiIntelligence={() => {
-          void aiIntelligenceQuery.refetch();
-        }}
-        onSubmitAiReview={(input) => {
-          aiReviewMutation.mutate(input);
-        }}
-        isSubmittingAiReview={aiReviewMutation.isPending}
-        aiReviewFeedback={aiReviewFeedback}
-        aiReviewError={aiReviewError}
-        priorityAssessment={priorityAssessmentQuery.data ?? null}
-        priorityAssessmentLoading={priorityAssessmentQuery.isPending}
-        priorityAssessmentErrorMessage={priorityAssessmentErrorMessage}
-        onRetryPriorityAssessment={() => {
-          void priorityAssessmentQuery.refetch();
-        }}
-        onSubmitPriorityOverride={(input) => {
-          priorityOverrideMutation.mutate(input);
-        }}
-        isSubmittingPriorityOverride={priorityOverrideMutation.isPending}
-        priorityOverrideFeedback={priorityOverrideFeedback}
-        priorityOverrideError={priorityOverrideError}
-        historicalMemory={historicalCasesQuery.data ?? null}
-        historicalMemoryLoading={historicalCasesQuery.isPending}
-        historicalMemoryErrorMessage={historicalMemoryErrorMessage}
-        historicalFilters={historicalFilters}
-        onChangeHistoricalFilters={setHistoricalFilters}
-        onRetryHistoricalMemory={() => {
-          void historicalCasesQuery.refetch();
-        }}
-        duplicateDetection={duplicateDetectionQuery.data ?? null}
-        duplicateDetectionLoading={duplicateDetectionQuery.isPending}
-        duplicateDetectionErrorMessage={duplicateDetectionErrorMessage}
-        onRetryDuplicateDetection={() => {
-          void duplicateDetectionQuery.refetch();
-        }}
-        canReviewDuplicates={Boolean(user?.permissions.can_review_duplicates)}
-        onSubmitDuplicateReview={(input) => {
-          duplicateReviewMutation.mutate(input);
-        }}
-        isSubmittingDuplicateReview={duplicateReviewMutation.isPending}
-        duplicateReviewFeedback={duplicateReviewFeedback}
-        duplicateReviewError={duplicateReviewError}
-        evidenceInventory={evidenceQuery.data ?? null}
-        evidenceLoading={evidenceQuery.isPending}
-        evidenceErrorMessage={evidenceErrorMessage}
-        evidenceOcrById={evidenceOcrById}
-        evidenceHistoryById={evidenceHistoryById}
-        evidenceUploadProgress={evidenceUploadProgress}
-        selectedEvidenceId={effectiveSelectedEvidenceId}
-        onSelectEvidenceId={setSelectedEvidenceId}
-        onRetryEvidence={() => {
-          void evidenceQuery.refetch();
-        }}
-        onRefreshEvidence={() => {
-          void evidenceQuery.refetch();
-        }}
-        onUploadEvidence={(file) => {
-          evidenceUploadMutation.mutate(file);
-        }}
-        onRescanEvidence={(evidenceId) => {
-          evidenceRescanMutation.mutate(evidenceId);
-        }}
-        isRescanningEvidence={evidenceRescanMutation.isPending}
-        onRunEvidenceOcr={(evidenceId) => {
-          evidenceOcrMutation.mutate(evidenceId);
-        }}
-        isRunningEvidenceOcr={evidenceOcrMutation.isPending}
-        evidenceActionFeedback={evidenceActionFeedback}
-        evidenceActionError={evidenceActionError}
-        locationIntelligence={locationQuery.data ?? null}
-        locationLoading={locationQuery.isPending}
-        locationErrorMessage={locationErrorMessage}
-        locationFilters={locationFilters}
-        onChangeLocationFilters={(nextFilters) => {
-          setLocationFilters(nextFilters);
-        }}
-        onRetryLocation={() => {
-          void locationQuery.refetch();
-        }}
-        onReviewLocationRecurrence={(reviewPayload) => {
-          locationReviewMutation.mutate(reviewPayload);
-        }}
-        isReviewingLocationRecurrence={locationReviewMutation.isPending}
-        locationRecurrenceFeedback={locationRecurrenceFeedback}
-        locationRecurrenceError={locationRecurrenceError}
-        onUpdateLocation={(locPayload) => {
-          locationUpdateMutation.mutate(locPayload);
-        }}
-        isUpdatingLocation={locationUpdateMutation.isPending}
-        locationUpdateFeedback={locationUpdateFeedback}
-        locationUpdateError={locationUpdateError}
-        definition={resolvedDefinition}
-        definitionLoading={definitionQuery.isPending}
-        definitionErrorMessage={definitionErrorMessage}
-        onRetryDefinition={() => {
-          void definitionQuery.refetch();
-        }}
-        prediction={predictionQuery.data ?? detail.prediction_contract}
-        predictionLoading={predictionQuery.isPending}
-        predictionErrorMessage={predictionErrorMessage}
-        onRetryPrediction={() => {
-          void predictionQuery.refetch();
-        }}
-        caseSla={caseSlaQuery.data ?? null}
-        caseSlaLoading={caseSlaQuery.isPending}
-        caseSlaErrorMessage={caseSlaErrorMessage}
-        onRetryCaseSla={() => {
-          void caseSlaQuery.refetch();
-        }}
-        onPauseCaseSla={(reason, expectedVersion) => {
-          slaMutation.mutate({ kind: 'pause', reason, expectedVersion });
-        }}
-        onResumeCaseSla={(reason, expectedVersion) => {
-          slaMutation.mutate({ kind: 'resume', reason, expectedVersion });
-        }}
-        onRequestCaseSlaExtension={(hours, reason, expectedVersion) => {
-          slaMutation.mutate({ kind: 'request_ext', hours, reason, expectedVersion });
-        }}
-        onDecideCaseSlaExtension={(eventId, decision, reason, expectedVersion) => {
-          slaMutation.mutate({
-            kind: 'decide_ext',
-            eventId,
-            decision,
-            reason,
-            expectedVersion,
-          });
-        }}
-        onActCaseSlaEscalation={(escalationId, action, reason, expectedVersion) => {
-          slaMutation.mutate({
-            kind: 'escalation',
-            escalationId,
-            action,
-            reason,
-            expectedVersion,
-          });
-        }}
-        isMutatingCaseSla={slaMutation.isPending}
-        caseSlaFeedback={caseSlaFeedback}
-        caseSlaActionError={caseSlaActionError}
-        caseWorkflow={caseWorkflowQuery.data ?? null}
-        caseWorkflowLoading={caseWorkflowQuery.isPending}
-        caseWorkflowErrorMessage={
-          caseWorkflowQuery.error instanceof ApiClientError
-            ? caseWorkflowQuery.error.message
-            : caseWorkflowQuery.isError
-              ? 'Unable to load dynamic investigation workflow.'
-              : null
-        }
-        onRetryCaseWorkflow={() => {
-          void caseWorkflowQuery.refetch();
-        }}
-        onTransitionWorkflowStage={(payload) => {
-          workflowMutation.mutate({ kind: 'transition', payload });
-        }}
-        onApproveWorkflowCheckpoint={(stageId, payload) => {
-          workflowMutation.mutate({ kind: 'approve_checkpoint', stageId, payload });
-        }}
-        onCreateWorkflowTask={(payload) => {
-          workflowMutation.mutate({ kind: 'create_task', payload });
-        }}
-        onUpdateWorkflowTask={(taskId, payload) => {
-          workflowMutation.mutate({ kind: 'update_task', taskId, payload });
-        }}
-        onCreateWorkflowNote={(payload) => {
-          workflowMutation.mutate({ kind: 'create_note', payload });
-        }}
-        onReviseWorkflowNote={(noteId, payload) => {
-          workflowMutation.mutate({ kind: 'revise_note', noteId, payload });
-        }}
-        onReviewWorkflowRecommendation={(payload) => {
-          workflowMutation.mutate({
-            kind: 'review_rec',
-            payload,
-          });
-        }}
-        onCreateWorkflowCoordination={(payload) => {
-          workflowMutation.mutate({ kind: 'create_coord', payload });
-        }}
-        onDecideWorkflowCoordination={(requestId, payload) => {
-          workflowMutation.mutate({ kind: 'decide_coord', requestId, payload });
-        }}
-        onSubmitWorkflowInfoRequest={(payload) => {
-          workflowMutation.mutate({ kind: 'info_request', payload });
-        }}
-        onCreateWorkflowResolutionProposal={(payload) => {
-          workflowMutation.mutate({ kind: 'create_res', payload });
-        }}
-        onDecideWorkflowResolutionProposal={(proposalId, payload) => {
-          workflowMutation.mutate({ kind: 'decide_res', proposalId, payload });
-        }}
-        isMutatingCaseWorkflow={workflowMutation.isPending}
-        caseWorkflowFeedback={caseWorkflowFeedback}
-        caseWorkflowActionError={caseWorkflowActionError}
-        caseCommunications={communicationsQuery.data ?? null}
-        caseCommunicationsLoading={communicationsQuery.isPending}
-        caseCommunicationsError={
-          communicationsQuery.error instanceof ApiClientError
-            ? communicationsQuery.error.message
-            : communicationsQuery.isError
-              ? 'Unable to load citizen communication workspace.'
-              : null
-        }
-        onRetryCaseCommunications={() => {
-          void communicationsQuery.refetch();
-        }}
-        onUpdateContactPreferences={(payload) => {
-          communicationMutation.mutate({ kind: 'prefs', payload });
-        }}
-        onCreateCommunicationMessage={(payload) => {
-          communicationMutation.mutate({ kind: 'create', payload });
-        }}
-        onRetryCommunicationDelivery={(messageId, payload) => {
-          communicationMutation.mutate({ kind: 'retry', messageId, payload });
-        }}
-        onReviewCitizenResponse={(messageId, payload) => {
-          communicationMutation.mutate({ kind: 'review', messageId, payload });
-        }}
-        isMutatingCommunications={communicationMutation.isPending}
-        communicationFeedback={communicationFeedback}
-        communicationActionError={communicationActionError}
-        consolidatedTimeline={consolidatedTimelineQuery.data ?? null}
-        consolidatedTimelineLoading={consolidatedTimelineQuery.isPending}
-        timelineScope={timelineScope}
-        timelineCategory={timelineCategory}
-        onChangeTimelineScope={setTimelineScope}
-        onChangeTimelineCategory={setTimelineCategory}
-        caseAuditHistory={auditHistoryQuery.data ?? null}
-        caseAuditLoading={auditHistoryQuery.isPending}
-        canViewResearchPreview={canViewResearchPreview}
-        researchPreview={researchPreviewQuery.data ?? null}
-        researchPreviewLoading={researchPreviewQuery.isPending}
-        researchPreviewHiddenOrDisabled={researchPreviewHiddenOrDisabled}
-        researchPreviewErrorMessage={researchPreviewErrorMessage}
-        researchPreviewMode={researchPreviewMode}
-        onChangeResearchPreviewMode={setResearchPreviewMode}
-        onRetryResearchPreview={() => {
-          void researchPreviewQuery.refetch();
-        }}
-        actorContext={actorContext}
-        isSavingFields={dynamicFieldsMutation.isPending}
-        saveFieldError={fieldSaveError}
-        saveFieldSuccess={fieldSaveFeedback}
-        onSaveFields={(values) => {
-          dynamicFieldsMutation.mutate({
-            values,
-            expectedVersion: detail.version,
-          });
-        }}
-        effectiveSelectedStatus={effectiveSelectedStatus}
-        onSelectStatus={setSelectedStatus}
-        reason={reason}
-        onChangeReason={setReason}
-        isUpdatingStatus={statusMutation.isPending}
-        mutationFeedback={mutationFeedback}
-        mutationError={mutationError}
-        onSubmitStatus={handleStatusSubmit}
-        caseAnalytics={analyticsQuery.data ?? null}
-        caseAnalyticsLoading={analyticsQuery.isPending}
-        caseAnalyticsError={
-          analyticsQuery.error instanceof ApiClientError
-            ? analyticsQuery.error.message
-            : analyticsQuery.isError
-              ? 'Unable to load case analytics.'
-              : null
-        }
-        onRetryCaseAnalytics={() => {
-          void analyticsQuery.refetch();
-        }}
-        reportPreview={reportPreview}
-        isPreviewingReport={previewReportMutation.isPending}
-        isDownloadingReport={downloadFileMutation.isPending}
-        reportFeedback={reportFeedback}
-        reportError={reportError}
-        onPreviewReport={(payload) => {
-          previewReportMutation.mutate(payload);
-        }}
-        onDownloadPdf={(payload) => {
-          downloadFileMutation.mutate({ kind: 'pdf', payload });
-        }}
-        onDownloadExport={(payload) => {
-          downloadFileMutation.mutate({ kind: 'export', payload });
-        }}
-      />
-    </PageContainer>
+      <div className="cipher-main-col">
+        <div className="cipher-main-inner space-y-6">
+          <CasePersistentHeader
+            detail={detail}
+            definition={resolvedDefinition}
+            caseSla={caseSlaQuery.data ?? null}
+            backTarget={backTarget}
+          />
+
+          <CaseTabPanels
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            detail={detail}
+            canViewSensitiveFields={Boolean(user?.permissions.can_view_sensitive_fields)}
+            canEscalateCases={Boolean(user?.permissions.can_escalate_cases)}
+            onFieldsDirtyChange={unsavedGuard.setDirty}
+            intake={intakeQuery.data ?? null}
+            intakeLoading={intakeQuery.isPending}
+            intakeErrorMessage={intakeErrorMessage}
+            onRetryIntake={() => {
+              void intakeQuery.refetch();
+            }}
+            aiIntelligence={aiIntelligenceQuery.data ?? null}
+            aiIntelligenceLoading={aiIntelligenceQuery.isPending}
+            aiIntelligenceErrorMessage={aiIntelligenceErrorMessage}
+            onRetryAiIntelligence={() => {
+              void aiIntelligenceQuery.refetch();
+            }}
+            onSubmitAiReview={(input) => {
+              aiReviewMutation.mutate(input);
+            }}
+            isSubmittingAiReview={aiReviewMutation.isPending}
+            aiReviewFeedback={aiReviewFeedback}
+            aiReviewError={aiReviewError}
+            priorityAssessment={priorityAssessmentQuery.data ?? null}
+            priorityAssessmentLoading={priorityAssessmentQuery.isPending}
+            priorityAssessmentErrorMessage={priorityAssessmentErrorMessage}
+            onRetryPriorityAssessment={() => {
+              void priorityAssessmentQuery.refetch();
+            }}
+            onSubmitPriorityOverride={(input) => {
+              priorityOverrideMutation.mutate(input);
+            }}
+            isSubmittingPriorityOverride={priorityOverrideMutation.isPending}
+            priorityOverrideFeedback={priorityOverrideFeedback}
+            priorityOverrideError={priorityOverrideError}
+            historicalMemory={historicalCasesQuery.data ?? null}
+            historicalMemoryLoading={historicalCasesQuery.isPending}
+            historicalMemoryErrorMessage={historicalMemoryErrorMessage}
+            historicalFilters={historicalFilters}
+            onChangeHistoricalFilters={setHistoricalFilters}
+            onRetryHistoricalMemory={() => {
+              void historicalCasesQuery.refetch();
+            }}
+            duplicateDetection={duplicateDetectionQuery.data ?? null}
+            duplicateDetectionLoading={duplicateDetectionQuery.isPending}
+            duplicateDetectionErrorMessage={duplicateDetectionErrorMessage}
+            onRetryDuplicateDetection={() => {
+              void duplicateDetectionQuery.refetch();
+            }}
+            canReviewDuplicates={Boolean(user?.permissions.can_review_duplicates)}
+            onSubmitDuplicateReview={(input) => {
+              duplicateReviewMutation.mutate(input);
+            }}
+            isSubmittingDuplicateReview={duplicateReviewMutation.isPending}
+            duplicateReviewFeedback={duplicateReviewFeedback}
+            duplicateReviewError={duplicateReviewError}
+            evidenceInventory={evidenceQuery.data ?? null}
+            evidenceLoading={evidenceQuery.isPending}
+            evidenceErrorMessage={evidenceErrorMessage}
+            evidenceOcrById={evidenceOcrById}
+            evidenceHistoryById={evidenceHistoryById}
+            evidenceUploadProgress={evidenceUploadProgress}
+            selectedEvidenceId={effectiveSelectedEvidenceId}
+            onSelectEvidenceId={setSelectedEvidenceId}
+            onRetryEvidence={() => {
+              void evidenceQuery.refetch();
+            }}
+            onRefreshEvidence={() => {
+              void evidenceQuery.refetch();
+            }}
+            onUploadEvidence={(file) => {
+              evidenceUploadMutation.mutate(file);
+            }}
+            onRescanEvidence={(evidenceId) => {
+              evidenceRescanMutation.mutate(evidenceId);
+            }}
+            isRescanningEvidence={evidenceRescanMutation.isPending}
+            onRunEvidenceOcr={(evidenceId) => {
+              evidenceOcrMutation.mutate(evidenceId);
+            }}
+            isRunningEvidenceOcr={evidenceOcrMutation.isPending}
+            evidenceActionFeedback={evidenceActionFeedback}
+            evidenceActionError={evidenceActionError}
+            locationIntelligence={locationQuery.data ?? null}
+            locationLoading={locationQuery.isPending}
+            locationErrorMessage={locationErrorMessage}
+            locationFilters={locationFilters}
+            onChangeLocationFilters={(nextFilters) => {
+              setLocationFilters(nextFilters);
+            }}
+            onRetryLocation={() => {
+              void locationQuery.refetch();
+            }}
+            onReviewLocationRecurrence={(reviewPayload) => {
+              locationReviewMutation.mutate(reviewPayload);
+            }}
+            isReviewingLocationRecurrence={locationReviewMutation.isPending}
+            locationRecurrenceFeedback={locationRecurrenceFeedback}
+            locationRecurrenceError={locationRecurrenceError}
+            onUpdateLocation={(locPayload) => {
+              locationUpdateMutation.mutate(locPayload);
+            }}
+            isUpdatingLocation={locationUpdateMutation.isPending}
+            locationUpdateFeedback={locationUpdateFeedback}
+            locationUpdateError={locationUpdateError}
+            definition={resolvedDefinition}
+            definitionLoading={definitionQuery.isPending}
+            definitionErrorMessage={definitionErrorMessage}
+            onRetryDefinition={() => {
+              void definitionQuery.refetch();
+            }}
+            prediction={predictionQuery.data ?? detail.prediction_contract}
+            predictionLoading={predictionQuery.isPending}
+            predictionErrorMessage={predictionErrorMessage}
+            onRetryPrediction={() => {
+              void predictionQuery.refetch();
+            }}
+            caseSla={caseSlaQuery.data ?? null}
+            caseSlaLoading={caseSlaQuery.isPending}
+            caseSlaErrorMessage={caseSlaErrorMessage}
+            onRetryCaseSla={() => {
+              void caseSlaQuery.refetch();
+            }}
+            onPauseCaseSla={(reason, expectedVersion) => {
+              slaMutation.mutate({ kind: 'pause', reason, expectedVersion });
+            }}
+            onResumeCaseSla={(reason, expectedVersion) => {
+              slaMutation.mutate({ kind: 'resume', reason, expectedVersion });
+            }}
+            onRequestCaseSlaExtension={(hours, reason, expectedVersion) => {
+              slaMutation.mutate({ kind: 'request_ext', hours, reason, expectedVersion });
+            }}
+            onDecideCaseSlaExtension={(eventId, decision, reason, expectedVersion) => {
+              slaMutation.mutate({
+                kind: 'decide_ext',
+                eventId,
+                decision,
+                reason,
+                expectedVersion,
+              });
+            }}
+            onActCaseSlaEscalation={(escalationId, action, reason, expectedVersion) => {
+              slaMutation.mutate({
+                kind: 'escalation',
+                escalationId,
+                action,
+                reason,
+                expectedVersion,
+              });
+            }}
+            isMutatingCaseSla={slaMutation.isPending}
+            caseSlaFeedback={caseSlaFeedback}
+            caseSlaActionError={caseSlaActionError}
+            caseWorkflow={caseWorkflowQuery.data ?? null}
+            caseWorkflowLoading={caseWorkflowQuery.isPending}
+            caseWorkflowErrorMessage={
+              caseWorkflowQuery.error instanceof ApiClientError
+                ? caseWorkflowQuery.error.message
+                : caseWorkflowQuery.isError
+                  ? 'Unable to load dynamic investigation workflow.'
+                  : null
+            }
+            onRetryCaseWorkflow={() => {
+              void caseWorkflowQuery.refetch();
+            }}
+            onTransitionWorkflowStage={(payload) => {
+              workflowMutation.mutate({ kind: 'transition', payload });
+            }}
+            onApproveWorkflowCheckpoint={(stageId, payload) => {
+              workflowMutation.mutate({ kind: 'approve_checkpoint', stageId, payload });
+            }}
+            onCreateWorkflowTask={(payload) => {
+              workflowMutation.mutate({ kind: 'create_task', payload });
+            }}
+            onUpdateWorkflowTask={(taskId, payload) => {
+              workflowMutation.mutate({ kind: 'update_task', taskId, payload });
+            }}
+            onCreateWorkflowNote={(payload) => {
+              workflowMutation.mutate({ kind: 'create_note', payload });
+            }}
+            onReviseWorkflowNote={(noteId, payload) => {
+              workflowMutation.mutate({ kind: 'revise_note', noteId, payload });
+            }}
+            onReviewWorkflowRecommendation={(payload) => {
+              workflowMutation.mutate({
+                kind: 'review_rec',
+                payload,
+              });
+            }}
+            onCreateWorkflowCoordination={(payload) => {
+              workflowMutation.mutate({ kind: 'create_coord', payload });
+            }}
+            onDecideWorkflowCoordination={(requestId, payload) => {
+              workflowMutation.mutate({ kind: 'decide_coord', requestId, payload });
+            }}
+            onSubmitWorkflowInfoRequest={(payload) => {
+              workflowMutation.mutate({ kind: 'info_request', payload });
+            }}
+            onCreateWorkflowResolutionProposal={(payload) => {
+              workflowMutation.mutate({ kind: 'create_res', payload });
+            }}
+            onDecideWorkflowResolutionProposal={(proposalId, payload) => {
+              workflowMutation.mutate({ kind: 'decide_res', proposalId, payload });
+            }}
+            isMutatingCaseWorkflow={workflowMutation.isPending}
+            caseWorkflowFeedback={caseWorkflowFeedback}
+            caseWorkflowActionError={caseWorkflowActionError}
+            caseCommunications={communicationsQuery.data ?? null}
+            caseCommunicationsLoading={communicationsQuery.isPending}
+            caseCommunicationsError={
+              communicationsQuery.error instanceof ApiClientError
+                ? communicationsQuery.error.message
+                : communicationsQuery.isError
+                  ? 'Unable to load citizen communication workspace.'
+                  : null
+            }
+            onRetryCaseCommunications={() => {
+              void communicationsQuery.refetch();
+            }}
+            onUpdateContactPreferences={(payload) => {
+              communicationMutation.mutate({ kind: 'prefs', payload });
+            }}
+            onCreateCommunicationMessage={(payload) => {
+              communicationMutation.mutate({ kind: 'create', payload });
+            }}
+            onRetryCommunicationDelivery={(messageId, payload) => {
+              communicationMutation.mutate({ kind: 'retry', messageId, payload });
+            }}
+            onReviewCitizenResponse={(messageId, payload) => {
+              communicationMutation.mutate({ kind: 'review', messageId, payload });
+            }}
+            isMutatingCommunications={communicationMutation.isPending}
+            communicationFeedback={communicationFeedback}
+            communicationActionError={communicationActionError}
+            consolidatedTimeline={consolidatedTimelineQuery.data ?? null}
+            consolidatedTimelineLoading={consolidatedTimelineQuery.isPending}
+            timelineScope={timelineScope}
+            timelineCategory={timelineCategory}
+            onChangeTimelineScope={setTimelineScope}
+            onChangeTimelineCategory={setTimelineCategory}
+            caseAuditHistory={auditHistoryQuery.data ?? null}
+            caseAuditLoading={auditHistoryQuery.isPending}
+            canViewResearchPreview={canViewResearchPreview}
+            researchPreview={researchPreviewQuery.data ?? null}
+            researchPreviewLoading={researchPreviewQuery.isPending}
+            researchPreviewHiddenOrDisabled={researchPreviewHiddenOrDisabled}
+            researchPreviewErrorMessage={researchPreviewErrorMessage}
+            researchPreviewMode={researchPreviewMode}
+            onChangeResearchPreviewMode={setResearchPreviewMode}
+            onRetryResearchPreview={() => {
+              void researchPreviewQuery.refetch();
+            }}
+            actorContext={actorContext}
+            isSavingFields={dynamicFieldsMutation.isPending}
+            saveFieldError={fieldSaveError}
+            saveFieldSuccess={fieldSaveFeedback}
+            onSaveFields={(values) => {
+              dynamicFieldsMutation.mutate({
+                values,
+                expectedVersion: detail.version,
+              });
+            }}
+            effectiveSelectedStatus={effectiveSelectedStatus}
+            onSelectStatus={setSelectedStatus}
+            reason={reason}
+            onChangeReason={setReason}
+            isUpdatingStatus={statusMutation.isPending}
+            mutationFeedback={mutationFeedback}
+            mutationError={mutationError}
+            onSubmitStatus={handleStatusSubmit}
+            caseAnalytics={analyticsQuery.data ?? null}
+            caseAnalyticsLoading={analyticsQuery.isPending}
+            caseAnalyticsError={
+              analyticsQuery.error instanceof ApiClientError
+                ? analyticsQuery.error.message
+                : analyticsQuery.isError
+                  ? 'Unable to load case analytics.'
+                  : null
+            }
+            onRetryCaseAnalytics={() => {
+              void analyticsQuery.refetch();
+            }}
+            reportPreview={reportPreview}
+            isPreviewingReport={previewReportMutation.isPending}
+            isDownloadingReport={downloadFileMutation.isPending}
+            reportFeedback={reportFeedback}
+            reportError={reportError}
+            onPreviewReport={(payload) => {
+              previewReportMutation.mutate(payload);
+            }}
+            onDownloadPdf={(payload) => {
+              downloadFileMutation.mutate({ kind: 'pdf', payload });
+            }}
+            onDownloadExport={(payload) => {
+              downloadFileMutation.mutate({ kind: 'export', payload });
+            }}
+          />
+          {unsavedGuard.dialog}
+        </div>
+      </div>
+    </div>
   );
 }

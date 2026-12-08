@@ -35,32 +35,48 @@ export const CASE_TABS: readonly CaseTabDefinition[] = [
   },
   {
     id: 'workflow',
-    label: 'Workflow & Actions',
-    shortLabel: 'Workflow',
+    label: 'Investigation & Workflow',
+    shortLabel: 'Investigation',
     modules: 'M13 · M14 · M15 · M16',
   },
   {
     id: 'prediction',
-    label: 'Prediction & SLA',
-    shortLabel: 'Prediction',
-    modules: 'M11 · M12',
+    label: 'Timeline, SLA & Prediction',
+    shortLabel: 'Timeline & SLA',
+    modules: 'M11 · M12 · M18',
   },
   {
     id: 'timeline',
-    label: 'Comms & Timeline',
-    shortLabel: 'Timeline',
-    modules: 'M17 · M18 · M19',
+    label: 'Communication & Citizen Outreach',
+    shortLabel: 'Communication',
+    modules: 'M17 · M02',
   },
   {
     id: 'reports',
-    label: 'Analytics & Reports',
+    label: 'Reports & Audit',
     shortLabel: 'Reports',
-    modules: 'M20 · M21',
+    modules: 'M19 · M20 · M21',
   },
 ] as const;
 
+const TAB_ALIASES: Record<string, CaseTabId> = {
+  overview: 'overview',
+  evidence: 'evidence',
+  intelligence: 'intelligence',
+  workflow: 'workflow',
+  investigation: 'workflow',
+  prediction: 'prediction',
+  sla: 'prediction',
+  'timeline-sla': 'prediction',
+  timeline: 'timeline',
+  communication: 'timeline',
+  comms: 'timeline',
+  reports: 'reports',
+  audit: 'reports',
+};
+
 export function normalizeCaseTab(rawTab: string | null): CaseTabId {
   if (!rawTab) return 'overview';
-  const match = CASE_TABS.find((t) => t.id === rawTab);
-  return match ? match.id : 'overview';
+  const normalized = rawTab.trim().toLowerCase();
+  return TAB_ALIASES[normalized] ?? 'overview';
 }

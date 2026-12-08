@@ -121,7 +121,7 @@ export function EditorialFacts({
             {item.value}
           </dd>
           {item.hint ? (
-            <p className="text-xs text-[var(--cipher-text-secondary)]">{item.hint}</p>
+            <dd className="text-xs text-[var(--cipher-text-secondary)]">{item.hint}</dd>
           ) : null}
         </div>
       ))}
