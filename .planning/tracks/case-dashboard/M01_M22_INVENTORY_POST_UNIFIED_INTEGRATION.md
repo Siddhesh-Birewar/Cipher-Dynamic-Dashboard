@@ -8,14 +8,16 @@
 
 ## 1. Revised Individual Dashboard Requirement Summary (`142` Total Preserved)
 
-| Classification | Post-ML Baseline | Post-Unified | Post-B05 | Post-B06 | Post-B07 | Post-B08 | Post-B09 | Delta (B09) |
-|---|---|---|---|---|---|---|---|---|
-| **`IMPLEMENTED`** | `52` | `53` | `66` | `72` | `94` | `111` | **`121`** | **`+10`** (`M20-01..05`, `M21-01..05`) |
-| **`PARTIAL`** | `32` | `32` | `32` | `26` | `16` | `13` | **`12`** | **`-1`** (`M20-01` graduated) |
-| **`FOUNDATION_AVAILABLE`** | `16` | `16` | `3` | `3` | `3` | `2` | **`2`** | `0` |
-| **`BLOCKED`** | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | **`1`** (`CASE-M12-04`) | `0` |
-| **`NOT_IMPLEMENTED`** | `41` | `40` | `40` | `40` | `28` | `15` | **`6`** | **`-9`** (`M20-02..05`, `M21-01..05`) |
-| **Total Approved (`M01`–`M22`)** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`0`** |
+| Classification | Post-ML Baseline | Post-Unified | Post-B05 | Post-B06 | Post-B07 | Post-B08 | Post-B09 | Post-B10-A | Delta (B10-A) |
+|---|---|---|---|---|---|---|---|---|---|
+| **`IMPLEMENTED`** | `52` | `53` | `66` | `72` | `94` | `111` | `121` | **`121`** | `0` (consolidation only) |
+| **`PARTIAL`** | `32` | `32` | `32` | `26` | `16` | `13` | `12` | **`12`** | `0` |
+| **`FOUNDATION_AVAILABLE`** | `16` | `16` | `3` | `3` | `3` | `2` | `2` | **`2`** | `0` |
+| **`BLOCKED`** | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | `1` (`CASE-M12-04`) | **`1`** (`CASE-M12-04`) | `0` |
+| **`NOT_IMPLEMENTED`** | `41` | `40` | `40` | `40` | `28` | `15` | `6` | **`6`** | `0` |
+| **Total Approved (`M01`–`M22`)** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`142`** | **`0`** |
+
+> Full itemized breakdown of all `21` non-`IMPLEMENTED` ledger items (`12 PARTIAL`, `2 FOUNDATION_AVAILABLE`, `1 BLOCKED`, `6 NOT_IMPLEMENTED`) and historical overlap reconciliation recorded in [REMAINING_REQUIREMENTS_MATRIX.md](./REMAINING_REQUIREMENTS_MATRIX.md).
 
 ---
 

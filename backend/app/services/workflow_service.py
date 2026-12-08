@@ -249,6 +249,14 @@ class InvestigationWorkflowService:
             recommendations=recs,
             coordination_requests=self._store.list_coordination(item.grievance_id),
             resolution_proposals=self._store.list_resolutions(item.grievance_id),
+            citizen_communication_boundary_notice=(
+                "Info requests persist an internal CITIZEN_PREPARED_DRAFT workflow note and "
+                "dispatch a linked citizen communication draft/record "
+                "(B08_COMMUNICATION_LINKED) via the Communication Hub."
+                if self._communication_service is not None
+                else "Info requests are persisted in B07 workflow state only "
+                "(NOT_DELIVERED_PENDING_B08); attach B08 communication service for delivery."
+            ),
         )
 
     def get_case_workflow(

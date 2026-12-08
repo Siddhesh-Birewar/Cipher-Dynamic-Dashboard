@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** Authorized multi-domain grievance triage, investigation, and resolution via one schema-driven app with strict server-side access control and honest, human-verified AI assistance.
-**Current focus:** B09 Case Analytics, Reports & Secure Data Export (`feature/b09-case-analytics-reports`) Complete — Ready for Coordinated PR Review Before Merge to `main`
+**Current focus:** B10-A Backend Consolidation & Integration Readiness (`feature/b10a-backend-consolidation`) Complete — Ready for B10-B (`DS02`) and B11 Teammate Integration
 
 ## Current Position
 
-Phase: B09 Complete (`M20` Deterministic Case Analytics + `M21` Server-Redacted Reports, Multilingual Devanagari A4 PDFs, CSV/JSON Exports + OpenAPI `69` paths / `72` ops + Alembic `0010_case_comm_timeline_audit` `30` tables + B08 + B07 + B06 + B05 + DS01 + ML Runtime `2.1.2-t14-r1`)
-Plan: `.planning/tracks/case-dashboard/B09-SUMMARY.md`
-Status: B09 Backend Services (`CaseAnalyticsService`, `CaseReportService`, `pdf_renderer.py`), SIL OFL Noto + Devanagari Font Bundling (`fpdf2` + `uharfbuzz`), Additive APIs (`+4`), OpenAPI/TS Sync, and Functional DS01 `Analytics & Reports` Tab Verified on `feature/b09-case-analytics-reports` (`CASE-M12-04` preserved as `BLOCKED`; operational ML `UNAVAILABLE`; `is_training_eligible=False` fail-closed)
-Last activity: 2026-12-08 — Completed B09 (`GET /analytics`, `POST /reports/preview`, `POST /reports/pdf`, `POST /exports`, server-enforced redaction profiles before rendering, CSV formula injection neutralization, English+Hindi+Marathi PDF visual verification, PostgreSQL 16 atomic audit chaining, `CaseAnalyticsReportsPanel.tsx`, and live browser smoke test), reconciled `M01`–`M22` (`121 IMPLEMENTED / 142`, `CASE-M12-04` `BLOCKED`).
+Phase: B10-A Complete (Cross-module backend consolidation fixes, live `cipher_clamav_dev` EICAR/clean verification, isolated PostgreSQL 16 fresh migration `0001 <-> 0010` + idempotent seed, B10-A E2E lifecycle & security tests + bounded query/latency benchmarks, OpenAPI `69` paths / `72` ops, Alembic `0010` `30` tables, ML Runtime `2.1.2-t14-r1`, requirements matrix, integration contracts, and privilege hardening blueprint)
+Plan: `.planning/tracks/case-dashboard/B10A-SUMMARY.md`
+Status: Consolidated backend, PostgreSQL 16 schema, live ClamAV scanning, OpenAPI/TS contracts, and cross-dashboard React Query invalidation verified (`CASE-M12-04` preserved as `BLOCKED`; operational ML `UNAVAILABLE`; `is_training_eligible=False` fail-closed; `141` backend tests, `73` frontend tests, `61` passed / `2` expected skipped ML tests).
+Last activity: 2026-12-08 — Completed B10-A (`analytics_service.py` canonical `P1`/`P2` & single-pass report context, `workflow.py`/`workflow_service.py` `B08_COMMUNICATION_LINKED` boundary sync, `sla_state` `COMPLETED`/`ON_TRACK` lifecycle sync, single-scan duplicate lookup, `queryKeys.ts` invalidation sync, live ClamAV + fresh migrations, `REMAINING_REQUIREMENTS_MATRIX.md`, `B11-INTEGRATION-READINESS.md`, `BACKEND_CONSOLIDATION_REPORT.md`, `TEAM_INTEGRATION_CONTRACTS.md`, `PRODUCTION_DATABASE_PRIVILEGES.md`).
 
 Progress: [██████████] 94%
 

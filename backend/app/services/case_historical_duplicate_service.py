@@ -329,6 +329,8 @@ class CaseHistoricalDuplicateService:
             else "REGISTERED_AT"
         )
 
+        all_cases = self._repo.list_all()
+
         # Optional semantic enrichment (fail-closed if unavailable)
         semantic_by_target: dict[str, DuplicateSemanticSignalModel] = {}
         if not isinstance(self._semantic_provider, UnavailableDuplicateCandidateProvider):
@@ -344,7 +346,7 @@ class CaseHistoricalDuplicateService:
                 external_detection_authorized=False,
                 is_demo_case=source.is_demo,
             )
-            subjects_map = {g.grievance_id: g for g in self._repo.list_all()}
+            subjects_map = {g.grievance_id: g for g in all_cases}
             sem_resp = safe_detect_duplicates(
                 self._semantic_provider,
                 sem_query,
@@ -358,7 +360,7 @@ class CaseHistoricalDuplicateService:
                     )
 
         authorized_others: list[StoredGrievance] = []
-        for other in self._repo.list_all():
+        for other in all_cases:
             if other.grievance_id == source.grievance_id:
                 continue
             if can_actor_access_grievance(actor, other)[0]:

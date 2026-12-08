@@ -2692,7 +2692,7 @@ export interface components {
       can_mutate_workflow: boolean;
       /**
        * Citizen Communication Boundary Notice
-       * @default Info requests are persisted in B07 workflow state only (NOT_DELIVERED_PENDING_B08); external SMS/email delivery arrives in B08.
+       * @default Info requests persist an internal CITIZEN_PREPARED_DRAFT workflow note and dispatch a linked citizen communication record when Communication Hub delivery is enabled.
        */
       citizen_communication_boundary_notice: string;
       /** Coordination Requests */

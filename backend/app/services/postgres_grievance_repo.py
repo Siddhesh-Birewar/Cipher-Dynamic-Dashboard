@@ -495,10 +495,16 @@ class PostgresGrievanceRepository:
                 values["first_resolved_at"] = func.coalesce(
                     GrievanceModel.first_resolved_at, updated_at
                 )
+                values["sla_state"] = "COMPLETED"
             elif new_status == "CLOSED":
                 values["verified_closed_at"] = updated_at
+                values["sla_state"] = "COMPLETED"
             elif new_status == "REOPENED":
                 values["reopened_at"] = updated_at
+                values["sla_state"] = case(
+                    (GrievanceModel.sla_state == "COMPLETED", "ON_TRACK"),
+                    else_=GrievanceModel.sla_state,
+                )
 
             stmt = update(GrievanceModel).where(GrievanceModel.grievance_id == grievance_id)
             if expected_version is not None:

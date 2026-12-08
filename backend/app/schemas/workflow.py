@@ -189,8 +189,8 @@ class CaseWorkflowResponse(BaseModel):
     coordination_requests: list[CoordinationRequestModel] = Field(default_factory=list)
     resolution_proposals: list[ResolutionProposalModel] = Field(default_factory=list)
     citizen_communication_boundary_notice: str = (
-        "Info requests are persisted in B07 workflow state only (NOT_DELIVERED_PENDING_B08); "
-        "external SMS/email delivery arrives in B08."
+        "Info requests persist an internal CITIZEN_PREPARED_DRAFT workflow note and dispatch "
+        "a linked citizen communication record when Communication Hub delivery is enabled."
     )
 
 

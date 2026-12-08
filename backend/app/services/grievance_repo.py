@@ -1916,12 +1916,17 @@ class InMemoryMockGrievanceRepository:
             )
         item.status = new_status
         item.updated_at = updated_at
-        if new_status == "RESOLVED" and item.first_resolved_at is None:
-            item.first_resolved_at = updated_at
+        if new_status == "RESOLVED":
+            if item.first_resolved_at is None:
+                item.first_resolved_at = updated_at
+            item.sla_state = "COMPLETED"
         elif new_status == "CLOSED":
             item.verified_closed_at = updated_at
+            item.sla_state = "COMPLETED"
         elif new_status == "REOPENED":
             item.reopened_at = updated_at
+            if item.sla_state == "COMPLETED":
+                item.sla_state = "ON_TRACK"
         item.version += 1
         item.timeline.append(event)
         if lifecycle_event is not None:

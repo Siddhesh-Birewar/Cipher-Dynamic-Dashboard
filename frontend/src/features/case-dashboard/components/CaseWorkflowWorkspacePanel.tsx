@@ -973,7 +973,7 @@ export function CaseWorkflowWorkspacePanel({
             {canMutate && onSubmitInfoRequest ? (
               <div className="space-y-2 rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] p-2.5">
                 <p className="text-xs font-semibold text-[var(--cipher-text-primary)]">
-                  Request Additional Information (NOT_DELIVERED_PENDING_B08)
+                  Request Additional Information (Workflow &amp; Citizen Communication)
                 </p>
                 <input
                   type="text"

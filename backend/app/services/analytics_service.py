@@ -616,13 +616,14 @@ class CaseAnalyticsService:
 
         stage_labels = {
             "SUBMITTED": "Submitted / Intake Queue",
-            "UNDER_REVIEW": "Initial Review & Assignment",
-            "IN_PROGRESS": "Active Field / Desk Investigation",
-            "PENDING_INFO": "Awaiting Citizen Information",
+            "TRIAGE": "Initial Triage & Classification",
+            "IN_REVIEW": "Initial Review & Assignment",
+            "CLARIFICATION_REQUESTED": "Awaiting Citizen Clarification",
+            "ASSIGNED": "Assigned Investigation",
             "ESCALATED": "Escalated Review",
             "RESOLVED": "Substantive Resolution Proposed",
-            "CLOSED": "Verified Closure",
             "REOPENED": "Reopened Investigation Cycle",
+            "CLOSED": "Verified Closure",
         }
         stage_durations: list[DurationStageEntryModel] = []
         for s_key, intervals in raw_intervals_by_status.items():
@@ -868,15 +869,14 @@ class CaseAnalyticsService:
             DeterministicRiskIndicatorModel(
                 indicator_code="RISK_EMERGENCY_PRIORITY",
                 title="Emergency or High Priority Flag",
-                triggered=item.is_emergency
-                or item.priority in ("EMERGENCY", "CRITICAL", "HIGH"),
+                triggered=item.is_emergency or item.priority in ("P1", "P2"),
                 severity=(
                     "CRITICAL"
-                    if item.is_emergency or item.priority == "EMERGENCY"
-                    else ("HIGH" if item.priority in ("CRITICAL", "HIGH") else "LOW")
+                    if (item.is_emergency or item.priority == "P1")
+                    else ("HIGH" if item.priority == "P2" else "LOW")
                 ),
                 rationale=(f"Emergency={item.is_emergency}, priority={item.priority}."),
-                threshold_rule="Triggered when is_emergency=True or priority >= HIGH.",
+                threshold_rule="Triggered when is_emergency=True or priority in ('P1', 'P2').",
                 observed_value=f"emergency={item.is_emergency}, priority={item.priority}",
             ),
             DeterministicRiskIndicatorModel(
@@ -1031,14 +1031,15 @@ class CaseAnalyticsService:
             ),
         ]
 
-    def get_case_analytics(
+    def compute_case_analytics_with_context(
         self,
         *,
         actor: AdministratorIdentity,
         grievance_id: str,
         request_id: str,
         record_audit: bool = True,
-    ) -> CaseAnalyticsResponse:
+    ) -> tuple[CaseAnalyticsResponse, Any, Any, Any, Any, Any]:
+        """Compute analytics and return fetched sibling module payloads for reuse."""
         item = self._require_authorized_case(
             actor=actor,
             grievance_id=grievance_id,
@@ -1129,7 +1130,7 @@ class CaseAnalyticsService:
                 },
             )
 
-        return CaseAnalyticsResponse(
+        analytics = CaseAnalyticsResponse(
             grievance_id=item.grievance_id,
             case_reference=item.case_reference,
             title=item.title,
@@ -1154,3 +1155,20 @@ class CaseAnalyticsService:
             related_grievances=related,
             generated_at=now_utc,
         )
+        return analytics, sla_resp, workflow_resp, comm_resp, evidence_resp, location_resp
+
+    def get_case_analytics(
+        self,
+        *,
+        actor: AdministratorIdentity,
+        grievance_id: str,
+        request_id: str,
+        record_audit: bool = True,
+    ) -> CaseAnalyticsResponse:
+        analytics, _, _, _, _, _ = self.compute_case_analytics_with_context(
+            actor=actor,
+            grievance_id=grievance_id,
+            request_id=request_id,
+            record_audit=record_audit,
+        )
+        return analytics

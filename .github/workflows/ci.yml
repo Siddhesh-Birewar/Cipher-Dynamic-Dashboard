@@ -17,6 +17,7 @@ on:
       - feature/b07-investigation-workflow
       - feature/b08-citizen-communication-audit
       - feature/b09-case-analytics-reports
+      - feature/b10a-backend-consolidation
   push:
     branches:
       - feature/dashboard-foundation
@@ -32,6 +33,7 @@ on:
       - feature/b07-investigation-workflow
       - feature/b08-citizen-communication-audit
       - feature/b09-case-analytics-reports
+      - feature/b10a-backend-consolidation
 
 permissions:
   contents: read

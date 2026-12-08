@@ -321,29 +321,20 @@ class CaseReportService:
         is_external = redaction_profile == "REDACTED_EXTERNAL"
         is_citizen_safe = redaction_profile == "CITIZEN_SAFE"
 
-        analytics = self._analytics_service.get_case_analytics(
+        (
+            analytics,
+            sla_resp,
+            workflow_resp,
+            comm_resp,
+            evidence_resp,
+            location_resp,
+        ) = self._analytics_service.compute_case_analytics_with_context(
             actor=actor,
             grievance_id=grievance_id,
             request_id=request_id,
             record_audit=False,
         )
         intake = self._grievance_service.get_grievance_intake(
-            actor=actor,
-            grievance_id=grievance_id,
-            request_id=request_id,
-        )
-        sla_resp = self._sla_service.get_case_sla(
-            actor=actor,
-            grievance_id=grievance_id,
-            request_id=request_id,
-            emit_audit=False,
-        )
-        workflow_resp = self._workflow_service.get_case_workflow(
-            actor=actor,
-            grievance_id=grievance_id,
-            request_id=request_id,
-        )
-        comm_resp = self._communication_service.get_communications(
             actor=actor,
             grievance_id=grievance_id,
             request_id=request_id,
@@ -357,16 +348,6 @@ class CaseReportService:
             visibility_scope=timeline_scope,  # type: ignore[arg-type]
             page=1,
             page_size=min(max_records, 100),
-            request_id=request_id,
-        )
-        evidence_resp = self._evidence_service.get_evidence_inventory(
-            actor=actor,
-            grievance_id=grievance_id,
-            request_id=request_id,
-        )
-        location_resp = self._location_service.get_case_location_intelligence(
-            actor=actor,
-            grievance_id=grievance_id,
             request_id=request_id,
         )
         dashboard_def = self._grievance_service.get_case_dashboard_definition(
