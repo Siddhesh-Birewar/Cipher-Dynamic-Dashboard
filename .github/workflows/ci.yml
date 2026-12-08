@@ -19,6 +19,7 @@ on:
       - feature/b09-case-analytics-reports
       - feature/b10a-backend-consolidation
       - feature/ds02-editorial-workspace
+      - feature/ds03-product-experience
   push:
     branches:
       - feature/dashboard-foundation
@@ -36,6 +37,7 @@ on:
       - feature/b09-case-analytics-reports
       - feature/b10a-backend-consolidation
       - feature/ds02-editorial-workspace
+      - feature/ds03-product-experience
 
 permissions:
   contents: read
