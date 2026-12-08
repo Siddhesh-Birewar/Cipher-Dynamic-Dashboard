@@ -279,86 +279,112 @@ export function OriginalGrievance({
           </p>
         </div>
 
-        {!hasTranslation && !intakeLoading && !intakeErrorMessage ? (
-          <UnavailableState
-            title="Translated Complaint"
-            badgeText={translationVis === 'REDACTED' ? 'Redacted' : 'Unavailable'}
-            reason={
-              translationVis === 'REDACTED'
-                ? 'Translated narrative is withheld without sensitive clearance.'
-                : 'No translated complaint narrative exists for this record.'
-            }
-          />
-        ) : null}
-
-        {/* Voice Recording & Transcription */}
+        {/* Translation, Voice Recording & Transcription — concise single-row availability when absent */}
         {!intakeLoading && !intakeErrorMessage ? (
-          <div className="grid gap-3 md:grid-cols-2">
-            {hasAuthorizedAudio && intake?.voice_media_stream_path ? (
-              <div className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] p-3.5">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--cipher-text-primary)]">
-                    <Volume2
-                      className="h-4 w-4 text-[var(--cipher-info)]"
-                      aria-hidden="true"
-                    />
-                    Authorized Voice Recording
+          <div className="space-y-2.5">
+            {!hasTranslation ? (
+              <div
+                role="status"
+                aria-label={`Translated Complaint: ${translationVis === 'REDACTED' ? 'Redacted' : 'Unavailable'}`}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-3 py-2 text-xs"
+              >
+                <span className="font-medium text-[var(--cipher-text-primary)]">
+                  Translated Complaint:{' '}
+                  <span className="font-normal text-[var(--cipher-text-secondary)]">
+                    {translationVis === 'REDACTED'
+                      ? 'Withheld without sensitive clearance.'
+                      : 'No translated complaint narrative recorded.'}
                   </span>
-                  {audioDurationLabel ? (
-                    <span className="font-mono text-[11px] text-[var(--cipher-text-secondary)]">
-                      {audioDurationLabel}
-                    </span>
-                  ) : null}
-                </div>
-                <audio
-                  controls
-                  preload="none"
-                  aria-label="Original citizen voice recording"
-                  className="w-full"
-                  src={intake.voice_media_stream_path}
-                />
+                </span>
+                <span className="font-medium text-[var(--cipher-text-muted)]">
+                  {translationVis === 'REDACTED' ? 'Redacted' : 'Unavailable'}
+                </span>
               </div>
-            ) : (
-              <UnavailableState
-                title="Original Voice Recording"
-                badgeText={
-                  intake?.voice_recording_available ? 'Playback Deferred' : 'Unavailable'
-                }
-                reason={
-                  intake?.voice_recording_available
-                    ? `Voice intake metadata recorded${audioDurationLabel ? ` (${audioDurationLabel})` : ''}; direct media playback is currently unavailable for this intake.`
-                    : 'No citizen voice recording was submitted for this grievance.'
-                }
-              />
-            )}
+            ) : null}
 
-            {hasTranscript ? (
-              <div className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] p-3.5">
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[var(--cipher-text-primary)]">
-                    Voice Transcript
-                  </span>
-                  {intake?.voice_transcript_language ? (
-                    <span className="text-[11px] text-[var(--cipher-text-secondary)]">
-                      {intake.voice_transcript_language}
+            <div className="grid gap-2.5 md:grid-cols-2">
+              {hasAuthorizedAudio && intake?.voice_media_stream_path ? (
+                <div className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] p-3.5">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--cipher-text-primary)]">
+                      <Volume2
+                        className="h-4 w-4 text-[var(--cipher-info)]"
+                        aria-hidden="true"
+                      />
+                      Authorized Voice Recording
                     </span>
-                  ) : null}
+                    {audioDurationLabel ? (
+                      <span className="font-mono text-[11px] text-[var(--cipher-text-secondary)]">
+                        {audioDurationLabel}
+                      </span>
+                    ) : null}
+                  </div>
+                  <audio
+                    controls
+                    preload="none"
+                    aria-label="Original citizen voice recording"
+                    className="w-full"
+                    src={intake.voice_media_stream_path}
+                  />
                 </div>
-                <p className="whitespace-pre-wrap text-xs text-[var(--cipher-text-secondary)]">
-                  {intake?.voice_transcript_text}
-                </p>
-              </div>
-            ) : (
-              <UnavailableState
-                title="Voice Transcription"
-                badgeText={transcriptVis === 'REDACTED' ? 'Redacted' : 'Unavailable'}
-                reason={
-                  transcriptVis === 'REDACTED'
-                    ? 'Voice transcript contains sensitive personal information and requires sensitive clearance.'
-                    : 'No voice transcription record has been provided for this grievance.'
-                }
-              />
-            )}
+              ) : (
+                <div
+                  role="status"
+                  aria-label={`Original Voice Recording: ${intake?.voice_recording_available ? 'Playback Deferred' : 'Unavailable'}`}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-3 py-2 text-xs"
+                >
+                  <span className="font-medium text-[var(--cipher-text-primary)]">
+                    Original Voice Recording:{' '}
+                    <span className="font-normal text-[var(--cipher-text-secondary)]">
+                      {intake?.voice_recording_available
+                        ? `Recorded${audioDurationLabel ? ` (${audioDurationLabel})` : ''}; direct media playback currently unavailable.`
+                        : 'No voice recording submitted.'}
+                    </span>
+                  </span>
+                  <span className="font-medium text-[var(--cipher-text-muted)]">
+                    {intake?.voice_recording_available
+                      ? 'Playback Deferred'
+                      : 'Unavailable'}
+                  </span>
+                </div>
+              )}
+
+              {hasTranscript ? (
+                <div className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] p-3.5">
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[var(--cipher-text-primary)]">
+                      Voice Transcript
+                    </span>
+                    {intake?.voice_transcript_language ? (
+                      <span className="text-[11px] text-[var(--cipher-text-secondary)]">
+                        {intake.voice_transcript_language}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="whitespace-pre-wrap text-xs text-[var(--cipher-text-secondary)]">
+                    {intake?.voice_transcript_text}
+                  </p>
+                </div>
+              ) : (
+                <div
+                  role="status"
+                  aria-label={`Voice Transcription: ${transcriptVis === 'REDACTED' ? 'Redacted' : 'Unavailable'}`}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-3 py-2 text-xs"
+                >
+                  <span className="font-medium text-[var(--cipher-text-primary)]">
+                    Voice Transcription:{' '}
+                    <span className="font-normal text-[var(--cipher-text-secondary)]">
+                      {transcriptVis === 'REDACTED'
+                        ? 'Withheld without sensitive clearance.'
+                        : 'No transcription recorded.'}
+                    </span>
+                  </span>
+                  <span className="font-medium text-[var(--cipher-text-muted)]">
+                    {transcriptVis === 'REDACTED' ? 'Redacted' : 'Unavailable'}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         ) : null}
       </div>

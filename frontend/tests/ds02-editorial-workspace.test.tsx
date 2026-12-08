@@ -8,13 +8,19 @@ import {
   MutationErrorBanner,
 } from '@/shared/components/editorial';
 import { TooltipProvider } from '@/shared/components/ui';
+import { CaseSlaPanel } from '@/features/case-dashboard/components/CaseSlaPanel';
 import { CaseTimelineSlaTab } from '@/features/case-dashboard/components/CaseTimelineSlaTab';
 import { CaseWorkflowWorkspacePanel } from '@/features/case-dashboard/components/CaseWorkflowWorkspacePanel';
+import { HorizontalCaseJourney } from '@/features/case-dashboard/components/HorizontalCaseJourney';
+import { ResolutionIntelligenceCard } from '@/features/case-dashboard/components/ResolutionIntelligenceCard';
 import { useUnsavedChangesGuard } from '@/features/case-dashboard/hooks/useUnsavedChangesGuard';
 import {
+  formatActorDisplay,
   formatDepartmentLabel,
   formatRelativeElapsed,
+  formatSlaEscalationLabel,
   formatStageLabel,
+  humanizeStageTokens,
 } from '@/shared/utils/grievance-presentation';
 
 const BASE_DETAIL: GrievanceDetail = {
@@ -469,6 +475,311 @@ describe('DS02 Editorial Workspace unit contracts', () => {
       screen.getByRole('heading', {
         name: /Advance investigation to Field & Bank Investigation\?/i,
       }),
+    ).toBeInTheDocument();
+  });
+
+  it('renders dynamic HorizontalCaseJourney stages without fabricated pending dates and handles conditional/reopened states', () => {
+    const onOpenInv = vi.fn();
+    const onOpenTimeline = vi.fn();
+
+    render(
+      <HorizontalCaseJourney
+        detail={BASE_DETAIL}
+        workflow={{
+          grievance_id: 'CIP-DEMO-2026-0042',
+          workflow_id: 'WF_CYBER',
+          workflow_label: 'Cyber Fraud SOP',
+          workflow_version: '1.1',
+          workflow_provenance: 'DEMONSTRATION',
+          is_verified_official_procedure: false,
+          current_stage_id: 'STAGE_NODAL_FREEZE',
+          progress_pct: 40,
+          next_recommended_action: 'Complete nodal freeze tasks',
+          provenance_notice: 'Demo',
+          citizen_communication_boundary_notice: 'Portal',
+          can_mutate_workflow: true,
+          can_approve_checkpoints_and_resolutions: true,
+          record_version: 1,
+          stages: [
+            {
+              stage_id: 'STAGE_INTAKE',
+              label: 'Intake & Verification',
+              order: 1,
+              required: true,
+              requires_approval: false,
+              checkpoint_approved: false,
+              is_active_condition: true,
+              is_completed: true,
+              is_current: false,
+            },
+            {
+              stage_id: 'STAGE_NODAL_FREEZE',
+              label: 'Nodal Freeze Trace',
+              order: 2,
+              required: false,
+              requires_approval: false,
+              checkpoint_approved: false,
+              is_active_condition: true,
+              is_completed: false,
+              is_current: true,
+            },
+            {
+              stage_id: 'STAGE_SUPERVISORY_APPROVAL',
+              label: 'Supervisory Checkpoint',
+              order: 3,
+              required: true,
+              requires_approval: true,
+              checkpoint_approved: false,
+              is_active_condition: true,
+              is_completed: false,
+              is_current: false,
+            },
+            {
+              stage_id: 'STAGE_SKIPPED_OPTIONAL',
+              label: 'Unused Optional Stage',
+              order: 4,
+              required: false,
+              requires_approval: false,
+              checkpoint_approved: false,
+              is_active_condition: false,
+              is_completed: false,
+              is_current: false,
+            },
+          ],
+          tasks: [],
+          notes: [],
+          recommendations: [],
+          coordination_requests: [],
+          resolution_proposals: [],
+        }}
+        sla={{
+          grievance_id: 'CIP-DEMO-2026-0042',
+          availability_status: 'AVAILABLE',
+          sla_state: 'BREACHED',
+          is_paused: false,
+          overdue_hours: 14.5,
+          remaining_hours: -14.5,
+          stage_overdue: true,
+          total_extension_hours: 0,
+          approved_extensions_count: 0,
+          total_paused_hours: 0,
+          record_version: 1,
+          computed_at: '2026-12-08T10:00:00Z',
+          ml_breach_probability_status: 'BLOCKED_UNAVAILABLE',
+          ml_breach_probability_notice: 'Blocked',
+          policy: {
+            policy_id: 'SLA-DEMO',
+            policy_provenance: 'DEMONSTRATION',
+            is_verified_official_policy: false,
+            pause_allowed: true,
+            provenance_notice: 'Demo',
+          },
+          available_actions: {
+            can_pause: false,
+            can_resume: false,
+            can_request_extension: false,
+            can_decide_extension: false,
+            can_manage_escalations: false,
+          },
+          escalations: [
+            {
+              escalation_id: 'esc_1',
+              grievance_id: 'CIP-DEMO-2026-0042',
+              trigger_code: 'STAGE_DELAY',
+              status: 'OPEN',
+              summary: "Stage 'STAGE_NODAL_FREEZE' exceeded its configured deadline.",
+              triggered_at: '2026-12-07T10:00:00Z',
+              record_version: 1,
+            },
+          ],
+        }}
+        analytics={null}
+        onOpenInvestigation={onOpenInv}
+        onOpenTimeline={onOpenTimeline}
+      />,
+    );
+
+    expect(screen.getByText('Nodal Freeze Trace')).toBeInTheDocument();
+    expect(screen.getByText('Conditional')).toBeInTheDocument();
+    expect(screen.getByText('Approval')).toBeInTheDocument();
+    expect(screen.getByText('Stage overdue')).toBeInTheDocument();
+    expect(
+      screen.getByText(/1 optional conditional stage is not triggered/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Unused Optional Stage')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /View detailed timeline/i }));
+    expect(onOpenTimeline).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders ResolutionIntelligenceCard with strict operational/synthetic separation and handles quantiles, paused, completed & reopened cases', () => {
+    const onJump = vi.fn();
+
+    const { rerender } = render(
+      <ResolutionIntelligenceCard
+        detail={BASE_DETAIL}
+        canViewResearchPreview
+        researchPreview={{
+          grievance_id: 'CIP-DEMO-2026-0042',
+          case_version: 1,
+          authorized_for_operational_use: false,
+          availability_status: 'AVAILABLE',
+          is_demo_record: true,
+          observation_at: '2026-12-01T10:00:00Z',
+          prediction_mode: 'checkpoint',
+          supported_domain: true,
+          supported_horizons_hours: [24, 72, 168],
+          statutory_sla_breach_prediction: 'UNIMPLEMENTED',
+          experimental_disclaimer: 'Synthetic non-operational',
+          estimand_notice: 'Counterfactual survival',
+          provenance: {
+            demo_provenance_tag: 'CIPHER_D05',
+            fallback_origin: 'SYNTHETIC',
+            is_synthetic: true,
+            is_training_eligible_operational: false,
+            model_training_provenance: 'SYNTHETIC_CALIBRATED_V2',
+          },
+          model_ownership: {
+            prediction_source: 'SURVIVAL_MODEL',
+            use_empirical_fallback_only: false,
+          },
+          cause_specific_quantiles: {
+            available: true,
+            p50_hours: 62.5,
+            experimental_notice: 'Synthetic quantiles',
+          },
+          uncertainty_intervals: {
+            'p25-p75': {
+              available: true,
+              interval_label: 'p25-p75',
+              nominal_coverage: 0.5,
+              lower_hours: 34.0,
+              median_hours: 62.5,
+              upper_hours: 96.0,
+              formal_finite_sample_guarantee: false,
+              coverage_caveat: 'Synthetic calibration',
+            },
+          },
+        }}
+        onOpenTimelineAndPrediction={onJump}
+      />,
+    );
+
+    expect(screen.getByText('Synthetic research preview')).toBeInTheDocument();
+    expect(screen.getByText(/~62\.5h.*\(synth\.\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Synthetic interval/i)).toBeInTheDocument();
+
+    // Paused + Reopened state handling
+    rerender(
+      <ResolutionIntelligenceCard
+        detail={{ ...BASE_DETAIL, status: 'REOPENED', sla_state: 'PAUSED' }}
+        sla={{
+          grievance_id: 'CIP-DEMO-2026-0042',
+          availability_status: 'AVAILABLE',
+          sla_state: 'PAUSED',
+          is_paused: true,
+          overdue_hours: 0,
+          remaining_hours: 18,
+          stage_overdue: false,
+          total_extension_hours: 0,
+          approved_extensions_count: 0,
+          total_paused_hours: 6,
+          record_version: 2,
+          computed_at: '2026-12-08T10:00:00Z',
+          ml_breach_probability_status: 'BLOCKED_UNAVAILABLE',
+          ml_breach_probability_notice: 'Blocked',
+          policy: {
+            policy_id: 'SLA-DEMO',
+            policy_provenance: 'DEMONSTRATION',
+            is_verified_official_policy: false,
+            pause_allowed: true,
+            provenance_notice: 'Demo',
+          },
+          available_actions: {
+            can_pause: false,
+            can_resume: true,
+            can_request_extension: false,
+            can_decide_extension: false,
+            can_manage_escalations: false,
+          },
+        }}
+        onOpenTimelineAndPrediction={onJump}
+      />,
+    );
+    expect(screen.getByText('SLA Paused')).toBeInTheDocument();
+    expect(screen.getByText('Unavailable')).toBeInTheDocument();
+  });
+
+  it('humanizes SLA rule identifiers and actor IDs while keeping technical codes accessible', () => {
+    expect(formatSlaEscalationLabel('BREACHED_DEADLINE')).toBe(
+      'Overall deadline breached',
+    );
+    expect(formatSlaEscalationLabel('STAGE_DELAY')).toBe('Stage deadline exceeded');
+    expect(formatActorDisplay('actor_dev_cyber_admin', 'ROLE_CYBER_SUPERVISOR')).toBe(
+      'Cyber Supervisor',
+    );
+    expect(
+      humanizeStageTokens(
+        "Stage 'STAGE_NODAL_FREEZE' exceeded its configured deadline under SLA-DEMO-CYBER-FIN-FRAUD.",
+      ),
+    ).toBe(
+      "Stage 'Nodal Bank Freeze & Fund Trace' exceeded its configured deadline under active demonstration policy.",
+    );
+
+    render(
+      <CaseSlaPanel
+        sla={{
+          grievance_id: 'CIP-DEMO-2026-0042',
+          availability_status: 'AVAILABLE',
+          sla_state: 'BREACHED',
+          is_paused: false,
+          overdue_hours: 12,
+          remaining_hours: -12,
+          stage_overdue: true,
+          total_extension_hours: 0,
+          approved_extensions_count: 0,
+          total_paused_hours: 0,
+          record_version: 1,
+          computed_at: '2026-12-08T10:00:00Z',
+          ml_breach_probability_status: 'BLOCKED_UNAVAILABLE',
+          ml_breach_probability_notice: 'Blocked',
+          policy: {
+            policy_id: 'SLA-DEMO-CYBER-FIN-FRAUD',
+            policy_provenance: 'DEMONSTRATION',
+            is_verified_official_policy: false,
+            pause_allowed: true,
+            provenance_notice: 'Demo',
+          },
+          available_actions: {
+            can_pause: false,
+            can_resume: false,
+            can_request_extension: false,
+            can_decide_extension: false,
+            can_manage_escalations: false,
+          },
+          escalations: [
+            {
+              escalation_id: 'esc_1',
+              grievance_id: 'CIP-DEMO-2026-0042',
+              trigger_code: 'STAGE_DELAY',
+              status: 'OPEN',
+              summary: "Stage 'STAGE_NODAL_FREEZE' exceeded its configured deadline.",
+              triggered_at: '2026-12-07T10:00:00Z',
+              record_version: 1,
+            },
+          ],
+        }}
+        isLoading={false}
+        errorMessage={null}
+        onRetry={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Stage deadline exceeded')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Stage 'Nodal Bank Freeze & Fund Trace' exceeded its configured deadline.",
+      ),
     ).toBeInTheDocument();
   });
 });

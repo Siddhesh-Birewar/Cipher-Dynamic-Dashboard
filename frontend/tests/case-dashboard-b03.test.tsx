@@ -817,7 +817,7 @@ describe('B03 Evidence Management, Security Controls, Media Playback & OCR UI', 
 
     // Wait for overview tab — evidence endpoint MUST stay lazy (0 calls yet).
     expect(
-      await screen.findByText(/Complainant & Jurisdiction Information/i),
+      await screen.findByRole('heading', { name: /^Case journey$/i }),
     ).toBeInTheDocument();
     expect(evidenceCalls).toBe(0);
 

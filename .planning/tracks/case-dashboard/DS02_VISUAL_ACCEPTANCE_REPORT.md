@@ -34,7 +34,12 @@
 | `1280×800` | `/dashboard/cases/CIP-DEMO-2026-0084` | `1280 <= 1280` | `0` | Pass — Restricted Case Visual Hierarchy Checkpoint (`Overview`, `Investigation`, `Timeline & SLA`) |
 | `390×844` | `/dashboard/cases/CIP-DEMO-2026-0084` | `390 === 390` | `0` | Pass (`CasePersistentHeader` stacks buttons cleanly below heading; `Citizen profile` mobile drawer verified) |
 
-## 4. Visual Evidence Captures (`cb1a824b-2e5a-4457-8cdd-47e482929c7f` Checkpoint & `848a2bbd-3a51-4021-a052-8e44e9aec461`)
-- Visual Hierarchy Checkpoint `CIP-DEMO-2026-0042` (`1440×900` & `1280×800`): `step_6_shot_1_cp_0042_overview_1440.png`, `step_8_shot_1_cp_0042_investigation_1440.png`, `step_64_shot_1_cp_0042_timeline_1440.png`, `step_64_shot_2_cp_0042_overview_1280.png`, `step_64_shot_3_cp_0042_investigation_1280.png`, `step_64_shot_4_cp_0042_timeline_1280.png`
-- Visual Hierarchy Checkpoint `CIP-DEMO-2026-0084` (`1440×900`, `1280×800`, `390×844`): `step_27_shot_1_cp_0084_overview_1440.png`, `step_27_shot_2_cp_0084_investigation_1440.png`, `step_27_shot_3_cp_0084_timeline_1440.png`, `step_29_shot_1_cp_0084_overview_1280.png`, `step_29_shot_2_cp_0084_investigation_1280.png`, `step_29_shot_3_cp_0084_timeline_1280.png`, `step_31_shot_1_cp_0084_mobile_390.png`
+- **Visual Hierarchy Correction & Horizontal Case Journey + Resolution Intelligence:**
+  - `HorizontalCaseJourney`: Equal-spaced lifecycle milestones (`Submitted`, `Assigned`, `Resolved`/`Reopened`) cleanly separated from dynamically configured workflow stages (`Conditional`, `Approval` gates, established `Delayed` vs `Current` vs `Completed` checkmarks; zero fabricated pending dates).
+  - `ResolutionIntelligenceCard`: Three authoritative metrics (`Actual elapsed time`, `SLA policy posture`, `Estimated remaining time` w/ operational unavailable vs authorized `Synthetic research preview` separation) + genuinely proportional time-axis bar.
+  - Overview `Complaint summary`: Concise operational synopsis + inline artifact availability strip + `Full statement & provenance` drawer (`<OriginalGrievance>` & `<ComplainantInformation>`), removing tall empty unavailable cards from primary Overview.
+
+## 4. Visual Evidence Captures (`ec481df2-8c7f-4a17-9af6-29f1ed01db5e` Overview Redesign & `cb1a824b` Checkpoint)
+- Redesigned Overview `CIP-DEMO-2026-0042` (`1440×900`, `1280×800`, `390×844`) & `Timeline & SLA`: `step_30_shot_1_final_ov_0042_1440.png`, `step_32_shot_1_final_ov_0042_1280.png`, `step_16_shot_1_ov_0042_390.png`, `step_12_shot_1_tl_0042_1440.png`
+- Multi-Category Coverage (`0071` Completed, `0110` Reopened, `0084` Restricted `1440px` & `390px`): `step_34_shot_1_final_ov_0071_1440.png`, `step_36_shot_1_final_ov_0110_1440.png`, `step_22_shot_1_ov_0084_1440.png`, `step_24_shot_1_ov_0084_390.png`
 - Prior Shell/Admin & 7-Tab Audit (`848a2bbd-3a51-4021-a052-8e44e9aec461`): `step_4_shot_1_login.png`, `step_8_shot_1_admin_1440.png`, `step_14_shot_1_admin_1024.png`, `step_81_shot_1_admin_768_fixed.png`, `step_16_shot_2_admin_390.png`

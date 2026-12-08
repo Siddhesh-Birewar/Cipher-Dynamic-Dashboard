@@ -1,4 +1,4 @@
-import type { SyntheticEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import {
   SectionRenderer,
   WidgetRenderer,
@@ -36,10 +36,10 @@ import type {
   WorkflowStageTransitionRequestApi,
 } from '@/shared/api';
 import { InformationCard, KeyValueList } from '@/shared/components/data-display';
-import { EditorialFacts, EditorialSection } from '@/shared/components/editorial';
+import { EditorialDrawer, EditorialSection } from '@/shared/components/editorial';
 import { ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
 import { ContentGrid } from '@/shared/components/layout';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
+import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
 import {
   formatStageLabel,
   humanizeStageTokens,
@@ -56,6 +56,7 @@ import { ComplainantInformation } from './ComplainantInformation';
 import { CaseUnavailablePanel } from './CaseUnavailablePanel';
 import { EvidenceManagementPanel } from './EvidenceManagementPanel';
 import { formatCaseTimestamp } from './formatCaseDate';
+import { HorizontalCaseJourney } from './HorizontalCaseJourney';
 import type {
   OfficerReviewDecisionInput,
   PriorityOverrideInput,
@@ -63,6 +64,7 @@ import type {
 import { CASE_TABS, type CaseTabId } from './caseTabsMeta';
 import { OriginalGrievance } from './OriginalGrievance';
 import { PriorityAssessmentPanel } from './PriorityAssessmentPanel';
+import { ResolutionIntelligenceCard } from './ResolutionIntelligenceCard';
 import { DuplicateDetectionPanel } from './DuplicateDetectionPanel';
 import { HistoricalCaseMemoryPanel } from './HistoricalCaseMemoryPanel';
 import { LocationIntelligencePanel } from './LocationIntelligencePanel';
@@ -450,6 +452,8 @@ export function CaseTabPanels({
   onDownloadPdf,
   onDownloadExport,
 }: CaseTabPanelsProps) {
+  const [intakeDrawerOpen, setIntakeDrawerOpen] = useState(false);
+
   const fieldValues = (detail.dynamic_fields ?? {}) as Record<string, unknown>;
   const caseContext: Record<string, unknown> = {
     grievance_id: detail.grievance_id,
@@ -566,23 +570,158 @@ export function CaseTabPanels({
         </TabsList>
       </div>
 
-      {/* TAB 1: Overview — Complaint narrative, key details, investigation progress & next action */}
+      {/* TAB 1: Concise Operational Overview */}
       <TabsContent value="overview" className="space-y-2 pt-2">
         <h2 className="sr-only">Overview &amp; Intake</h2>
 
-        <EditorialSection title="Complaint overview">
-          <OriginalGrievance
-            detail={detail}
-            intake={intake}
-            intakeLoading={intakeLoading}
-            intakeErrorMessage={intakeErrorMessage}
-            onRetryIntake={onRetryIntake}
-          />
-          <details className="mt-4 border-t border-[var(--cipher-editorial-line)] pt-3">
-            <summary className="cursor-pointer text-xs font-medium text-[var(--cipher-brass-link)] hover:underline">
-              Authorized complainant &amp; clearance details
-            </summary>
-            <div className="pt-3">
+        {/* 3. Horizontal Case Journey */}
+        <HorizontalCaseJourney
+          detail={detail}
+          workflow={activeWorkflow}
+          workflowLoading={caseWorkflowLoading}
+          sla={caseSla}
+          analytics={safeAnalytics}
+          consolidatedTimeline={consolidatedTimeline}
+          onOpenInvestigation={() => {
+            onTabChange('workflow');
+          }}
+          onOpenTimeline={() => {
+            onTabChange('prediction');
+          }}
+        />
+
+        {/* 4. Resolution Intelligence */}
+        <ResolutionIntelligenceCard
+          detail={detail}
+          sla={caseSla}
+          slaLoading={caseSlaLoading}
+          analytics={safeAnalytics}
+          prediction={prediction}
+          canViewResearchPreview={canViewResearchPreview}
+          researchPreview={researchPreview}
+          researchPreviewLoading={researchPreviewLoading}
+          researchPreviewHiddenOrDisabled={researchPreviewHiddenOrDisabled}
+          onOpenTimelineAndPrediction={() => {
+            onTabChange('prediction');
+          }}
+        />
+
+        {/* 5. Complaint Summary (+ contextual drawer for full intake statement, translation, audio, transcription & provenance) */}
+        <EditorialSection
+          title="Complaint summary"
+          description={
+            intake?.intake_available
+              ? `Submitted via ${intake.intake_channel || detail.intake_channel}${intake.original_language ? ` · ${intake.original_language}` : ''}`
+              : `Intake channel: ${detail.intake_channel}`
+          }
+          actions={
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setIntakeDrawerOpen(true);
+              }}
+            >
+              Full statement &amp; provenance
+            </Button>
+          }
+        >
+          {(() => {
+            const validIntake = intake?.intake_available ? intake : null;
+            const fieldVis = validIntake?.field_visibility as
+              Partial<CaseIntakeResponse['field_visibility']> | undefined;
+            const hasStatement = Boolean(validIntake?.original_complaint_text?.trim());
+            const hasTranslation = Boolean(
+              validIntake?.translated_complaint_text?.trim(),
+            );
+            const hasAudio = Boolean(validIntake?.voice_recording_available);
+            const hasStreamableAudio = Boolean(
+              hasAudio &&
+              fieldVis?.media_reference === 'VISIBLE' &&
+              validIntake?.voice_media_stream_path?.trim(),
+            );
+            const hasTranscript = Boolean(validIntake?.voice_transcript_text?.trim());
+
+            const statementStatus = intakeLoading
+              ? 'Loading…'
+              : hasStatement
+                ? 'Recorded'
+                : fieldVis?.original_narrative === 'REDACTED'
+                  ? 'Redacted'
+                  : 'Unavailable';
+            const translationStatus = hasTranslation
+              ? `${validIntake?.original_language ?? 'Source'} → ${validIntake?.translation_target_language ?? 'Target'}`
+              : fieldVis?.translation === 'REDACTED'
+                ? 'Withheld'
+                : 'Not recorded';
+            const audioStatus = hasStreamableAudio
+              ? 'Audio ready'
+              : hasAudio
+                ? 'Playback deferred'
+                : 'None submitted';
+            const transcriptStatus = hasTranscript
+              ? 'Available'
+              : fieldVis?.voice_transcript === 'REDACTED'
+                ? 'Withheld'
+                : 'Not recorded';
+
+            return (
+              <div className="space-y-3">
+                <p className="max-w-[760px] text-sm leading-relaxed text-[var(--cipher-text-primary)]">
+                  {detail.summary}
+                </p>
+
+                <div
+                  aria-label="Intake artifact availability summary"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-3.5 py-2 text-xs text-[var(--cipher-text-secondary)]"
+                >
+                  <span>
+                    <strong className="font-medium text-[var(--cipher-text-primary)]">
+                      Original statement:
+                    </strong>{' '}
+                    {statementStatus}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    <strong className="font-medium text-[var(--cipher-text-primary)]">
+                      Translation:
+                    </strong>{' '}
+                    {translationStatus}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    <strong className="font-medium text-[var(--cipher-text-primary)]">
+                      Voice audio:
+                    </strong>{' '}
+                    {audioStatus}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    <strong className="font-medium text-[var(--cipher-text-primary)]">
+                      Transcript:
+                    </strong>{' '}
+                    {transcriptStatus}
+                  </span>
+                </div>
+              </div>
+            );
+          })()}
+
+          <EditorialDrawer
+            open={intakeDrawerOpen}
+            onOpenChange={setIntakeDrawerOpen}
+            title="Original Statement, Intake & Clearance"
+            description="Complete read-only citizen narrative, translation, voice/transcription access, and complainant clearance"
+          >
+            <div className="space-y-4">
+              <OriginalGrievance
+                detail={detail}
+                intake={intake}
+                intakeLoading={intakeLoading}
+                intakeErrorMessage={intakeErrorMessage}
+                onRetryIntake={onRetryIntake}
+              />
               <ComplainantInformation
                 detail={detail}
                 canViewSensitiveFields={canViewSensitiveFields}
@@ -592,29 +731,53 @@ export function CaseTabPanels({
                 onRetryIntake={onRetryIntake}
               />
             </div>
-          </details>
+          </EditorialDrawer>
         </EditorialSection>
 
-        <EditorialSection title="Key case details">
-          <div className="space-y-5">
-            <EditorialFacts
-              columns={3}
-              items={[
-                {
-                  label: 'Current stage',
-                  value: activeStageLabel,
-                },
-                {
-                  label: 'Intake fields populated',
-                  value: `${String(populatedCount)} / ${String(totalVisibleFields)}`,
-                },
-                {
-                  label: 'Evidence attachments',
-                  value: String(detail.evidence_count),
-                },
-              ]}
-            />
+        {/* 6. Next Recommended Investigation Action */}
+        <EditorialSection
+          title="Investigation progress & next action"
+          description={
+            activeWorkflow
+              ? `${activeStageLabel} · ${String(completedTaskCount)} of ${String(
+                  workflowTaskList.length,
+                )} tasks complete`
+              : activeStageLabel
+          }
+        >
+          <div className="space-y-4">
+            <div className="cipher-editorial-bar">
+              <i style={{ width: `${String(workflowProgressPct)}%` }} />
+            </div>
 
+            <div className="cipher-editorial-next flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-[var(--cipher-brass-link)]">
+                  Next recommended action
+                </p>
+                <p className="text-sm font-medium text-[var(--cipher-text-primary)]">
+                  {nextInvestigationText}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onTabChange('workflow');
+                }}
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--cipher-radius-sm)] bg-[var(--cipher-rail-bg)] px-4 py-2 text-sm font-medium text-[var(--cipher-text-inverse)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)]"
+              >
+                Open investigation
+              </button>
+            </div>
+          </div>
+        </EditorialSection>
+
+        {/* 7. Essential Dynamic Category-Specific Details */}
+        <EditorialSection
+          title="Essential category details"
+          description={`${String(populatedCount)} of ${String(totalVisibleFields)} domain fields populated · ${String(detail.evidence_count)} evidence attachment${detail.evidence_count === 1 ? '' : 's'}`}
+        >
+          <div className="space-y-4">
             {renderDefinitionFallbackNotice()}
 
             {definition ? (
@@ -644,55 +807,39 @@ export function CaseTabPanels({
           </div>
         </EditorialSection>
 
-        <EditorialSection
-          title="Investigation progress"
-          description={
-            activeWorkflow
-              ? `${activeStageLabel} · ${String(completedTaskCount)} of ${String(
-                  workflowTaskList.length,
-                )} tasks complete`
-              : activeStageLabel
-          }
-        >
-          <div className="space-y-4">
-            <div className="cipher-editorial-bar">
-              <i style={{ width: `${String(workflowProgressPct)}%` }} />
-            </div>
-
-            <div className="cipher-editorial-next flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-[var(--cipher-brass-link)]">
-                  Next action
-                </p>
-                <p className="text-sm font-medium text-[var(--cipher-text-primary)]">
-                  {nextInvestigationText}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  onTabChange('workflow');
-                }}
-                className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--cipher-radius-sm)] bg-[var(--cipher-rail-bg)] px-4 py-2 text-sm font-medium text-[var(--cipher-text-inverse)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)]"
-              >
-                Open investigation
-              </button>
-            </div>
-          </div>
-        </EditorialSection>
-
+        {/* 8. Recent Activity & Contextual Links */}
         <EditorialSection
           title="Recent activity"
           actions={
-            <button
-              type="button"
-              onClick={() => {
-                onTabChange('prediction');
-              }}
-              className="cursor-pointer text-xs font-medium text-[var(--cipher-brass-link)] underline underline-offset-3"
-            >
-              Timeline &amp; SLA history
-            </button>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => {
+                  onTabChange('evidence');
+                }}
+                className="cursor-pointer text-[var(--cipher-brass-link)] underline underline-offset-3"
+              >
+                Evidence ({String(detail.evidence_count)})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onTabChange('timeline');
+                }}
+                className="cursor-pointer text-[var(--cipher-brass-link)] underline underline-offset-3"
+              >
+                Communications
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onTabChange('prediction');
+                }}
+                className="cursor-pointer text-[var(--cipher-brass-link)] underline underline-offset-3"
+              >
+                Full timeline &amp; SLA
+              </button>
+            </div>
           }
         >
           {recentTimeline.length === 0 ? (

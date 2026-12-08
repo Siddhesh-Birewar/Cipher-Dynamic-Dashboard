@@ -43,7 +43,9 @@ import { ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
 import { ContentGrid } from '@/shared/components/layout';
 import { Button } from '@/shared/components/ui';
 import {
+  formatActorDisplay,
   formatRelativeElapsed,
+  formatRoleLabel,
   formatStageLabel,
   humanizeStageTokens,
 } from '@/shared/utils/grievance-presentation';
@@ -681,7 +683,17 @@ export function CaseTimelineSlaTab({
 
                           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--cipher-text-muted)]">
                             <span>
-                              {evt.actor_name} · {formatTimelineLabel(evt.actor_role)}
+                              {(() => {
+                                const actorLabel = formatActorDisplay(
+                                  evt.actor_name,
+                                  evt.actor_role,
+                                );
+                                const roleLabel = formatRoleLabel(evt.actor_role);
+                                return actorLabel.toLowerCase() ===
+                                  roleLabel.toLowerCase()
+                                  ? actorLabel
+                                  : `${actorLabel} · ${roleLabel}`;
+                              })()}
                             </span>
 
                             <div className="flex flex-wrap items-center gap-3">
@@ -698,39 +710,52 @@ export function CaseTimelineSlaTab({
                                 </button>
                               ) : null}
 
-                              {metadataEntries.length > 0 ? (
-                                <button
-                                  type="button"
-                                  aria-expanded={isExpanded}
-                                  onClick={() => {
-                                    toggleEventDetails(evt.event_id);
-                                  }}
-                                  className="inline-flex cursor-pointer items-center gap-1 font-medium text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]"
-                                >
-                                  <span>Details ({String(metadataEntries.length)})</span>
-                                  {isExpanded ? (
-                                    <ChevronUp className="h-3 w-3" aria-hidden="true" />
-                                  ) : (
-                                    <ChevronDown className="h-3 w-3" aria-hidden="true" />
-                                  )}
-                                </button>
-                              ) : null}
+                              <button
+                                type="button"
+                                aria-expanded={isExpanded}
+                                onClick={() => {
+                                  toggleEventDetails(evt.event_id);
+                                }}
+                                className="inline-flex cursor-pointer items-center gap-1 font-medium text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]"
+                              >
+                                <span>
+                                  {metadataEntries.length > 0
+                                    ? `Details (${String(metadataEntries.length)})`
+                                    : 'Technical details'}
+                                </span>
+                                {isExpanded ? (
+                                  <ChevronUp className="h-3 w-3" aria-hidden="true" />
+                                ) : (
+                                  <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                                )}
+                              </button>
                             </div>
                           </div>
 
-                          {isExpanded && metadataEntries.length > 0 ? (
-                            <dl className="mt-2 grid gap-2 border-t border-[var(--cipher-editorial-line)] pt-2.5 sm:grid-cols-2">
-                              {metadataEntries.map(([k, v]) => (
-                                <div key={k} className="min-w-0">
-                                  <dt className="text-xs text-[var(--cipher-text-muted)]">
-                                    {k.replace(/_/g, ' ')}
-                                  </dt>
-                                  <dd className="break-words text-xs font-medium text-[var(--cipher-text-primary)]">
-                                    {v}
-                                  </dd>
-                                </div>
-                              ))}
-                            </dl>
+                          {isExpanded ? (
+                            <div className="mt-2 space-y-2 border-t border-[var(--cipher-editorial-line)] pt-2.5">
+                              {metadataEntries.length > 0 ? (
+                                <dl className="grid gap-2 sm:grid-cols-2">
+                                  {metadataEntries.map(([k, v]) => (
+                                    <div key={k} className="min-w-0">
+                                      <dt className="text-xs text-[var(--cipher-text-muted)]">
+                                        {k.replace(/_/g, ' ')}
+                                      </dt>
+                                      <dd className="break-words text-xs font-medium text-[var(--cipher-text-primary)]">
+                                        {v}
+                                      </dd>
+                                    </div>
+                                  ))}
+                                </dl>
+                              ) : null}
+                              <p className="font-mono text-[11px] text-[var(--cipher-text-muted)]">
+                                ID: {evt.event_id} · Type: {evt.event_type} · Actor:{' '}
+                                {evt.actor_name} ({evt.actor_role})
+                                {evt.source_provenance
+                                  ? ` · Source: ${evt.source_provenance}`
+                                  : ''}
+                              </p>
+                            </div>
                           ) : null}
                         </li>
                       );

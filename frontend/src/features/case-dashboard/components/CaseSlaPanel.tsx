@@ -16,8 +16,20 @@ import {
 } from '@/shared/components/feedback';
 import { Button, Input, Label } from '@/shared/components/ui';
 import { cn } from '@/shared/utils/cn';
-import { formatStageLabel } from '@/shared/utils/grievance-presentation';
+import {
+  formatActorDisplay,
+  formatSlaEscalationLabel,
+  formatStageLabel,
+  humanizeStageTokens,
+} from '@/shared/utils/grievance-presentation';
 import { formatCaseTimestamp } from './formatCaseDate';
+
+function formatStatusLabelHuman(raw: string): string {
+  return raw
+    .replace(/[_-]+/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
 
 export interface CaseSlaPanelProps {
   sla: CaseSlaStatusApiResponse | null;
@@ -204,15 +216,15 @@ export function CaseSlaPanel({
                   className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-2.5 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono font-semibold text-[var(--cipher-text-primary)]">
-                      {esc.trigger_code}
+                    <span className="font-semibold text-[var(--cipher-text-primary)]">
+                      {formatSlaEscalationLabel(esc.trigger_code)}
                     </span>
                     <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--cipher-text-secondary)]">
-                      {esc.status}
+                      {formatStatusLabelHuman(esc.status)}
                     </span>
                   </div>
                   <p className="mt-1 text-[var(--cipher-text-secondary)]">
-                    {esc.summary}
+                    {humanizeStageTokens(esc.summary)}
                   </p>
                   {sla.available_actions.can_manage_escalations &&
                   esc.status !== 'RESOLVED' &&
@@ -411,10 +423,12 @@ export function CaseSlaPanel({
                   className="flex flex-wrap items-baseline justify-between gap-2 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] px-2.5 py-1.5"
                 >
                   <span className="font-medium text-[var(--cipher-text-primary)]">
-                    {ev.event_type} ({ev.event_status}) — {ev.reason}
+                    {formatStatusLabelHuman(ev.event_type)} (
+                    {formatStatusLabelHuman(ev.event_status)}) —{' '}
+                    {humanizeStageTokens(ev.reason)}
                   </span>
-                  <span className="font-mono text-[11px] text-[var(--cipher-text-secondary)]">
-                    {ev.actor_name}
+                  <span className="text-[11px] text-[var(--cipher-text-secondary)]">
+                    {formatActorDisplay(ev.actor_name)}
                   </span>
                 </li>
               ))}
@@ -435,6 +449,14 @@ export function CaseSlaPanel({
             {originalTs ? (
               <p className="font-mono text-[11px]">
                 Original Deadline (Preserved): {originalTs.utcIso}
+              </p>
+            ) : null}
+            {(sla.escalations ?? []).length > 0 ? (
+              <p className="font-mono text-[11px]">
+                Escalation Rule Codes:{' '}
+                {(sla.escalations ?? [])
+                  .map((esc) => `${esc.trigger_code} (${esc.escalation_id})`)
+                  .join(', ')}
               </p>
             ) : null}
             <p>{sla.policy.provenance_notice}</p>

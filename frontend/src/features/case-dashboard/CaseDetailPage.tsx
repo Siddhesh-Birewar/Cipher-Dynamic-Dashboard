@@ -176,7 +176,7 @@ export function CaseDetailPage() {
       Boolean(grievanceId) &&
       Boolean(detail) &&
       Boolean(detail?.is_demo) &&
-      activeTab === 'prediction' &&
+      (activeTab === 'overview' || activeTab === 'prediction') &&
       canViewResearchPreview,
     retry: (failureCount, err) => {
       if (err instanceof ApiClientError && (err.status === 403 || err.status === 404)) {
@@ -912,7 +912,9 @@ export function CaseDetailPage() {
     enabled:
       Boolean(grievanceId) &&
       Boolean(detail) &&
-      (activeTab === 'workflow' || activeTab === 'prediction'),
+      (activeTab === 'overview' ||
+        activeTab === 'workflow' ||
+        activeTab === 'prediction'),
     staleTime: 0,
     gcTime: 0,
   });
@@ -1030,7 +1032,7 @@ export function CaseDetailPage() {
     enabled:
       Boolean(grievanceId) &&
       Boolean(detail) &&
-      (activeTab === 'reports' || activeTab === 'prediction'),
+      (activeTab === 'overview' || activeTab === 'reports' || activeTab === 'prediction'),
     staleTime: 0,
     gcTime: 0,
   });
@@ -1119,7 +1121,9 @@ export function CaseDetailPage() {
     enabled:
       Boolean(grievanceId) &&
       Boolean(detail) &&
-      (activeTab === 'timeline' || activeTab === 'prediction'),
+      (activeTab === 'overview' ||
+        activeTab === 'timeline' ||
+        activeTab === 'prediction'),
     staleTime: 0,
     gcTime: 0,
   });

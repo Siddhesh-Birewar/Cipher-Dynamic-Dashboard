@@ -79,6 +79,7 @@ ml/outputs/
 
 # === Local Knowledge Graphs & Editor/Agent Scratch ===
 graphify-out/
+.backups/
 .DS_Store
 Thumbs.db
 .vscode/

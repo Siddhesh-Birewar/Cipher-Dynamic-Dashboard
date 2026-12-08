@@ -592,9 +592,12 @@ describe('B01 Case Header, Complainant Information & Authorized Intake Integrati
     ).toBeInTheDocument();
     expect(intakeFetchCount).toBe(0);
 
-    // Triggering overview with a simulated 503 outage renders ErrorState cleanly on both intake panels.
+    // Triggering overview & opening Full statement drawer with a simulated 503 outage renders ErrorState cleanly on both intake panels.
     failIntakeOnce = true;
     await user.click(screen.getByRole('tab', { name: /Overview/i }));
+    await user.click(
+      await screen.findByRole('button', { name: /Full statement & provenance/i }),
+    );
     expect(
       await screen.findByText('Complainant Intake Service Unavailable'),
     ).toBeInTheDocument();
@@ -623,6 +626,9 @@ describe('B01 Case Header, Complainant Information & Authorized Intake Integrati
       rules: { 'color-contrast': { enabled: false } },
     });
     expect(axeResults.violations).toEqual([]);
+
+    // Close drawer before verifying logout cleanup on outer harness button.
+    await user.keyboard('{Escape}');
 
     // Logout clears cached protected grievance and intake query state.
     await user.click(screen.getByRole('button', { name: /Test Logout Cleanup/i }));

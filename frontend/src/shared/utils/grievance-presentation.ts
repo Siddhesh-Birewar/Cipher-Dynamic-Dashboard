@@ -404,12 +404,47 @@ const DEPARTMENT_LABELS: Record<string, string> = {
 const STAGE_LABELS: Record<string, string> = {
   STAGE_INTAKE: 'Intake & Recording',
   STAGE_TRIAGE: 'Triage & Validation',
+  STAGE_TRIAGE_VERIFY: 'Intake & Transaction Verification',
   STAGE_VERIFICATION: 'Verification & Review',
+  STAGE_NODAL_FREEZE: 'Nodal Bank Freeze & Fund Trace',
+  STAGE_DIGITAL_EVIDENCE: 'Digital Evidence & Account Trail Analysis',
   STAGE_INVESTIGATION: 'Investigation',
   STAGE_EVIDENCE_REVIEW: 'Evidence & Forensics',
   STAGE_ACTION_EXECUTION: 'Action Execution',
   STAGE_SUPERVISORY_REVIEW: 'Supervisory Review',
+  STAGE_SUPERVISORY_APPROVAL: 'Supervisory Review Checkpoint',
+  STAGE_PROTECTION_ACTION: 'Protection Action & Safety Planning',
+  STAGE_SAFEGUARD_HOLD: 'Safeguarding Hold',
+  STAGE_SPECIALIST_REVIEW: 'Specialist Review',
+  STAGE_PLATFORM_NOTICE: 'Platform Preservation Notice',
+  STAGE_LOG_PRESERVATION: 'Log Preservation',
+  STAGE_THREAT_SCREEN: 'Threat Screening',
+  STAGE_TRANSIT_RECOVERY: 'Transit Recovery',
+  STAGE_FALLBACK_TRIAGE: 'General Intake & Triage',
   STAGE_RESOLUTION: 'Resolution & Closure',
+};
+
+const SLA_TRIGGER_LABELS: Record<string, string> = {
+  BREACHED_DEADLINE: 'Overall deadline breached',
+  STAGE_DELAY: 'Stage deadline exceeded',
+  APPROACHING_DEADLINE: 'Approaching deadline threshold',
+  AT_RISK_THRESHOLD: 'Approaching deadline threshold',
+  UNASSIGNED_APPROACHING: 'Unassigned near deadline',
+  UNASSIGNED_DELAY: 'Unassigned intake delay',
+  SLA_PAUSED: 'Deadline timer paused',
+  SLA_RESUMED: 'Deadline timer resumed',
+};
+
+const ROLE_LABELS: Record<string, string> = {
+  ROLE_CYBER_SUPERVISOR: 'Cyber Supervisor',
+  ROLE_FIN_FRAUD_OFFICER: 'Financial Fraud Officer',
+  ROLE_WOMEN_SAFETY_OFFICER: 'Women Safety Officer',
+  ROLE_CHILD_PROTECTION_OFFICER: 'Child Protection Officer',
+  ROLE_DISTRICT_ADMIN: 'District Administrator',
+  ROLE_GENERAL_ADMIN: 'General Administrator',
+  ROLE_SENSITIVE_REVIEWER: 'Sensitive Content Reviewer',
+  ROLE_READONLY_AUDITOR: 'Read-Only Auditor',
+  SYSTEM: 'Automated Policy',
 };
 
 export function formatDepartmentLabel(code: string | null | undefined): string {
@@ -452,7 +487,72 @@ export function humanizeStageTokens(
     .replace(/\bSTAGE_[A-Z0-9_]+\b/g, (token) => {
       return stageLabelsById?.get(token) ?? formatStageLabel(token);
     })
-    .replace(/\bDEPT_[A-Z0-9_]+\b/g, (token) => formatDepartmentLabel(token));
+    .replace(/\bDEPT_[A-Z0-9_]+\b/g, (token) => formatDepartmentLabel(token))
+    .replace(/\bSLA-DEMO-[A-Z0-9-]+\b/g, 'active demonstration policy')
+    .replace(/\bSLA-[A-Z0-9-]+\b/g, 'configured SLA policy');
+}
+
+export function formatSlaEscalationLabel(code: string | null | undefined): string {
+  const normalized = normalizeKey(code);
+  if (!normalized) return 'Policy alert';
+  if (SLA_TRIGGER_LABELS[normalized]) {
+    return SLA_TRIGGER_LABELS[normalized];
+  }
+  return normalized
+    .replace(/[_-]+/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+export function formatRoleLabel(role: string | null | undefined): string {
+  const normalized = normalizeKey(role);
+  if (!normalized) return 'Authorized staff';
+  if (ROLE_LABELS[normalized]) {
+    return ROLE_LABELS[normalized];
+  }
+  return normalized
+    .replace(/^ROLE[_-]+/i, '')
+    .replace(/[_-]+/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+export function formatActorDisplay(
+  actorName: string | null | undefined,
+  actorRole?: string | null,
+): string {
+  const trimmed = (actorName ?? '').trim();
+  const isRawActorId =
+    !trimmed ||
+    /^actor_/i.test(trimmed) ||
+    (/^ROLE_/i.test(trimmed) && !trimmed.includes(' ')) ||
+    trimmed === 'SYSTEM';
+
+  if (!isRawActorId) {
+    return trimmed;
+  }
+  if (actorRole && actorRole.trim()) {
+    return formatRoleLabel(actorRole);
+  }
+  if (!trimmed) {
+    return 'Authorized officer';
+  }
+  return trimmed
+    .replace(/^actor_(dev_)?/i, '')
+    .replace(/[_-]+/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+export function formatDurationCompact(hours: number | null | undefined): string {
+  if (typeof hours !== 'number' || !Number.isFinite(hours)) {
+    return 'Unavailable';
+  }
+  const abs = Math.abs(hours);
+  if (abs < 0.05) return '< 1m';
+  if (abs < 1) return `${String(Math.round(abs * 60))}m`;
+  if (abs >= 48) return `${hours.toFixed(1)}h (~${(hours / 24).toFixed(1)}d)`;
+  return `${hours.toFixed(1)}h`;
 }
 
 export function formatStatusHuman(status: string | null | undefined): string {
