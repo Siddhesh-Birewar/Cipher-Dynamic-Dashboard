@@ -102,9 +102,11 @@ describe('Shared navigation, dialogs, and keyboard accessibility', () => {
       }),
     ).toBeInTheDocument();
 
-    const collapseBtn = screen.getByRole('button', { name: 'Collapse sidebar' });
-    await user.click(collapseBtn);
-    expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
+    const navRail = screen.getByRole('complementary', {
+      name: 'Primary navigation rail',
+    });
+    expect(navRail).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'CIPHER Home' })).toBeInTheDocument();
 
     const openLinks = screen.getAllByRole('link', { name: /Open Case/i });
     const firstLink = openLinks[0];
@@ -118,6 +120,7 @@ describe('Shared navigation, dialogs, and keyboard accessibility', () => {
         name: /Case Investigation Preview — CIP-DEMO-2026-0042/i,
       }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /All grievances/i })).toBeInTheDocument();
   });
 
   it('renders the isolated /dev/design-system showcase in dev/test mode', async () => {

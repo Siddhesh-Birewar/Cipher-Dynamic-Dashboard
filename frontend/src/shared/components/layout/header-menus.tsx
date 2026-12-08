@@ -106,7 +106,7 @@ export function ProfileMenuShell({
         <button
           type="button"
           aria-label={`Account menu for ${officerName}`}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] px-2.5 py-1.5 text-left transition-colors hover:bg-[var(--cipher-surface-hover)] focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)]"
+          className="inline-flex min-h-11 sm:min-h-9 cursor-pointer items-center gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] px-2.5 py-1.5 text-left transition-colors hover:bg-[var(--cipher-surface-hover)] focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)]"
         >
           <UserCircle2
             className="h-4 w-4 shrink-0 text-[var(--cipher-accent)]"

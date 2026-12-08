@@ -96,6 +96,30 @@ const STATUS_MAP: Record<string, Omit<PresentationMeta, 'isFallback' | 'ariaLabe
 };
 
 const PRIORITY_MAP: Record<string, Omit<PresentationMeta, 'isFallback' | 'ariaLabel'>> = {
+  P1: {
+    label: 'P1 · Critical Priority',
+    shortLabel: 'P1',
+    tone: 'critical',
+    icon: 'flame',
+  },
+  P2: {
+    label: 'P2 · High Priority',
+    shortLabel: 'P2',
+    tone: 'warning',
+    icon: 'alert-triangle',
+  },
+  P3: {
+    label: 'P3 · Medium Priority',
+    shortLabel: 'P3',
+    tone: 'info',
+    icon: 'chevron-up',
+  },
+  P4: {
+    label: 'P4 · Low Priority',
+    shortLabel: 'P4',
+    tone: 'neutral',
+    icon: 'chevron-down',
+  },
   CRITICAL: {
     label: 'Critical Priority',
     shortLabel: 'Critical',
@@ -138,6 +162,12 @@ const SEVERITY_MAP: Record<string, Omit<PresentationMeta, 'isFallback' | 'ariaLa
   MODERATE: {
     label: 'Moderate Severity',
     shortLabel: 'Moderate',
+    tone: 'info',
+    icon: 'minus',
+  },
+  MEDIUM: {
+    label: 'Moderate Severity',
+    shortLabel: 'Medium',
     tone: 'info',
     icon: 'minus',
   },
@@ -212,6 +242,18 @@ const SLA_MAP: Record<string, Omit<PresentationMeta, 'isFallback' | 'ariaLabel'>
     shortLabel: 'Paused',
     tone: 'neutral',
     icon: 'minus',
+  },
+  COMPLETED: {
+    label: 'SLA Completed',
+    shortLabel: 'Completed',
+    tone: 'success',
+    icon: 'check-circle',
+  },
+  UNAVAILABLE: {
+    label: 'SLA Unavailable',
+    shortLabel: 'Unavailable',
+    tone: 'neutral',
+    icon: 'slash',
   },
   NOT_APPLICABLE: {
     label: 'SLA Not Applicable',
@@ -347,4 +389,83 @@ export function getPredictionAvailabilityPresentation(
     'Prediction availability',
     'Unavailable',
   );
+}
+
+const DEPARTMENT_LABELS: Record<string, string> = {
+  DEPT_CYBER_FIN_FRAUD: 'Cyber Financial Fraud Cell',
+  DEPT_CYBER_FORENSICS: 'Cyber Forensics Unit',
+  DEPT_CYBER_CELL: 'Cybercrime Investigation Cell',
+  DEPT_WOMEN_SAFETY: 'Women Safety Cell',
+  DEPT_CHILD_PROTECTION: 'Child Protection Unit',
+  DEPT_PROPERTY_THEFT: 'Property & Theft Unit',
+  DEPT_GENERAL_INTAKE: 'General Intake Cell',
+};
+
+const STAGE_LABELS: Record<string, string> = {
+  STAGE_INTAKE: 'Intake & Recording',
+  STAGE_TRIAGE: 'Triage & Validation',
+  STAGE_VERIFICATION: 'Verification & Review',
+  STAGE_INVESTIGATION: 'Investigation',
+  STAGE_EVIDENCE_REVIEW: 'Evidence & Forensics',
+  STAGE_ACTION_EXECUTION: 'Action Execution',
+  STAGE_SUPERVISORY_REVIEW: 'Supervisory Review',
+  STAGE_RESOLUTION: 'Resolution & Closure',
+};
+
+export function formatDepartmentLabel(code: string | null | undefined): string {
+  const cleaned = (code ?? '').trim();
+  if (!cleaned) return 'Unassigned unit';
+  const normalized = normalizeKey(cleaned);
+  if (DEPARTMENT_LABELS[normalized]) {
+    return DEPARTMENT_LABELS[normalized];
+  }
+  return cleaned
+    .replace(/^DEPT[_-]+/i, '')
+    .replace(/[_-]+/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+export function formatStageLabel(code: string | null | undefined): string {
+  const cleaned = (code ?? '').trim();
+  if (!cleaned) return 'Unstaged';
+  const normalized = normalizeKey(cleaned);
+  if (STAGE_LABELS[normalized]) {
+    return STAGE_LABELS[normalized];
+  }
+  return cleaned
+    .replace(/^STAGE[_-]+/i, '')
+    .replace(/[_-]+/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+export function formatStatusHuman(status: string | null | undefined): string {
+  return getStatusPresentation(status).label;
+}
+
+export function formatRelativeElapsed(
+  isoTimestamp: string | null | undefined,
+  referenceNowMs: number = Date.now(),
+): string {
+  if (!isoTimestamp) return 'Unknown time';
+  const parsed = Date.parse(isoTimestamp);
+  if (Number.isNaN(parsed)) return isoTimestamp;
+  const diffMs = referenceNowMs - parsed;
+  const absMinutes = Math.round(Math.abs(diffMs) / 60000);
+  if (absMinutes < 1) return 'Just now';
+  const suffix = diffMs >= 0 ? 'ago' : 'from now';
+  if (absMinutes < 60) return `${String(absMinutes)}m ${suffix}`;
+  const hours = Math.floor(absMinutes / 60);
+  const remMinutes = absMinutes % 60;
+  if (hours < 24) {
+    return remMinutes > 0
+      ? `${String(hours)}h ${String(remMinutes)}m ${suffix}`
+      : `${String(hours)}h ${suffix}`;
+  }
+  const days = Math.floor(hours / 24);
+  const remHours = hours % 24;
+  return remHours > 0
+    ? `${String(days)}d ${String(remHours)}h ${suffix}`
+    : `${String(days)}d ${suffix}`;
 }

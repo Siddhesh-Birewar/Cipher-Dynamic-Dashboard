@@ -200,13 +200,18 @@ export function DomainBadge({
 export function EmergencyIndicator({
   active = true,
   label = 'Emergency',
+  showStandard = true,
   className,
 }: {
   active?: boolean;
   label?: string;
+  showStandard?: boolean;
   className?: string;
 }) {
   if (!active) {
+    if (!showStandard) {
+      return null;
+    }
     return (
       <span
         aria-label="Emergency status: Standard"
@@ -244,13 +249,24 @@ export function SLAIndicator({
   remainingLabel?: string;
   className?: string;
 }) {
+  const meta = getSlaPresentation(state);
+  const trimmed = remainingLabel?.trim() ?? '';
+  const duplicatesState =
+    trimmed.length > 0 && trimmed.toLowerCase().startsWith(meta.shortLabel.toLowerCase());
+  const normalizedSuffix = duplicatesState
+    ? trimmed
+        .slice(meta.shortLabel.length)
+        .replace(/^[\s·:-]+/, '')
+        .trim()
+    : trimmed;
+
   return (
     <SemanticBadge
-      meta={getSlaPresentation(state)}
+      meta={meta}
       compact
       suffix={
-        remainingLabel ? (
-          <span className="tabular-nums opacity-90">· {remainingLabel}</span>
+        normalizedSuffix ? (
+          <span className="tabular-nums opacity-90">· {normalizedSuffix}</span>
         ) : undefined
       }
       className={className}

@@ -102,6 +102,12 @@ export const layoutTokens = {
   sidebarWidth: '248px',
   sidebarCollapsedWidth: '64px',
   headerHeight: '56px',
+  railWidthPx: 60,
+  railMobileWidthPx: 48,
+  topBarHeightPx: 58,
+  profileWidthPx: 244,
+  profileCompactWidthPx: 210,
+  mainMaxWidthPx: 1180,
   breakpoints: {
     sm: '640px',
     md: '768px',

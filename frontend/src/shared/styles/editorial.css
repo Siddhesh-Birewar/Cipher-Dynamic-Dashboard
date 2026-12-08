@@ -1,0 +1,162 @@
+/* Editorial Workspace layout & surface utilities (Template 01).
+ * Uses only CSS custom properties defined in tokens.css.
+ */
+
+.cipher-shell {
+  display: grid;
+  grid-template-columns: var(--cipher-rail-width) minmax(0, 1fr);
+  min-height: 100vh;
+  background-color: var(--cipher-surface);
+}
+
+.cipher-rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 8px;
+  background-color: var(--cipher-rail-bg);
+  color: var(--cipher-rail-text);
+  border-right: 1px solid var(--cipher-rail-border);
+  z-index: 30;
+}
+
+.cipher-topbar {
+  min-height: var(--cipher-top-bar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 24px;
+  background-color: var(--cipher-surface);
+  border-bottom: 1px solid var(--cipher-editorial-line);
+}
+
+.cipher-workspace {
+  display: grid;
+  grid-template-columns: var(--cipher-profile-width) minmax(0, 1fr);
+  min-height: calc(100vh - var(--cipher-top-bar-height));
+  background-color: var(--cipher-surface);
+}
+
+.cipher-profile-col {
+  background-color: var(--cipher-bg);
+  border-right: 1px solid var(--cipher-editorial-line);
+  padding: 28px 23px;
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+
+.cipher-main-col {
+  background-color: var(--cipher-surface);
+  padding: 32px 40px 60px;
+  min-width: 0;
+}
+
+.cipher-main-inner {
+  max-width: var(--cipher-main-max-width);
+  margin-inline: auto;
+  min-width: 0;
+}
+
+.cipher-editorial-section {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--cipher-editorial-line);
+}
+
+.cipher-editorial-section:last-child {
+  border-bottom: 0;
+}
+
+.cipher-editorial-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cipher-editorial-row);
+}
+
+.cipher-editorial-line:last-child {
+  border-bottom: 0;
+}
+
+.cipher-editorial-next {
+  background-color: var(--cipher-brass-soft);
+  border: 1px solid var(--cipher-notice-border);
+  border-radius: var(--cipher-radius-md);
+  padding: 16px 20px;
+}
+
+.cipher-editorial-notice {
+  background-color: var(--cipher-notice-bg);
+  border: 1px solid var(--cipher-notice-border);
+  color: var(--cipher-notice-text);
+  border-radius: var(--cipher-radius-sm);
+  padding: 10px 14px;
+}
+
+.cipher-editorial-tab {
+  position: relative;
+  border-bottom: 2px solid transparent;
+  padding: 10px 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cipher-text-secondary);
+  transition:
+    color var(--cipher-duration-fast) var(--cipher-ease-standard),
+    border-color var(--cipher-duration-fast) var(--cipher-ease-standard);
+}
+
+.cipher-editorial-tab:hover {
+  color: var(--cipher-text-primary);
+}
+
+.cipher-editorial-tab[data-active='true'],
+.cipher-editorial-tab[data-state='active'] {
+  color: var(--cipher-text-primary);
+  font-weight: 600;
+  border-bottom-color: var(--cipher-brass);
+}
+
+@media (max-width: 1100px) {
+  .cipher-workspace {
+    grid-template-columns: var(--cipher-profile-compact-width) minmax(0, 1fr);
+  }
+
+  .cipher-main-col {
+    padding: 28px 28px 52px;
+  }
+}
+
+@media (max-width: 800px) {
+  .cipher-shell {
+    grid-template-columns: var(--cipher-rail-mobile-width) minmax(0, 1fr);
+  }
+
+  .cipher-rail {
+    padding: 12px 4px;
+  }
+
+  .cipher-topbar {
+    padding: 0 14px;
+  }
+
+  .cipher-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cipher-profile-col {
+    display: none;
+  }
+
+  .cipher-main-col {
+    padding: 20px 16px 44px;
+  }
+}

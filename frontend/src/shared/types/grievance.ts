@@ -15,10 +15,11 @@ export type KnownGrievanceStatus =
 
 export type GrievanceStatus = KnownGrievanceStatus | (string & {});
 
-export type KnownPriorityLevel = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+export type KnownPriorityLevel =
+  'P1' | 'P2' | 'P3' | 'P4' | 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
 export type PriorityLevel = KnownPriorityLevel | (string & {});
 
-export type KnownSeverityLevel = 'CRITICAL' | 'HIGH' | 'MODERATE' | 'LOW';
+export type KnownSeverityLevel = 'CRITICAL' | 'HIGH' | 'MODERATE' | 'MEDIUM' | 'LOW';
 export type SeverityLevel = KnownSeverityLevel | (string & {});
 
 /** Frozen V1 domains from shared/configs/taxonomy/v1/CIPHER_V1_TAXONOMY.json + generic triage */
@@ -32,7 +33,14 @@ export type KnownDomainId =
 export type DomainId = KnownDomainId | (string & {});
 
 export type KnownSlaState =
-  'ON_TRACK' | 'AT_RISK' | 'BREACHED' | 'EXTENDED' | 'PAUSED' | 'NOT_APPLICABLE';
+  | 'ON_TRACK'
+  | 'AT_RISK'
+  | 'BREACHED'
+  | 'EXTENDED'
+  | 'PAUSED'
+  | 'COMPLETED'
+  | 'UNAVAILABLE'
+  | 'NOT_APPLICABLE';
 
 export type SlaState = KnownSlaState | (string & {});
 

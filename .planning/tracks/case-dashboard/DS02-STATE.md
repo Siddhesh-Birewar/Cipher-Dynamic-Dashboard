@@ -21,9 +21,9 @@
 ## Milestone Progress Tracker
 | Milestone | Status | Commit SHA | CI Run | Notes |
 |---|---|---|---|---|
-| `DS02-00` | `COMPLETE` | Recorded on commit | Pending Push CI | Prototype archived (`SHA-256` verified), `.github/workflows/ci.yml` updated, all `142` reqs & `72` ops reconciled |
-| `DS02-01` | `IN_PROGRESS` | - | - | Editorial tokens, presentation fixes, slim navy rail shell, clean `/login` |
-| `DS02-02` | `PENDING` | - | - | `CitizenProfileSidebar`, compact header, dynamic `Overview` |
+| `DS02-00` | `COMPLETE` | `696593ef0577be35de93234884ba40494338ef19` | `48072526216` (`success`) | Prototype archived (`SHA-256` verified), `.github/workflows/ci.yml` updated, all `142` reqs & `72` ops reconciled |
+| `DS02-01` | `COMPLETE` | Recorded on commit | Pending Push CI | Editorial tokens, `P1`–`P4`/`MEDIUM`/`COMPLETED`/`UNAVAILABLE` presentation, `60px` navy rail shell, centered `/login` (`20` files / `73` Vitest passed) |
+| `DS02-02` | `IN_PROGRESS` | - | - | `CitizenProfileSidebar`, compact header, dynamic `Overview` |
 | `DS02-03` | `PENDING` | - | - | `Evidence` + `Location` + `Intelligence` workspaces |
 | `DS02-04` | `PENDING` | - | - | Sophisticated `Investigation` workspace (`M13`–`M16`, `M16-04`) |
 | `DS02-05` | `PENDING` | - | - | Complete `Timeline & SLA` & time intelligence (`M11`, `M12`, `M18`, `M19`, `M20`) |

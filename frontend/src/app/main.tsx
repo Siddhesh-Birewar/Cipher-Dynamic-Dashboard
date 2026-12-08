@@ -15,6 +15,7 @@ import '@fontsource/noto-sans-devanagari/500.css';
 import '@fontsource/noto-sans-devanagari/600.css';
 import { App } from '@/app/App';
 import '@/shared/styles/globals.css';
+import '@/shared/styles/editorial.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

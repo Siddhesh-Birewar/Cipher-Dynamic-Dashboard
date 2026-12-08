@@ -6,6 +6,7 @@ import {
   PredictionAvailabilityIndicator,
   PriorityBadge,
   SLAIndicator,
+  SeverityBadge,
   StatusBadge,
 } from '@/shared/components/grievance';
 
@@ -17,6 +18,11 @@ describe('Grievance semantic badges & safe fallbacks', () => {
         <PriorityBadge priority="HIGH" />
         <PriorityBadge priority="MEDIUM" />
         <PriorityBadge priority="LOW" />
+        <PriorityBadge priority="P1" />
+        <PriorityBadge priority="P2" />
+        <PriorityBadge priority="P3" />
+        <PriorityBadge priority="P4" />
+        <SeverityBadge severity="MEDIUM" />
       </div>,
     );
 
@@ -28,6 +34,17 @@ describe('Grievance semantic badges & safe fallbacks', () => {
       'Medium',
     );
     expect(screen.getByLabelText('Priority: Low Priority')).toHaveTextContent('Low');
+    expect(screen.getByLabelText('Priority: P1 · Critical Priority')).toHaveTextContent(
+      'P1',
+    );
+    expect(screen.getByLabelText('Priority: P2 · High Priority')).toHaveTextContent('P2');
+    expect(screen.getByLabelText('Priority: P3 · Medium Priority')).toHaveTextContent(
+      'P3',
+    );
+    expect(screen.getByLabelText('Priority: P4 · Low Priority')).toHaveTextContent('P4');
+    expect(screen.getByLabelText('Severity: Moderate Severity')).toHaveTextContent(
+      'Medium',
+    );
   });
 
   it('renders a safe generic fallback for unknown priority, status, and domain values', () => {
@@ -66,17 +83,28 @@ describe('Grievance semantic badges & safe fallbacks', () => {
   it('pairs text with visual indicators for emergency, SLA, and prediction availability', () => {
     render(
       <div>
+        <EmergencyIndicator active={false} showStandard={false} />
+        <EmergencyIndicator active={false} />
         <EmergencyIndicator active label="Immediate Threat" />
         <SLAIndicator state="BREACHED" remainingLabel="-2h" />
+        <SLAIndicator state="COMPLETED" remainingLabel="Closed within target" />
+        <SLAIndicator state="UNAVAILABLE" />
         <PredictionAvailabilityIndicator availability="UNAVAILABLE" />
       </div>,
     );
 
+    expect(screen.getAllByText('Standard')).toHaveLength(1);
     expect(screen.getByLabelText('Emergency alert: Immediate Threat')).toHaveTextContent(
       'Immediate Threat',
     );
     expect(screen.getByLabelText('SLA status: SLA Breached')).toHaveTextContent(
       'Breached· -2h',
+    );
+    expect(screen.getByLabelText('SLA status: SLA Completed')).toHaveTextContent(
+      'Completed· Closed within target',
+    );
+    expect(screen.getByLabelText('SLA status: SLA Unavailable')).toHaveTextContent(
+      'Unavailable',
     );
     expect(
       screen.getByLabelText('Prediction availability: Prediction Unavailable'),

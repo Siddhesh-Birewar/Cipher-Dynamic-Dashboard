@@ -125,6 +125,31 @@
   --cipher-sidebar-collapsed-width: 64px;
   --cipher-header-height: 56px;
 
+  /* === Editorial Workspace Tokens (Template 01) === */
+  --cipher-rail-bg: #17283e;
+  --cipher-rail-text: #c6d0dc;
+  --cipher-rail-active-bg: #293d53;
+  --cipher-rail-active-icon: #e1c28f;
+  --cipher-rail-border: #2c3f57;
+  --cipher-brass-soft: #f6f1e7;
+  --cipher-brass-link: #6c512e;
+  --cipher-notice-bg: #fbf5ea;
+  --cipher-notice-border: #ead7b7;
+  --cipher-notice-text: #76561f;
+  --cipher-success-bg: #edf6f4;
+  --cipher-success-border: #bce0d7;
+  --cipher-critical-bg: #fdf1ef;
+  --cipher-critical-text: #a1443f;
+  --cipher-editorial-line: #e8e4dc;
+  --cipher-editorial-row: #f1eee7;
+  --cipher-drawer-backdrop: rgba(23, 40, 62, 0.35);
+  --cipher-rail-width: 60px;
+  --cipher-rail-mobile-width: 48px;
+  --cipher-top-bar-height: 58px;
+  --cipher-profile-width: 244px;
+  --cipher-profile-compact-width: 210px;
+  --cipher-main-max-width: 1180px;
+
   /* === Z-Index Layers === */
   --cipher-z-base: 0;
   --cipher-z-sticky: 10;
