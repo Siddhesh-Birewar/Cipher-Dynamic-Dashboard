@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Lock, ShieldAlert, ShieldCheck, UserCheck } from 'lucide-react';
+import { Lock, ShieldAlert, UserCheck } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ApiClientError,
@@ -17,15 +17,43 @@ import {
 } from '@/shared/components/feedback';
 import { PageContainer, PageHeader } from '@/shared/components/layout';
 import { Button } from '@/shared/components/ui';
+import {
+  formatJurisdictionScopeLabel,
+  formatWorkspaceHumanLabel,
+} from '@/shared/utils/ds03-presentation';
+
+const LAST_PERSONA_STORAGE_KEY = 'cipher.lastPersonaId';
+
+function readStoredPersonaId(): string | null {
+  try {
+    return window.sessionStorage.getItem(LAST_PERSONA_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredPersonaId(personaId: string): void {
+  try {
+    window.sessionStorage.setItem(LAST_PERSONA_STORAGE_KEY, personaId);
+  } catch {
+    // Ignore storage unavailability in restricted browser contexts.
+  }
+}
 
 function extractRedirectTarget(state: unknown): string {
-  if (typeof state === 'object' && state !== null && 'from' in state) {
-    const candidate = (state as { from?: unknown }).from;
-    if (
-      typeof candidate === 'string' &&
-      (candidate.startsWith('/dashboard') || candidate.startsWith('/preview'))
-    ) {
-      return candidate;
+  if (typeof state === 'object' && state !== null) {
+    if ('signedOut' in state && (state as { signedOut?: unknown }).signedOut === true) {
+      return '/dashboard/admin';
+    }
+    if ('from' in state) {
+      const candidate = (state as { from?: unknown }).from;
+      if (
+        typeof candidate === 'string' &&
+        !candidate.startsWith('/dashboard/cases/CIP-DEMO-') &&
+        (candidate.startsWith('/dashboard') || candidate.startsWith('/preview'))
+      ) {
+        return candidate;
+      }
     }
   }
   return '/dashboard/admin';
@@ -68,8 +96,16 @@ export function LoginPage() {
     setLoginError(null);
     setSigningInId(persona.persona_id);
     try {
+      const previousPersonaId = readStoredPersonaId();
       await loginWithPersona(persona.persona_id);
-      void navigate(redirectTarget, { replace: true });
+      writeStoredPersonaId(persona.persona_id);
+      const target =
+        previousPersonaId &&
+        previousPersonaId !== persona.persona_id &&
+        redirectTarget.startsWith('/dashboard/cases/')
+          ? '/dashboard/admin'
+          : redirectTarget;
+      void navigate(target, { replace: true });
     } catch (err) {
       if (err instanceof ApiClientError) {
         setLoginError(err.message);
@@ -108,20 +144,20 @@ export function LoginPage() {
               CIPHER Development Sign-In
             </h1>
             <p className="max-w-xl text-sm text-[var(--cipher-text-secondary)]">
-              Select a fictional officer or supervisor persona to establish a
-              server-verified HttpOnly session and inspect department queues under RBAC +
-              ABAC policy.
+              Select a fictional officer or supervisor account to open an authorized
+              grievance workspace.
             </p>
           </div>
           {status === 'authenticated' && user ? (
             <Button
               variant="secondary"
               size="sm"
+              aria-label={`Sign out ${user.display_name}`}
               onClick={() => {
                 void logout();
               }}
             >
-              Sign Out ({user.persona_id})
+              Sign out
             </Button>
           ) : null}
         </div>
@@ -129,30 +165,39 @@ export function LoginPage() {
 
       <div
         role="note"
-        className="mb-6 flex items-start gap-2.5 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-notice-border)] bg-[var(--cipher-notice-bg)] px-3.5 py-3 text-xs text-[var(--cipher-notice-text)]"
+        className="mb-5 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-notice-border)] bg-[var(--cipher-notice-bg)] px-3.5 py-2.5 text-xs text-[var(--cipher-notice-text)]"
       >
-        <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="font-semibold">
-            Security Notice: Isolated Development Authentication
-          </p>
-          <p className="mt-0.5 opacity-90">
-            Sessions are issued server-side using HttpOnly cookies and verified CSRF
-            tokens. Selecting a persona resets cached dashboard queries and enforces
-            domain, category, jurisdiction, and sensitive-clearance boundaries.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="font-medium">
+              Development session mode — fictional accounts with server-verified access
+              boundaries.
+            </span>
+          </div>
+          <details className="group">
+            <summary className="cursor-pointer select-none font-medium underline underline-offset-2 opacity-85 hover:opacity-100">
+              Session details
+            </summary>
+            <p className="mt-2 max-w-2xl leading-relaxed opacity-90">
+              Sessions are issued server-side using HttpOnly cookies and verified CSRF
+              tokens. Selecting a persona resets cached dashboard queries and enforces
+              domain, category, jurisdiction, and sensitive-clearance boundaries.
+            </p>
+          </details>
         </div>
       </div>
 
       {status === 'authenticated' && user ? (
-        <div className="mb-6 rounded-[var(--cipher-radius-md)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] p-4">
+        <div className="mb-5 rounded-[var(--cipher-radius-md)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-[var(--cipher-text-primary)]">
                 Signed in as {user.display_name} ({user.role_label})
               </p>
               <p className="text-xs text-[var(--cipher-text-secondary)]">
-                {user.department_name} · {user.workspace_ids.join(', ')}
+                {user.department_name} ·{' '}
+                {user.workspace_ids.map(formatWorkspaceHumanLabel).join(', ')}
               </p>
             </div>
             <Button
@@ -214,50 +259,51 @@ export function LoginPage() {
               (persona as { workspace_ids?: string[] }).workspace_ids ?? [];
             const jurisdictionList =
               (persona as { jurisdiction_scopes?: string[] }).jurisdiction_scopes ?? [];
+            const jurisdictionLabel = formatJurisdictionScopeLabel(jurisdictionList);
             return (
               <div
                 key={persona.persona_id}
-                className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="min-w-0 space-y-1">
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-sm font-semibold text-[var(--cipher-text-primary)]">
                       {persona.display_name}
                     </h2>
-                    <span
-                      className={
-                        persona.sensitive_clearance
-                          ? 'rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-critical)]/40 bg-[var(--cipher-critical-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cipher-critical-text)]'
-                          : 'rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--cipher-text-secondary)]'
-                      }
-                    >
-                      {persona.sensitive_clearance
-                        ? 'Restricted Clearance'
-                        : 'Standard Scope'}
-                    </span>
+                    {persona.sensitive_clearance ? (
+                      <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-critical)]/35 bg-[var(--cipher-critical-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cipher-critical-text)]">
+                        Restricted Clearance
+                      </span>
+                    ) : null}
                     {isReadOnly ? (
                       <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-info)]/35 bg-[var(--cipher-info-subtle)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--cipher-info)]">
                         Read-Only
                       </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-success-border)] bg-[var(--cipher-success-bg)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--cipher-success)]">
-                        <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                        Workflow Enabled
-                      </span>
-                    )}
+                    ) : null}
                   </div>
                   <p className="text-xs text-[var(--cipher-text-secondary)]">
-                    {persona.role_label} · {persona.department_name}
+                    {persona.role_label} · {persona.department_name} · {jurisdictionLabel}
                   </p>
-                  <p className="text-xs text-[var(--cipher-text-secondary)]">
-                    {persona.summary}
-                  </p>
-                  <p className="font-mono text-[11px] text-[var(--cipher-text-muted)]">
-                    {persona.persona_id} · {workspaceList.join(', ')}
-                    {jurisdictionList.length > 0
-                      ? ` · ${jurisdictionList.join(', ')}`
-                      : ''}
-                  </p>
+                  <details className="pt-0.5">
+                    <summary className="cursor-pointer select-none text-[11px] font-medium text-[var(--cipher-text-muted)] hover:text-[var(--cipher-text-primary)]">
+                      Access scope
+                    </summary>
+                    <div className="mt-2 space-y-1.5 rounded-[var(--cipher-radius-xs)] bg-[var(--cipher-bg)] px-3 py-2 text-xs text-[var(--cipher-text-secondary)]">
+                      <p>{persona.summary}</p>
+                      <p className="text-[11px] text-[var(--cipher-text-primary)]">
+                        Workspaces:{' '}
+                        {workspaceList.map(formatWorkspaceHumanLabel).join(', ') ||
+                          'Authorized workspace'}
+                      </p>
+                      <p className="font-mono text-[11px] text-[var(--cipher-text-muted)]">
+                        {persona.persona_id}
+                        {workspaceList.length > 0 ? ` · ${workspaceList.join(', ')}` : ''}
+                        {jurisdictionList.length > 0
+                          ? ` · ${jurisdictionList.join(', ')}`
+                          : ''}
+                      </p>
+                    </div>
+                  </details>
                 </div>
 
                 <div className="shrink-0">
@@ -265,14 +311,13 @@ export function LoginPage() {
                     size="sm"
                     className="min-h-11 sm:min-h-9"
                     disabled={signingInId !== null}
+                    aria-label={`Sign in as ${persona.display_name}`}
                     onClick={() => {
                       void handleSelectPersona(persona);
                     }}
                   >
                     <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    {isSigningThis
-                      ? 'Signing in...'
-                      : `Sign In as ${persona.display_name}`}
+                    {isSigningThis ? 'Signing in...' : 'Sign in'}
                   </Button>
                 </div>
               </div>

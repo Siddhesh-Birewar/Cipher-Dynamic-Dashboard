@@ -114,7 +114,7 @@ export function AppRoutes() {
     location.pathname.startsWith('/preview/case/');
 
   const handleSignOut = () => {
-    void navigate('/login', { replace: true, state: null });
+    void navigate('/login', { replace: true, state: { signedOut: true } });
     void logout();
   };
 

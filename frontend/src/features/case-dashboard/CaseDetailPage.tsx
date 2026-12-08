@@ -1216,6 +1216,11 @@ export function CaseDetailPage() {
             badgeText="404 Not Found"
             reason="This case ID does not exist in your authorized workspace or is protected inside a restricted cell."
           />
+          <div className="mt-4">
+            <Button size="sm" asChild>
+              <Link to="/dashboard/admin">Return to grievance queue</Link>
+            </Button>
+          </div>
         </PageContainer>
       );
     }
@@ -1239,6 +1244,11 @@ export function CaseDetailPage() {
             }
           />
           <ErrorState title="Unauthorized Case Access (403)" description={err.message} />
+          <div className="mt-4">
+            <Button size="sm" asChild>
+              <Link to="/dashboard/admin">Return to grievance queue</Link>
+            </Button>
+          </div>
         </PageContainer>
       );
     }
