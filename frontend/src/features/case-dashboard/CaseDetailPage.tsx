@@ -90,6 +90,7 @@ import {
 } from '@/shared/components/feedback';
 import { PageContainer, PageHeader } from '@/shared/components/layout';
 import { Button } from '@/shared/components/ui';
+import { CaseActionsPanel } from './components/CaseActionsPanel';
 import { CasePersistentHeader } from './components/CasePersistentHeader';
 import { CitizenProfileSidebar } from './components/CitizenProfileSidebar';
 import {
@@ -596,7 +597,7 @@ export function CaseDetailPage() {
         message: response.deduplicated
           ? 'Duplicate SHA-256 retry matched existing attachment cleanly.'
           : isReleased
-            ? 'Verified CLEAN and promoted to immutable evidence storage.'
+            ? 'Verified clean and stored in verified evidence vault.'
             : `Stored in quarantine (${response.evidence.scan_status}).`,
       });
       setEvidenceActionFeedback(
@@ -1408,6 +1409,19 @@ export function CaseDetailPage() {
             definition={resolvedDefinition}
             caseSla={caseSlaQuery.data ?? null}
             backTarget={backTarget}
+            statusActionsContent={
+              <CaseActionsPanel
+                detail={detail}
+                effectiveSelectedStatus={effectiveSelectedStatus}
+                onSelectStatus={setSelectedStatus}
+                reason={reason}
+                onChangeReason={setReason}
+                isSubmitting={statusMutation.isPending}
+                mutationFeedback={mutationFeedback}
+                mutationError={mutationError}
+                onSubmit={handleStatusSubmit}
+              />
+            }
           />
 
           <CaseTabPanels

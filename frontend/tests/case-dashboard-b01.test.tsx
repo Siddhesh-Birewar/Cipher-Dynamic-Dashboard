@@ -165,7 +165,8 @@ describe('B01 Case Header, Complainant Information & Authorized Intake Integrati
     vi.unstubAllGlobals();
   });
 
-  it('renders complete M01 header fields including UTC/local timestamps, emergency alert, and short description', () => {
+  it('renders complete editorial header fields and moves raw department codes & UTC timestamps to technical details', async () => {
+    const user = userEvent.setup();
     const detail = buildDetail();
     render(
       <MemoryRouter>
@@ -180,24 +181,26 @@ describe('B01 Case Header, Complainant Information & Authorized Intake Integrati
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /CIP-DEMO-2026-0042 — Unauthorized UPI Collect Request Fraud/i,
+        name: /Unauthorized UPI Collect Request Fraud/i,
       }),
     ).toBeInTheDocument();
+    expect(screen.getByText('CIP-DEMO-2026-0042')).toBeInTheDocument();
     expect(screen.getByText(detail.summary)).toBeInTheDocument();
-    expect(screen.getByText('Cybercrime')).toBeInTheDocument();
-    expect(screen.getByText('· Online Financial Fraud')).toBeInTheDocument();
-    expect(screen.getByText('Clarification')).toBeInTheDocument();
-    expect(screen.getByText('P1')).toBeInTheDocument();
-    expect(screen.getByText('Critical')).toBeInTheDocument();
+    expect(screen.getByText(/Cybercrime/i)).toBeInTheDocument();
+    expect(screen.getByText(/Clarification Requested/i)).toBeInTheDocument();
+    expect(screen.getByText(/P1 · Critical Priority/i)).toBeInTheDocument();
     expect(
       screen.getByRole('status', { name: /Emergency alert: Emergency/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText('DEPT-CYBER-FIN-FRAUD')).toBeInTheDocument();
     expect(screen.getByText('M. Joshi')).toBeInTheDocument();
+
+    // Raw codes & UTC timestamps live in the expandable Technical details drawer.
+    await user.click(screen.getByRole('button', { name: /Technical details/i }));
+    expect(await screen.findByText('DEPT-CYBER-FIN-FRAUD')).toBeInTheDocument();
     expect(screen.getByText(/UTC: 2026-12-01T09:00:00Z/i)).toBeInTheDocument();
   });
 
-  it('displays missing officer assignment honestly and renders standard non-emergency indicator when not emergency', () => {
+  it('displays missing officer assignment honestly and omits noisy standard emergency badge when not emergency', () => {
     const unassignedDetail = buildDetail({
       grievance_id: 'CIP-DEMO-2026-0043',
       case_reference: 'CIP-DEMO-2026-0043',
@@ -218,9 +221,11 @@ describe('B01 Case Header, Complainant Information & Authorized Intake Integrati
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/Unassigned \(No officer allocated\)/i)).toBeInTheDocument();
-    expect(screen.getByText('Awaiting Allocation')).toBeInTheDocument();
-    expect(screen.getByLabelText(/Emergency status: Standard/i)).toBeInTheDocument();
+    expect(screen.getByText('Unassigned')).toBeInTheDocument();
+    expect(screen.getByText(/P3 · Medium Priority/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('status', { name: /Emergency alert/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('enforces masked/redacted complainant presentation when unauthorized and renders cleared fields only when visible', () => {
@@ -323,7 +328,7 @@ describe('B01 Case Header, Complainant Information & Authorized Intake Integrati
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole('status', {
-        name: /Original Voice Recording \(M03-03\): Unavailable/i,
+        name: /Original Voice Recording: Unavailable/i,
       }),
     ).toBeInTheDocument();
   });
@@ -367,12 +372,12 @@ describe('B01 Case Header, Complainant Information & Authorized Intake Integrati
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole('status', {
-        name: /Original Voice Recording \(M03-03\): Playback Deferred/i,
+        name: /Original Voice Recording: Playback Deferred/i,
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('status', {
-        name: /Voice Transcription \(M03-04\): Redacted/i,
+        name: /Voice Transcription: Redacted/i,
       }),
     ).toBeInTheDocument();
 

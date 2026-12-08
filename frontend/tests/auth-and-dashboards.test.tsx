@@ -436,16 +436,22 @@ describe('D04 frontend authentication, authorization, and cache synchronization'
     await user.click(openLink);
 
     expect(
-      await screen.findByRole('heading', { name: /CIP-DEMO-2026-0042/i }),
+      await screen.findByRole('heading', {
+        name: /Unauthorized UPI Fraud \(Test\)/i,
+      }),
     ).toBeInTheDocument();
 
-    const reasonInput = screen.getByLabelText(/Officer Justification/i);
+    await user.click(screen.getByRole('button', { name: /Assign \/ Act/i }));
+    const reasonInput = await screen.findByLabelText(/Officer Justification/i);
     await user.type(reasonInput, 'Requested bank UTR screenshot.');
     await user.click(screen.getByRole('button', { name: /Update Case Status/i }));
 
     expect(
       await screen.findByText(/Status updated to CLARIFICATION_REQUESTED/i),
     ).toBeInTheDocument();
+
+    // Close contextual drawer before navigating back via topbar link.
+    await user.keyboard('{Escape}');
 
     // Navigate back to queue and ensure search query filter & updated status persist.
     await user.click(screen.getByRole('link', { name: /Back to Queue/i }));
@@ -545,9 +551,12 @@ describe('D04 frontend authentication, authorization, and cache synchronization'
     });
     vi.stubGlobal('fetch', fetchMock);
 
+    const user = userEvent.setup();
     const { unmount } = render(
       <TestApp initialEntries={['/dashboard/cases/CIP-DEMO-2026-0042']} />,
     );
+    expect(await screen.findByText(/Read-only access/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Assign \/ Act/i }));
     expect(await screen.findByText(/Read-Only Inspection Mode/i)).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Update Case Status/i }),

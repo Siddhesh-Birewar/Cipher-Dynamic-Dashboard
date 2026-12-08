@@ -11,8 +11,6 @@ export interface CaseUnavailablePanelProps {
 
 export function CaseUnavailablePanel({
   title,
-  moduleCode,
-  milestone,
   reason,
   description,
 }: CaseUnavailablePanelProps) {
@@ -20,7 +18,7 @@ export function CaseUnavailablePanel({
     <InformationCard title={title} description={description}>
       <UnavailableState
         title={`${title} Unavailable`}
-        badgeText={`${milestone} Placeholder · ${moduleCode}`}
+        badgeText="Unavailable"
         reason={reason}
       />
     </InformationCard>

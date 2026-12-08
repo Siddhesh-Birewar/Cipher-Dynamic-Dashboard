@@ -291,7 +291,7 @@ export function LocationIntelligencePanel({
     <div className="space-y-4">
       <InformationCard
         title="Location & Jurisdiction Context"
-        description="Privacy-aware incident location, separate complainant context, coordinates, and geospatial recurrence (M08)"
+        description="Privacy-aware incident location, separate complainant context, coordinates, and recurring pattern analysis"
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] px-2 py-0.5 text-[11px] font-medium text-[var(--cipher-text-secondary)]">
@@ -363,7 +363,7 @@ export function LocationIntelligencePanel({
           <KeyValueList
             items={[
               {
-                label: 'Reported Location (Coarse · M08-01)',
+                label: 'Reported Location (Approximate)',
                 value: (
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin
@@ -409,7 +409,7 @@ export function LocationIntelligencePanel({
                 ),
               },
               {
-                label: 'Jurisdiction Identification (M08-03)',
+                label: 'Jurisdiction',
                 value: (
                   <span>
                     {loc.jurisdiction_label} ({loc.jurisdiction_id}) · Dept:{' '}
@@ -423,7 +423,7 @@ export function LocationIntelligencePanel({
                 ),
               },
               {
-                label: 'Geographic Coordinates (M08-02)',
+                label: 'Geographic Coordinates',
                 value: coordinateValue,
               },
               {
@@ -613,7 +613,7 @@ export function LocationIntelligencePanel({
             />
           ) : (
             <UnavailableState
-              title="Coordinate & Radius Plot (M08-04)"
+              title="Coordinate &amp; Area Map"
               badgeText={
                 coords.coordinates_visibility === 'REDACTED' ? 'Redacted' : 'Unavailable'
               }
@@ -631,7 +631,7 @@ export function LocationIntelligencePanel({
       {/* M08-05 Nearby Related Incidents & M08-06 Location-Based Recurrence */}
       <ContentGrid columns={2}>
         <InformationCard
-          title="Nearby Related Incidents (M08-05)"
+          title="Nearby Related Incidents"
           description="Authorized bounding-box + Haversine lookup across accessible workspaces"
           headerAction={
             onChangeFilters ? (
@@ -802,7 +802,7 @@ export function LocationIntelligencePanel({
         </InformationCard>
 
         <InformationCard
-          title="Location-Based Recurrence Detection (M08-06)"
+          title="Location-Based Recurrence Analysis"
           description="Descriptive recurring-location pattern detection requiring officer review"
         >
           <div className="space-y-3">

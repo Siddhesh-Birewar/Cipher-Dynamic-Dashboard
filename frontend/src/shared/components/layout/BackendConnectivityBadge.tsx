@@ -76,7 +76,13 @@ function StatusIcon({ status }: { status: BackendConnectivityStatus }) {
   return <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />;
 }
 
-export function BackendConnectivityBadge() {
+export interface BackendConnectivityBadgeProps {
+  hideWhenHealthy?: boolean;
+}
+
+export function BackendConnectivityBadge({
+  hideWhenHealthy = false,
+}: BackendConnectivityBadgeProps) {
   const {
     connectivity,
     liveness,
@@ -86,6 +92,10 @@ export function BackendConnectivityBadge() {
     isFetching,
     refetch,
   } = useBackendStatus();
+
+  if (hideWhenHealthy && connectivity === 'available') {
+    return null;
+  }
 
   const meta = STATUS_PRESENTATION[connectivity];
   const dbStatus = readiness?.dependencies.database;
@@ -160,8 +170,7 @@ export function BackendConnectivityBadge() {
           </p>
         ) : null}
         <p className="mt-2 text-[11px] text-[var(--cipher-text-secondary)]">
-          Dashboard previews still display fictional demo fixtures (D04/D05 will wire case
-          APIs).
+          Live backend liveness and database readiness telemetry.
         </p>
         <div className="mt-2.5 flex justify-end">
           <Button variant="secondary" size="sm" onClick={refetch} disabled={isFetching}>

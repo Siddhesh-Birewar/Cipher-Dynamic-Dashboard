@@ -126,8 +126,8 @@ export function DuplicateDetectionPanel({
 
   return (
     <InformationCard
-      title="Duplicate & Related Incident Detection (M10)"
-      description="Decoupled text, reference, semantic, temporal & B04 Haversine signals with mandatory human review."
+      title="Duplicate &amp; Related Incident Detection"
+      description="Text, reference, temporal, and proximity similarity signals requiring human verification."
       className={className}
       headerAction={
         <span className="inline-flex items-center gap-1 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] px-2 py-0.5 text-[11px] font-medium text-[var(--cipher-text-secondary)]">

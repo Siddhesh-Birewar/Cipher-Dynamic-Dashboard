@@ -9,6 +9,7 @@ import { ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
 import { ContentGrid } from '@/shared/components/layout';
 import { Button } from '@/shared/components/ui';
 import { chartTokens } from '@/shared/design-system/tokens/tokens';
+import { formatStageLabel } from '@/shared/utils/grievance-presentation';
 import type {
   CaseAnalyticsApiResponse,
   CaseReportPreviewApiResponse,
@@ -181,7 +182,7 @@ export function CaseAnalyticsReportsPanel({
         <MetricCard
           label="Workflow Stage Progress"
           value={`${analytics.workflow_progress.overall_progress_pct.toFixed(1)}%`}
-          helperText={`Stage ${analytics.workflow_progress.current_stage_id} · ${String(analytics.workflow_progress.completed_tasks)}/${String(analytics.workflow_progress.total_tasks)} tasks`}
+          helperText={`${formatStageLabel(analytics.workflow_progress.current_stage_id)} · ${String(analytics.workflow_progress.completed_tasks)}/${String(analytics.workflow_progress.total_tasks)} tasks`}
           tone="success"
         />
         <MetricCard
@@ -213,8 +214,8 @@ export function CaseAnalyticsReportsPanel({
       {/* Completeness & Timing Visuals */}
       <ContentGrid columns={2}>
         <InformationCard
-          title="Category-Aware Completeness Breakdown (M20)"
-          description="Excludes NOT_APPLICABLE, RESTRICTED, and UNAVAILABLE items from the denominator."
+          title="Case Completeness Breakdown"
+          description="Excludes fields that do not apply, are restricted, or are unavailable."
         >
           <p className="mb-3 text-xs text-[var(--cipher-text-secondary)]">
             {analytics.completeness.completeness_vs_progress_note}
@@ -308,8 +309,8 @@ export function CaseAnalyticsReportsPanel({
       {/* Deterministic Risk Indicators & Related Cases */}
       <ContentGrid columns={2}>
         <InformationCard
-          title="Deterministic Risk & Attention Indicators (M20)"
-          description="10 rule-based operational checks. Strictly non-statistical (is_statistical_prediction=False)."
+          title="Deterministic Risk Indicators"
+          description="Rule-based attention indicators evaluated separately from statistical ML forecasts."
         >
           <div className="space-y-2">
             {riskIndicators.map((ind) => (
@@ -335,7 +336,7 @@ export function CaseAnalyticsReportsPanel({
         </InformationCard>
 
         <InformationCard
-          title="Authorized Related Cases & Pattern Summary (B04/B05)"
+          title="Related Cases &amp; Recurring Patterns"
           description="Excludes restricted cases outside caller clearance and excludes synthetic ML corpora."
         >
           <KeyValueList
@@ -390,9 +391,9 @@ export function CaseAnalyticsReportsPanel({
         </InformationCard>
       </ContentGrid>
 
-      {/* M21 Server-Redacted Report Generator & Secure Data Export */}
+      {/* Server-Redacted Report Generator & Secure Data Export */}
       <InformationCard
-        title="Secure Reports & PII-Redacted Exports (M21)"
+        title="Reports &amp; Redacted Exports"
         description="Redaction profiles and RBAC/ABAC checks are strictly enforced on the server before PDF or export generation."
       >
         <div className="grid gap-3 md:grid-cols-2">

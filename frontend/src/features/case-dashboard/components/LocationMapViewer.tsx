@@ -188,7 +188,7 @@ export function LocationMapViewer({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-xs font-semibold text-[var(--cipher-text-primary)]">
-            Coordinate &amp; Radius Visualization Plot (M08-04)
+            Coordinate &amp; Radius Visualization Plot
           </p>
           <p className="text-[11px] text-[var(--cipher-text-secondary)]">
             Relative WGS84 / EPSG:4326 plot only (not a street-level basemap) · External

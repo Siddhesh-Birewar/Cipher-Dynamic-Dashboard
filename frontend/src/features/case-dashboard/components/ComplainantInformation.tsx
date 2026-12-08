@@ -78,7 +78,7 @@ export function ComplainantInformation({
     <InformationCard
       className={className}
       title="Complainant & Jurisdiction Information"
-      description="Server-authorized identity masking, jurisdiction routing, and intake metadata (M02)"
+      description="Server-authorized identity masking, jurisdiction routing, and intake metadata"
       headerAction={
         <span
           className={cn(
@@ -94,8 +94,8 @@ export function ComplainantInformation({
       }
       footer={
         <span>
-          Citizen communication history (<code className="font-mono">M02-05</code>) is
-          scheduled for milestone <strong>B08</strong> in Comms &amp; Timeline.
+          Citizen communication logs and contact actions are available in the
+          Communication tab.
         </span>
       }
     >

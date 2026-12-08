@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Globe, Lock, Mail, MapPin, Phone, ShieldAlert, User } from 'lucide-react';
+import { Lock, User } from 'lucide-react';
 import type {
   CaseCommunicationWorkspaceApiResponse,
   CaseIntakeResponse,
@@ -7,10 +7,7 @@ import type {
 } from '@/shared/api';
 import { EditorialDrawer } from '@/shared/components/editorial';
 import { Button } from '@/shared/components/ui';
-import {
-  formatDepartmentLabel,
-  formatRelativeElapsed,
-} from '@/shared/utils/grievance-presentation';
+import { formatRelativeElapsed } from '@/shared/utils/grievance-presentation';
 import type { CaseTabId } from './caseTabsMeta';
 import { formatCaseTimestamp } from './formatCaseDate';
 
@@ -43,13 +40,19 @@ function SidebarContent({
   const citizenLabel =
     contactProfile?.display_name_authorized ??
     contactProfile?.display_name_masked ??
-    (detail.is_restricted ? 'Protected Identity (Restricted)' : 'Citizen Intake Profile');
-  const citizenSubline = intake?.complainant_reference
-    ? `Ref: ${intake.complainant_reference}`
-    : detail.is_restricted
-      ? 'ABAC Sensitive Masking Active'
-      : 'Standard Verification Scope';
-  const preferredLanguage = intake?.preferred_language ?? 'Not specified';
+    (detail.is_restricted ? 'Protected Identity' : 'Citizen Intake Profile');
+  const citizenSubline = detail.is_restricted
+    ? 'Restricted identity · masked'
+    : 'Identity masked';
+  const preferredLanguage =
+    intake?.preferred_language ??
+    (contactProfile?.preferred_language === 'en'
+      ? 'English'
+      : contactProfile?.preferred_language === 'hi'
+        ? 'Hindi'
+        : contactProfile?.preferred_language === 'mr'
+          ? 'Marathi'
+          : 'Not specified');
   const contactPhone =
     intake?.contact_authorized_detail ??
     intake?.contact_summary_masked ??
@@ -60,159 +63,145 @@ function SidebarContent({
     contactProfile?.email_authorized ?? contactProfile?.email_masked ?? null;
   const preferredChannel =
     contactProfile?.preferred_channel ?? intake?.intake_channel ?? detail.intake_channel;
+  const normalizedChannel =
+    preferredChannel === 'INTERNAL_PORTAL'
+      ? 'Citizen portal'
+      : preferredChannel === 'WEB_PORTAL'
+        ? 'Web portal'
+        : preferredChannel;
 
   return (
-    <div className="space-y-5 text-xs">
-      <div className="space-y-2 border-b border-[var(--cipher-editorial-line)] pb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--cipher-text-muted)]">
-          Citizen Profile
-        </p>
-        <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] text-[var(--cipher-text-secondary)]">
-            {detail.is_restricted ? (
-              <Lock
-                className="h-3.5 w-3.5 text-[var(--cipher-notice-text)]"
-                aria-hidden="true"
-              />
-            ) : (
-              <User className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </span>
-          <div className="min-w-0">
-            <p
-              className={`break-words text-sm font-semibold text-[var(--cipher-text-primary)] ${
-                hasDevanagari(citizenLabel) ? 'devanagari-safe' : ''
-              }`}
-            >
-              {citizenLabel}
-            </p>
-            <p className="mt-0.5 text-[11px] text-[var(--cipher-text-secondary)]">
-              {citizenSubline}
-            </p>
-          </div>
+    <div className="space-y-6 text-sm text-[var(--cipher-text-primary)]">
+      <div className="space-y-2">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] text-[var(--cipher-text-secondary)]">
+          {detail.is_restricted ? (
+            <Lock
+              className="h-4 w-4 text-[var(--cipher-notice-text)]"
+              aria-hidden="true"
+            />
+          ) : (
+            <User className="h-4 w-4" aria-hidden="true" />
+          )}
+        </div>
+        <div>
+          <h2
+            className={`break-words text-base font-semibold leading-snug text-[var(--cipher-text-primary)] ${
+              hasDevanagari(citizenLabel) ? 'devanagari-safe' : ''
+            }`}
+          >
+            {citizenLabel}
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--cipher-text-muted)]">
+            {citizenSubline}
+          </p>
         </div>
       </div>
 
-      <dl className="space-y-3 border-b border-[var(--cipher-editorial-line)] pb-4">
-        <div className="space-y-0.5">
-          <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--cipher-text-muted)]">
-            Contact &amp; Channel
-          </dt>
-          <dd className="flex items-center gap-1.5 text-[var(--cipher-text-primary)]">
-            <Phone
-              className="h-3.5 w-3.5 shrink-0 text-[var(--cipher-text-muted)]"
-              aria-hidden="true"
-            />
-            <span className="font-mono text-[11px]">{contactPhone}</span>
-          </dd>
-          {contactEmail ? (
-            <dd className="flex items-center gap-1.5 text-[var(--cipher-text-secondary)]">
-              <Mail
-                className="h-3.5 w-3.5 shrink-0 text-[var(--cipher-text-muted)]"
-                aria-hidden="true"
-              />
-              <span className="truncate font-mono text-[11px]">{contactEmail}</span>
-            </dd>
-          ) : null}
-          <dd className="text-[var(--cipher-text-secondary)]">Via {preferredChannel}</dd>
-        </div>
-
-        <div className="space-y-0.5">
-          <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--cipher-text-muted)]">
-            Language &amp; Jurisdiction
-          </dt>
-          <dd className="flex items-center gap-1.5 text-[var(--cipher-text-primary)]">
-            <Globe
-              className="h-3.5 w-3.5 shrink-0 text-[var(--cipher-text-muted)]"
-              aria-hidden="true"
-            />
-            <span>{preferredLanguage}</span>
-          </dd>
-          <dd className="flex items-center gap-1.5 text-[var(--cipher-text-secondary)]">
-            <MapPin
-              className="h-3.5 w-3.5 shrink-0 text-[var(--cipher-text-muted)]"
-              aria-hidden="true"
-            />
-            <span>{detail.jurisdiction_label}</span>
+      <dl className="space-y-4">
+        <div>
+          <dt className="text-xs text-[var(--cipher-text-muted)]">Phone</dt>
+          <dd className="mt-0.5 break-words text-sm text-[var(--cipher-text-primary)]">
+            {contactPhone || 'Masked'}
           </dd>
         </div>
 
-        <div className="space-y-0.5">
-          <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--cipher-text-muted)]">
-            Submitted
-          </dt>
-          <dd className="text-[var(--cipher-text-primary)]">
+        <div>
+          <dt className="text-xs text-[var(--cipher-text-muted)]">Email</dt>
+          <dd className="mt-0.5 break-words text-sm text-[var(--cipher-text-primary)]">
+            {contactEmail ?? 'Not provided'}
+          </dd>
+        </div>
+
+        <div>
+          <dt className="text-xs text-[var(--cipher-text-muted)]">Contact preference</dt>
+          <dd className="mt-0.5 text-sm text-[var(--cipher-text-primary)]">
+            {normalizedChannel}
+          </dd>
+        </div>
+
+        <div>
+          <dt className="text-xs text-[var(--cipher-text-muted)]">Preferred language</dt>
+          <dd className="mt-0.5 text-sm text-[var(--cipher-text-primary)]">
+            {preferredLanguage}
+          </dd>
+        </div>
+
+        <div>
+          <dt className="text-xs text-[var(--cipher-text-muted)]">Jurisdiction</dt>
+          <dd className="mt-0.5 break-words text-sm text-[var(--cipher-text-primary)]">
+            {detail.jurisdiction_label}
+          </dd>
+        </div>
+
+        <div>
+          <dt className="text-xs text-[var(--cipher-text-muted)]">Registered</dt>
+          <dd className="mt-0.5 text-sm text-[var(--cipher-text-primary)]">
             <time dateTime={intake?.submitted_at ?? detail.submitted_at}>
               {registered.localDisplay}
             </time>
           </dd>
-          <dd className="text-[11px] text-[var(--cipher-text-muted)]">Age: {elapsed}</dd>
-        </div>
-
-        <div className="space-y-0.5">
-          <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--cipher-text-muted)]">
-            Handling Unit
-          </dt>
-          <dd className="font-medium text-[var(--cipher-text-primary)]">
-            {formatDepartmentLabel(detail.department_id)}
-          </dd>
-          <dd className="text-[var(--cipher-text-secondary)]">
-            Officer: {detail.assigned_officer_name ?? 'Awaiting allocation'}
-          </dd>
+          <dd className="text-xs text-[var(--cipher-text-muted)]">{elapsed}</dd>
         </div>
       </dl>
 
       {!intake && activeTab !== 'overview' ? (
-        <div className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] p-2.5 text-[11px] text-[var(--cipher-text-secondary)]">
-          <p>Full citizen intake details load on demand in Overview.</p>
+        <p className="text-xs leading-relaxed text-[var(--cipher-text-secondary)]">
+          Full intake record loads on demand in{' '}
           <button
             type="button"
             onClick={() => {
               onJumpTab('overview');
               onCloseMobileDrawer?.();
             }}
-            className="mt-1 cursor-pointer font-medium text-[var(--cipher-brass-link)] hover:underline"
+            className="cursor-pointer font-medium text-[var(--cipher-brass-link)] underline underline-offset-3"
           >
-            View full profile on Overview
+            Overview
           </button>
-        </div>
+          .
+        </p>
       ) : null}
 
-      <div className="space-y-1.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--cipher-text-muted)]">
-          Quick Jump
-        </p>
-        <div className="flex flex-col items-start gap-1">
-          <button
-            type="button"
-            onClick={() => {
-              onJumpTab('prediction');
-              onCloseMobileDrawer?.();
-            }}
-            className="cursor-pointer py-1 text-left font-medium text-[var(--cipher-brass-link)] hover:underline"
-          >
-            Timeline &amp; SLA history →
-          </button>
+      <div className="space-y-2 pt-1">
+        <Button
+          type="button"
+          variant="primary"
+          className="w-full justify-center"
+          onClick={() => {
+            onJumpTab('timeline');
+            onCloseMobileDrawer?.();
+          }}
+        >
+          Communication
+        </Button>
+
+        <div className="flex flex-col items-start gap-1.5 pt-1">
           <button
             type="button"
             onClick={() => {
               onJumpTab('timeline');
               onCloseMobileDrawer?.();
             }}
-            className="cursor-pointer py-1 text-left font-medium text-[var(--cipher-brass-link)] hover:underline"
+            className="cursor-pointer py-1 text-left text-xs font-medium text-[var(--cipher-brass-link)] underline underline-offset-3"
           >
-            Citizen communications →
+            Contact permissions
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onJumpTab('prediction');
+              onCloseMobileDrawer?.();
+            }}
+            className="cursor-pointer py-1 text-left text-xs font-medium text-[var(--cipher-brass-link)] underline underline-offset-3"
+          >
+            Timeline &amp; deadline history
           </button>
         </div>
       </div>
 
       {detail.is_restricted ? (
-        <div className="flex items-start gap-1.5 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-notice-border)] bg-[var(--cipher-notice-bg)] p-2.5 text-[11px] text-[var(--cipher-notice-text)]">
-          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            Protected category. Accesses are logged to the immutable audit trail.
-          </span>
-        </div>
+        <p className="border-t border-[var(--cipher-editorial-line)] pt-3 text-xs leading-relaxed text-[var(--cipher-notice-text)]">
+          Protected category. Accesses are recorded in a tamper-evident audit log.
+        </p>
       ) : null}
     </div>
   );
@@ -229,13 +218,13 @@ export function CitizenProfileSidebar(props: CitizenProfileSidebarProps) {
 
       <div className="border-b border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-4 py-2 min-[801px]:hidden">
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0 text-xs">
+          <div className="min-w-0 text-sm">
             <span className="font-semibold text-[var(--cipher-text-primary)]">
               {props.communications?.contact_profile.display_name_authorized ??
                 props.communications?.contact_profile.display_name_masked ??
                 'Citizen Profile'}
             </span>
-            <span className="ml-2 text-[var(--cipher-text-secondary)]">
+            <span className="ml-2 text-xs text-[var(--cipher-text-secondary)]">
               · {props.detail.jurisdiction_label}
             </span>
           </div>

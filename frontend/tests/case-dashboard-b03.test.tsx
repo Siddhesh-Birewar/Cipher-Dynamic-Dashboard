@@ -82,13 +82,13 @@ describe('B03 Evidence Management, Security Controls, Media Playback & OCR UI', 
 
     expect(
       screen.getByRole('status', {
-        name: /Evidence Management Pipeline \(M07 · M03-03\): Awaiting Contract/i,
+        name: /Evidence Management Pipeline: Awaiting Contract/i,
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/3 recorded at intake \(metadata awaiting vault sync\)/i),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Original Voice Recording \(M03-03\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Original Voice Recording/i)).toBeInTheDocument();
     expect(screen.getByText(/Uploads.*await|Upload persistence/i)).toBeInTheDocument();
   });
 
@@ -498,7 +498,7 @@ describe('B03 Evidence Management, Security Controls, Media Playback & OCR UI', 
     render(<Harness />);
     expect(
       await screen.findByRole('heading', {
-        name: /Evidence Vault, Media & OCR Foundation/i,
+        name: /Evidence Inventory, Media & OCR/i,
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Location & Jurisdiction Context/i)).toBeInTheDocument();

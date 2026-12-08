@@ -99,7 +99,7 @@ export function PriorityAssessmentPanel({
   return (
     <InformationCard
       className={className}
-      title="Priority & Severity Intelligence (M06)"
+      title="Priority & Severity Intelligence"
       description="Operational priority remains distinct from advisory recommendations and requires human override authorization"
       headerAction={
         <div className="flex flex-wrap items-center gap-1.5">
@@ -218,9 +218,9 @@ export function PriorityAssessmentPanel({
                     : 'Not known / Not provided',
                 },
                 {
-                  label: 'Assessed Timestamp',
+                  label: 'Assessed',
                   value: assessment.assessed_at
-                    ? `${assessedTs.localDisplay} (UTC: ${assessedTs.utcIso})`
+                    ? assessedTs.localDisplay
                     : 'Not recorded',
                 },
                 {
@@ -262,7 +262,7 @@ export function PriorityAssessmentPanel({
 
         <div className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-3">
           <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--cipher-text-secondary)]">
-            Authorized Manual Priority Override (M06-06 / M06-07)
+            Authorized Manual Priority Override
           </h4>
           {!canOverride ? (
             <p className="inline-flex items-center gap-1.5 text-xs text-[var(--cipher-info)]">

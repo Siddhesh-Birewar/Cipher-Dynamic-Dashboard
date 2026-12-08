@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Lock, ShieldAlert } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import type { GrievanceDetail } from '@/shared/api';
 import { InformationCard, KeyValueList } from '@/shared/components/data-display';
 import { UnavailableState } from '@/shared/components/feedback';
@@ -292,7 +292,7 @@ export function PredictionAvailabilityWidget({
             value: 'Null (Statutory SLA Prediction UNIMPLEMENTED)',
           },
           {
-            label: 'Evaluated At (UTC)',
+            label: 'Evaluated At',
             value: contract?.prediction_timestamp ?? 'Not Evaluated',
             mono: true,
           },
@@ -309,27 +309,32 @@ export function PredictionAvailabilityWidget({
 
 export function RestrictedNoticeWidget({ widget }: WidgetRenderContext) {
   return (
-    <InformationCard
-      title={widget.title}
-      headerAction={
-        <span className="inline-flex items-center gap-1 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-critical)]/45 bg-[var(--cipher-critical-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cipher-critical)]">
-          <Lock className="h-3 w-3" aria-hidden="true" />
-          Restricted Clearance
-        </span>
-      }
+    <div
+      role="note"
+      aria-label={widget.title || 'Restricted case privacy notice'}
+      className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-notice-border)] bg-[var(--cipher-notice-bg)] px-4 py-2.5 text-sm text-[var(--cipher-notice-text)]"
     >
-      <div className="flex items-start gap-2 text-xs text-[var(--cipher-text-secondary)]">
-        <ShieldAlert
-          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cipher-critical)]"
-          aria-hidden="true"
-        />
-        <span>
-          This record belongs to a restricted special-cell workspace. Public exports,
-          automated inference without human verification, and unauthorized media previews
-          remain blocked by backend policy.
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="font-medium">
+            {widget.title ? `${widget.title} — ` : 'Restricted case — '}
+            Protected category under active clearance controls.
+          </span>
+        </div>
+        <span className="text-xs font-semibold">Restricted Clearance</span>
       </div>
-    </InformationCard>
+      <details className="mt-1.5 text-xs text-[var(--cipher-text-secondary)]">
+        <summary className="cursor-pointer font-medium text-[var(--cipher-notice-text)] hover:underline">
+          Policy &amp; safeguarding details
+        </summary>
+        <p className="mt-1.5 leading-relaxed">
+          Public exports, automated inference without human verification, and unauthorized
+          media previews remain blocked by backend policy. Authorized access events are
+          recorded in the tamper-evident audit log.
+        </p>
+      </details>
+    </div>
   );
 }
 

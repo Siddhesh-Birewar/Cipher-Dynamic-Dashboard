@@ -144,7 +144,7 @@ export function CaseAssignmentControl({
 
       <div className="space-y-1.5">
         <Label htmlFor={`case-assign-select-${detail.grievance_id}`}>
-          Assign Investigating Officer (M16-04)
+          Assign Investigating Officer
         </Label>
         <Select
           value={selectedOfficerId}

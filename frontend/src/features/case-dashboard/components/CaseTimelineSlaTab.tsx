@@ -32,7 +32,7 @@ import type {
   GrievanceDetail,
   ResearchPreviewContract,
 } from '@/shared/api';
-import { InformationCard, KeyValueList } from '@/shared/components/data-display';
+import { KeyValueList } from '@/shared/components/data-display';
 import {
   EditorialFacts,
   EditorialLine,
@@ -45,6 +45,7 @@ import { Button } from '@/shared/components/ui';
 import {
   formatRelativeElapsed,
   formatStageLabel,
+  humanizeStageTokens,
 } from '@/shared/utils/grievance-presentation';
 import { CaseSlaPanel } from './CaseSlaPanel';
 import { CaseUnavailablePanel } from './CaseUnavailablePanel';
@@ -69,6 +70,33 @@ const TIMELINE_CATEGORIES = [
   'RESOLUTION',
   'LIFECYCLE',
 ] as const;
+
+const TIMELINE_CATEGORY_LABELS: Record<string, string> = {
+  ALL: 'All events',
+  REGISTRATION: 'Registration',
+  CLASSIFICATION: 'Classification',
+  PRIORITY: 'Priority',
+  ASSIGNMENT: 'Assignment',
+  EVIDENCE: 'Evidence',
+  DUPLICATE: 'Duplicates',
+  SLA: 'Deadlines',
+  ESCALATION: 'Escalations',
+  WORKFLOW: 'Workflow',
+  TASK: 'Tasks',
+  INFO_REQUEST: 'Info requests',
+  COMMUNICATION: 'Communication',
+  RESOLUTION: 'Resolution',
+  LIFECYCLE: 'Lifecycle',
+};
+
+function formatTimelineLabel(raw: string): string {
+  const mapped = TIMELINE_CATEGORY_LABELS[raw];
+  if (mapped) return mapped;
+  return raw
+    .replace(/[_-]+/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
 
 function resolveDeepLinkTab(category: string): { tab: CaseTabId; label: string } | null {
   switch (category) {
@@ -328,32 +356,31 @@ export function CaseTimelineSlaTab({
 
       {/* Persistent Time Awareness Snapshot */}
       <EditorialSection
-        eyebrow="Time Intelligence & Posture"
-        title="Case Age, Investigation Elapsed & SLA Countdown"
-        description="Unified timing metrics combining registered timestamps, active investigation duration, and authoritative SLA tracking."
+        title="Case age, active time & deadlines"
+        description="Unified timing overview across submission age, active investigation intervals, and SLA deadlines."
       >
         <div className="space-y-4">
           <EditorialFacts
             columns={4}
             items={[
               {
-                label: 'Case Age',
+                label: 'Case age',
                 value: formatRelativeElapsed(detail.submitted_at),
                 hint: formatCaseTimestamp(detail.submitted_at).localDisplay,
               },
               {
-                label: 'Active Investigation',
+                label: 'Active investigation',
                 value:
                   typeof activeInvHours === 'number'
                     ? `${activeInvHours.toFixed(1)}h`
                     : formatRelativeElapsed(detail.submitted_at),
                 hint:
                   pausedHours > 0
-                    ? `Paused ${pausedHours.toFixed(1)}h excluded`
+                    ? `${pausedHours.toFixed(1)}h paused excluded`
                     : formatStageLabel(detail.workflow_stage_id),
               },
               {
-                label: 'SLA Posture',
+                label: 'Deadline posture',
                 value: effectiveSlaValue,
                 tone:
                   effectiveSlaState === 'BREACHED'
@@ -369,17 +396,18 @@ export function CaseTimelineSlaTab({
                   : 'Policy deadline active',
               },
               {
-                label: 'Timeline Events',
+                label: 'Timeline events',
                 value: String(totalEventsCount),
-                hint: `Scope: ${timelineScope === 'CITIZEN_SAFE' ? 'Citizen-safe' : 'Officer internal'}`,
+                hint:
+                  timelineScope === 'CITIZEN_SAFE' ? 'Citizen-safe view' : 'Officer view',
               },
             ]}
           />
 
           {caseAnalytics?.investigation_time.clock_anomaly_detected ? (
-            <EditorialNotice tone="warning" title="Clock ordering / skew note">
+            <EditorialNotice tone="warning" title="Clock ordering notice">
               {(caseAnalytics.investigation_time.clock_anomaly_notes ?? []).join(' ') ||
-                'Negative or overlapping stage interval was clamped cleanly to 0.0h.'}
+                'Overlapping stage interval adjusted to 0.0h.'}
             </EditorialNotice>
           ) : null}
 
@@ -388,7 +416,7 @@ export function CaseTimelineSlaTab({
               Reopening cycles:{' '}
               {String(caseAnalytics.investigation_time.reopening_cycles)}
               {caseAnalytics.investigation_time.reopened_at
-                ? ` · Latest reopened at ${formatCaseTimestamp(caseAnalytics.investigation_time.reopened_at).localDisplay}`
+                ? ` · Latest reopened ${formatCaseTimestamp(caseAnalytics.investigation_time.reopened_at).localDisplay}`
                 : ''}
             </EditorialNotice>
           ) : null}
@@ -397,37 +425,35 @@ export function CaseTimelineSlaTab({
 
       {/* Dynamic Stage Journey & Deterministic Stage Timing */}
       <EditorialSection
-        eyebrow="Journey & Stage Durations (M13 · M20)"
-        title="Stage Progression & Bottleneck Breakdown"
-        description="Deterministic stage sequence paired with interval-merged stage duration analytics."
+        title="Stage journey & elapsed time per stage"
+        description="Dynamic workflow progression paired with measured time spent in each stage."
       >
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.07em] text-[var(--cipher-text-muted)]">
-              Dynamic Workflow Journey
+          <div className="space-y-3">
+            <h3 className="text-xs font-medium text-[var(--cipher-text-muted)]">
+              Workflow progression
             </h3>
             {workflowStages.length === 0 ? (
               <EditorialLine
-                label="Current Stage"
+                label="Current stage"
                 value={formatStageLabel(detail.workflow_stage_id)}
-                meta={detail.workflow_stage_id}
               />
             ) : (
-              <ol className="space-y-2">
+              <ol className="space-y-2.5">
                 {workflowStages.map((st) => (
                   <li
                     key={st.stage_id}
-                    className="flex items-center justify-between gap-2 border-b border-[var(--cipher-editorial-row)] pb-2 last:border-b-0 text-xs"
+                    className="flex items-center justify-between gap-3 py-1 text-sm"
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex min-w-0 items-center gap-3">
                       <span
                         aria-hidden="true"
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold ${
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                           st.is_completed
-                            ? 'border-[var(--cipher-success-border)] bg-[var(--cipher-success-bg)] text-[var(--cipher-success)]'
+                            ? 'bg-[var(--cipher-success-bg)] text-[var(--cipher-success)]'
                             : st.is_current
-                              ? 'border-[var(--cipher-rail-bg)] bg-[var(--cipher-rail-bg)] text-[var(--cipher-rail-active-icon)]'
-                              : 'border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] text-[var(--cipher-text-muted)]'
+                              ? 'bg-[var(--cipher-rail-bg)] text-[var(--cipher-rail-active-icon)]'
+                              : 'bg-[var(--cipher-ivory,var(--cipher-bg))] text-[var(--cipher-text-muted)]'
                         }`}
                       >
                         {st.is_completed ? (
@@ -436,12 +462,22 @@ export function CaseTimelineSlaTab({
                           String(st.order)
                         )}
                       </span>
-                      <span className="truncate font-medium text-[var(--cipher-text-primary)]">
+                      <span
+                        className={`truncate ${
+                          st.is_current
+                            ? 'font-semibold text-[var(--cipher-text-primary)]'
+                            : 'font-medium text-[var(--cipher-text-primary)]'
+                        }`}
+                      >
                         {st.label}
                       </span>
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] text-[var(--cipher-text-secondary)]">
-                      {st.is_completed ? 'DONE' : st.is_current ? 'CURRENT' : 'PENDING'}
+                    <span className="shrink-0 text-xs text-[var(--cipher-text-secondary)]">
+                      {st.is_completed
+                        ? 'Completed'
+                        : st.is_current
+                          ? 'Current'
+                          : 'Upcoming'}
                     </span>
                   </li>
                 ))}
@@ -449,41 +485,41 @@ export function CaseTimelineSlaTab({
             )}
           </div>
 
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.07em] text-[var(--cipher-text-muted)]">
-              Measured Time Per Stage (Deterministic)
+          <div className="space-y-3">
+            <h3 className="text-xs font-medium text-[var(--cipher-text-muted)]">
+              Measured time per stage
             </h3>
             {stageDurations.length === 0 ? (
-              <p className="text-xs text-[var(--cipher-text-secondary)]">
-                Stage transition intervals will appear as the investigation advances.
+              <p className="text-sm text-[var(--cipher-text-secondary)]">
+                Stage durations will appear as the investigation advances.
               </p>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {stageDurations.map((st) => {
                   const pct =
-                    st.duration_hours <= 0
+                    st.duration_hours < 0.05
                       ? 0
                       : Math.max(
                           4,
                           Math.round((st.duration_hours / maxStageHours) * 100),
                         );
                   return (
-                    <div key={st.stage_key} className="space-y-1 text-xs">
+                    <div key={st.stage_key} className="space-y-1.5 text-sm">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium text-[var(--cipher-text-primary)]">
                           {st.label}
                           {st.is_current ? ' (Active)' : ''}
                         </span>
-                        <span className="tabular-nums font-semibold text-[var(--cipher-text-secondary)]">
-                          {st.duration_hours <= 0
+                        <span className="tabular-nums text-xs font-semibold text-[var(--cipher-text-secondary)]">
+                          {st.duration_hours < 0.05
                             ? '< 1m (0.0h)'
                             : `${st.duration_hours.toFixed(1)}h`}
                         </span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--cipher-editorial-row)]">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--cipher-editorial-row)]">
                         {pct > 0 ? (
                           <div
-                            className="h-full rounded-full bg-[var(--cipher-accent)]"
+                            className="h-full rounded-full bg-[var(--cipher-teal)]"
                             style={{ width: `${String(pct)}%` }}
                           />
                         ) : null}
@@ -497,11 +533,10 @@ export function CaseTimelineSlaTab({
         </div>
       </EditorialSection>
 
-      {/* Complete Chronological Case Event Timeline (M18) */}
+      {/* Complete Chronological Case Event Timeline */}
       <EditorialSection
-        eyebrow="Consolidated Event Spine (M18)"
-        title="Full Case Chronology"
-        description="Immutable lifecycle, triage, evidence, SLA, workflow, assignment, and citizen communication events."
+        title="Case chronology"
+        description="Chronological record of lifecycle transitions, evidence updates, deadlines, assignments, and communications."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -570,13 +605,13 @@ export function CaseTimelineSlaTab({
                       onChangeTimelineCategory(cat === 'ALL' ? null : cat);
                       onChangeTimelinePage?.(1);
                     }}
-                    className={`cursor-pointer rounded-[var(--cipher-radius-xs)] border px-2 py-1 text-[11px] font-medium transition-colors ${
+                    className={`cursor-pointer rounded-[var(--cipher-radius-xs)] border px-2.5 py-1 text-xs font-medium transition-colors ${
                       isActive
                         ? 'border-[var(--cipher-rail-bg)] bg-[var(--cipher-rail-bg)] text-[var(--cipher-rail-active-icon)]'
-                        : 'border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]'
+                        : 'border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]'
                     }`}
                   >
-                    {cat === 'ALL' ? 'All Events' : cat.replace(/_/g, ' ')}
+                    {formatTimelineLabel(cat)}
                   </button>
                 );
               })}
@@ -584,13 +619,13 @@ export function CaseTimelineSlaTab({
           ) : null}
 
           {consolidatedTimelineLoading && sortedEvents.length === 0 ? (
-            <LoadingSkeleton lines={5} label="Loading consolidated timeline events" />
+            <LoadingSkeleton lines={5} label="Loading timeline events" />
           ) : sortedEvents.length === 0 ? (
-            <p className="text-xs italic text-[var(--cipher-text-secondary)]">
-              No timeline events match the active scope or category filter.
+            <p className="text-sm italic text-[var(--cipher-text-secondary)]">
+              No timeline events match the active view or category filter.
             </p>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-6">
               {groupedEvents.map((group) => (
                 <div key={group.dateLabel} className="space-y-2.5">
                   <div className="flex items-center gap-2">
@@ -598,12 +633,12 @@ export function CaseTimelineSlaTab({
                       className="h-3.5 w-3.5 text-[var(--cipher-brass-link)]"
                       aria-hidden="true"
                     />
-                    <span className="text-xs font-semibold uppercase tracking-[0.07em] text-[var(--cipher-text-muted)]">
+                    <span className="text-xs font-medium text-[var(--cipher-text-muted)]">
                       {group.dateLabel}
                     </span>
                   </div>
 
-                  <ol className="space-y-2 border-l-2 border-[var(--cipher-editorial-line)] pl-4">
+                  <ol className="divide-y divide-[var(--cipher-editorial-line)] border-l-2 border-[var(--cipher-editorial-line)] pl-4">
                     {group.events.map((evt) => {
                       const ts = formatCaseTimestamp(evt.occurred_at);
                       const deepLink = resolveDeepLinkTab(evt.category);
@@ -613,26 +648,26 @@ export function CaseTimelineSlaTab({
                       return (
                         <li
                           key={evt.event_id}
-                          className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-row)] bg-[var(--cipher-bg)] p-3 text-xs"
+                          className="py-3 first:pt-1 last:pb-1 text-sm"
                         >
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="inline-flex items-center gap-1 font-semibold text-[var(--cipher-text-primary)]">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="inline-flex items-center gap-1.5 font-medium text-[var(--cipher-text-primary)]">
                                 {renderCategoryIcon(evt.category)}
-                                <span>{evt.category}</span>
+                                <span>{formatTimelineLabel(evt.event_type)}</span>
                               </span>
-                              <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--cipher-text-secondary)]">
-                                {evt.event_type}
+                              <span className="text-xs text-[var(--cipher-text-muted)]">
+                                {formatTimelineLabel(evt.category)}
                               </span>
                               {evt.is_internal_only ? (
-                                <span className="inline-flex items-center gap-0.5 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-notice-border)] bg-[var(--cipher-notice-bg)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--cipher-notice-text)]">
-                                  <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--cipher-notice-text)]">
+                                  <Lock className="h-3 w-3" aria-hidden="true" />
                                   Internal
                                 </span>
                               ) : null}
                             </div>
 
-                            <div className="text-right text-[11px] text-[var(--cipher-text-muted)]">
+                            <div className="text-xs text-[var(--cipher-text-muted)]">
                               <time dateTime={evt.occurred_at}>{ts.localDisplay}</time>
                               <span className="ml-1.5">
                                 ({formatRelativeElapsed(evt.occurred_at)})
@@ -640,16 +675,16 @@ export function CaseTimelineSlaTab({
                             </div>
                           </div>
 
-                          <p className="mt-1.5 text-sm leading-snug text-[var(--cipher-text-primary)]">
-                            {evt.description}
+                          <p className="mt-1 text-sm leading-relaxed text-[var(--cipher-text-secondary)]">
+                            {humanizeStageTokens(evt.description)}
                           </p>
 
-                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--cipher-text-secondary)]">
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--cipher-text-muted)]">
                             <span>
-                              {evt.actor_name} · {evt.actor_role}
+                              {evt.actor_name} · {formatTimelineLabel(evt.actor_role)}
                             </span>
 
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-3">
                               {deepLink ? (
                                 <button
                                   type="button"
@@ -670,7 +705,7 @@ export function CaseTimelineSlaTab({
                                   onClick={() => {
                                     toggleEventDetails(evt.event_id);
                                   }}
-                                  className="inline-flex cursor-pointer items-center gap-0.5 font-medium text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]"
+                                  className="inline-flex cursor-pointer items-center gap-1 font-medium text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]"
                                 >
                                   <span>Details ({String(metadataEntries.length)})</span>
                                   {isExpanded ? (
@@ -684,13 +719,13 @@ export function CaseTimelineSlaTab({
                           </div>
 
                           {isExpanded && metadataEntries.length > 0 ? (
-                            <dl className="mt-2 grid gap-1.5 border-t border-[var(--cipher-editorial-line)] pt-2 sm:grid-cols-2">
+                            <dl className="mt-2 grid gap-2 border-t border-[var(--cipher-editorial-line)] pt-2.5 sm:grid-cols-2">
                               {metadataEntries.map(([k, v]) => (
                                 <div key={k} className="min-w-0">
-                                  <dt className="text-[10px] font-semibold uppercase tracking-wider text-[var(--cipher-text-muted)]">
+                                  <dt className="text-xs text-[var(--cipher-text-muted)]">
                                     {k.replace(/_/g, ' ')}
                                   </dt>
-                                  <dd className="break-words font-mono text-[11px] text-[var(--cipher-text-primary)]">
+                                  <dd className="break-words text-xs font-medium text-[var(--cipher-text-primary)]">
                                     {v}
                                   </dd>
                                 </div>
@@ -742,11 +777,10 @@ export function CaseTimelineSlaTab({
         </div>
       </EditorialSection>
 
-      {/* Authoritative SLA Monitoring (M12) + Operational ML Governance Separation (M11) */}
+      {/* Authoritative SLA Monitoring + Operational Forecast Separation */}
       <EditorialSection
-        eyebrow="SLA Controls & ML Governance Boundary (M11 · M12)"
-        title="SLA Monitoring & Resolution-Time Separation"
-        description="Administrative SLA policy deadlines remain strictly separated from statistical ML estimates and synthetic research diagnostics."
+        title="Deadline monitoring & resolution intelligence"
+        description="Administrative deadlines and escalations remain separate from statistical resolution forecasts."
       >
         <div className="space-y-4">
           {predictionLoading && !prediction ? (
@@ -771,9 +805,9 @@ export function CaseTimelineSlaTab({
                 />
               ) : (
                 <CaseUnavailablePanel
-                  title="Resolution Time Prediction (M11)"
-                  moduleCode="M11"
-                  milestone="B06 / T13"
+                  title="Resolution Time Forecast"
+                  moduleCode="Forecast"
+                  milestone="Unavailable"
                   reason={
                     prediction?.unavailable_reason ?? detail.prediction_status.reason
                   }
@@ -812,83 +846,91 @@ export function CaseTimelineSlaTab({
               ) : (
                 <CaseUnavailablePanel
                   title="SLA Policy & Escalations"
-                  moduleCode="M12"
-                  milestone="B06"
+                  moduleCode="SLA"
+                  milestone="Unavailable"
                   reason="SLA monitoring status unavailable."
                 />
               )}
             </ContentGrid>
           ) : null}
 
-          {canViewResearchPreview &&
-          detail.is_demo &&
-          !researchPreviewHiddenOrDisabled ? (
-            <ResearchPredictionPreviewPanel
-              canViewResearchPreview={canViewResearchPreview}
-              preview={researchPreview ?? null}
-              isLoading={researchPreviewLoading}
-              isHiddenOrDisabled={researchPreviewHiddenOrDisabled}
-              errorMessage={researchPreviewErrorMessage}
-              requestedMode={researchPreviewMode}
-              onChangeMode={(next) => onChangeResearchPreviewMode?.(next)}
-              onRetry={() => onRetryResearchPreview?.()}
-            />
-          ) : (
-            <InformationCard
-              title="Isolated Synthetic Research Preview (T13 Governance Boundary)"
-              description="Non-production synthetic research diagnostics are visible only to explicitly authorized dev/test reviewers on synthetic demo cases."
-            >
-              <p className="text-xs text-[var(--cipher-text-secondary)]">
-                Operational numerical predictions remain strictly disabled because genuine
-                prospective validation is pending. Statutory SLA breach prediction remains
-                UNIMPLEMENTED, and experimental synthetic preview curves are withheld for
-                your role or environment configuration.
-              </p>
-            </InformationCard>
-          )}
+          <details className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-4 py-3 text-xs">
+            <summary className="cursor-pointer font-medium text-[var(--cipher-brass-link)] hover:underline">
+              Research diagnostics &amp; governance separation
+            </summary>
+            <div className="mt-4 space-y-4">
+              {canViewResearchPreview &&
+              detail.is_demo &&
+              !researchPreviewHiddenOrDisabled ? (
+                <ResearchPredictionPreviewPanel
+                  canViewResearchPreview={canViewResearchPreview}
+                  preview={researchPreview ?? null}
+                  isLoading={researchPreviewLoading}
+                  isHiddenOrDisabled={researchPreviewHiddenOrDisabled}
+                  errorMessage={researchPreviewErrorMessage}
+                  requestedMode={researchPreviewMode}
+                  onChangeMode={(next) => onChangeResearchPreviewMode?.(next)}
+                  onRetry={() => onRetryResearchPreview?.()}
+                />
+              ) : (
+                <p className="text-xs leading-relaxed text-[var(--cipher-text-secondary)]">
+                  Operational numerical forecasts remain unavailable until prospective
+                  real-world validation is completed. Isolated synthetic research previews
+                  are restricted to authorized evaluators on demonstration cases only.
+                </p>
+              )}
 
-          <InformationCard
-            title="Lifecycle Timestamps & Scientific Separation (T00–T14)"
-            description="Administrative triage events remain strictly separated from statistical resolution estimates."
-          >
-            <KeyValueList
-              items={[
-                { label: 'Submitted At (UTC)', value: detail.submitted_at, mono: true },
-                { label: 'Last Updated (UTC)', value: detail.updated_at, mono: true },
-                {
-                  label: 'Training Eligibility',
-                  value: detail.is_demo
-                    ? 'False (Demo fixture excluded from ML)'
-                    : 'Verified Operational',
-                },
-                {
-                  label: 'Current Workflow Stage',
-                  value: detail.workflow_stage_id,
-                  mono: true,
-                },
-              ]}
-            />
-          </InformationCard>
+              <div className="border-t border-[var(--cipher-editorial-line)] pt-3">
+                <p className="mb-2 font-medium text-[var(--cipher-text-primary)]">
+                  Technical timestamps &amp; separation record
+                </p>
+                <KeyValueList
+                  items={[
+                    {
+                      label: 'Submitted At (UTC)',
+                      value: detail.submitted_at,
+                      mono: true,
+                    },
+                    {
+                      label: 'Last Updated (UTC)',
+                      value: detail.updated_at,
+                      mono: true,
+                    },
+                    {
+                      label: 'Training Eligibility',
+                      value: detail.is_demo
+                        ? 'False (Demonstration record excluded from ML)'
+                        : 'Verified Operational',
+                    },
+                    {
+                      label: 'Current Workflow Stage',
+                      value: formatStageLabel(detail.workflow_stage_id),
+                    },
+                  ]}
+                />
+              </div>
+            </div>
+          </details>
         </div>
       </EditorialSection>
 
-      {/* Quick 4-Concept Reference Strip */}
+      {/* Four-Concept Separation Footnote */}
       <EditorialNotice tone="brass">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           <span className="inline-flex items-center gap-1 font-semibold">
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             Four-Concept Separation:
           </span>
-          <span>1) SLA Target (Rule-based M12)</span>
-          <span>2) Investigation Time (Deterministic M20)</span>
-          <span>3) Operational ML Prediction (UNAVAILABLE / CASE-M12-04 BLOCKED)</span>
+          <span>1) Policy SLA deadlines</span>
+          <span>2) Measured elapsed investigation time</span>
+          <span>3) Operational forecast (Unavailable)</span>
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3 w-3" aria-hidden="true" />
-            4) Research Preview (Isolated Synthetic 2.1.2-t14-r1)
+            4) Isolated synthetic research preview
           </span>
           <span className="inline-flex items-center gap-1">
             <ShieldAlert className="h-3 w-3" aria-hidden="true" />
-            No synthetic outputs inform triage ordering.
+            Research outputs never affect operational queue order.
           </span>
         </div>
       </EditorialNotice>

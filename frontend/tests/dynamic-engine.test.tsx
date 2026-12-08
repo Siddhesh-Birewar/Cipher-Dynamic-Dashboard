@@ -467,14 +467,18 @@ describe('D05 Dynamic Dashboard Engine primitives', () => {
 
     render(<Harness path="/dashboard/cases/CIP-DEMO-2026-0115" />);
 
-    expect(await screen.findByText('Generic Fallback')).toBeInTheDocument();
     expect(
-      screen.getByText(/Ambiguous \/ Unclassified Intake Triage/i),
+      await screen.findByText(/Ambiguous \/ Unclassified Intake Triage/i),
     ).toBeInTheDocument();
     await waitFor(() => {
       expect(
-        screen.getByText(/Classification UNCLASSIFIED uses safe fallback/i),
+        screen.getByRole('button', { name: /Technical details/i }),
       ).toBeInTheDocument();
     });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Technical details/i }));
+    expect(
+      await screen.findByText(/Classification UNCLASSIFIED uses safe fallback/i),
+    ).toBeInTheDocument();
   });
 });

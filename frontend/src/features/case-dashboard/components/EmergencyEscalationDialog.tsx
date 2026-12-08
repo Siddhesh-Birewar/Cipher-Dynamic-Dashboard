@@ -46,14 +46,14 @@ export function EmergencyEscalationDialog({
         onClick={handleOpenConfirm}
       >
         <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-        {isSubmitting ? 'Escalating…' : 'Escalate Case (M06-07)'}
+        {isSubmitting ? 'Escalating…' : 'Escalate Case'}
       </Button>
 
       <ConfirmationDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title="Confirm Case Escalation"
-        description={`Escalate ${caseReference} to supervisory priority review? This transitions workflow status to ESCALATED and logs an immutable audit event.`}
+        description={`Escalate ${caseReference} for supervisory priority review? This transitions status to Escalated and records a tamper-evident audit entry.`}
         confirmLabel="Confirm Escalation"
         destructive
         onConfirm={handleConfirm}

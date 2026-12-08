@@ -16,6 +16,7 @@ import {
 } from '@/shared/components/feedback';
 import { Button, Input, Label } from '@/shared/components/ui';
 import { cn } from '@/shared/utils/cn';
+import { formatStageLabel } from '@/shared/utils/grievance-presentation';
 import { formatCaseTimestamp } from './formatCaseDate';
 
 export interface CaseSlaPanelProps {
@@ -103,11 +104,11 @@ export function CaseSlaPanel({
   if (sla.availability_status === 'UNAVAILABLE' || sla.sla_state === 'UNAVAILABLE') {
     return (
       <UnavailableState
-        title="SLA Policy Unavailable (M12)"
-        badgeText="UNAVAILABLE"
+        title="SLA Policy Unavailable"
+        badgeText="Unavailable"
         reason={
           sla.unavailable_reason ??
-          'No verified or demonstration SLA policy is configured for this domain/category.'
+          'No verified or demonstration SLA policy is configured for this category.'
         }
       />
     );
@@ -133,7 +134,7 @@ export function CaseSlaPanel({
           <div className="flex flex-wrap items-center gap-2">
             <CardTitle className="flex items-center gap-1.5">
               <Clock className="h-4 w-4 text-[var(--cipher-accent)]" aria-hidden="true" />
-              SLA Monitoring &amp; Deadline Management (M12)
+              Deadline Monitoring &amp; Escalations
             </CardTitle>
             <span
               className={cn(
@@ -175,9 +176,8 @@ export function CaseSlaPanel({
             {
               label: 'Stage Deadline',
               value: stageTs
-                ? `${sla.current_stage_id ?? 'Stage'} · ${stageTs.localDisplay}${sla.stage_overdue ? ' (Overdue)' : ''}`
+                ? `${formatStageLabel(sla.current_stage_id)} · ${stageTs.localDisplay}${sla.stage_overdue ? ' (Overdue)' : ''}`
                 : 'No stage deadline configured',
-              mono: true,
             },
             {
               label: 'Time Consumed / Extensions',

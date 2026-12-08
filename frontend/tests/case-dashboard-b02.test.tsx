@@ -161,7 +161,7 @@ describe('B02 AI Case Intelligence, Runtime Validators & Priority Assessment', (
 
     expect(
       screen.getByRole('status', {
-        name: /AI Case Summary & Entities \(M04\): Unavailable/i,
+        name: /Assistive Case Summary: Unavailable/i,
       }),
     ).toBeInTheDocument();
     expect(screen.getByText('No AI provider confidence recorded.')).toBeInTheDocument();
@@ -222,7 +222,7 @@ describe('B02 AI Case Intelligence, Runtime Validators & Priority Assessment', (
       />,
     );
 
-    expect(screen.getByText('Demo Fixture Only')).toBeInTheDocument();
+    expect(screen.getByText('Demonstration')).toBeInTheDocument();
     expect(screen.getByText('Awaiting Review')).toBeInTheDocument();
     expect(screen.getByText('Reported Claim')).toBeInTheDocument();
     expect(screen.getByText('Officer Verified Fact')).toBeInTheDocument();
@@ -753,7 +753,7 @@ describe('B02 AI Case Intelligence, Runtime Validators & Priority Assessment', (
 
     // Overview tab stays lazy: zero AI or Priority Assessment calls yet.
     expect(
-      await screen.findByText('Case Intelligence & Priority Readiness Summary'),
+      await screen.findByRole('heading', { name: /Investigation progress/i }),
     ).toBeInTheDocument();
     expect(aiFetchCount).toBe(0);
     expect(priorityFetchCount).toBe(0);

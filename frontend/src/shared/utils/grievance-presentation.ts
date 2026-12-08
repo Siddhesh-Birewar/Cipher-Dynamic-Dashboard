@@ -440,6 +440,21 @@ export function formatStageLabel(code: string | null | undefined): string {
     .replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
+/**
+ * Replace embedded STAGE_* / DEPT_* tokens inside API strings with human-readable labels.
+ */
+export function humanizeStageTokens(
+  text: string | null | undefined,
+  stageLabelsById?: ReadonlyMap<string, string>,
+): string {
+  if (!text) return '';
+  return text
+    .replace(/\bSTAGE_[A-Z0-9_]+\b/g, (token) => {
+      return stageLabelsById?.get(token) ?? formatStageLabel(token);
+    })
+    .replace(/\bDEPT_[A-Z0-9_]+\b/g, (token) => formatDepartmentLabel(token));
+}
+
 export function formatStatusHuman(status: string | null | undefined): string {
   return getStatusPresentation(status).label;
 }

@@ -133,7 +133,7 @@ export function TopNavigation({
               {workspaceLabel}
             </span>
             {environmentTag ? (
-              <span className="hidden rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-notice-border)] bg-[var(--cipher-notice-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--cipher-notice-text)] md:inline-flex">
+              <span className="hidden text-xs font-medium text-[var(--cipher-notice-text)] md:inline-flex">
                 {environmentTag}
               </span>
             ) : null}

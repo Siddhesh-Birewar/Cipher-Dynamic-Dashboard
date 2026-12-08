@@ -162,13 +162,13 @@ export function AiCaseSummaryPanel({
   return (
     <InformationCard
       className={className}
-      title="AI-Generated Case Summary & Entities (M04)"
-      description="Untrusted-data assistive overview kept strictly separate from immutable original intake"
+      title="Assistive Case Summary &amp; Extracted Facts"
+      description="Assistive overview kept strictly separate from the citizen intake record"
       headerAction={
         <div className="flex flex-wrap items-center gap-1.5">
           {intelligence.data_provenance === 'DEMONSTRATION' ? (
             <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-warning)]/45 bg-[var(--cipher-warning-subtle)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--cipher-warning)]">
-              Demo Fixture Only
+              Demonstration
             </span>
           ) : null}
           <span
@@ -183,8 +183,8 @@ export function AiCaseSummaryPanel({
       }
       footer={
         <span>
-          Citizen complaints remain immutable; AI suggestions require human review and
-          never grant permissions or mutate case state autonomously.
+          Citizen statements remain separate and read-only; AI suggestions require officer
+          review and never grant permissions or mutate case state automatically.
         </span>
       }
     >
@@ -221,7 +221,7 @@ export function AiCaseSummaryPanel({
         ) : intelligence.availability_status !== 'AVAILABLE' ? (
           <div className="space-y-3">
             <UnavailableState
-              title="AI Case Summary & Entities (M04)"
+              title="Assistive Case Summary"
               badgeText={
                 intelligence.availability_status === 'NOT_ASSESSED'
                   ? 'Not Assessed'
@@ -288,7 +288,7 @@ export function AiCaseSummaryPanel({
                 {
                   label: 'Assessed Timestamp (Local / UTC)',
                   value: intelligence.assessed_at
-                    ? `${assessedTs.localDisplay} (UTC: ${assessedTs.utcIso})`
+                    ? assessedTs.localDisplay
                     : 'Not recorded',
                 },
               ]}
@@ -470,7 +470,7 @@ export function AiCaseSummaryPanel({
             {/* Authorized Officer Review / Correction Panel */}
             <div className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-3">
               <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--cipher-text-secondary)]">
-                Officer Review &amp; AI Correction (M04-06)
+                Officer Review &amp; AI Correction
               </h4>
               {!canMutate ? (
                 <p className="inline-flex items-center gap-1.5 text-xs text-[var(--cipher-info)]">

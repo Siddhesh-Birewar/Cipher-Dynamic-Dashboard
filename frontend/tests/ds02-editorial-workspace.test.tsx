@@ -9,6 +9,7 @@ import {
 } from '@/shared/components/editorial';
 import { TooltipProvider } from '@/shared/components/ui';
 import { CaseTimelineSlaTab } from '@/features/case-dashboard/components/CaseTimelineSlaTab';
+import { CaseWorkflowWorkspacePanel } from '@/features/case-dashboard/components/CaseWorkflowWorkspacePanel';
 import { useUnsavedChangesGuard } from '@/features/case-dashboard/hooks/useUnsavedChangesGuard';
 import {
   formatDepartmentLabel,
@@ -336,8 +337,138 @@ describe('DS02 Editorial Workspace unit contracts', () => {
     expect(screen.getByRole('button', { name: 'Oldest first' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Open Evidence Vault/i }));
     expect(onJumpTab).toHaveBeenCalledWith('evidence');
-    fireEvent.click(screen.getByRole('button', { name: 'EVIDENCE' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Evidence' }));
     expect(onChangeCategory).toHaveBeenCalledWith('EVIDENCE');
     expect(screen.getByText(/Four-Concept Separation:/i)).toBeInTheDocument();
+  });
+
+  it('keeps Investigation task-focused with human stage labels, blocks incomplete stage advance, and opens transition dialog when ready', () => {
+    const onTransitionStage = vi.fn();
+    const baseWorkflow = {
+      grievance_id: 'CIP-DEMO-2026-0042',
+      workflow_id: 'WF-DEMO-CYBER',
+      workflow_label: 'Cyber Financial Fraud Workflow',
+      workflow_version: '1.0.0',
+      workflow_provenance: 'DEMONSTRATION' as const,
+      is_verified_official_procedure: false,
+      provenance_notice: 'Demo workflow notice',
+      citizen_communication_boundary_notice: 'Citizen portal boundary',
+      current_stage_id: 'STAGE_NODAL_FREEZE',
+      progress_pct: 40,
+      next_recommended_action: 'Complete required freeze task before investigation.',
+      can_mutate_workflow: true,
+      can_approve_checkpoints_and_resolutions: true,
+      record_version: 2,
+      stages: [
+        {
+          stage_id: 'STAGE_INTAKE',
+          label: 'Intake & Triage',
+          order: 1,
+          required: true,
+          is_active_condition: true,
+          is_completed: true,
+          is_current: false,
+          requires_approval: false,
+          checkpoint_approved: true,
+          allowed_next_stages: ['STAGE_NODAL_FREEZE'],
+        },
+        {
+          stage_id: 'STAGE_NODAL_FREEZE',
+          label: 'Nodal Bank Freeze & Fund Trace',
+          order: 2,
+          required: true,
+          is_active_condition: true,
+          is_completed: false,
+          is_current: true,
+          requires_approval: false,
+          checkpoint_approved: true,
+          allowed_next_stages: ['STAGE_INVESTIGATION'],
+        },
+        {
+          stage_id: 'STAGE_INVESTIGATION',
+          label: 'Field & Bank Investigation',
+          order: 3,
+          required: true,
+          is_active_condition: true,
+          is_completed: false,
+          is_current: false,
+          requires_approval: true,
+          checkpoint_approved: false,
+          allowed_next_stages: [],
+        },
+      ],
+      tasks: [
+        {
+          task_id: 'tsk_1',
+          grievance_id: 'CIP-DEMO-2026-0042',
+          workflow_stage_id: 'STAGE_NODAL_FREEZE',
+          title: 'Confirm PSP lien freeze hold',
+          description: 'Verify nodal bank acknowledgement',
+          priority: 'HIGH' as const,
+          status: 'PENDING' as const,
+          is_required: true,
+          is_followup: false,
+          created_by_actor_id: 'actor_1',
+          record_version: 1,
+          created_at: '2026-12-01T08:00:00Z',
+          updated_at: '2026-12-01T08:00:00Z',
+        },
+      ],
+      notes: [],
+      recommendations: [],
+      coordination_requests: [],
+      resolution_proposals: [],
+    };
+
+    const { rerender } = render(
+      <CaseWorkflowWorkspacePanel
+        workflow={baseWorkflow}
+        detail={BASE_DETAIL}
+        grievanceVersion={BASE_DETAIL.version}
+        isLoading={false}
+        errorMessage={null}
+        onRetry={vi.fn()}
+        onTransitionStage={onTransitionStage}
+      />,
+    );
+
+    // Human-readable stage label used everywhere; raw stage ID absent from visible content.
+    expect(screen.queryByText(/STAGE_INVESTIGATION/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText(/Enter transition rationale/i),
+    ).not.toBeInTheDocument();
+    const advanceBtn = screen.getByRole('button', {
+      name: 'Advance to Field & Bank Investigation',
+    });
+    expect(advanceBtn).toBeDisabled();
+    expect(
+      screen.getByText(/Complete 1 required task in Nodal Bank Freeze & Fund Trace/i),
+    ).toBeInTheDocument();
+
+    // Once required tasks are completed, Advance opens ConfirmationDialog for rationale.
+    rerender(
+      <CaseWorkflowWorkspacePanel
+        workflow={{
+          ...baseWorkflow,
+          tasks: baseWorkflow.tasks.map((t) => ({ ...t, status: 'COMPLETED' as const })),
+        }}
+        detail={BASE_DETAIL}
+        grievanceVersion={BASE_DETAIL.version}
+        isLoading={false}
+        errorMessage={null}
+        onRetry={vi.fn()}
+        onTransitionStage={onTransitionStage}
+      />,
+    );
+    const enabledAdvanceBtn = screen.getByRole('button', {
+      name: 'Advance to Field & Bank Investigation',
+    });
+    expect(enabledAdvanceBtn).toBeEnabled();
+    fireEvent.click(enabledAdvanceBtn);
+    expect(
+      screen.getByRole('heading', {
+        name: /Advance investigation to Field & Bank Investigation\?/i,
+      }),
+    ).toBeInTheDocument();
   });
 });

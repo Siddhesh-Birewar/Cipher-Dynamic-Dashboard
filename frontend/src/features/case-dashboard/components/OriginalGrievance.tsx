@@ -81,18 +81,18 @@ export function OriginalGrievance({
   return (
     <InformationCard
       className={className}
-      title="Original Citizen Grievance Record"
-      description="Immutable citizen intake statement, submission provenance, translation, and voice intake (M03)"
+      title="Original Citizen Statement"
+      description="Read-only citizen submission narrative, language provenance, translation, and voice intake"
       headerAction={
-        <span className="inline-flex items-center gap-1 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cipher-text-primary)]">
-          <Lock className="h-3 w-3 text-[var(--cipher-accent)]" aria-hidden="true" />
-          Immutable Record
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--cipher-text-muted)]">
+          <Lock className="h-3 w-3 text-[var(--cipher-brass-link)]" aria-hidden="true" />
+          Read-only record
         </span>
       }
       footer={
         <span>
-          Original complaint, translation, case summary, and voice transcript remain
-          immutable and strictly separate from B02 AI-generated summaries.
+          Original complaint narrative, translation, and voice transcript remain separate
+          from assistive AI summaries.
         </span>
       }
     >
@@ -112,16 +112,11 @@ export function OriginalGrievance({
               ),
             },
             {
-              label: 'Submitted At (Local / UTC)',
+              label: 'Submitted',
               value: (
-                <span className="block">
-                  <time dateTime={intake?.submitted_at ?? detail.submitted_at}>
-                    {submittedTs.localDisplay}
-                  </time>
-                  <span className="block font-mono text-[11px] text-[var(--cipher-text-secondary)]">
-                    {submittedTs.utcIso}
-                  </span>
-                </span>
+                <time dateTime={intake?.submitted_at ?? detail.submitted_at}>
+                  {submittedTs.localDisplay}
+                </time>
               ),
             },
             {
@@ -141,10 +136,7 @@ export function OriginalGrievance({
         />
 
         {intakeLoading ? (
-          <LoadingSkeleton
-            lines={4}
-            label="Loading immutable citizen grievance narrative"
-          />
+          <LoadingSkeleton lines={4} label="Loading citizen grievance narrative" />
         ) : intakeErrorMessage ? (
           <ErrorState
             title="Authorized Intake Record Unavailable"
@@ -161,8 +153,8 @@ export function OriginalGrievance({
                 />
                 <span>
                   {narrativeVis === 'MASKED'
-                    ? 'Immutable Original Complaint (Server-Masked PII)'
-                    : 'Immutable Original Complaint Narrative'}
+                    ? 'Original Complaint (Server-Masked PII)'
+                    : 'Original Complaint Narrative'}
                 </span>
               </div>
               {hasTranslation ? (
@@ -289,7 +281,7 @@ export function OriginalGrievance({
 
         {!hasTranslation && !intakeLoading && !intakeErrorMessage ? (
           <UnavailableState
-            title="Translated Complaint (M03-02)"
+            title="Translated Complaint"
             badgeText={translationVis === 'REDACTED' ? 'Redacted' : 'Unavailable'}
             reason={
               translationVis === 'REDACTED'
@@ -328,13 +320,13 @@ export function OriginalGrievance({
               </div>
             ) : (
               <UnavailableState
-                title="Original Voice Recording (M03-03)"
+                title="Original Voice Recording"
                 badgeText={
                   intake?.voice_recording_available ? 'Playback Deferred' : 'Unavailable'
                 }
                 reason={
                   intake?.voice_recording_available
-                    ? `Voice intake metadata recorded${audioDurationLabel ? ` (${audioDurationLabel})` : ''}; authorized media playback remains deferred until M07 evidence storage.`
+                    ? `Voice intake metadata recorded${audioDurationLabel ? ` (${audioDurationLabel})` : ''}; direct media playback is currently unavailable for this intake.`
                     : 'No citizen voice recording was submitted for this grievance.'
                 }
               />
@@ -358,7 +350,7 @@ export function OriginalGrievance({
               </div>
             ) : (
               <UnavailableState
-                title="Voice Transcription (M03-04)"
+                title="Voice Transcription"
                 badgeText={transcriptVis === 'REDACTED' ? 'Redacted' : 'Unavailable'}
                 reason={
                   transcriptVis === 'REDACTED'

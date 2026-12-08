@@ -1,6 +1,5 @@
 import type { SyntheticEvent } from 'react';
 import {
-  FeatureAvailabilityRenderer,
   SectionRenderer,
   WidgetRenderer,
   type CaseDashboardDefinition,
@@ -38,14 +37,13 @@ import type {
 } from '@/shared/api';
 import { InformationCard, KeyValueList } from '@/shared/components/data-display';
 import { EditorialFacts, EditorialSection } from '@/shared/components/editorial';
-import { EmptyState, ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
+import { ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
 import { ContentGrid } from '@/shared/components/layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui';
 import {
   formatStageLabel,
-  formatStatusHuman,
+  humanizeStageTokens,
 } from '@/shared/utils/grievance-presentation';
-import { CaseActionsPanel } from './CaseActionsPanel';
 import { CaseAnalyticsReportsPanel } from './CaseAnalyticsReportsPanel';
 import {
   CaseAuditHistorySection,
@@ -57,11 +55,10 @@ import { AiCaseSummaryPanel } from './AiCaseSummaryPanel';
 import { ComplainantInformation } from './ComplainantInformation';
 import { CaseUnavailablePanel } from './CaseUnavailablePanel';
 import { EvidenceManagementPanel } from './EvidenceManagementPanel';
-import {
-  buildUnavailableAiIntelligence,
-  buildUnavailablePriorityAssessment,
-  type OfficerReviewDecisionInput,
-  type PriorityOverrideInput,
+import { formatCaseTimestamp } from './formatCaseDate';
+import type {
+  OfficerReviewDecisionInput,
+  PriorityOverrideInput,
 } from './caseIntelligenceContracts';
 import { CASE_TABS, type CaseTabId } from './caseTabsMeta';
 import { OriginalGrievance } from './OriginalGrievance';
@@ -440,14 +437,6 @@ export function CaseTabPanels({
   saveFieldSuccess,
   onFieldsDirtyChange,
   onSaveFields,
-  effectiveSelectedStatus,
-  onSelectStatus,
-  reason,
-  onChangeReason,
-  isUpdatingStatus,
-  mutationFeedback,
-  mutationError,
-  onSubmitStatus,
   caseAnalytics = null,
   caseAnalyticsLoading = false,
   caseAnalyticsError = null,
@@ -508,21 +497,41 @@ export function CaseTabPanels({
       ? caseAnalytics
       : null;
   const recentTimeline = detail.recent_timeline ?? [];
-  const defaultAiIntel = buildUnavailableAiIntelligence(detail);
-  const defaultPriorityAssessment = buildUnavailablePriorityAssessment(detail);
+  const activeWorkflow =
+    caseWorkflow && 'stages' in caseWorkflow && Array.isArray(caseWorkflow.stages)
+      ? caseWorkflow
+      : null;
+  const workflowStageList = activeWorkflow?.stages ?? [];
+  const workflowTaskList = activeWorkflow?.tasks ?? [];
+  const completedTaskCount = workflowTaskList.filter(
+    (t) => t.status === 'COMPLETED',
+  ).length;
+  const overviewStageLabels = new Map(
+    workflowStageList.map((s) => [s.stage_id, s.label] as const),
+  );
+  const activeStageLabel = activeWorkflow
+    ? (workflowStageList.find((s) => s.is_current)?.label ??
+      formatStageLabel(activeWorkflow.current_stage_id))
+    : formatStageLabel(detail.workflow_stage_id);
+  const workflowProgressPct = activeWorkflow
+    ? Math.max(0, Math.min(100, Math.round(activeWorkflow.progress_pct || 0)))
+    : 0;
+  const nextInvestigationText = activeWorkflow?.next_recommended_action
+    ? humanizeStageTokens(activeWorkflow.next_recommended_action, overviewStageLabels)
+    : 'Open investigation to review stage tasks and record findings.';
 
   const renderDefinitionFallbackNotice = () => {
     if (definitionLoading) {
       return (
-        <InformationCard title="Resolving Domain Configuration">
-          <LoadingSkeleton lines={4} label="Loading schema-driven case configuration" />
+        <InformationCard title="Loading Case Layout">
+          <LoadingSkeleton lines={4} label="Loading case configuration" />
         </InformationCard>
       );
     }
     if (definitionErrorMessage) {
       return (
         <ErrorState
-          title="Dynamic Configuration Unavailable"
+          title="Case Layout Unavailable"
           description={definitionErrorMessage}
           onRetry={onRetryDefinition}
         />
@@ -530,20 +539,6 @@ export function CaseTabPanels({
     }
     return null;
   };
-
-  const renderActionsCard = () => (
-    <CaseActionsPanel
-      detail={detail}
-      effectiveSelectedStatus={effectiveSelectedStatus}
-      onSelectStatus={onSelectStatus}
-      reason={reason}
-      onChangeReason={onChangeReason}
-      isSubmitting={isUpdatingStatus}
-      mutationFeedback={mutationFeedback}
-      mutationError={mutationError}
-      onSubmit={onSubmitStatus}
-    />
-  );
 
   return (
     <Tabs
@@ -555,7 +550,7 @@ export function CaseTabPanels({
     >
       <div className="overflow-x-auto border-b border-[var(--cipher-editorial-line)]">
         <TabsList
-          aria-label="Case intelligence workspace sections"
+          aria-label="Case workspace sections"
           className="flex w-max min-w-full items-center gap-6 rounded-none border-0 bg-transparent p-0"
         >
           {CASE_TABS.map((tab) => (
@@ -563,8 +558,7 @@ export function CaseTabPanels({
               key={tab.id}
               value={tab.id}
               aria-label={tab.label}
-              title={tab.modules}
-              className="cipher-editorial-tab rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 py-2.5 text-xs font-medium shadow-none data-[state=active]:border-[var(--cipher-brass)] data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-[var(--cipher-text-primary)] data-[state=active]:shadow-none"
+              className="cipher-editorial-tab rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 py-2.5 text-sm font-medium shadow-none data-[state=active]:border-[var(--cipher-brass)] data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-[var(--cipher-text-primary)] data-[state=active]:shadow-none"
             >
               {tab.shortLabel}
             </TabsTrigger>
@@ -572,71 +566,23 @@ export function CaseTabPanels({
         </TabsList>
       </div>
 
-      {/* TAB 1: Overview, Complainant/Header Metadata, Original Grievance & Dynamic Sections */}
+      {/* TAB 1: Overview — Complaint narrative, key details, investigation progress & next action */}
       <TabsContent value="overview" className="space-y-2 pt-2">
         <h2 className="sr-only">Overview &amp; Intake</h2>
 
-        <EditorialSection
-          eyebrow="Case Snapshot"
-          title="Current Posture & Workload"
-          description="Authoritative overview across dynamic intake fields, attached evidence, and current stage."
-        >
-          <EditorialFacts
-            columns={4}
-            items={[
-              {
-                label: 'Current Stage',
-                value: formatStageLabel(detail.workflow_stage_id),
-                hint: formatStatusHuman(detail.status),
-              },
-              {
-                label: 'Telemetry Populated',
-                value: `${String(populatedCount)} / ${String(totalVisibleFields)}`,
-                hint: definition?.is_fallback
-                  ? 'Fallback schema active'
-                  : 'Domain schema active',
-              },
-              {
-                label: 'Evidence Files',
-                value: String(detail.evidence_count),
-                hint: 'Vault attachments',
-              },
-              {
-                label: 'SLA Posture',
-                value: caseSla
-                  ? caseSla.sla_state === 'BREACHED'
-                    ? `${String(Number(caseSla.overdue_hours.toFixed(1)))}h`
-                    : `${String(Number((caseSla.remaining_hours ?? 0).toFixed(1)))}h`
-                  : `${String(Math.abs(detail.sla_remaining_hours))}h`,
-                tone:
-                  (caseSla?.sla_state ?? detail.sla_state) === 'BREACHED'
-                    ? 'critical'
-                    : (caseSla?.sla_state ?? detail.sla_state) === 'AT_RISK'
-                      ? 'warning'
-                      : 'default',
-                hint:
-                  (caseSla?.sla_state ?? detail.sla_state) === 'BREACHED'
-                    ? 'Overdue'
-                    : 'Remaining target',
-              },
-            ]}
+        <EditorialSection title="Complaint overview">
+          <OriginalGrievance
+            detail={detail}
+            intake={intake}
+            intakeLoading={intakeLoading}
+            intakeErrorMessage={intakeErrorMessage}
+            onRetryIntake={onRetryIntake}
           />
-        </EditorialSection>
-
-        {renderDefinitionFallbackNotice()}
-
-        {definition ? (
-          <FeatureAvailabilityRenderer
-            features={definition.feature_availability}
-            sensitivityRestrictions={definition.sensitivity_restrictions}
-            isFallback={definition.is_fallback}
-            fallbackReason={definition.fallback_reason}
-          />
-        ) : null}
-
-        <EditorialSection eyebrow="Intake Record" title="Citizen Submission & Statement">
-          <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-5">
+          <details className="mt-4 border-t border-[var(--cipher-editorial-line)] pt-3">
+            <summary className="cursor-pointer text-xs font-medium text-[var(--cipher-brass-link)] hover:underline">
+              Authorized complainant &amp; clearance details
+            </summary>
+            <div className="pt-3">
               <ComplainantInformation
                 detail={detail}
                 canViewSensitiveFields={canViewSensitiveFields}
@@ -646,48 +592,136 @@ export function CaseTabPanels({
                 onRetryIntake={onRetryIntake}
               />
             </div>
-            <div className="lg:col-span-7">
-              <OriginalGrievance
-                detail={detail}
-                intake={intake}
-                intakeLoading={intakeLoading}
-                intakeErrorMessage={intakeErrorMessage}
-                onRetryIntake={onRetryIntake}
-              />
+          </details>
+        </EditorialSection>
+
+        <EditorialSection title="Key case details">
+          <div className="space-y-5">
+            <EditorialFacts
+              columns={3}
+              items={[
+                {
+                  label: 'Current stage',
+                  value: activeStageLabel,
+                },
+                {
+                  label: 'Intake fields populated',
+                  value: `${String(populatedCount)} / ${String(totalVisibleFields)}`,
+                },
+                {
+                  label: 'Evidence attachments',
+                  value: String(detail.evidence_count),
+                },
+              ]}
+            />
+
+            {renderDefinitionFallbackNotice()}
+
+            {definition ? (
+              visibleSections.length === 0 ? (
+                <p className="text-sm text-[var(--cipher-text-muted)]">
+                  No additional category fields are visible for your current access scope.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {definition.sections.map((section) => (
+                    <SectionRenderer
+                      key={section.section_id}
+                      section={section}
+                      fieldValues={fieldValues}
+                      caseContext={caseContext}
+                      actorContext={actorContext}
+                      isSavingFields={isSavingFields}
+                      saveError={saveFieldError}
+                      saveSuccess={saveFieldSuccess}
+                      onDirtyChange={onFieldsDirtyChange}
+                      onSaveFields={onSaveFields}
+                    />
+                  ))}
+                </div>
+              )
+            ) : null}
+          </div>
+        </EditorialSection>
+
+        <EditorialSection
+          title="Investigation progress"
+          description={
+            activeWorkflow
+              ? `${activeStageLabel} · ${String(completedTaskCount)} of ${String(
+                  workflowTaskList.length,
+                )} tasks complete`
+              : activeStageLabel
+          }
+        >
+          <div className="space-y-4">
+            <div className="cipher-editorial-bar">
+              <i style={{ width: `${String(workflowProgressPct)}%` }} />
+            </div>
+
+            <div className="cipher-editorial-next flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-[var(--cipher-brass-link)]">
+                  Next action
+                </p>
+                <p className="text-sm font-medium text-[var(--cipher-text-primary)]">
+                  {nextInvestigationText}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onTabChange('workflow');
+                }}
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--cipher-radius-sm)] bg-[var(--cipher-rail-bg)] px-4 py-2 text-sm font-medium text-[var(--cipher-text-inverse)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)]"
+              >
+                Open investigation
+              </button>
             </div>
           </div>
         </EditorialSection>
 
-        {definition ? (
-          <EditorialSection
-            eyebrow="Schema-Driven Fields"
-            title="Domain Telemetry & Structured Intake"
-          >
-            {visibleSections.length === 0 ? (
-              <EmptyState
-                title="No Visible Domain Telemetry Sections"
-                description="No schema-driven fields match your current role permissions or case conditions."
-              />
-            ) : (
-              <div className="space-y-4">
-                {definition.sections.map((section) => (
-                  <SectionRenderer
-                    key={section.section_id}
-                    section={section}
-                    fieldValues={fieldValues}
-                    caseContext={caseContext}
-                    actorContext={actorContext}
-                    isSavingFields={isSavingFields}
-                    saveError={saveFieldError}
-                    saveSuccess={saveFieldSuccess}
-                    onDirtyChange={onFieldsDirtyChange}
-                    onSaveFields={onSaveFields}
-                  />
-                ))}
-              </div>
-            )}
-          </EditorialSection>
-        ) : null}
+        <EditorialSection
+          title="Recent activity"
+          actions={
+            <button
+              type="button"
+              onClick={() => {
+                onTabChange('prediction');
+              }}
+              className="cursor-pointer text-xs font-medium text-[var(--cipher-brass-link)] underline underline-offset-3"
+            >
+              Timeline &amp; SLA history
+            </button>
+          }
+        >
+          {recentTimeline.length === 0 ? (
+            <p className="text-sm text-[var(--cipher-text-muted)]">
+              No lifecycle events recorded yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-[var(--cipher-editorial-line)]">
+              {recentTimeline.slice(0, 3).map((evt, index) => (
+                <div
+                  key={`${evt.created_at}-${String(index)}`}
+                  className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[var(--cipher-text-primary)]">
+                      {humanizeStageTokens(evt.title, overviewStageLabels)}
+                    </p>
+                    <p className="text-xs text-[var(--cipher-text-secondary)]">
+                      {humanizeStageTokens(evt.description, overviewStageLabels)}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-xs text-[var(--cipher-text-muted)]">
+                    {formatCaseTimestamp(evt.created_at).localDisplay}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </EditorialSection>
 
         {overviewExtraWidgets.length > 0 ? (
           <ContentGrid columns={2}>
@@ -702,58 +736,14 @@ export function CaseTabPanels({
             ))}
           </ContentGrid>
         ) : null}
-
-        <EditorialSection
-          eyebrow="Readiness & Next Step"
-          title="Module Readiness & Workflow Transition"
-        >
-          <div className="space-y-4">
-            <InformationCard
-              title="Case Intelligence & Priority Readiness Summary"
-              description="Cross-module availability across AI summarization (M04), dynamic schema fields (M05), and priority assessment (M06)"
-            >
-              <KeyValueList
-                items={[
-                  {
-                    label: 'AI Summary & Extractions (M04)',
-                    value:
-                      aiIntelligence !== undefined && aiIntelligence !== null
-                        ? 'Validated Provider Payload Loaded (See AI & Intelligence tab)'
-                        : `${defaultAiIntel.availability_status} (${defaultAiIntel.review_status})`,
-                  },
-                  {
-                    label: 'Priority & Severity Intelligence (M06)',
-                    value:
-                      priorityAssessment !== undefined && priorityAssessment !== null
-                        ? `Current: ${detail.priority} / ${detail.severity} · Assessment Loaded`
-                        : `Current: ${detail.priority} / ${detail.severity} · Advisory ${defaultPriorityAssessment.availability_status}`,
-                  },
-                  {
-                    label: 'Domain Telemetry Completeness (M05)',
-                    value: `${String(populatedCount)} / ${String(totalVisibleFields)} visible fields populated`,
-                  },
-                  {
-                    label: 'Fallback Mode',
-                    value: definition?.is_fallback
-                      ? 'Active (DEFAULT_GENERIC_CASE)'
-                      : 'Domain-Specific Schema Active',
-                  },
-                ]}
-              />
-            </InformationCard>
-
-            {renderActionsCard()}
-          </div>
-        </EditorialSection>
       </TabsContent>
 
       {/* TAB 2: Evidence & Location Intelligence */}
       <TabsContent value="evidence" className="space-y-2 pt-2">
         <h2 className="sr-only">Evidence &amp; Location</h2>
         <EditorialSection
-          eyebrow="Evidence Vault (M07)"
-          title="Quarantined & Verified Attachments"
-          description="Server-verified upload, SHA-256 digests, malware scans, OCR extraction, and access audit trail."
+          title="Evidence inventory"
+          description="Uploaded attachments, security scan verification, and optical text extraction."
         >
           <EvidenceManagementPanel
             key={`${detail.grievance_id}:${String(detail.can_current_user_mutate)}`}
@@ -780,10 +770,7 @@ export function CaseTabPanels({
           />
         </EditorialSection>
 
-        <EditorialSection
-          eyebrow="Spatial Context (M08)"
-          title="Location & Recurrence Intelligence"
-        >
+        <EditorialSection title="Incident location &amp; recurring patterns">
           <LocationIntelligencePanel
             detail={detail}
             canViewSensitiveFields={canViewSensitiveFields}
@@ -809,10 +796,7 @@ export function CaseTabPanels({
       {/* TAB 3: AI Summary, Priority Intelligence, Historical Memory & Duplicate Detection */}
       <TabsContent value="intelligence" className="space-y-2 pt-2">
         <h2 className="sr-only">AI &amp; Intelligence</h2>
-        <EditorialSection
-          eyebrow="AI Assistance & Triage (M04 · M06)"
-          title="Summarization & Priority Assessment"
-        >
+        <EditorialSection title="Case summary &amp; priority review">
           <div className="space-y-4">
             <AiCaseSummaryPanel
               detail={detail}
@@ -845,10 +829,7 @@ export function CaseTabPanels({
           </div>
         </EditorialSection>
 
-        <EditorialSection
-          eyebrow="Cross-Case Memory & Deduplication (M09 · M10)"
-          title="Historical Precedents & Duplicate Candidates"
-        >
+        <EditorialSection title="Historical cases &amp; duplicate candidates">
           <div className="space-y-4">
             <HistoricalCaseMemoryPanel
               detail={detail}
@@ -914,48 +895,16 @@ export function CaseTabPanels({
         ) : caseWorkflowLoading ? (
           <LoadingSkeleton lines={5} label="Loading dynamic investigation workflow" />
         ) : (
-          <div className="space-y-4">
-            <CaseUnavailablePanel
-              title="Dynamic Investigation Workflow"
-              moduleCode="M13 · M16"
-              milestone="B07"
-              reason={
-                caseWorkflowErrorMessage ??
-                'Dynamic investigation workflow state is currently unavailable for this record.'
-              }
-            />
-            <InformationCard
-              title="Department & Officer Ownership (M16-04)"
-              description="Current server-authorized unit and officer allocation"
-            >
-              <KeyValueList
-                items={[
-                  { label: 'Department ID', value: detail.department_id, mono: true },
-                  {
-                    label: 'Assigned Officer',
-                    value: detail.assigned_officer_name ?? 'Unassigned',
-                  },
-                ]}
-              />
-            </InformationCard>
-          </div>
+          <CaseUnavailablePanel
+            title="Investigation Workflow"
+            moduleCode="Workflow"
+            milestone="Live"
+            reason={
+              caseWorkflowErrorMessage ??
+              'Investigation workflow state is currently unavailable for this record.'
+            }
+          />
         )}
-
-        <PriorityAssessmentPanel
-          detail={detail}
-          canMutate={detail.can_current_user_mutate}
-          canEscalate={canEscalateCases}
-          rawPriorityAssessment={priorityAssessment}
-          isLoading={priorityAssessmentLoading}
-          errorMessage={priorityAssessmentErrorMessage}
-          onRetry={onRetryPriorityAssessment}
-          onSubmitPriorityOverride={onSubmitPriorityOverride}
-          isSubmittingOverride={isSubmittingPriorityOverride}
-          overrideFeedback={priorityOverrideFeedback}
-          overrideError={priorityOverrideError}
-        />
-
-        {renderActionsCard()}
       </TabsContent>
 
       {/* TAB 5: Timeline, SLA Monitoring & Resolution Time Intelligence */}
@@ -1080,25 +1029,25 @@ export function CaseTabPanels({
               />
             ) : (
               <CaseUnavailablePanel
-                title="Case Timeline Feed"
-                moduleCode="M18"
-                milestone="B08"
+                title="Case Timeline"
+                moduleCode="Timeline"
+                milestone="Unavailable"
                 reason="No timeline entries recorded yet."
               />
             )}
 
             <div className="space-y-4">
               <CaseUnavailablePanel
-                title="Citizen Communication & Clarifications"
-                moduleCode="M17"
-                milestone="B08"
-                description="Multilingual templates and citizen clarification thread"
+                title="Citizen Communication"
+                moduleCode="Communication"
+                milestone="Unavailable"
+                description="Message history and clarification requests"
                 reason="Citizen communication workspace unavailable."
               />
 
               <InformationCard
-                title="Audit & Accountability Summary (M19)"
-                description="Server-enforced optimistic version lock & durable mutation trail"
+                title="Audit Summary"
+                description="Version tracking and tamper-evident record status"
               >
                 <KeyValueList
                   items={[
@@ -1122,10 +1071,7 @@ export function CaseTabPanels({
       {/* TAB 7: Case Analytics, Reports & Audit Ledger */}
       <TabsContent value="reports" className="space-y-4 pt-2">
         <h2 className="sr-only">Analytics &amp; Reports</h2>
-        <EditorialSection
-          eyebrow="Case Analytics & Redacted Exports (M20 · M21)"
-          title="Completeness, Duration Analytics & Redacted Reports"
-        >
+        <EditorialSection title="Case analytics &amp; redacted reports">
           <CaseAnalyticsReportsPanel
             analytics={safeAnalytics}
             analyticsLoading={caseAnalyticsLoading}
@@ -1145,8 +1091,8 @@ export function CaseTabPanels({
         </EditorialSection>
 
         <EditorialSection
-          eyebrow="Tamper-Evident Ledger (M19)"
-          title="Hash-Chained Case Audit History"
+          title="Case audit history"
+          description="Tamper-evident hash-linked ledger of officer actions and automated state checks."
         >
           <CaseAuditHistorySection
             auditHistory={

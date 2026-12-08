@@ -424,12 +424,12 @@ describe('B00 Individual Case Intelligence Dashboard Layout', () => {
 
     // Persistent header + Overview active initially.
     expect(
-      await screen.findByLabelText(/Persistent case status and assignment strip/i),
+      await screen.findByLabelText(/Case status and immediate alerts/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/Financial Telemetry/i)).toBeInTheDocument();
     // Analytics/Reports or AI Summary are NOT mounted until their tabs open.
     expect(
-      screen.queryByText(/AI-Generated Case Summary & Entities/i),
+      screen.queryByText(/Assistive Case Summary & Extracted Facts/i),
     ).not.toBeInTheDocument();
 
     // Switch to Evidence & Location tab.
@@ -442,7 +442,7 @@ describe('B00 Individual Case Intelligence Dashboard Layout', () => {
     await user.click(screen.getByRole('tab', { name: /Intelligence/i }));
     expect(
       await screen.findByRole('heading', {
-        name: /AI-Generated Case Summary & Entities/i,
+        name: /Assistive Case Summary & Extracted Facts/i,
       }),
     ).toBeInTheDocument();
 
@@ -450,7 +450,7 @@ describe('B00 Individual Case Intelligence Dashboard Layout', () => {
     await user.click(screen.getByRole('tab', { name: /Prediction/i }));
     expect(
       await screen.findByRole('heading', {
-        name: /Lifecycle Timestamps & Scientific Separation/i,
+        name: /Deadline monitoring & resolution intelligence/i,
       }),
     ).toBeInTheDocument();
     expect(
@@ -459,9 +459,7 @@ describe('B00 Individual Case Intelligence Dashboard Layout', () => {
 
     // Switch to Analytics & Reports tab (B09 live M20 analytics + M21 export controls).
     await user.click(screen.getByRole('tab', { name: /Reports/i }));
-    expect(
-      await screen.findByText(/Category-Aware Completeness Breakdown \(M20\)/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Case Completeness Breakdown/i)).toBeInTheDocument();
     expect(screen.getAllByText('100.0%')).toHaveLength(2);
 
     const axeResults = await axe.run(container, {
@@ -485,14 +483,14 @@ describe('B00 Individual Case Intelligence Dashboard Layout', () => {
     expect(
       await screen.findByText(/Restricted Special Cell Safeguards/i),
     ).toBeInTheDocument();
-    expect(screen.getByText('Read-Only Access')).toBeInTheDocument();
+    expect(screen.getByText('Read-only access')).toBeInTheDocument();
     expect(await screen.findByText(/Excluded Restricted: 1/i)).toBeInTheDocument();
 
     // Also test empty sections & config error recovery.
     vi.stubGlobal('fetch', mockStandardFetch({ failDefinition: true }));
     render(<Harness initialPath="/dashboard/cases/CIP-DEMO-2026-0042" />);
     await waitFor(() => {
-      expect(screen.getByText(/Dynamic Configuration Unavailable/i)).toBeInTheDocument();
+      expect(screen.getByText(/Case Layout Unavailable/i)).toBeInTheDocument();
     });
   });
 });

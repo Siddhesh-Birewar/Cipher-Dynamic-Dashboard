@@ -125,7 +125,7 @@ export function HistoricalCaseMemoryPanel({
 
   return (
     <InformationCard
-      title="Historical Case Memory & SOP Precedents (M09)"
+      title="Historical Case Precedents &amp; Procedures"
       description="Provenance-labeled precedent retrieval separating operational resolved cases, corpus texts, and SOP PDFs."
       className={className}
       headerAction={

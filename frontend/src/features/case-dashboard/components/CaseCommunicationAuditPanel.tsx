@@ -7,6 +7,7 @@ import {
 import { ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
 import { ContentGrid } from '@/shared/components/layout';
 import { Button } from '@/shared/components/ui';
+import { formatCaseTimestamp } from './formatCaseDate';
 import type {
   CaseAuditHistoryApiResponse,
   CaseCommunicationWorkspaceApiResponse,
@@ -97,7 +98,7 @@ export function CaseAuditHistorySection({
 
   return (
     <InformationCard
-      title="Authorized Case Audit History (M19)"
+      title="Authorized Case Audit History"
       description={resolvedChainNote}
     >
       <div className="space-y-3">
@@ -146,7 +147,8 @@ export function CaseAuditHistorySection({
                   {entry.reason}
                 </p>
                 <p className="mt-0.5 text-[11px] text-[var(--cipher-text-muted)]">
-                  Actor: {entry.actor_id ?? 'system'} · {entry.created_at}
+                  Actor: {entry.actor_id ?? 'system'} ·{' '}
+                  {formatCaseTimestamp(entry.created_at).localDisplay}
                 </p>
               </div>
             ))}
@@ -243,11 +245,11 @@ export function CaseCommunicationAuditPanel({
         </div>
       ) : null}
 
-      {/* Citizen Contact Contract & Channel Readiness (M02 + Provider Architecture) */}
+      {/* Citizen Contact Contract & Channel Readiness */}
       <ContentGrid columns={2}>
         <InformationCard
-          title="Citizen Contact & Permissions (M02)"
-          description={`Provenance: ${profile.contact_provenance} · ${communications.citizen_portal_dependency_notice}`}
+          title="Citizen Contact &amp; Permissions"
+          description={communications.citizen_portal_dependency_notice}
         >
           <div className="space-y-3">
             <KeyValueList
@@ -347,10 +349,10 @@ export function CaseCommunicationAuditPanel({
         </InformationCard>
       </ContentGrid>
 
-      {/* M17: Citizen Communication Thread & Composer */}
+      {/* Citizen Communication Thread & Composer */}
       <InformationCard
-        title={`Citizen Communication & Clarifications (M17) — ${String(messages.length)} Messages`}
-        description="Internal drafts and B07 officer notes remain separated from citizen-visible messages. Templates are labelled DEMONSTRATION."
+        title={`Citizen Communication & Clarifications — ${String(messages.length)} Messages`}
+        description="Internal drafts and officer investigation notes remain separate from citizen-visible messages. Demonstration templates are labelled accordingly."
       >
         <div className="space-y-4">
           <div className="space-y-2">
@@ -598,7 +600,7 @@ export function CaseCommunicationAuditPanel({
       {mode === 'full' ? (
         <ContentGrid columns={2}>
           <InformationCard
-            title="Consolidated Case Timeline (M18)"
+            title="Consolidated Case Timeline"
             description="Unified chronological feed across registration, triage, SLA, workflow, evidence, and communications."
           >
             <div className="space-y-3">

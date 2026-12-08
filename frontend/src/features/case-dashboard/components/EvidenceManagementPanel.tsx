@@ -186,7 +186,7 @@ export function EvidenceManagementPanel({
   return (
     <InformationCard
       className={className}
-      title="Evidence Vault, Media & OCR Foundation (M07 · M03-03)"
+      title="Evidence Inventory, Media &amp; OCR"
       description="Private quarantine-gated storage, integrity verification, authenticated streaming, and untrusted OCR boundary"
       headerAction={
         <div className="flex items-center gap-2">
@@ -212,8 +212,8 @@ export function EvidenceManagementPanel({
       }
       footer={
         <span>
-          Original uploaded bytes remain immutable; OCR text is untrusted input requiring
-          officer verification.
+          Original uploaded bytes remain read-only; extracted OCR text requires officer
+          verification. officer verification.
         </span>
       }
     >
@@ -243,7 +243,7 @@ export function EvidenceManagementPanel({
           inventory.items.length === 0 ? (
           <div className="space-y-3">
             <UnavailableState
-              title="Evidence Management Pipeline (M07 · M03-03)"
+              title="Evidence Management Pipeline"
               badgeText="Awaiting Contract"
               reason={
                 inventory.unavailable_reason ??
@@ -257,7 +257,7 @@ export function EvidenceManagementPanel({
                   value: `${String(detail.evidence_count)} recorded at intake (metadata awaiting vault sync)`,
                 },
                 {
-                  label: 'Original Voice Recording (M03-03)',
+                  label: 'Original Voice Recording',
                   value:
                     'Unavailable / Deferred — authenticated media stream awaits approved clean storage object',
                 },
@@ -281,7 +281,7 @@ export function EvidenceManagementPanel({
                   value: inventory.scanner_status_note,
                 },
                 {
-                  label: 'Original Voice Recording (M03-03)',
+                  label: 'Original Voice Recording',
                   value:
                     inventory.original_voice_status_note ??
                     'Unavailable / Deferred — no authorized citizen voice recording object attached.',
@@ -300,7 +300,7 @@ export function EvidenceManagementPanel({
                 ...(inventory.original_voice_status_note
                   ? [
                       {
-                        label: 'Original Voice Recording (M03-03)',
+                        label: 'Original Voice Recording',
                         value: inventory.original_voice_status_note,
                       },
                     ]
@@ -352,12 +352,12 @@ export function EvidenceManagementPanel({
                     />
                     <div className="mt-1 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[var(--cipher-text-secondary)]">
                       <span>
-                        Uploaded by {item.uploaded_by_name} (UTC: {uploadedTs.utcIso}) ·{' '}
+                        Uploaded by {item.uploaded_by_name} on {uploadedTs.localDisplay} ·{' '}
                         {item.is_derived_artifact
                           ? 'Derived Artifact'
                           : 'Immutable Original'}
                         {item.is_original_citizen_media
-                          ? ' · Citizen Voice Submission (M03-03)'
+                          ? ' · Citizen Voice Submission'
                           : ''}
                       </span>
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -620,7 +620,7 @@ export function EvidenceManagementPanel({
         {/* Authorized Evidence Upload Controls */}
         <div className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-3">
           <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--cipher-text-secondary)]">
-            Authorized Evidence Upload (Quarantine &amp; Scan Gated · M07-04)
+            Upload Evidence Attachment (Security Scan Gated)
           </h4>
           {!canMutate ? (
             <p className="inline-flex items-center gap-1.5 text-xs text-[var(--cipher-info)]">

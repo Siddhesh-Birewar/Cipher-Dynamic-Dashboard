@@ -254,7 +254,9 @@ describe('T13 Prediction & SLA Tab Integration', () => {
       screen.getByText(/UNIMPLEMENTED \(sla_breach_probability = null\)/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/visible only to explicitly authorized dev\/test reviewers/i),
+      screen.getByText(
+        /isolated synthetic research previews are restricted to authorized evaluators/i,
+      ),
     ).toBeInTheDocument();
 
     const axeResults = await axe.run(container, {
@@ -571,7 +573,7 @@ describe('T13 Prediction & SLA Tab Integration', () => {
 
     expect(
       await screen.findByText(
-        /visible only to explicitly authorized dev\/test reviewers/i,
+        /isolated synthetic research previews are restricted to authorized evaluators/i,
       ),
     ).toBeInTheDocument();
     expect(

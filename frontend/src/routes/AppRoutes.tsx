@@ -9,6 +9,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute';
+import { sanitizeAdminReturnToPath } from '@/shared/api';
 import { useAuthSession } from '@/shared/auth';
 import { LoadingSkeleton, UnavailableState } from '@/shared/components/feedback';
 import {
@@ -117,10 +118,21 @@ export function AppRoutes() {
     void logout();
   };
 
+  const returnToTarget = isPreviewRoute
+    ? '/preview/admin'
+    : sanitizeAdminReturnToPath(
+        typeof location.state === 'object' &&
+          location.state !== null &&
+          'returnTo' in location.state
+          ? (location.state as { returnTo?: unknown }).returnTo
+          : undefined,
+      );
+
   const topLeftSlot = isCaseRoute ? (
     <div className="flex min-w-0 items-center gap-3">
       <Link
-        to={isPreviewRoute ? '/preview/admin' : '/dashboard/admin'}
+        to={returnToTarget}
+        aria-label="All grievances · Back to Queue"
         className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[var(--cipher-brass-link)] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)]"
       >
         <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -136,7 +148,7 @@ export function AppRoutes() {
 
   const headerRightSlot = (
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-      <BackendConnectivityBadge />
+      <BackendConnectivityBadge hideWhenHealthy />
       {!isAuthenticated && isProviderMounted && showcaseEnabled && !isLoginRoute ? (
         <Button variant="secondary" size="sm" asChild>
           <Link to="/login">Sign In</Link>
