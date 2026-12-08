@@ -48,7 +48,7 @@ import {
 import { CaseActionsPanel } from './CaseActionsPanel';
 import { CaseAnalyticsReportsPanel } from './CaseAnalyticsReportsPanel';
 import { CaseCommunicationAuditPanel } from './CaseCommunicationAuditPanel';
-import { CaseSlaPanel } from './CaseSlaPanel';
+import { CaseTimelineSlaTab } from './CaseTimelineSlaTab';
 import { CaseWorkflowWorkspacePanel } from './CaseWorkflowWorkspacePanel';
 import { AiCaseSummaryPanel } from './AiCaseSummaryPanel';
 import { ComplainantInformation } from './ComplainantInformation';
@@ -66,7 +66,6 @@ import { PriorityAssessmentPanel } from './PriorityAssessmentPanel';
 import { DuplicateDetectionPanel } from './DuplicateDetectionPanel';
 import { HistoricalCaseMemoryPanel } from './HistoricalCaseMemoryPanel';
 import { LocationIntelligencePanel } from './LocationIntelligencePanel';
-import { ResearchPredictionPreviewPanel } from './ResearchPredictionPreviewPanel';
 import type {
   DuplicateReviewDecisionInput,
   HistoricalRetrievalFilters,
@@ -241,8 +240,10 @@ export interface CaseTabPanelsProps {
   consolidatedTimelineLoading?: boolean;
   timelineScope?: 'OFFICER_INTERNAL' | 'CITIZEN_SAFE';
   timelineCategory?: string | null;
+  timelinePage?: number;
   onChangeTimelineScope?: (scope: 'OFFICER_INTERNAL' | 'CITIZEN_SAFE') => void;
   onChangeTimelineCategory?: (category: string | null) => void;
+  onChangeTimelinePage?: (page: number) => void;
   caseAuditHistory?: CaseAuditHistoryApiResponse | null;
   caseAuditLoading?: boolean;
   canViewResearchPreview?: boolean;
@@ -416,8 +417,10 @@ export function CaseTabPanels({
   consolidatedTimelineLoading = false,
   timelineScope = 'OFFICER_INTERNAL',
   timelineCategory = null,
+  timelinePage = 1,
   onChangeTimelineScope,
   onChangeTimelineCategory,
+  onChangeTimelinePage,
   caseAuditHistory = null,
   caseAuditLoading = false,
   canViewResearchPreview = false,
@@ -952,136 +955,62 @@ export function CaseTabPanels({
         {renderActionsCard()}
       </TabsContent>
 
-      {/* TAB 5: Prediction & SLA Monitoring */}
+      {/* TAB 5: Timeline, SLA Monitoring & Resolution Time Intelligence */}
       <TabsContent value="prediction" className="space-y-4">
-        <h2 className="sr-only">Prediction &amp; SLA</h2>
-        {predictionLoading && !prediction ? (
-          <LoadingSkeleton lines={4} label="Loading resolution prediction status" />
-        ) : null}
-        {predictionErrorMessage ? (
-          <ErrorState
-            title="Unable to load resolution prediction status"
-            description={predictionErrorMessage}
-            onRetry={onRetryPrediction}
-          />
-        ) : null}
-        {!predictionLoading || prediction ? (
-          <ContentGrid columns={2}>
-            {predictionWidget ? (
-              <WidgetRenderer
-                widget={predictionWidget}
-                grievance={detail}
-                workflow={definition?.workflow}
-                prediction={prediction}
-              />
-            ) : (
-              <CaseUnavailablePanel
-                title="Empirical Resolution Prediction"
-                moduleCode="M11"
-                milestone="B06 / T13"
-                reason={prediction?.unavailable_reason ?? detail.prediction_status.reason}
-              />
-            )}
-
-            {caseSla && 'policy' in caseSla && Boolean(caseSla.policy) ? (
-              <CaseSlaPanel
-                sla={caseSla}
-                isLoading={caseSlaLoading}
-                errorMessage={caseSlaErrorMessage}
-                onRetry={
-                  onRetryCaseSla ??
-                  onRetryPrediction ??
-                  (() => {
-                    /* noop */
-                  })
-                }
-                onPause={onPauseCaseSla}
-                onResume={onResumeCaseSla}
-                onRequestExtension={onRequestCaseSlaExtension}
-                onDecideExtension={onDecideCaseSlaExtension}
-                onActEscalation={onActCaseSlaEscalation}
-                isMutating={isMutatingCaseSla}
-                actionFeedback={caseSlaFeedback}
-                actionError={caseSlaActionError}
-              />
-            ) : slaWidget ? (
-              <WidgetRenderer
-                widget={slaWidget}
-                grievance={detail}
-                workflow={definition?.workflow}
-                prediction={prediction}
-              />
-            ) : caseSlaLoading || caseSlaErrorMessage ? (
-              <CaseSlaPanel
-                sla={caseSla}
-                isLoading={caseSlaLoading}
-                errorMessage={caseSlaErrorMessage}
-                onRetry={
-                  onRetryCaseSla ??
-                  onRetryPrediction ??
-                  (() => {
-                    /* noop */
-                  })
-                }
-              />
-            ) : (
-              <CaseUnavailablePanel
-                title="SLA Policy & Escalations"
-                moduleCode="M12"
-                milestone="B06"
-                reason="SLA monitoring status unavailable."
-              />
-            )}
-          </ContentGrid>
-        ) : null}
-
-        {canViewResearchPreview && detail.is_demo && !researchPreviewHiddenOrDisabled ? (
-          <ResearchPredictionPreviewPanel
-            canViewResearchPreview={canViewResearchPreview}
-            preview={researchPreview}
-            isLoading={researchPreviewLoading}
-            isHiddenOrDisabled={researchPreviewHiddenOrDisabled}
-            errorMessage={researchPreviewErrorMessage}
-            requestedMode={researchPreviewMode}
-            onChangeMode={(next) => onChangeResearchPreviewMode?.(next)}
-            onRetry={() => onRetryResearchPreview?.()}
-          />
-        ) : (
-          <InformationCard
-            title="Isolated Synthetic Research Preview (T13 Governance Boundary)"
-            description="Non-production synthetic research diagnostics are visible only to explicitly authorized dev/test reviewers on synthetic demo cases."
-          >
-            <p className="text-xs text-[var(--cipher-text-secondary)]">
-              Operational numerical predictions remain strictly disabled because genuine
-              prospective validation is pending. Statutory SLA breach prediction remains
-              UNIMPLEMENTED, and experimental synthetic preview curves are withheld for
-              your role or environment configuration.
-            </p>
-          </InformationCard>
-        )}
-
-        <InformationCard
-          title="Lifecycle Timestamps & Scientific Separation (T00–T14)"
-          description="Administrative triage events remain strictly separated from statistical resolution estimates."
-        >
-          <KeyValueList
-            items={[
-              { label: 'Submitted At (UTC)', value: detail.submitted_at, mono: true },
-              { label: 'Last Updated (UTC)', value: detail.updated_at, mono: true },
-              {
-                label: 'Training Eligibility',
-                value: detail.is_demo
-                  ? 'False (Demo fixture excluded from ML)'
-                  : 'Verified Operational',
-              },
-              {
-                label: 'Current Workflow Stage',
-                value: detail.workflow_stage_id,
-                mono: true,
-              },
-            ]}
-          />
-        </InformationCard>
+        <CaseTimelineSlaTab
+          detail={detail}
+          definition={definition}
+          predictionWidget={predictionWidget}
+          slaWidget={slaWidget}
+          prediction={prediction}
+          predictionLoading={predictionLoading}
+          predictionErrorMessage={predictionErrorMessage}
+          onRetryPrediction={
+            onRetryPrediction ??
+            (() => {
+              /* noop */
+            })
+          }
+          caseSla={caseSla}
+          caseSlaLoading={caseSlaLoading}
+          caseSlaErrorMessage={caseSlaErrorMessage}
+          onRetryCaseSla={onRetryCaseSla}
+          onPauseCaseSla={onPauseCaseSla}
+          onResumeCaseSla={onResumeCaseSla}
+          onRequestCaseSlaExtension={onRequestCaseSlaExtension}
+          onDecideCaseSlaExtension={onDecideCaseSlaExtension}
+          onActCaseSlaEscalation={onActCaseSlaEscalation}
+          isMutatingCaseSla={isMutatingCaseSla}
+          caseSlaFeedback={caseSlaFeedback}
+          caseSlaActionError={caseSlaActionError}
+          caseWorkflow={
+            caseWorkflow && 'stages' in caseWorkflow && Array.isArray(caseWorkflow.stages)
+              ? caseWorkflow
+              : null
+          }
+          caseAnalytics={safeAnalytics}
+          consolidatedTimeline={
+            consolidatedTimeline && 'items' in consolidatedTimeline
+              ? consolidatedTimeline
+              : null
+          }
+          consolidatedTimelineLoading={consolidatedTimelineLoading}
+          timelineScope={timelineScope}
+          timelineCategory={timelineCategory}
+          timelinePage={timelinePage}
+          onChangeTimelineScope={onChangeTimelineScope}
+          onChangeTimelineCategory={onChangeTimelineCategory}
+          onChangeTimelinePage={onChangeTimelinePage}
+          canViewResearchPreview={canViewResearchPreview}
+          researchPreview={researchPreview}
+          researchPreviewLoading={researchPreviewLoading}
+          researchPreviewHiddenOrDisabled={researchPreviewHiddenOrDisabled}
+          researchPreviewErrorMessage={researchPreviewErrorMessage}
+          researchPreviewMode={researchPreviewMode}
+          onChangeResearchPreviewMode={onChangeResearchPreviewMode}
+          onRetryResearchPreview={onRetryResearchPreview}
+          onJumpTab={onTabChange}
+        />
       </TabsContent>
 
       {/* TAB 6: Citizen Communication, Timeline & Audit Trail */}

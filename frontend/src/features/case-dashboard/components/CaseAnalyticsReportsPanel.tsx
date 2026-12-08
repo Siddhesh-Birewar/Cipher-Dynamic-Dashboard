@@ -264,10 +264,10 @@ export function CaseAnalyticsReportsPanel({
         >
           <div className="space-y-2.5">
             {stageDurations.map((st) => {
-              const widthPct = Math.max(
-                4,
-                Math.round((st.duration_hours / maxStageHours) * 100),
-              );
+              const widthPct =
+                st.duration_hours <= 0
+                  ? 0
+                  : Math.max(4, Math.round((st.duration_hours / maxStageHours) * 100));
               const fillColor = st.is_current
                 ? chartTokens.series[0]
                 : chartTokens.series[1];
@@ -279,17 +279,21 @@ export function CaseAnalyticsReportsPanel({
                       {st.is_current ? ' (Current)' : ''}
                     </span>
                     <span className="tabular-nums font-semibold">
-                      {st.duration_hours.toFixed(2)}h
+                      {st.duration_hours <= 0
+                        ? '< 1m (0.00h)'
+                        : `${st.duration_hours.toFixed(2)}h`}
                     </span>
                   </div>
                   <div className="h-2.5 w-full overflow-hidden rounded-[var(--cipher-radius-sm)] bg-[var(--cipher-surface-alt)]">
-                    <div
-                      className="h-full rounded-[var(--cipher-radius-sm)]"
-                      style={{
-                        width: `${String(widthPct)}%`,
-                        backgroundColor: fillColor,
-                      }}
-                    />
+                    {widthPct > 0 ? (
+                      <div
+                        className="h-full rounded-[var(--cipher-radius-sm)]"
+                        style={{
+                          width: `${String(widthPct)}%`,
+                          backgroundColor: fillColor,
+                        }}
+                      />
+                    ) : null}
                   </div>
                 </div>
               );

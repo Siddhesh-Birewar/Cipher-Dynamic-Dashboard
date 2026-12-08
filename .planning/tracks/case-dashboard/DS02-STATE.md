@@ -25,9 +25,9 @@
 | `DS02-01` | `COMPLETE` | `1dafa132046ca9706b3a456063cbce60103397e9` | `48074158283` (`success`) | Editorial tokens, `P1`–`P4`/`MEDIUM`/`COMPLETED`/`UNAVAILABLE` presentation, `60px` navy rail shell, centered `/login` (`20` files / `73` Vitest passed) |
 | `DS02-02` | `COMPLETE` | `0ebf07837abdefea3d4eb8ccf4981a6a7a6b04e5` | `48075949530` (`success`) | `CitizenProfileSidebar`, live synced `CasePersistentHeader` + Assign/Meta drawers, `useUnsavedChangesGuard`, editorial `Overview` (`20` files / `73` Vitest passed) |
 | `DS02-03` | `COMPLETE` | `6a388caace98ae9c0fd765ab267f517466e20d0b` | `48076624631` (`success`) | `MISSING_STORAGE_OBJECT` badge fix, `EvidenceInspectorDrawer`, `EmergencyEscalationDialog`, stale placeholder removal (`20` files / `73` Vitest passed) |
-| `DS02-04` | `COMPLETE` | Recorded on commit | Pending Push CI | Editorial `CaseWorkflowWorkspacePanel`, circular stage nodes, brass CTA, contextual drawers, `CaseAssignmentControl` (`M16-04`), zero prefilled rationales (`20` files / `73` Vitest passed) |
-| `DS02-05` | `IN_PROGRESS` | - | - | Complete `Timeline & SLA` & time intelligence (`M11`, `M12`, `M18`, `M19`, `M20`) |
-| `DS02-06` | `PENDING` | - | - | `Communication`, `Reports`/Audit, Editorial Admin Dashboard (`Swaroop` review required), `DESIGN.md` |
+| `DS02-04` | `COMPLETE` | `ad03d6d5782893762cfc17873c776aa32c222cd9` | `48077169233` (`success`) | Editorial `CaseWorkflowWorkspacePanel`, circular stage nodes, brass CTA, contextual drawers, `CaseAssignmentControl` (`M16-04`), zero prefilled rationales (`20` files / `73` Vitest passed) |
+| `DS02-05` | `COMPLETE` | Recorded on commit | Pending Push CI | `CaseTimelineSlaTab`: persistent time facts, dynamic stage journey, full chronological event spine w/ sort/date groups/filters/pagination/details/deep-links, live SLA controls, 4-concept separation, `0.00h` bar fix (`20` files / `73` Vitest passed) |
+| `DS02-06` | `IN_PROGRESS` | - | - | `Communication`, `Reports`/Audit, Editorial Admin Dashboard (`Swaroop` review required), `DESIGN.md` |
 | `DS02-07` | `PENDING` | - | - | Full E2E browser, responsive (`390`–`1440px`), `axe-core`, backend/ML/frontend suites & reports |
 
 ## Shared-Owner Governance Reminder

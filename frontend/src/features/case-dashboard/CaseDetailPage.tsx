@@ -908,7 +908,10 @@ export function CaseDetailPage() {
   const caseWorkflowQuery = useQuery({
     queryKey: cipherQueryKeys.grievanceWorkflow(grievanceId),
     queryFn: ({ signal }) => fetchGrievanceWorkflow(grievanceId, signal),
-    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'workflow',
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      (activeTab === 'workflow' || activeTab === 'prediction'),
     staleTime: 0,
     gcTime: 0,
   });
@@ -1009,6 +1012,7 @@ export function CaseDetailPage() {
     'OFFICER_INTERNAL',
   );
   const [timelineCategory, setTimelineCategory] = useState<string | null>(null);
+  const [timelinePage, setTimelinePage] = useState(1);
   const [communicationFeedback, setCommunicationFeedback] = useState<string | null>(null);
   const [communicationActionError, setCommunicationActionError] = useState<string | null>(
     null,
@@ -1022,7 +1026,10 @@ export function CaseDetailPage() {
   const analyticsQuery = useQuery({
     queryKey: cipherQueryKeys.grievanceAnalytics(grievanceId),
     queryFn: ({ signal }) => fetchCaseAnalytics(grievanceId, signal),
-    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'reports',
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      (activeTab === 'reports' || activeTab === 'prediction'),
     staleTime: 0,
     gcTime: 0,
   });
@@ -1096,15 +1103,22 @@ export function CaseDetailPage() {
       grievanceId,
       timelineScope,
       timelineCategory,
-      1,
+      timelinePage,
     ),
     queryFn: ({ signal }) =>
       fetchConsolidatedTimeline(
         grievanceId,
-        { visibilityScope: timelineScope, category: timelineCategory, page: 1 },
+        {
+          visibilityScope: timelineScope,
+          category: timelineCategory,
+          page: timelinePage,
+        },
         signal,
       ),
-    enabled: Boolean(grievanceId) && Boolean(detail) && activeTab === 'timeline',
+    enabled:
+      Boolean(grievanceId) &&
+      Boolean(detail) &&
+      (activeTab === 'timeline' || activeTab === 'prediction'),
     staleTime: 0,
     gcTime: 0,
   });
@@ -1641,8 +1655,10 @@ export function CaseDetailPage() {
             consolidatedTimelineLoading={consolidatedTimelineQuery.isPending}
             timelineScope={timelineScope}
             timelineCategory={timelineCategory}
+            timelinePage={timelinePage}
             onChangeTimelineScope={setTimelineScope}
             onChangeTimelineCategory={setTimelineCategory}
+            onChangeTimelinePage={setTimelinePage}
             caseAuditHistory={auditHistoryQuery.data ?? null}
             caseAuditLoading={auditHistoryQuery.isPending}
             canViewResearchPreview={canViewResearchPreview}
