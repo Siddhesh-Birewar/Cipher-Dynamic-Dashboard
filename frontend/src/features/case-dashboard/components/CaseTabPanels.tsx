@@ -104,6 +104,8 @@ export interface CaseTabPanelsProps {
   isSubmittingPriorityOverride?: boolean;
   priorityOverrideFeedback?: string | null;
   priorityOverrideError?: string | null;
+  onEscalateEmergency?: (reason: string) => void;
+  isEscalatingEmergency?: boolean;
   evidenceInventory?: unknown;
   evidenceLoading?: boolean;
   evidenceErrorMessage?: string | null;
@@ -312,6 +314,8 @@ export function CaseTabPanels({
   isSubmittingPriorityOverride = false,
   priorityOverrideFeedback = null,
   priorityOverrideError = null,
+  onEscalateEmergency,
+  isEscalatingEmergency = false,
   evidenceInventory,
   evidenceLoading = false,
   evidenceErrorMessage = null,
@@ -460,10 +464,6 @@ export function CaseTabPanels({
   };
 
   const widgets = definition?.widgets ?? [];
-  const evidenceWidget = widgets.find((w) => w.widget_type === 'EVIDENCE_PLACEHOLDER');
-  const historicalWidget = widgets.find(
-    (w) => w.widget_type === 'HISTORICAL_CASE_AVAILABILITY',
-  );
   const workflowWidget = widgets.find((w) => w.widget_type === 'WORKFLOW_PROGRESS');
   const assignmentWidget = widgets.find((w) => w.widget_type === 'ASSIGNMENT_PANEL');
   const predictionWidget = widgets.find(
@@ -744,9 +744,13 @@ export function CaseTabPanels({
       </TabsContent>
 
       {/* TAB 2: Evidence & Location Intelligence */}
-      <TabsContent value="evidence" className="space-y-4">
+      <TabsContent value="evidence" className="space-y-2 pt-2">
         <h2 className="sr-only">Evidence &amp; Location</h2>
-        <div className="space-y-4">
+        <EditorialSection
+          eyebrow="Evidence Vault (M07)"
+          title="Quarantined & Verified Attachments"
+          description="Server-verified upload, SHA-256 digests, malware scans, OCR extraction, and access audit trail."
+        >
           <EvidenceManagementPanel
             key={`${detail.grievance_id}:${String(detail.can_current_user_mutate)}`}
             detail={detail}
@@ -770,16 +774,12 @@ export function CaseTabPanels({
             actionFeedback={evidenceActionFeedback}
             actionError={evidenceActionError}
           />
+        </EditorialSection>
 
-          {evidenceWidget ? (
-            <WidgetRenderer
-              widget={evidenceWidget}
-              grievance={detail}
-              workflow={definition?.workflow}
-              prediction={prediction}
-            />
-          ) : null}
-
+        <EditorialSection
+          eyebrow="Spatial Context (M08)"
+          title="Location & Recurrence Intelligence"
+        >
           <LocationIntelligencePanel
             detail={detail}
             canViewSensitiveFields={canViewSensitiveFields}
@@ -799,73 +799,78 @@ export function CaseTabPanels({
             locationUpdateFeedback={locationUpdateFeedback}
             locationUpdateError={locationUpdateError}
           />
-        </div>
+        </EditorialSection>
       </TabsContent>
 
       {/* TAB 3: AI Summary, Priority Intelligence, Historical Memory & Duplicate Detection */}
-      <TabsContent value="intelligence" className="space-y-4">
+      <TabsContent value="intelligence" className="space-y-2 pt-2">
         <h2 className="sr-only">AI &amp; Intelligence</h2>
-        <AiCaseSummaryPanel
-          detail={detail}
-          canMutate={detail.can_current_user_mutate}
-          rawIntelligence={aiIntelligence}
-          isLoading={aiIntelligenceLoading}
-          errorMessage={aiIntelligenceErrorMessage}
-          onRetry={onRetryAiIntelligence}
-          onSubmitReview={onSubmitAiReview}
-          isSubmittingReview={isSubmittingAiReview}
-          reviewFeedback={aiReviewFeedback}
-          reviewError={aiReviewError}
-        />
-
-        <PriorityAssessmentPanel
-          detail={detail}
-          canMutate={detail.can_current_user_mutate}
-          canEscalate={canEscalateCases}
-          rawPriorityAssessment={priorityAssessment}
-          isLoading={priorityAssessmentLoading}
-          errorMessage={priorityAssessmentErrorMessage}
-          onRetry={onRetryPriorityAssessment}
-          onSubmitPriorityOverride={onSubmitPriorityOverride}
-          isSubmittingOverride={isSubmittingPriorityOverride}
-          overrideFeedback={priorityOverrideFeedback}
-          overrideError={priorityOverrideError}
-        />
-
-        <div className="space-y-4">
-          <HistoricalCaseMemoryPanel
-            detail={detail}
-            rawHistoricalMemory={historicalMemory ?? undefined}
-            isLoading={historicalMemoryLoading}
-            errorMessage={historicalMemoryErrorMessage}
-            filters={historicalFilters}
-            onChangeFilters={onChangeHistoricalFilters}
-            onRetry={onRetryHistoricalMemory}
-          />
-
-          <DuplicateDetectionPanel
-            detail={detail}
-            canMutate={detail.can_current_user_mutate}
-            canReviewDuplicates={canReviewDuplicates}
-            rawDuplicateDetection={duplicateDetection ?? undefined}
-            isLoading={duplicateDetectionLoading}
-            errorMessage={duplicateDetectionErrorMessage}
-            onRetry={onRetryDuplicateDetection}
-            onSubmitDuplicateReview={onSubmitDuplicateReview}
-            isSubmittingReview={isSubmittingDuplicateReview}
-            reviewFeedback={duplicateReviewFeedback}
-            reviewError={duplicateReviewError}
-          />
-
-          {historicalWidget ? (
-            <WidgetRenderer
-              widget={historicalWidget}
-              grievance={detail}
-              workflow={definition?.workflow}
-              prediction={prediction}
+        <EditorialSection
+          eyebrow="AI Assistance & Triage (M04 · M06)"
+          title="Summarization & Priority Assessment"
+        >
+          <div className="space-y-4">
+            <AiCaseSummaryPanel
+              detail={detail}
+              canMutate={detail.can_current_user_mutate}
+              rawIntelligence={aiIntelligence}
+              isLoading={aiIntelligenceLoading}
+              errorMessage={aiIntelligenceErrorMessage}
+              onRetry={onRetryAiIntelligence}
+              onSubmitReview={onSubmitAiReview}
+              isSubmittingReview={isSubmittingAiReview}
+              reviewFeedback={aiReviewFeedback}
+              reviewError={aiReviewError}
             />
-          ) : null}
-        </div>
+
+            <PriorityAssessmentPanel
+              detail={detail}
+              canMutate={detail.can_current_user_mutate}
+              canEscalate={canEscalateCases}
+              rawPriorityAssessment={priorityAssessment}
+              isLoading={priorityAssessmentLoading}
+              errorMessage={priorityAssessmentErrorMessage}
+              onRetry={onRetryPriorityAssessment}
+              onSubmitPriorityOverride={onSubmitPriorityOverride}
+              isSubmittingOverride={isSubmittingPriorityOverride}
+              overrideFeedback={priorityOverrideFeedback}
+              overrideError={priorityOverrideError}
+              onEscalateEmergency={onEscalateEmergency}
+              isEscalatingEmergency={isEscalatingEmergency}
+            />
+          </div>
+        </EditorialSection>
+
+        <EditorialSection
+          eyebrow="Cross-Case Memory & Deduplication (M09 · M10)"
+          title="Historical Precedents & Duplicate Candidates"
+        >
+          <div className="space-y-4">
+            <HistoricalCaseMemoryPanel
+              detail={detail}
+              rawHistoricalMemory={historicalMemory ?? undefined}
+              isLoading={historicalMemoryLoading}
+              errorMessage={historicalMemoryErrorMessage}
+              filters={historicalFilters}
+              onChangeFilters={onChangeHistoricalFilters}
+              onRetry={onRetryHistoricalMemory}
+            />
+
+            <DuplicateDetectionPanel
+              detail={detail}
+              canMutate={detail.can_current_user_mutate}
+              canReviewDuplicates={canReviewDuplicates}
+              rawDuplicateDetection={duplicateDetection ?? undefined}
+              isLoading={duplicateDetectionLoading}
+              errorMessage={duplicateDetectionErrorMessage}
+              onRetry={onRetryDuplicateDetection}
+              onSubmitDuplicateReview={onSubmitDuplicateReview}
+              isSubmittingReview={isSubmittingDuplicateReview}
+              reviewFeedback={duplicateReviewFeedback}
+              reviewError={duplicateReviewError}
+            />
+          </div>
+        </EditorialSection>
       </TabsContent>
 
       {/* TAB 4: Workflow, Assignment, AI Recommendations & Actions */}

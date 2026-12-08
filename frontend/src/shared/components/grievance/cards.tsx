@@ -84,7 +84,7 @@ export interface EvidenceFileCardProps {
   mediaType: 'document' | 'image' | 'audio' | 'video';
   sizeLabel: string;
   uploadedAt: string;
-  scanStatus: 'CLEAN' | 'PENDING' | 'RESTRICTED';
+  scanStatus: 'CLEAN' | 'PENDING' | 'RESTRICTED' | 'MISSING';
   checksumShort?: string;
   ocrSummary?: string;
   restrictedReason?: string;
@@ -142,13 +142,15 @@ export function EvidenceFileCard({
               ? 'border-[var(--cipher-success)]/40 bg-[var(--cipher-success-subtle)] text-[var(--cipher-success)]'
               : scanStatus === 'RESTRICTED'
                 ? 'border-[var(--cipher-critical)]/45 bg-[var(--cipher-critical-subtle)] text-[var(--cipher-critical)]'
-                : 'border-[var(--cipher-warning)]/40 bg-[var(--cipher-warning-subtle)] text-[var(--cipher-warning)]',
+                : scanStatus === 'MISSING'
+                  ? 'border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)] text-[var(--cipher-text-secondary)]'
+                  : 'border-[var(--cipher-warning)]/40 bg-[var(--cipher-warning-subtle)] text-[var(--cipher-warning)]',
           )}
         >
           {scanStatus === 'RESTRICTED' ? (
             <Lock className="h-3 w-3" aria-hidden="true" />
           ) : null}
-          {scanStatus}
+          {scanStatus === 'MISSING' ? 'OBJECT ABSENT' : scanStatus}
         </span>
       </div>
       {ocrSummary ? (

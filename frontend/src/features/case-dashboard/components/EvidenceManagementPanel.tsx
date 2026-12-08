@@ -23,6 +23,7 @@ import {
 import { EvidenceFileCard } from '@/shared/components/grievance';
 import { Button } from '@/shared/components/ui';
 import { cn } from '@/shared/utils/cn';
+import { EvidenceInspectorDrawer } from './EvidenceInspectorDrawer';
 import {
   buildUnavailableEvidenceInventory,
   type EvidenceAccessEventItem,
@@ -63,12 +64,14 @@ export interface EvidenceManagementPanelProps {
 
 function mapCardScanStatus(
   item: EvidenceMetadataItem,
-): 'CLEAN' | 'PENDING' | 'RESTRICTED' {
+): 'CLEAN' | 'PENDING' | 'RESTRICTED' | 'MISSING' {
+  if (item.availability_status === 'MISSING_STORAGE_OBJECT') {
+    return 'MISSING';
+  }
   if (
     item.scan_status === 'INFECTED' ||
     item.scan_status === 'SCAN_FAILED' ||
     item.availability_status === 'RESTRICTED_REDACTION' ||
-    item.availability_status === 'MISSING_STORAGE_OBJECT' ||
     item.sensitivity_level === 'RESTRICTED_SAFEGUARDING'
   ) {
     return 'RESTRICTED';
@@ -123,6 +126,7 @@ export function EvidenceManagementPanel({
 }: EvidenceManagementPanelProps) {
   const fileInputId = useId();
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preflightError, setPreflightError] = useState<string | null>(null);
 
@@ -373,6 +377,17 @@ export function EvidenceManagementPanel({
                           <FileSearch className="h-3 w-3" aria-hidden="true" />
                           Inspect Metadata &amp; OCR
                         </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            handleSelectEvidence(item.evidence_id);
+                            setDrawerOpen(true);
+                          }}
+                        >
+                          Open Drawer
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -385,7 +400,8 @@ export function EvidenceManagementPanel({
               <div className="space-y-3 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--cipher-text-primary)]">
-                    {activeItem.scan_status === 'CLEAN' &&
+                    {activeItem.availability_status === 'AVAILABLE' &&
+                    activeItem.scan_status === 'CLEAN' &&
                     activeItem.quarantine_state === 'RELEASED' ? (
                       <ShieldCheck
                         className="h-3.5 w-3.5 text-[var(--cipher-success)]"
@@ -400,7 +416,9 @@ export function EvidenceManagementPanel({
                     Selected Evidence: {activeItem.original_display_filename}
                   </span>
                   <span className="font-mono text-[11px] text-[var(--cipher-text-secondary)]">
-                    {activeItem.scan_status} · {activeItem.quarantine_state}
+                    {activeItem.availability_status === 'MISSING_STORAGE_OBJECT'
+                      ? 'OBJECT ABSENT'
+                      : `${activeItem.scan_status} · ${activeItem.quarantine_state}`}
                   </span>
                 </div>
 
@@ -454,8 +472,9 @@ export function EvidenceManagementPanel({
                     className="inline-flex items-center gap-1.5 text-xs text-[var(--cipher-warning)]"
                   >
                     <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    Preview, streaming playback, and downloads are blocked until malware
-                    scanning confirms CLEAN.
+                    {activeItem.availability_status === 'MISSING_STORAGE_OBJECT'
+                      ? 'Preview, streaming playback, and downloads are unavailable because the backing storage object is missing.'
+                      : 'Preview, streaming playback, and downloads are blocked until malware scanning confirms CLEAN.'}
                   </p>
                 ) : (
                   <div className="space-y-2.5">
@@ -610,9 +629,9 @@ export function EvidenceManagementPanel({
             </p>
           ) : !canUploadUi ? (
             <p className="text-xs text-[var(--cipher-text-secondary)]">
-              Upload persistence (POST /api/v1/grievances/{detail.grievance_id}/evidence)
-              awaits B03 shared contract approval. Server magic-byte checks, 10 MiB limit,
-              and malware scanning remain mandatory.
+              Upload persistence requires an authorized officer session with case mutation
+              permission. Server magic-byte checks, 10 MiB limit, and malware scanning
+              remain mandatory.
             </p>
           ) : (
             <div className="space-y-2.5">
@@ -666,6 +685,18 @@ export function EvidenceManagementPanel({
           )}
         </div>
       </div>
+
+      <EvidenceInspectorDrawer
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        item={activeItem}
+        ocrRecord={ocrRecord}
+        accessHistory={activeHistory}
+        isRescanning={isRescanningEvidence}
+        isRunningOcr={isRunningOcr}
+        onRescanEvidence={onRescanEvidence}
+        onRunOcr={onRunOcr}
+      />
     </InformationCard>
   );
 }

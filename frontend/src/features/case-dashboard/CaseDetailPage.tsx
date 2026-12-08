@@ -1430,6 +1430,14 @@ export function CaseDetailPage() {
             isSubmittingPriorityOverride={priorityOverrideMutation.isPending}
             priorityOverrideFeedback={priorityOverrideFeedback}
             priorityOverrideError={priorityOverrideError}
+            onEscalateEmergency={(escalateReason) => {
+              statusMutation.mutate({
+                newStatus: 'ESCALATED',
+                transitionReason: escalateReason,
+                expectedVersion: detail.version,
+              });
+            }}
+            isEscalatingEmergency={statusMutation.isPending}
             historicalMemory={historicalCasesQuery.data ?? null}
             historicalMemoryLoading={historicalCasesQuery.isPending}
             historicalMemoryErrorMessage={historicalMemoryErrorMessage}

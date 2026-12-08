@@ -23,9 +23,9 @@
 |---|---|---|---|---|
 | `DS02-00` | `COMPLETE` | `696593ef0577be35de93234884ba40494338ef19` | `48072526216` (`success`) | Prototype archived (`SHA-256` verified), `.github/workflows/ci.yml` updated, all `142` reqs & `72` ops reconciled |
 | `DS02-01` | `COMPLETE` | `1dafa132046ca9706b3a456063cbce60103397e9` | `48074158283` (`success`) | Editorial tokens, `P1`–`P4`/`MEDIUM`/`COMPLETED`/`UNAVAILABLE` presentation, `60px` navy rail shell, centered `/login` (`20` files / `73` Vitest passed) |
-| `DS02-02` | `COMPLETE` | Recorded on commit | Pending Push CI | `CitizenProfileSidebar`, live synced `CasePersistentHeader` + Assign/Meta drawers, `useUnsavedChangesGuard`, editorial `Overview` (`20` files / `73` Vitest passed) |
-| `DS02-03` | `IN_PROGRESS` | - | - | `Evidence` + `Location` + `Intelligence` workspaces |
-| `DS02-04` | `PENDING` | - | - | Sophisticated `Investigation` workspace (`M13`–`M16`, `M16-04`) |
+| `DS02-02` | `COMPLETE` | `0ebf07837abdefea3d4eb8ccf4981a6a7a6b04e5` | `48075949530` (`success`) | `CitizenProfileSidebar`, live synced `CasePersistentHeader` + Assign/Meta drawers, `useUnsavedChangesGuard`, editorial `Overview` (`20` files / `73` Vitest passed) |
+| `DS02-03` | `COMPLETE` | Recorded on commit | Pending Push CI | `MISSING_STORAGE_OBJECT` badge fix, `EvidenceInspectorDrawer`, `EmergencyEscalationDialog`, stale placeholder removal (`20` files / `73` Vitest passed) |
+| `DS02-04` | `IN_PROGRESS` | - | - | Sophisticated `Investigation` workspace (`M13`–`M16`, `M16-04`) |
 | `DS02-05` | `PENDING` | - | - | Complete `Timeline & SLA` & time intelligence (`M11`, `M12`, `M18`, `M19`, `M20`) |
 | `DS02-06` | `PENDING` | - | - | `Communication`, `Reports`/Audit, Editorial Admin Dashboard (`Swaroop` review required), `DESIGN.md` |
 | `DS02-07` | `PENDING` | - | - | Full E2E browser, responsive (`390`–`1440px`), `axe-core`, backend/ML/frontend suites & reports |

@@ -20,6 +20,7 @@ import {
   validatePriorityAssessmentPayload,
 } from './caseIntelligenceContracts';
 import { formatCaseTimestamp } from './formatCaseDate';
+import { EmergencyEscalationDialog } from './EmergencyEscalationDialog';
 
 export interface PriorityAssessmentPanelProps {
   detail: GrievanceDetail;
@@ -33,6 +34,8 @@ export interface PriorityAssessmentPanelProps {
   isSubmittingOverride?: boolean;
   overrideFeedback?: string | null;
   overrideError?: string | null;
+  onEscalateEmergency?: (reason: string) => void;
+  isEscalatingEmergency?: boolean;
   className?: string;
 }
 
@@ -50,6 +53,8 @@ export function PriorityAssessmentPanel({
   isSubmittingOverride = false,
   overrideFeedback = null,
   overrideError: serverOverrideError = null,
+  onEscalateEmergency,
+  isEscalatingEmergency = false,
   className,
 }: PriorityAssessmentPanelProps) {
   const reasonInputId = useId();
@@ -266,9 +271,8 @@ export function PriorityAssessmentPanel({
             </p>
           ) : !onSubmitPriorityOverride ? (
             <p className="text-xs text-[var(--cipher-text-secondary)]">
-              Manual override persistence (PATCH /api/v1/grievances/{detail.grievance_id}
-              /priority) awaits B02 shared contract approval; use Workflow Status actions
-              for canonical ESCALATED transitions.
+              Manual priority override requires an authorized supervisor mutation handler
+              (PATCH /api/v1/grievances/{detail.grievance_id}/priority).
             </p>
           ) : (
             <form onSubmit={handleOverrideSubmit} className="space-y-2.5">
@@ -319,16 +323,26 @@ export function PriorityAssessmentPanel({
                   {overrideFeedback}
                 </p>
               ) : null}
-              <Button
-                type="submit"
-                variant="secondary"
-                size="sm"
-                disabled={isSubmittingOverride}
-              >
-                {isSubmittingOverride
-                  ? 'Applying Override...'
-                  : 'Apply Authorized Priority Override'}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  size="sm"
+                  disabled={isSubmittingOverride}
+                >
+                  {isSubmittingOverride
+                    ? 'Applying Override...'
+                    : 'Apply Authorized Priority Override'}
+                </Button>
+                {onEscalateEmergency &&
+                detail.allowed_next_statuses?.includes('ESCALATED') ? (
+                  <EmergencyEscalationDialog
+                    caseReference={detail.case_reference}
+                    isSubmitting={isEscalatingEmergency}
+                    onConfirmEscalate={onEscalateEmergency}
+                  />
+                ) : null}
+              </div>
             </form>
           )}
 
