@@ -1,0 +1,34 @@
+# DS02-STATE.md — Editorial Workspace Execution Ledger
+
+- **Branch:** `feature/ds02-editorial-workspace`
+- **Base Commit:** `7d2e75e2af17be68c40f13e0a424046f2ce7c890` (`feature/b10a-backend-consolidation`, `CIPHER CI` `48054222830` `SUCCESS`)
+- **Worktree Path:** `/Users/siddheshbirewar/Projects/Cipher-Dynamic-Dashboard-ds02`
+- **Prototype Reference:** `docs/design/references/cipher-editorial-prototype.html` (`SHA-256: 3275addfc06521de3efaba56c7d2d152a62eb913e186fd6e1a25b939916a7295`)
+
+## Protected Baseline Checksums (Captured at DS02-00)
+| Artifact / Tree | Protected Baseline SHA-256 | Current Verification |
+|---|---|---|
+| `shared/openapi/openapi.json` | `34009f18335237a5665ffe8ef917afe842df23e213da6b5422cc4ce57f0ef249` | Preserved |
+| `frontend/src/shared/api/types.generated.ts` | `d83ce350b98fb4969e0df9d09de7050d7ffae4c2f87e4fda6c83162b67fc6dc4` | Preserved |
+| `shared/design-tokens/cipher-tokens.v1.json` | `dc671112368be12a3e53c26de27170e2e0ceb9986364439fb402c505df41d572` | Preserved |
+| `scripts/resolution_prediction_release_pin.json` | `5856c036ceabbeba70de8566c4dc955adfd9cc8e5fb667b9f9f707f1ca1f9ad2` | Preserved |
+| `docker-compose.yml` | `de7b04bb52ec7b2b00cc503f109725286a7128fac75865173d064c5bf235fa17` | Preserved |
+| `backend/app/` (`85` files) | `417af746ea4233dc590762b642d37f72bc7088d8547f5b931537fe149ec72875` | Preserved |
+| `backend/alembic/` (`12` files) | `882e0d4f3056ecc5f7f79e96ab519cefeb803ce5383d06eea351828c62b0376c` | Preserved |
+| `ml/resolution_prediction/` (`38` files) | `d9062caa13eb8d0d799371a777ff9c366f1eae38735097056dd2c4ea0e108031` | Preserved |
+| `shared/configs/` (`31` files) | `48a9118b5522ec42651caebc7e984d3ff08f07f67ec5e19c86403f35056a1fd1` | Preserved |
+
+## Milestone Progress Tracker
+| Milestone | Status | Commit SHA | CI Run | Notes |
+|---|---|---|---|---|
+| `DS02-00` | `COMPLETE` | Recorded on commit | Pending Push CI | Prototype archived (`SHA-256` verified), `.github/workflows/ci.yml` updated, all `142` reqs & `72` ops reconciled |
+| `DS02-01` | `IN_PROGRESS` | - | - | Editorial tokens, presentation fixes, slim navy rail shell, clean `/login` |
+| `DS02-02` | `PENDING` | - | - | `CitizenProfileSidebar`, compact header, dynamic `Overview` |
+| `DS02-03` | `PENDING` | - | - | `Evidence` + `Location` + `Intelligence` workspaces |
+| `DS02-04` | `PENDING` | - | - | Sophisticated `Investigation` workspace (`M13`–`M16`, `M16-04`) |
+| `DS02-05` | `PENDING` | - | - | Complete `Timeline & SLA` & time intelligence (`M11`, `M12`, `M18`, `M19`, `M20`) |
+| `DS02-06` | `PENDING` | - | - | `Communication`, `Reports`/Audit, Editorial Admin Dashboard (`Swaroop` review required), `DESIGN.md` |
+| `DS02-07` | `PENDING` | - | - | Full E2E browser, responsive (`390`–`1440px`), `axe-core`, backend/ML/frontend suites & reports |
+
+## Shared-Owner Governance Reminder
+- `frontend/src/features/admin-dashboard/**` carries shared ownership with **Swaroop Maluskar**. Changes remain additive/visual-refinement only, preserving all business logic, filter state, sorting, assignment, and `returnTo` contracts, requiring coordinated PR review before merge to `main`.
