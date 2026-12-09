@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import { AlertTriangle, Clock, PauseCircle, PlayCircle, ShieldAlert } from 'lucide-react';
 import type { CaseSlaStatusApiResponse } from '@/shared/api';
 import {
@@ -9,6 +9,7 @@ import {
   CardTitle,
   KeyValueList,
 } from '@/shared/components/data-display';
+import { EditorialDrawer } from '@/shared/components/editorial';
 import {
   ErrorState,
   LoadingSkeleton,
@@ -80,6 +81,20 @@ function formatDurationHours(hours: number | null | undefined): string {
   return `${hours.toFixed(1)}h`;
 }
 
+type ActiveSlaDrawer =
+  | { kind: 'pause' }
+  | { kind: 'resume' }
+  | { kind: 'extension' }
+  | { kind: 'decide_extension'; decision: 'APPROVE' | 'REJECT' }
+  | {
+      kind: 'escalation';
+      escalationId: string;
+      triggerLabel: string;
+      action: 'ACKNOWLEDGE' | 'RESOLVE';
+      recordVersion: number;
+    }
+  | null;
+
 export function CaseSlaPanel({
   sla,
   isLoading,
@@ -94,6 +109,7 @@ export function CaseSlaPanel({
   actionFeedback = null,
   actionError = null,
 }: CaseSlaPanelProps) {
+  const [activeDrawer, setActiveDrawer] = useState<ActiveSlaDrawer>(null);
   const [reason, setReason] = useState('');
   const [extensionHours, setExtensionHours] = useState('12');
 
@@ -235,14 +251,16 @@ export function CaseSlaPanel({
                           type="button"
                           size="sm"
                           variant="secondary"
-                          disabled={!reasonValid || isMutating}
+                          disabled={isMutating}
                           onClick={() => {
-                            onActEscalation(
-                              esc.escalation_id,
-                              'ACKNOWLEDGE',
-                              reasonTrimmed,
-                              esc.record_version,
-                            );
+                            setReason('');
+                            setActiveDrawer({
+                              kind: 'escalation',
+                              escalationId: esc.escalation_id,
+                              triggerLabel: formatSlaEscalationLabel(esc.trigger_code),
+                              action: 'ACKNOWLEDGE',
+                              recordVersion: esc.record_version,
+                            });
                           }}
                         >
                           Acknowledge
@@ -252,14 +270,16 @@ export function CaseSlaPanel({
                         type="button"
                         size="sm"
                         variant="outline"
-                        disabled={!reasonValid || isMutating}
+                        disabled={isMutating}
                         onClick={() => {
-                          onActEscalation(
-                            esc.escalation_id,
-                            'RESOLVE',
-                            reasonTrimmed,
-                            esc.record_version,
-                          );
+                          setReason('');
+                          setActiveDrawer({
+                            kind: 'escalation',
+                            escalationId: esc.escalation_id,
+                            triggerLabel: formatSlaEscalationLabel(esc.trigger_code),
+                            action: 'RESOLVE',
+                            recordVersion: esc.record_version,
+                          });
                         }}
                       >
                         Resolve Escalation
@@ -272,53 +292,22 @@ export function CaseSlaPanel({
           </div>
         ) : null}
 
-        {/* Authorized Controls */}
+        {/* Contextual SLA Control Triggers (H06 — Forms moved out of permanent layout into drawer) */}
         {sla.available_actions.can_pause ||
         sla.available_actions.can_resume ||
         sla.available_actions.can_request_extension ||
         sla.available_actions.can_decide_extension ? (
-          <div className="space-y-2.5 border-t border-[var(--cipher-border)] pt-3">
-            <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-              <div className="space-y-1">
-                <Label htmlFor="sla-action-reason">
-                  Mandatory Audit Rationale (min 10 characters)
-                </Label>
-                <Input
-                  id="sla-action-reason"
-                  value={reason}
-                  onChange={(e) => {
-                    setReason(e.target.value);
-                  }}
-                  placeholder="Enter supervisory or investigative rationale for SLA action..."
-                />
-              </div>
-              {sla.available_actions.can_request_extension ? (
-                <div className="space-y-1">
-                  <Label htmlFor="sla-ext-hours">Extension (Hours)</Label>
-                  <Input
-                    id="sla-ext-hours"
-                    type="number"
-                    min={1}
-                    max={240}
-                    value={extensionHours}
-                    onChange={(e) => {
-                      setExtensionHours(e.target.value);
-                    }}
-                    className="w-28 font-mono"
-                  />
-                </div>
-              ) : null}
-            </div>
-
+          <div className="space-y-2 border-t border-[var(--cipher-border)] pt-3">
             <div className="flex flex-wrap gap-2">
               {sla.available_actions.can_pause && onPause ? (
                 <Button
                   type="button"
                   size="sm"
                   variant="secondary"
-                  disabled={!reasonValid || isMutating}
+                  disabled={isMutating}
                   onClick={() => {
-                    onPause(reasonTrimmed, sla.record_version);
+                    setReason('');
+                    setActiveDrawer({ kind: 'pause' });
                   }}
                 >
                   <PauseCircle className="h-3.5 w-3.5" aria-hidden="true" />
@@ -330,9 +319,10 @@ export function CaseSlaPanel({
                   type="button"
                   size="sm"
                   variant="primary"
-                  disabled={!reasonValid || isMutating}
+                  disabled={isMutating}
                   onClick={() => {
-                    onResume(reasonTrimmed, sla.record_version);
+                    setReason('');
+                    setActiveDrawer({ kind: 'resume' });
                   }}
                 >
                   <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
@@ -343,15 +333,11 @@ export function CaseSlaPanel({
                 <Button
                   type="button"
                   size="sm"
-                  variant="secondary"
-                  disabled={
-                    !reasonValid ||
-                    !Number.isFinite(parsedExtHours) ||
-                    parsedExtHours < 1 ||
-                    isMutating
-                  }
+                  variant="outline"
+                  disabled={isMutating}
                   onClick={() => {
-                    onRequestExtension(parsedExtHours, reasonTrimmed, sla.record_version);
+                    setReason('');
+                    setActiveDrawer({ kind: 'extension' });
                   }}
                 >
                   Request Extension
@@ -365,14 +351,10 @@ export function CaseSlaPanel({
                     type="button"
                     size="sm"
                     variant="primary"
-                    disabled={!reasonValid || isMutating}
+                    disabled={isMutating}
                     onClick={() => {
-                      onDecideExtension(
-                        sla.pending_extension_event_id ?? '',
-                        'APPROVE',
-                        reasonTrimmed,
-                        sla.record_version,
-                      );
+                      setReason('');
+                      setActiveDrawer({ kind: 'decide_extension', decision: 'APPROVE' });
                     }}
                   >
                     Approve Pending Extension
@@ -381,14 +363,10 @@ export function CaseSlaPanel({
                     type="button"
                     size="sm"
                     variant="destructive"
-                    disabled={!reasonValid || isMutating}
+                    disabled={isMutating}
                     onClick={() => {
-                      onDecideExtension(
-                        sla.pending_extension_event_id ?? '',
-                        'REJECT',
-                        reasonTrimmed,
-                        sla.record_version,
-                      );
+                      setReason('');
+                      setActiveDrawer({ kind: 'decide_extension', decision: 'REJECT' });
                     }}
                   >
                     Reject Pending Extension
@@ -396,19 +374,180 @@ export function CaseSlaPanel({
                 </>
               ) : null}
             </div>
-
             {actionFeedback ? (
-              <p className="text-xs font-medium text-[var(--cipher-success)]">
+              <p
+                role="status"
+                className="text-xs font-medium text-[var(--cipher-success)]"
+              >
                 {actionFeedback}
               </p>
             ) : null}
             {actionError ? (
-              <p className="text-xs font-medium text-[var(--cipher-critical)]">
+              <p
+                role="alert"
+                className="text-xs font-medium text-[var(--cipher-critical)]"
+              >
+                {actionError}
+              </p>
+            ) : null}
+          </div>
+        ) : actionFeedback || actionError ? (
+          <div className="space-y-1 border-t border-[var(--cipher-border)] pt-3">
+            {actionFeedback ? (
+              <p
+                role="status"
+                className="text-xs font-medium text-[var(--cipher-success)]"
+              >
+                {actionFeedback}
+              </p>
+            ) : null}
+            {actionError ? (
+              <p
+                role="alert"
+                className="text-xs font-medium text-[var(--cipher-critical)]"
+              >
                 {actionError}
               </p>
             ) : null}
           </div>
         ) : null}
+
+        <EditorialDrawer
+          open={activeDrawer !== null}
+          onOpenChange={(open) => {
+            if (!open) setActiveDrawer(null);
+          }}
+          title={
+            activeDrawer?.kind === 'pause'
+              ? 'Pause SLA Clock'
+              : activeDrawer?.kind === 'resume'
+                ? 'Resume SLA Clock'
+                : activeDrawer?.kind === 'extension'
+                  ? 'Request Deadline Extension'
+                  : activeDrawer?.kind === 'decide_extension'
+                    ? `${activeDrawer.decision === 'APPROVE' ? 'Approve' : 'Reject'} Pending Extension`
+                    : activeDrawer?.kind === 'escalation'
+                      ? `${activeDrawer.action === 'ACKNOWLEDGE' ? 'Acknowledge' : 'Resolve'} Escalation (${activeDrawer.triggerLabel})`
+                      : 'SLA Action'
+          }
+          description="Requires documented supervisory or investigative rationale (minimum 10 characters); recorded in audit history."
+        >
+          {activeDrawer ? (
+            <form
+              onSubmit={(event: SyntheticEvent) => {
+                event.preventDefault();
+                if (!reasonValid || isMutating) return;
+                if (activeDrawer.kind === 'pause' && onPause) {
+                  onPause(reasonTrimmed, sla.record_version);
+                } else if (activeDrawer.kind === 'resume' && onResume) {
+                  onResume(reasonTrimmed, sla.record_version);
+                } else if (
+                  activeDrawer.kind === 'extension' &&
+                  onRequestExtension &&
+                  Number.isFinite(parsedExtHours) &&
+                  parsedExtHours >= 1 &&
+                  parsedExtHours <= 240
+                ) {
+                  onRequestExtension(parsedExtHours, reasonTrimmed, sla.record_version);
+                } else if (
+                  activeDrawer.kind === 'decide_extension' &&
+                  onDecideExtension &&
+                  sla.pending_extension_event_id
+                ) {
+                  onDecideExtension(
+                    sla.pending_extension_event_id,
+                    activeDrawer.decision,
+                    reasonTrimmed,
+                    sla.record_version,
+                  );
+                } else if (activeDrawer.kind === 'escalation' && onActEscalation) {
+                  onActEscalation(
+                    activeDrawer.escalationId,
+                    activeDrawer.action,
+                    reasonTrimmed,
+                    activeDrawer.recordVersion,
+                  );
+                }
+                setActiveDrawer(null);
+              }}
+              className="space-y-4"
+            >
+              {activeDrawer.kind === 'extension' ? (
+                <div className="space-y-1">
+                  <Label htmlFor="sla-ext-hours">Extension (Hours)</Label>
+                  <Input
+                    id="sla-ext-hours"
+                    type="number"
+                    min={1}
+                    max={240}
+                    value={extensionHours}
+                    onChange={(e) => {
+                      setExtensionHours(e.target.value);
+                    }}
+                    className="w-32 font-mono"
+                  />
+                </div>
+              ) : null}
+
+              <div className="space-y-1">
+                <Label htmlFor="sla-action-reason">
+                  Mandatory Audit Rationale (min 10 characters)
+                </Label>
+                <Input
+                  id="sla-action-reason"
+                  value={reason}
+                  onChange={(e) => {
+                    setReason(e.target.value);
+                  }}
+                  placeholder="Enter supervisory or investigative rationale for SLA action..."
+                />
+              </div>
+
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setActiveDrawer(null);
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  size="sm"
+                  variant={
+                    activeDrawer.kind === 'decide_extension' &&
+                    activeDrawer.decision === 'REJECT'
+                      ? 'destructive'
+                      : 'primary'
+                  }
+                  disabled={
+                    !reasonValid ||
+                    isMutating ||
+                    (activeDrawer.kind === 'extension' &&
+                      (!Number.isFinite(parsedExtHours) ||
+                        parsedExtHours < 1 ||
+                        parsedExtHours > 240))
+                  }
+                >
+                  {activeDrawer.kind === 'pause'
+                    ? 'Confirm Pause SLA'
+                    : activeDrawer.kind === 'resume'
+                      ? 'Confirm Resume SLA'
+                      : activeDrawer.kind === 'extension'
+                        ? 'Submit Extension Request'
+                        : activeDrawer.kind === 'decide_extension'
+                          ? `${activeDrawer.decision === 'APPROVE' ? 'Approve' : 'Reject'} Extension`
+                          : activeDrawer.action === 'ACKNOWLEDGE'
+                            ? 'Confirm Acknowledge'
+                            : 'Confirm Resolve'}
+                </Button>
+              </div>
+            </form>
+          ) : null}
+        </EditorialDrawer>
 
         {/* Extension & Pause History */}
         {(sla.events ?? []).length > 0 ? (

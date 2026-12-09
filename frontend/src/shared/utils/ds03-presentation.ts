@@ -223,3 +223,191 @@ export function humanizeLocationLabel(value: string | null | undefined): string 
   const key = value.trim().toUpperCase();
   return LOCATION_VALUE_LABELS[key] ?? titleCaseCode(key);
 }
+
+export interface TimelineEventCandidate {
+  event_id: string;
+  occurred_at: string;
+  category: string;
+  event_type: string;
+  title?: string;
+  description: string;
+  actor_name: string;
+  actor_role: string;
+  is_internal_only: boolean;
+  source_provenance?: string | null;
+  metadata?: Record<string, string>;
+}
+
+export type TimelineClusterKind = 'single' | 'task_init_burst' | 'action_cluster';
+
+export interface TimelineCluster<T extends TimelineEventCandidate> {
+  cluster_id: string;
+  kind: TimelineClusterKind;
+  title: string;
+  summary: string;
+  category: string;
+  occurred_at: string;
+  actor_name: string;
+  actor_role: string;
+  is_internal_only: boolean;
+  events: T[];
+}
+
+const PROTECTED_UNCOLLAPSIBLE_CATEGORIES = new Set([
+  'ESCALATION',
+  'RESOLUTION',
+  'EVIDENCE',
+  'COMMUNICATION',
+  'PRIORITY',
+]);
+
+const PROTECTED_EVENT_PATTERN =
+  /ESCALAT|APPROV|REJECT|RESOLV|REOPEN|CLOSE|BREACH|PAUSE|RESUME|EXTEN|EVIDENCE|COMM|REPLY|DRAFT|SAFEGUARD|REDACT/i;
+
+function isTaskInitializationEvent(evt: TimelineEventCandidate): boolean {
+  const upperType = evt.event_type.trim().toUpperCase();
+  const upperCategory = evt.category.trim().toUpperCase();
+  if (PROTECTED_EVENT_PATTERN.test(upperType)) return false;
+  return (
+    upperType === 'TASK_CREATED' ||
+    upperType === 'TASK_INITIALIZED' ||
+    upperType === 'WORKFLOW_TASK_CREATED' ||
+    upperType === 'WORKFLOW_TASK_INITIALIZED' ||
+    (upperCategory === 'TASK' && /CREATED|INITIALIZ/i.test(upperType))
+  );
+}
+
+function canClusterRoutineEvent(evt: TimelineEventCandidate): boolean {
+  const upperCategory = evt.category.trim().toUpperCase();
+  if (PROTECTED_UNCOLLAPSIBLE_CATEGORIES.has(upperCategory)) return false;
+  if (PROTECTED_EVENT_PATTERN.test(evt.event_type)) return false;
+  return true;
+}
+
+/**
+ * Losslessly groups task-initialization bursts (H02) and genuinely co-occurring
+ * routine events by the same actor within a 2-minute window (H03), while never
+ * collapsing escalations, approvals, rejections, closures, reopenings, SLA actions,
+ * evidence records, or citizen communications.
+ */
+export function groupTimelineEvents<T extends TimelineEventCandidate>(
+  events: readonly T[],
+): TimelineCluster<T>[] {
+  const clusters: TimelineCluster<T>[] = [];
+  let i = 0;
+
+  while (i < events.length) {
+    const first = events[i];
+    if (!first) {
+      i += 1;
+      continue;
+    }
+
+    const firstTime = Date.parse(first.occurred_at);
+
+    // 1. Task-initialization burst (H02): consecutive created/initialized task events
+    if (isTaskInitializationEvent(first)) {
+      const burst: T[] = [first];
+      let j = i + 1;
+      while (j < events.length) {
+        const next = events[j];
+        if (!next || !isTaskInitializationEvent(next)) break;
+        const nextTime = Date.parse(next.occurred_at);
+        const withinWindow =
+          Number.isFinite(firstTime) && Number.isFinite(nextTime)
+            ? Math.abs(firstTime - nextTime) <= 10 * 60 * 1000
+            : false;
+        if (!withinWindow) break;
+        burst.push(next);
+        j += 1;
+      }
+
+      if (burst.length >= 2) {
+        clusters.push({
+          cluster_id: `burst-${first.event_id}`,
+          kind: 'task_init_burst',
+          title: `${String(burst.length)} investigation tasks initialized`,
+          summary: `Checklist tasks initialized by ${first.actor_name} (${burst
+            .map((b) => humanizeEventTitle(b.event_type, b.title))
+            .slice(0, 2)
+            .join(', ')})`,
+          category: 'TASK',
+          occurred_at: first.occurred_at,
+          actor_name: first.actor_name,
+          actor_role: first.actor_role,
+          is_internal_only: burst.every((b) => b.is_internal_only),
+          events: burst,
+        });
+        i = j;
+        continue;
+      }
+    }
+
+    // 2. Co-occurring routine same-actor action cluster (H03)
+    if (canClusterRoutineEvent(first)) {
+      const batch: T[] = [first];
+      let j = i + 1;
+      while (j < events.length) {
+        const next = events[j];
+        if (!next || !canClusterRoutineEvent(next)) break;
+        if (next.actor_name !== first.actor_name) break;
+        if (next.is_internal_only !== first.is_internal_only) break;
+        const nextTime = Date.parse(next.occurred_at);
+        const withinWindow =
+          Number.isFinite(firstTime) && Number.isFinite(nextTime)
+            ? Math.abs(firstTime - nextTime) <= 2 * 60 * 1000
+            : false;
+        if (!withinWindow) break;
+        batch.push(next);
+        j += 1;
+      }
+
+      if (batch.length >= 2) {
+        const firstLabel = humanizeEventTitle(first.event_type, first.title);
+        clusters.push({
+          cluster_id: `cluster-${first.event_id}`,
+          kind: 'action_cluster',
+          title: `${firstLabel} (+${String(batch.length - 1)} related)`,
+          summary: `${String(batch.length)} co-occurring workflow & lifecycle updates by ${first.actor_name}`,
+          category: first.category,
+          occurred_at: first.occurred_at,
+          actor_name: first.actor_name,
+          actor_role: first.actor_role,
+          is_internal_only: first.is_internal_only,
+          events: batch,
+        });
+        i = j;
+        continue;
+      }
+    }
+
+    // 3. Uncollapsed individual event (H04)
+    clusters.push({
+      cluster_id: first.event_id,
+      kind: 'single',
+      title: humanizeEventTitle(first.event_type, first.title),
+      summary: first.description,
+      category: first.category,
+      occurred_at: first.occurred_at,
+      actor_name: first.actor_name,
+      actor_role: first.actor_role,
+      is_internal_only: first.is_internal_only,
+      events: [first],
+    });
+    i += 1;
+  }
+
+  return clusters;
+}
+
+export function humanizePredictionReason(raw: string | null | undefined): string {
+  if (!raw) return 'Operational forecasts are unavailable pending empirical validation.';
+  const upper = raw.trim().toUpperCase();
+  if (upper === 'OPERATIONAL_PREDICTIONS_DISABLED_PENDING_EMPIRICAL_VALIDATION') {
+    return 'Operational resolution forecasts are disabled until prospective real-world validation is completed.';
+  }
+  if (/^[A-Z0-9_]+$/.test(upper)) {
+    return titleCaseCode(upper);
+  }
+  return raw;
+}

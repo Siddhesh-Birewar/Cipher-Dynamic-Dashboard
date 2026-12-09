@@ -16,7 +16,6 @@ import {
   CardHeader,
   CardTitle,
   ChartContainer,
-  InformationCard,
   KeyValueList,
 } from '@/shared/components/data-display';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
@@ -652,12 +651,12 @@ export function ResearchPredictionPreviewPanel({
               </CardContent>
             </Card>
 
-            {/* Governance, Provenance & Applicability Metadata (H/I/J) */}
-            <InformationCard
-              title="Research Provenance, Ownership & Applicability Audit"
-              description="Explicit separation of synthetic bundle versions, ownership models, and abstention cautions."
-            >
-              <div className="space-y-3">
+            {/* Governance, Provenance & Applicability Audit (Folded into progressive disclosure) */}
+            <details className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-3 text-xs">
+              <summary className="cursor-pointer select-none font-semibold text-[var(--cipher-text-primary)]">
+                Research Provenance, Ownership &amp; Technical Diagnostics
+              </summary>
+              <div className="mt-3 space-y-3">
                 <KeyValueList
                   items={[
                     {
@@ -750,7 +749,7 @@ export function ResearchPredictionPreviewPanel({
                   </span>
                 </div>
               </div>
-            </InformationCard>
+            </details>
           </ContentGrid>
         </>
       )}
