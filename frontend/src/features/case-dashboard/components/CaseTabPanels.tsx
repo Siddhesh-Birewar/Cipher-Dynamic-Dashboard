@@ -270,6 +270,7 @@ export interface CaseTabPanelsProps {
   mutationFeedback: string | null;
   mutationError: string | null;
   onSubmitStatus: (event: SyntheticEvent) => void;
+  onQuickUpdateStatus?: (newStatus: string, transitionReason: string) => void;
   caseAnalytics?: CaseAnalyticsApiResponse | null;
   caseAnalyticsLoading?: boolean;
   caseAnalyticsError?: string | null;
@@ -439,6 +440,8 @@ export function CaseTabPanels({
   saveFieldSuccess,
   onFieldsDirtyChange,
   onSaveFields,
+  isUpdatingStatus,
+  onQuickUpdateStatus,
   caseAnalytics = null,
   caseAnalyticsLoading = false,
   caseAnalyticsError = null,
@@ -1097,6 +1100,8 @@ export function CaseTabPanels({
             onSubmitInfoRequest={onSubmitWorkflowInfoRequest}
             onCreateResolutionProposal={onCreateWorkflowResolutionProposal}
             onDecideResolutionProposal={onDecideWorkflowResolutionProposal}
+            onQuickUpdateStatus={onQuickUpdateStatus}
+            isUpdatingStatus={isUpdatingStatus}
             isMutating={isMutatingCaseWorkflow}
             actionFeedback={caseWorkflowFeedback}
             actionError={caseWorkflowActionError}

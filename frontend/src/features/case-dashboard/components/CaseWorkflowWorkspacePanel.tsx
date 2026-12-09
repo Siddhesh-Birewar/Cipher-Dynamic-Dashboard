@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ClipboardCheck } from 'lucide-react';
+import { Check, ClipboardCheck, MoreHorizontal } from 'lucide-react';
 import type {
   CaseWorkflowWorkspaceApiResponse,
   CoordinationRequestCreateApi,
@@ -59,6 +59,11 @@ type PendingWorkflowConfirmation =
       decision: 'APPROVED' | 'REJECTED';
       recordVersion: number;
     }
+  | {
+      kind: 'case_status';
+      newStatus: string;
+      statusLabel: string;
+    }
   | null;
 
 type ActiveWorkflowDrawer =
@@ -99,6 +104,8 @@ export interface CaseWorkflowWorkspacePanelProps {
     proposalId: string,
     payload: ResolutionProposalDecisionApi,
   ) => void;
+  onQuickUpdateStatus?: (newStatus: string, transitionReason: string) => void;
+  isUpdatingStatus?: boolean;
   isMutating?: boolean;
   actionFeedback?: string | null;
   actionError?: string | null;
@@ -123,11 +130,16 @@ export function CaseWorkflowWorkspacePanel({
   onSubmitInfoRequest,
   onCreateResolutionProposal,
   onDecideResolutionProposal,
+  onQuickUpdateStatus,
+  isUpdatingStatus = false,
   isMutating = false,
   actionFeedback = null,
   actionError = null,
 }: CaseWorkflowWorkspacePanelProps) {
   const [activeDrawer, setActiveDrawer] = useState<ActiveWorkflowDrawer>(null);
+  const [taskScope, setTaskScope] = useState<'current' | 'all'>('current');
+  const [selectedNextStageId, setSelectedNextStageId] = useState<string>('');
+  const [openTaskActionsId, setOpenTaskActionsId] = useState<string | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<PendingWorkflowConfirmation>(null);
   const [confirmRationale, setConfirmRationale] = useState('');
   const [confirmValidationError, setConfirmValidationError] = useState<string | null>(
@@ -204,9 +216,23 @@ export function CaseWorkflowWorkspacePanel({
   const openTasks = tasks.filter(
     (t) => t.status === 'PENDING' || t.status === 'IN_PROGRESS',
   );
+  const currentStageTasks = tasks.filter(
+    (t) => t.workflow_stage_id === workflow.current_stage_id,
+  );
+  const visibleTasks = taskScope === 'current' ? currentStageTasks : tasks;
+  const currentStageOpenCount = currentStageTasks.filter(
+    (t) => t.status === 'PENDING' || t.status === 'IN_PROGRESS',
+  ).length;
   const currentStageRequiredOpen = openTasks.filter(
     (t) => t.workflow_stage_id === workflow.current_stage_id && t.is_required,
   );
+  const effectiveNextStageId =
+    selectedNextStageId && allowedNextStages.includes(selectedNextStageId)
+      ? selectedNextStageId
+      : (allowedNextStages[0] ?? '');
+  const suggestedQuickStatus = detail?.allowed_next_statuses?.includes('IN_REVIEW')
+    ? 'IN_REVIEW'
+    : (detail?.allowed_next_statuses?.[0] ?? null);
   const checkpointBlocking = Boolean(
     currentStage?.requires_approval && !currentStage.checkpoint_approved,
   );
@@ -239,9 +265,10 @@ export function CaseWorkflowWorkspacePanel({
   function handleExecuteConfirm() {
     if (!pendingConfirm) return;
     const trimmed = confirmRationale.trim();
-    if (trimmed.length < 10) {
+    const minLen = pendingConfirm.kind === 'case_status' ? 5 : 10;
+    if (trimmed.length < minLen) {
       setConfirmValidationError(
-        'Provide an officer rationale of at least 10 characters.',
+        `Provide an officer rationale of at least ${String(minLen)} characters.`,
       );
       return;
     }
@@ -275,6 +302,8 @@ export function CaseWorkflowWorkspacePanel({
         expected_record_version: pendingConfirm.recordVersion,
         expected_grievance_version: grievanceVersion,
       });
+    } else if (pendingConfirm.kind === 'case_status' && onQuickUpdateStatus) {
+      onQuickUpdateStatus(pendingConfirm.newStatus, trimmed);
     }
 
     setConfirmValidationError(null);
@@ -296,12 +325,26 @@ export function CaseWorkflowWorkspacePanel({
         </EditorialNotice>
       ) : null}
 
-      {/* 1. Current Stage, Linear Progress & Next Meaningful Action */}
+      {/* 1. Unified Current Stage, Next Action, Checkpoint & Current-Stage Tasks (G01-G05, G07) */}
       <EditorialSection
         title={currentStageLabel}
         description={`${String(completedCount)} of ${String(activeStages.length)} stages completed · ${String(
-          openTasks.length,
-        )} open task${openTasks.length === 1 ? '' : 's'}`}
+          currentStageOpenCount,
+        )} open in stage (${String(openTasks.length)} total)`}
+        actions={
+          canMutate && onCreateTask ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setActiveDrawer('task');
+              }}
+            >
+              <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Add task
+            </Button>
+          ) : null
+        }
       >
         <div className="space-y-4">
           {workflow.workflow_provenance === 'DEMONSTRATION' ? (
@@ -334,29 +377,75 @@ export function CaseWorkflowWorkspacePanel({
               </div>
 
               {allowedNextStages.length > 0 && onTransitionStage ? (
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  {allowedNextStages.map((nextStageId) => {
-                    const nextLabel =
-                      stageLabelById.get(nextStageId) ?? formatStageLabel(nextStageId);
-                    return (
-                      <Button
-                        key={nextStageId}
-                        size="sm"
-                        variant="primary"
-                        disabled={isMutating || Boolean(stageAdvanceBlockedReason)}
-                        onClick={() => {
-                          openConfirmation({
-                            kind: 'transition',
-                            stageId: nextStageId,
-                            stageLabel: nextLabel,
-                          });
-                        }}
+                allowedNextStages.length === 1 ? (
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    {allowedNextStages.map((nextStageId) => {
+                      const nextLabel =
+                        stageLabelById.get(nextStageId) ?? formatStageLabel(nextStageId);
+                      return (
+                        <Button
+                          key={nextStageId}
+                          size="sm"
+                          variant="primary"
+                          disabled={isMutating || Boolean(stageAdvanceBlockedReason)}
+                          onClick={() => {
+                            openConfirmation({
+                              kind: 'transition',
+                              stageId: nextStageId,
+                              stageLabel: nextLabel,
+                            });
+                          }}
+                        >
+                          Advance to {nextLabel}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <Select
+                      value={effectiveNextStageId}
+                      onValueChange={setSelectedNextStageId}
+                    >
+                      <SelectTrigger
+                        aria-label="Select next workflow stage"
+                        className="h-8 min-w-[180px] text-xs"
                       >
-                        Advance to {nextLabel}
-                      </Button>
-                    );
-                  })}
-                </div>
+                        <SelectValue placeholder="Choose stage" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {allowedNextStages.map((nextStageId) => (
+                          <SelectItem key={nextStageId} value={nextStageId}>
+                            {stageLabelById.get(nextStageId) ??
+                              formatStageLabel(nextStageId)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      disabled={
+                        isMutating ||
+                        Boolean(stageAdvanceBlockedReason) ||
+                        !effectiveNextStageId
+                      }
+                      onClick={() => {
+                        if (!effectiveNextStageId) return;
+                        const nextLabel =
+                          stageLabelById.get(effectiveNextStageId) ??
+                          formatStageLabel(effectiveNextStageId);
+                        openConfirmation({
+                          kind: 'transition',
+                          stageId: effectiveNextStageId,
+                          stageLabel: nextLabel,
+                        });
+                      }}
+                    >
+                      Advance stage
+                    </Button>
+                  </div>
+                )
               ) : null}
             </div>
 
@@ -365,319 +454,389 @@ export function CaseWorkflowWorkspacePanel({
                 {stageAdvanceBlockedReason}
               </p>
             ) : null}
-          </div>
-        </div>
-      </EditorialSection>
 
-      {/* 2. Dynamic Stage Progression */}
-      <EditorialSection
-        title="Stage progression"
-        description="Dynamic stage sequence configured for this grievance category."
-      >
-        <ol className="space-y-3">
-          {activeStages.map((stage) => {
-            const isDone = stage.is_completed;
-            const isCurrent = stage.is_current;
-            const stateNote = isDone
-              ? 'Completed'
-              : isCurrent
-                ? stage.requires_approval && !stage.checkpoint_approved
-                  ? 'Current stage · Supervisory approval required'
-                  : 'Current stage'
-                : 'Upcoming';
-
-            return (
-              <li
-                key={stage.stage_id}
-                className="flex flex-col gap-2 py-1.5 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="flex items-center gap-3.5">
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                      isDone
-                        ? 'bg-[var(--cipher-success-bg)] text-[var(--cipher-success)]'
-                        : isCurrent
-                          ? 'bg-[var(--cipher-rail-bg)] text-[var(--cipher-rail-active-icon)]'
-                          : 'bg-[var(--cipher-ivory,var(--cipher-bg))] text-[var(--cipher-text-muted)]'
-                    }`}
-                  >
-                    {isDone ? <Check className="h-3.5 w-3.5" /> : String(stage.order)}
-                  </span>
-
-                  <div className="min-w-0">
-                    <p
-                      className={`text-sm ${
-                        isCurrent
-                          ? 'font-semibold text-[var(--cipher-text-primary)]'
-                          : 'font-medium text-[var(--cipher-text-primary)]'
-                      }`}
-                    >
-                      {stage.label}
-                    </p>
-                    <p className="text-xs text-[var(--cipher-text-muted)]">
-                      {stateNote}
-                      {stage.requires_approval && stage.checkpoint_approved
-                        ? ' · Checkpoint approved'
-                        : ''}
-                    </p>
-                  </div>
-                </div>
-
-                {stage.requires_approval &&
-                !stage.checkpoint_approved &&
-                canSupervise &&
-                onApproveCheckpoint ? (
+            {/* Case status remains distinct from workflow stage (DEF-UAT-011 / G05) */}
+            {detail && suggestedQuickStatus && onQuickUpdateStatus ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--cipher-notice-border)] pt-2.5 text-xs text-[var(--cipher-text-secondary)]">
+                <span>
+                  Case status:{' '}
+                  <strong className="font-semibold text-[var(--cipher-text-primary)]">
+                    {formatHumanLabel(detail.status)}
+                  </strong>{' '}
+                  (tracked separately from workflow stage)
+                </span>
+                {detail.can_current_user_mutate ? (
                   <Button
                     size="sm"
-                    variant="secondary"
-                    disabled={isMutating}
+                    variant="outline"
+                    disabled={isUpdatingStatus}
                     onClick={() => {
+                      const statusLabel = formatHumanLabel(suggestedQuickStatus);
                       openConfirmation({
-                        kind: 'checkpoint',
-                        stageId: stage.stage_id,
-                        stageLabel: stage.label,
+                        kind: 'case_status',
+                        newStatus: suggestedQuickStatus,
+                        statusLabel,
                       });
                     }}
                   >
-                    Approve checkpoint
+                    {suggestedQuickStatus === 'IN_REVIEW'
+                      ? 'Move case to In Review'
+                      : `Set status: ${formatHumanLabel(suggestedQuickStatus)}`}
                   </Button>
                 ) : null}
-              </li>
-            );
-          })}
-        </ol>
-      </EditorialSection>
-
-      {/* 3. Required & Open Investigation Tasks */}
-      <EditorialSection
-        title="Investigation tasks"
-        description={
-          tasks.length > 0
-            ? `${String(currentStageRequiredOpen.length)} required open in current stage · ${String(
-                tasks.length,
-              )} total`
-            : 'Task checklist for the active stage.'
-        }
-        actions={
-          canMutate && onCreateTask ? (
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                setActiveDrawer('task');
-              }}
-            >
-              <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Add task
-            </Button>
-          ) : null
-        }
-      >
-        {tasks.length === 0 ? (
-          <p className="text-sm text-[var(--cipher-text-muted)]">
-            No tasks have been created for this investigation yet.
-          </p>
-        ) : (
-          <div className="divide-y divide-[var(--cipher-editorial-line)]">
-            {tasks.map((task) => {
-              const isOpen = task.status === 'PENDING' || task.status === 'IN_PROGRESS';
-              const stageName =
-                stageLabelById.get(task.workflow_stage_id) ??
-                formatStageLabel(task.workflow_stage_id);
-              return (
-                <div
-                  key={task.task_id}
-                  className="flex flex-col gap-2.5 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="text-sm font-medium text-[var(--cipher-text-primary)]">
-                        {task.title}
-                      </span>
-                      {task.is_required ? (
-                        <span className="text-xs font-medium text-[var(--cipher-notice-text)]">
-                          Required
-                        </span>
-                      ) : null}
-                      <span className="text-xs text-[var(--cipher-text-muted)]">
-                        {formatHumanLabel(task.status)}
-                      </span>
-                    </div>
-                    <p className="text-sm text-[var(--cipher-text-secondary)]">
-                      {stageName}
-                      {task.description ? ` — ${task.description}` : ''}
-                    </p>
-                    {task.completion_notes ? (
-                      <p className="text-xs text-[var(--cipher-text-muted)]">
-                        Outcome: {task.completion_notes}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  {canMutate && onUpdateTask && isOpen ? (
-                    <div className="flex shrink-0 gap-2">
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        disabled={isMutating}
-                        onClick={() => {
-                          onUpdateTask(task.task_id, {
-                            status: 'COMPLETED',
-                            completion_notes:
-                              'Verified complete by investigating officer.',
-                            expected_record_version: task.record_version,
-                          });
-                        }}
-                      >
-                        Complete
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={isMutating}
-                        onClick={() => {
-                          onUpdateTask(task.task_id, {
-                            status: 'CANCELLED',
-                            cancelled_reason: 'Superseded during investigation.',
-                            expected_record_version: task.record_version,
-                          });
-                        }}
-                      >
-                        Cancel
-                      </Button>
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </EditorialSection>
-
-      {/* 4. Contextual Officer Workspace Actions */}
-      <EditorialSection
-        title="Officer workspace"
-        description="Notes, assignment, advisory guidance, citizen clarifications, and closure proposals."
-      >
-        <div className="divide-y divide-[var(--cipher-editorial-line)]">
-          <div className="flex items-center justify-between gap-4 py-3.5 first:pt-0">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-[var(--cipher-text-primary)]">
-                Officer notes
-              </p>
-              <p className="text-sm text-[var(--cipher-text-secondary)]">
-                {notes.length === 0
-                  ? 'No investigation notes recorded yet'
-                  : `${String(notes.length)} note${notes.length === 1 ? '' : 's'} recorded`}
-              </p>
-            </div>
-            {onCreateNote ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  setActiveDrawer('note');
-                }}
-              >
-                {notes.length > 0 ? 'View & compose' : 'Compose'}
-              </Button>
+              </div>
             ) : null}
           </div>
 
-          <div className="flex items-center justify-between gap-4 py-3.5">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-[var(--cipher-text-primary)]">
-                Assignment &amp; coordination
-              </p>
-              <p className="text-sm text-[var(--cipher-text-secondary)]">
-                {detail?.assigned_officer_name ?? 'Unassigned'}
-                {openCoordCount > 0
-                  ? ` · ${String(openCoordCount)} open coordination request${
-                      openCoordCount === 1 ? '' : 's'
-                    }`
-                  : ''}
-              </p>
-            </div>
-            {detail || onCreateCoordination ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  setActiveDrawer(detail ? 'assign' : 'coordination');
-                }}
-              >
-                Manage
-              </Button>
-            ) : null}
-          </div>
-
-          <div className="flex items-center justify-between gap-4 py-3.5">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-[var(--cipher-text-primary)]">
-                Advisory guidance
-              </p>
-              <p className="text-sm text-[var(--cipher-text-secondary)]">
-                {recommendations.length === 0
-                  ? 'No active recommendations for the current stage'
-                  : `${String(recommendations.length)} suggestion${
-                      recommendations.length === 1 ? '' : 's'
-                    }${
-                      pendingRecsCount > 0
-                        ? ` · ${String(pendingRecsCount)} awaiting review`
-                        : ' · Reviewed'
-                    }`}
-              </p>
-            </div>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                setActiveDrawer('recommendations');
-              }}
-            >
-              Review
-            </Button>
-          </div>
-
-          <div className="flex items-center justify-between gap-4 py-3.5 last:pb-0">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-[var(--cipher-text-primary)]">
-                Clarification &amp; resolution proposals
-              </p>
-              <p className="text-sm text-[var(--cipher-text-secondary)]">
-                {infoDraftsCount > 0 || resolutionProposals.length > 0
-                  ? `${String(infoDraftsCount)} citizen info draft${
-                      infoDraftsCount === 1 ? '' : 's'
-                    } · ${String(resolutionProposals.length)} resolution proposal${
-                      resolutionProposals.length === 1 ? '' : 's'
-                    }${proposedResCount > 0 ? ` (${String(proposedResCount)} pending approval)` : ''}`
-                  : 'Request citizen information or propose supervisory resolution'}
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              {canMutate && onSubmitInfoRequest ? (
+          {/* G07: Supervisory checkpoint notice ONLY when the current stage requires approval */}
+          {currentStage?.requires_approval ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-3.5 py-2.5 text-xs">
+              <div className="space-y-0.5">
+                <p className="font-semibold text-[var(--cipher-text-primary)]">
+                  {currentStage.checkpoint_approved
+                    ? 'Supervisory checkpoint approved'
+                    : 'Supervisory checkpoint required'}
+                </p>
+                <p className="text-[var(--cipher-text-secondary)]">
+                  {currentStage.checkpoint_approved
+                    ? `Approval recorded for ${currentStage.label}.`
+                    : `Authorized supervisor sign-off is required before advancing past ${currentStage.label}.`}
+                </p>
+              </div>
+              {!currentStage.checkpoint_approved &&
+              canSupervise &&
+              onApproveCheckpoint ? (
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant="secondary"
+                  disabled={isMutating}
                   onClick={() => {
-                    setActiveDrawer('info');
+                    openConfirmation({
+                      kind: 'checkpoint',
+                      stageId: currentStage.stage_id,
+                      stageLabel: currentStage.label,
+                    });
                   }}
                 >
-                  Request info
+                  Approve checkpoint
                 </Button>
               ) : null}
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  setActiveDrawer('resolution');
-                }}
-              >
-                {resolutionProposals.length > 0 ? 'Review' : 'Propose'}
-              </Button>
             </div>
+          ) : null}
+
+          {/* G01 & G02: Default to current-stage tasks, with toggle for all stages & future requirements */}
+          <div className="border-t border-[var(--cipher-editorial-line)] pt-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[var(--cipher-text-primary)]">
+                Investigation tasks
+              </h3>
+              {tasks.length > 0 ? (
+                <div
+                  className="inline-flex items-center rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] p-0.5 text-xs"
+                  role="group"
+                  aria-label="Filter investigation tasks by stage"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={taskScope === 'current'}
+                    onClick={() => {
+                      setTaskScope('current');
+                    }}
+                    className={`cursor-pointer rounded-[var(--cipher-radius-xs)] px-2.5 py-1 font-medium transition-colors ${
+                      taskScope === 'current'
+                        ? 'bg-[var(--cipher-surface)] text-[var(--cipher-text-primary)] shadow-[var(--cipher-shadow-sm)]'
+                        : 'text-[var(--cipher-text-muted)] hover:text-[var(--cipher-text-primary)]'
+                    }`}
+                  >
+                    Current stage ({String(currentStageTasks.length)})
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={taskScope === 'all'}
+                    onClick={() => {
+                      setTaskScope('all');
+                    }}
+                    className={`cursor-pointer rounded-[var(--cipher-radius-xs)] px-2.5 py-1 font-medium transition-colors ${
+                      taskScope === 'all'
+                        ? 'bg-[var(--cipher-surface)] text-[var(--cipher-text-primary)] shadow-[var(--cipher-shadow-sm)]'
+                        : 'text-[var(--cipher-text-muted)] hover:text-[var(--cipher-text-primary)]'
+                    }`}
+                  >
+                    All tasks ({String(tasks.length)})
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            {tasks.length === 0 ? (
+              <p className="text-sm text-[var(--cipher-text-muted)]">
+                No tasks have been created for this investigation yet.
+              </p>
+            ) : visibleTasks.length === 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-3.5 py-2.5 text-xs text-[var(--cipher-text-secondary)]">
+                <span>No open or completed tasks assigned to {currentStageLabel}.</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTaskScope('all');
+                  }}
+                  className="cursor-pointer font-medium text-[var(--cipher-brass-link)] underline underline-offset-3"
+                >
+                  View all {String(tasks.length)} tasks
+                </button>
+              </div>
+            ) : (
+              <div className="divide-y divide-[var(--cipher-editorial-line)]">
+                {visibleTasks.map((task) => {
+                  const isOpen =
+                    task.status === 'PENDING' || task.status === 'IN_PROGRESS';
+                  const stageName =
+                    stageLabelById.get(task.workflow_stage_id) ??
+                    formatStageLabel(task.workflow_stage_id);
+                  const conciseState =
+                    task.status === 'COMPLETED'
+                      ? 'Completed'
+                      : task.status === 'CANCELLED'
+                        ? 'Cancelled'
+                        : task.is_required
+                          ? `${formatHumanLabel(task.status)} · Required`
+                          : formatHumanLabel(task.status);
+                  const menuOpen = openTaskActionsId === task.task_id;
+                  return (
+                    <div
+                      key={task.task_id}
+                      className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex flex-wrap items-baseline gap-2">
+                          <span className="text-sm font-medium text-[var(--cipher-text-primary)]">
+                            {task.title}
+                          </span>
+                          <span
+                            className={`text-xs font-medium ${
+                              task.status === 'COMPLETED'
+                                ? 'text-[var(--cipher-success)]'
+                                : task.is_required && isOpen
+                                  ? 'text-[var(--cipher-notice-text)]'
+                                  : 'text-[var(--cipher-text-muted)]'
+                            }`}
+                          >
+                            {conciseState}
+                          </span>
+                        </div>
+                        {task.description || taskScope === 'all' ? (
+                          <p className="text-xs text-[var(--cipher-text-secondary)]">
+                            {taskScope === 'all' ? stageName : ''}
+                            {taskScope === 'all' && task.description ? ' — ' : ''}
+                            {task.description}
+                          </p>
+                        ) : null}
+                        {task.completion_notes ? (
+                          <p className="text-xs text-[var(--cipher-text-muted)]">
+                            Outcome: {task.completion_notes}
+                          </p>
+                        ) : null}
+                      </div>
+
+                      {canMutate && onUpdateTask && isOpen ? (
+                        <div className="relative flex shrink-0 items-center gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            disabled={isMutating}
+                            onClick={() => {
+                              setOpenTaskActionsId(null);
+                              onUpdateTask(task.task_id, {
+                                status: 'COMPLETED',
+                                completion_notes:
+                                  'Verified complete by investigating officer.',
+                                expected_record_version: task.record_version,
+                              });
+                            }}
+                          >
+                            Complete
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={`More actions for ${task.title}`}
+                            aria-expanded={menuOpen}
+                            disabled={isMutating}
+                            onClick={() => {
+                              setOpenTaskActionsId(menuOpen ? null : task.task_id);
+                            }}
+                          >
+                            <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Button>
+                          {menuOpen ? (
+                            <div className="flex items-center gap-1 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)] p-1 shadow-[var(--cipher-shadow-sm)]">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={isMutating}
+                                onClick={() => {
+                                  setOpenTaskActionsId(null);
+                                  onUpdateTask(task.task_id, {
+                                    status: 'CANCELLED',
+                                    cancelled_reason: 'Superseded during investigation.',
+                                    expected_record_version: task.record_version,
+                                  });
+                                }}
+                              >
+                                Cancel task
+                              </Button>
+                            </div>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
+
+          {/* G02: Full stage sequence & future-stage requirements folded into progressive disclosure */}
+          <details className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-3.5 py-2.5 text-xs">
+            <summary className="cursor-pointer select-none font-medium text-[var(--cipher-text-primary)]">
+              Stage sequence &amp; requirements ({String(activeStages.length)} stages)
+            </summary>
+            <ol className="mt-3 space-y-2.5">
+              {activeStages.map((stage) => {
+                const isDone = stage.is_completed;
+                const isCurrent = stage.is_current;
+                const stateNote = isDone
+                  ? 'Completed'
+                  : isCurrent
+                    ? stage.requires_approval && !stage.checkpoint_approved
+                      ? 'Current stage · Supervisory approval required'
+                      : 'Current stage'
+                    : 'Upcoming';
+
+                return (
+                  <li
+                    key={stage.stage_id}
+                    className="flex flex-col gap-2 py-1 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                          isDone
+                            ? 'bg-[var(--cipher-success-bg)] text-[var(--cipher-success)]'
+                            : isCurrent
+                              ? 'bg-[var(--cipher-rail-bg)] text-[var(--cipher-rail-active-icon)]'
+                              : 'bg-[var(--cipher-surface)] text-[var(--cipher-text-muted)]'
+                        }`}
+                      >
+                        {isDone ? <Check className="h-3 w-3" /> : String(stage.order)}
+                      </span>
+                      <div className="min-w-0">
+                        <p
+                          className={`text-xs ${
+                            isCurrent
+                              ? 'font-semibold text-[var(--cipher-text-primary)]'
+                              : 'font-medium text-[var(--cipher-text-primary)]'
+                          }`}
+                        >
+                          {stage.label}
+                        </p>
+                        <p className="text-[11px] text-[var(--cipher-text-muted)]">
+                          {stateNote}
+                          {stage.requires_approval && stage.checkpoint_approved
+                            ? ' · Checkpoint approved'
+                            : ''}
+                        </p>
+                      </div>
+                    </div>
+
+                    {stage.requires_approval &&
+                    !stage.checkpoint_approved &&
+                    canSupervise &&
+                    onApproveCheckpoint ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={isMutating}
+                        onClick={() => {
+                          openConfirmation({
+                            kind: 'checkpoint',
+                            stageId: stage.stage_id,
+                            stageLabel: stage.label,
+                          });
+                        }}
+                      >
+                        Approve checkpoint
+                      </Button>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+          </details>
+        </div>
+      </EditorialSection>
+
+      {/* 2. G06: Streamlined Officer Tools Strip */}
+      <EditorialSection
+        title="Officer tools"
+        description={`${detail?.assigned_officer_name ? `Assigned: ${detail.assigned_officer_name}` : 'Unassigned'} · Open contextual drawers for notes, coordination, guidance, and closure proposals.`}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          {onCreateNote ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setActiveDrawer('note');
+              }}
+            >
+              Officer notes ({String(notes.length)})
+            </Button>
+          ) : null}
+          {detail || onCreateCoordination ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setActiveDrawer(detail ? 'assign' : 'coordination');
+              }}
+            >
+              Assignment &amp; coordination
+              {openCoordCount > 0 ? ` (${String(openCoordCount)} open)` : ''}
+            </Button>
+          ) : null}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setActiveDrawer('recommendations');
+            }}
+          >
+            Guidance ({String(recommendations.length)})
+            {pendingRecsCount > 0 ? ` · ${String(pendingRecsCount)} pending` : ''}
+          </Button>
+          {canMutate && onSubmitInfoRequest ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setActiveDrawer('info');
+              }}
+            >
+              Request info{infoDraftsCount > 0 ? ` (${String(infoDraftsCount)})` : ''}
+            </Button>
+          ) : null}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setActiveDrawer('resolution');
+            }}
+          >
+            Resolution proposals ({String(resolutionProposals.length)})
+            {proposedResCount > 0 ? ` · ${String(proposedResCount)} pending` : ''}
+          </Button>
         </div>
       </EditorialSection>
 
@@ -1424,7 +1583,9 @@ export function CaseWorkflowWorkspacePanel({
                 ? `${pendingConfirm.decision === 'APPROVED' ? 'Approve' : 'Reject'} coordination request?`
                 : pendingConfirm?.kind === 'resolution'
                   ? `${pendingConfirm.decision === 'APPROVED' ? 'Approve' : 'Return'} resolution proposal?`
-                  : 'Confirm workflow action'
+                  : pendingConfirm?.kind === 'case_status'
+                    ? `Update case status to ${pendingConfirm.statusLabel}?`
+                    : 'Confirm workflow action'
         }
         description="This action updates investigation status and writes a tamper-evident audit entry."
         confirmLabel="Confirm"
@@ -1434,7 +1595,10 @@ export function CaseWorkflowWorkspacePanel({
         onConfirm={handleExecuteConfirm}
       >
         <div className="space-y-1.5">
-          <Label htmlFor="wf-confirm-rationale">Officer Rationale (Min 10 chars)</Label>
+          <Label htmlFor="wf-confirm-rationale">
+            Officer Rationale (Min {pendingConfirm?.kind === 'case_status' ? '5' : '10'}{' '}
+            chars)
+          </Label>
           <Textarea
             id="wf-confirm-rationale"
             rows={3}

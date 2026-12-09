@@ -1735,6 +1735,13 @@ export function CaseDetailPage() {
             mutationFeedback={mutationFeedback}
             mutationError={mutationError}
             onSubmitStatus={handleStatusSubmit}
+            onQuickUpdateStatus={(newStatus, transitionReason) => {
+              statusMutation.mutate({
+                newStatus: newStatus as KnownGrievanceStatusApi,
+                transitionReason,
+                expectedVersion: detail.version,
+              });
+            }}
             caseAnalytics={analyticsQuery.data ?? null}
             caseAnalyticsLoading={analyticsQuery.isPending}
             caseAnalyticsError={
