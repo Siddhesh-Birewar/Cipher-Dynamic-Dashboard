@@ -491,18 +491,39 @@ describe('DS03 Product Experience Redesign Acceptance Tests', () => {
       screen.queryByText(/Supervisory checkpoint required/i),
     ).not.toBeInTheDocument();
 
-    // Toggle All tasks -> future task visible
-    await user.click(screen.getByRole('button', { name: /All tasks \(2\)/i }));
+    // Toggle All tasks -> future task visible (use group scope cleanly)
+    const scopeGroup = screen.getByRole('group', {
+      name: /Filter investigation tasks by stage/i,
+    });
+    await user.click(
+      within(scopeGroup).getByRole('button', { name: /All tasks \(2\)/i }),
+    );
     expect(screen.getByText('Future freeze ledger check')).toBeInTheDocument();
 
-    // G05 / DEF-UAT-011: Status update confirmation dialog
-    await user.click(screen.getByRole('button', { name: /Move case to In Review/i }));
-    const dialog = await screen.findByRole('alertdialog');
+    // G05 / DEF-UAT-011: Status managed via Manage status drawer without auto-nudging IN_REVIEW
+    expect(
+      screen.queryByRole('button', { name: /Move case to In Review/i }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Manage status/i }));
+    const statusDrawer = await screen.findByRole('dialog', {
+      name: /Manage Case Status/i,
+    });
+    const statusSelect = within(statusDrawer).getByRole('combobox', {
+      name: /Target Case Status/i,
+    });
+    await user.click(statusSelect);
+    await user.click(await screen.findByRole('option', { name: /In Review/i }));
     await user.type(
-      within(dialog).getByLabelText(/Officer Rationale/i),
+      within(statusDrawer).getByLabelText(/Officer Justification/i),
       'Beginning triage review of transaction UTR.',
     );
-    await user.click(within(dialog).getByRole('button', { name: /Confirm/i }));
+    await user.click(
+      within(statusDrawer).getByRole('button', {
+        name: /Review & Confirm Status Change/i,
+      }),
+    );
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: /^Confirm$/i }));
     expect(onQuickStatus).toHaveBeenCalledWith(
       'IN_REVIEW',
       'Beginning triage review of transaction UTR.',
@@ -671,5 +692,261 @@ describe('DS03 Product Experience Redesign Acceptance Tests', () => {
       }),
     );
     expect(trigger).toHaveTextContent('R. Kulkarni · Cybercrime Investigation Cell');
+  });
+
+  it('guides investigation progression cleanly: dynamic journey, ready-to-advance state, meaningful task notes, Escalated safety, and supervisor resolution discovery', async () => {
+    const user = userEvent.setup();
+    const onUpdateTask = vi.fn();
+    const onDecideResolution = vi.fn();
+    const onTransitionStage = vi.fn();
+
+    const completedTasksWorkflow: CaseWorkflowWorkspaceApiResponse = {
+      grievance_id: 'CIP-EVAL-2026-002',
+      workflow_id: 'WF-CYBER-FIN',
+      workflow_label: 'Cyber Financial Fraud Workflow',
+      workflow_version: '1.0.0',
+      workflow_provenance: 'DEMONSTRATION',
+      is_verified_official_procedure: false,
+      provenance_notice: 'Demo notice',
+      citizen_communication_boundary_notice: 'Portal boundary',
+      current_stage_id: 'STAGE_INVESTIGATION',
+      progress_pct: 40,
+      // Deliberately stale backend instruction to verify state-aware frontend guidance overrides it
+      next_recommended_action:
+        "Complete required tasks in 'Digital Evidence & Account Trail Analysis', then transition to 'STAGE_SUPERVISORY_APPROVAL'.",
+      can_mutate_workflow: true,
+      can_approve_checkpoints_and_resolutions: true,
+      record_version: 3,
+      stages: [
+        {
+          stage_id: 'STAGE_INTAKE',
+          label: 'Intake & Triage',
+          order: 1,
+          required: true,
+          is_active_condition: true,
+          is_completed: true,
+          is_current: false,
+          requires_approval: false,
+          checkpoint_approved: true,
+          allowed_next_stages: ['STAGE_NODAL_FREEZE', 'STAGE_INVESTIGATION'],
+        },
+        {
+          stage_id: 'STAGE_NODAL_FREEZE',
+          label: 'Nodal Bank Freeze',
+          order: 2,
+          required: false,
+          is_active_condition: true,
+          is_completed: true,
+          is_current: false,
+          requires_approval: false,
+          checkpoint_approved: true,
+          allowed_next_stages: ['STAGE_INVESTIGATION'],
+        },
+        {
+          stage_id: 'STAGE_INVESTIGATION',
+          label: 'Digital Evidence & Account Trail Analysis',
+          order: 3,
+          required: true,
+          is_active_condition: true,
+          is_completed: false,
+          is_current: true,
+          requires_approval: false,
+          checkpoint_approved: false,
+          allowed_next_stages: ['STAGE_SUPERVISORY_APPROVAL'],
+        },
+        {
+          stage_id: 'STAGE_SUPERVISORY_APPROVAL',
+          label: 'Supervisory Review Checkpoint',
+          order: 4,
+          required: true,
+          is_active_condition: true,
+          is_completed: false,
+          is_current: false,
+          requires_approval: true,
+          checkpoint_approved: false,
+          allowed_next_stages: ['STAGE_RESOLUTION'],
+        },
+        {
+          stage_id: 'STAGE_RESOLUTION',
+          label: 'Case Resolution & Citizen Closure',
+          order: 5,
+          required: true,
+          is_active_condition: true,
+          is_completed: false,
+          is_current: false,
+          requires_approval: false,
+          checkpoint_approved: false,
+          allowed_next_stages: [],
+        },
+      ],
+      tasks: [
+        {
+          task_id: 'tsk_done_1',
+          grievance_id: 'CIP-EVAL-2026-002',
+          workflow_stage_id: 'STAGE_INVESTIGATION',
+          title: 'Review uploaded financial statements',
+          description:
+            'Required stage task for Digital Evidence & Account Trail Analysis.',
+          priority: 'HIGH',
+          status: 'COMPLETED',
+          is_required: true,
+          is_followup: false,
+          created_by_actor_id: 'sys',
+          record_version: 2,
+          created_at: '2026-12-08T10:05:00Z',
+          updated_at: '2026-12-08T10:15:00Z',
+        },
+        {
+          task_id: 'tsk_opt_open',
+          grievance_id: 'CIP-EVAL-2026-002',
+          workflow_stage_id: 'STAGE_INVESTIGATION',
+          title: 'Log supplementary call detail trace',
+          description: 'Optional follow-up verification',
+          priority: 'LOW',
+          status: 'PENDING',
+          is_required: false,
+          is_followup: true,
+          created_by_actor_id: 'sys',
+          record_version: 1,
+          created_at: '2026-12-08T10:05:00Z',
+          updated_at: '2026-12-08T10:05:00Z',
+        },
+      ],
+      notes: [],
+      recommendations: [],
+      coordination_requests: [],
+      resolution_proposals: [
+        {
+          proposal_id: 'rsp_pending_002',
+          grievance_id: 'CIP-EVAL-2026-002',
+          outcome_category: 'ADMINISTRATIVE_DISPOSAL',
+          findings_summary: 'Bank lien confirmed and beneficiary account frozen.',
+          action_taken: 'Escalated lien reference to nodal cell.',
+          evidence_ids: [],
+          status: 'PROPOSED',
+          proposed_by_actor_id: 'actor_fin',
+          proposed_by_name: 'M. Joshi (Demo Financial Fraud Officer)',
+          proposed_at: '2026-12-08T12:00:00Z',
+          record_version: 1,
+        },
+      ],
+    };
+
+    const escalatedDetail: GrievanceDetail = {
+      ...BASE_DETAIL,
+      grievance_id: 'CIP-EVAL-2026-002',
+      case_reference: 'CIP-EVAL-2026-002',
+      status: 'ESCALATED',
+      allowed_next_statuses: ['IN_REVIEW', 'ASSIGNED', 'RESOLVED', 'CLOSED'],
+    };
+
+    const { rerender } = render(
+      <CaseWorkflowWorkspacePanel
+        workflow={completedTasksWorkflow}
+        detail={escalatedDetail}
+        grievanceVersion={escalatedDetail.version}
+        isLoading={false}
+        errorMessage={null}
+        onRetry={vi.fn()}
+        onUpdateTask={onUpdateTask}
+        onTransitionStage={onTransitionStage}
+        onDecideResolutionProposal={onDecideResolution}
+        onCreateResolutionProposal={vi.fn()}
+        onQuickUpdateStatus={vi.fn()}
+      />,
+    );
+
+    // 1. Dynamic 5-stage visual journey renders Conditional & Approval checkpoint markers
+    const journey = screen.getByTestId('investigation-stage-journey');
+    expect(within(journey).getAllByRole('listitem')).toHaveLength(5);
+    expect(within(journey).getByText('Conditional')).toBeInTheDocument();
+    expect(within(journey).getByText('Approval checkpoint')).toBeInTheDocument();
+
+    // 2. State-aware next action shows Ready to advance & suppresses stale instruction
+    expect(
+      screen.getByText('Required tasks completed. Ready to advance.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Complete required tasks in 'Digital Evidence/i),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Advance to Supervisory Review Checkpoint' }),
+    ).toBeEnabled();
+    expect(
+      screen.queryByRole('combobox', { name: /Select next workflow stage/i }),
+    ).not.toBeInTheDocument();
+
+    // 3. Escalated status stays visible & does NOT nudge Move case to In Review
+    expect(screen.getByText('Escalated')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Move case to In Review/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Manage status/i })).toBeInTheDocument();
+
+    // 4. Dedicated Case Resolution section & Supervisor Pending Review discovery (outside Officer tools)
+    const resSection = screen.getByTestId('case-resolution-section');
+    expect(
+      within(resSection).getByText(
+        /Pending supervisory review · Administrative Disposal/i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(resSection).getByRole('button', { name: /Approve resolution/i }),
+    ).toBeInTheDocument();
+
+    // Verify Officer tools no longer owns Resolution proposals (moved into Case resolution section)
+    expect(
+      screen.queryByRole('button', { name: /^Resolution proposals/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(resSection).getByRole('button', {
+        name: /Open resolution proposals \(1\)/i,
+      }),
+    ).toBeInTheDocument();
+
+    // 5. Meaningful task completion opens drawer instead of auto-sending generic verification text
+    await user.click(screen.getByRole('button', { name: /^Complete$/i }));
+    const completeDrawer = await screen.findByRole('dialog', {
+      name: /Complete Investigation Task/i,
+    });
+    const findingsBox = within(completeDrawer).getByLabelText(
+      /Investigation Findings & Notes/i,
+    );
+    expect(findingsBox).toHaveValue('');
+    await user.type(findingsBox, 'Call trace confirmed spoofed VoIP relay ID.');
+    await user.click(
+      within(completeDrawer).getByRole('button', { name: /Save & Complete Task/i }),
+    );
+    expect(onUpdateTask).toHaveBeenCalledWith('tsk_opt_open', {
+      status: 'COMPLETED',
+      completion_notes: 'Call trace confirmed spoofed VoIP relay ID.',
+      evidence_ids: undefined,
+      expected_record_version: 1,
+    });
+
+    // 6. Investigator view (can_approve_checkpoints_and_resolutions=false) hides supervisor approval controls
+    rerender(
+      <CaseWorkflowWorkspacePanel
+        workflow={{
+          ...completedTasksWorkflow,
+          can_approve_checkpoints_and_resolutions: false,
+        }}
+        detail={escalatedDetail}
+        grievanceVersion={escalatedDetail.version}
+        isLoading={false}
+        errorMessage={null}
+        onRetry={vi.fn()}
+        onUpdateTask={onUpdateTask}
+        onTransitionStage={onTransitionStage}
+        onDecideResolutionProposal={onDecideResolution}
+        onCreateResolutionProposal={vi.fn()}
+      />,
+    );
+    expect(
+      screen.queryByRole('button', { name: /Approve resolution/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Propose resolution/i }),
+    ).toBeInTheDocument();
   });
 });

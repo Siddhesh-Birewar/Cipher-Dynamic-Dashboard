@@ -51,6 +51,7 @@ import {
   CaseCommunicationAuditPanel,
 } from './CaseCommunicationAuditPanel';
 import { CaseTimelineSlaTab } from './CaseTimelineSlaTab';
+import { deriveWorkflowGuidance } from './CaseWorkflowHelpers';
 import { CaseWorkflowWorkspacePanel } from './CaseWorkflowWorkspacePanel';
 import { AiCaseSummaryPanel } from './AiCaseSummaryPanel';
 import { CaseUnavailablePanel } from './CaseUnavailablePanel';
@@ -77,7 +78,11 @@ import type {
   LocationIntelligenceFilterState,
   LocationRecurrenceReviewPayload,
 } from './locationContracts';
-import type { EvidenceAccessEventItem, UploadProgressState } from './evidenceContracts';
+import type {
+  EvidenceAccessEventItem,
+  EvidenceMetadataItem,
+  UploadProgressState,
+} from './evidenceContracts';
 
 export interface CaseTabPanelsProps {
   activeTab: CaseTabId;
@@ -523,9 +528,21 @@ export function CaseTabPanels({
   const workflowProgressPct = activeWorkflow
     ? Math.max(0, Math.min(100, Math.round(activeWorkflow.progress_pct || 0)))
     : 0;
-  const nextInvestigationText = activeWorkflow?.next_recommended_action
-    ? humanizeStageTokens(activeWorkflow.next_recommended_action, overviewStageLabels)
+  const workflowGuidance = activeWorkflow
+    ? deriveWorkflowGuidance(activeWorkflow, detail)
+    : null;
+  const nextInvestigationText = workflowGuidance
+    ? workflowGuidance.readyToAdvance
+      ? `${workflowGuidance.headline} ${workflowGuidance.detailText}`
+      : workflowGuidance.detailText
     : 'Open investigation to review stage tasks and record findings.';
+  const workflowEvidenceItems: EvidenceMetadataItem[] =
+    evidenceInventory &&
+    typeof evidenceInventory === 'object' &&
+    'items' in evidenceInventory &&
+    Array.isArray((evidenceInventory as { items?: unknown }).items)
+      ? (evidenceInventory as { items: EvidenceMetadataItem[] }).items
+      : [];
 
   const renderDefinitionFallbackNotice = () => {
     if (definitionLoading) {
@@ -1080,6 +1097,7 @@ export function CaseTabPanels({
             workflow={caseWorkflow}
             detail={detail}
             grievanceVersion={detail.version}
+            evidenceItems={workflowEvidenceItems}
             isLoading={caseWorkflowLoading}
             errorMessage={caseWorkflowErrorMessage}
             onRetry={
