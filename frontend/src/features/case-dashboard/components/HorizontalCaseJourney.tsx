@@ -371,8 +371,7 @@ export function HorizontalCaseJourney({
             Case journey
           </h2>
           <p className="text-xs text-[var(--cipher-text-muted)]">
-            Equal-spaced lifecycle milestones and configured workflow stages (distinct
-            from proportional duration below)
+            Lifecycle milestones &amp; investigation stages
           </p>
         </div>
 
@@ -451,22 +450,21 @@ export function HorizontalCaseJourney({
                       </span>
 
                       <div className="min-w-0 flex-1 space-y-0.5 md:w-full">
-                        <div className="flex flex-wrap items-center gap-1 md:justify-center">
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--cipher-text-muted)]">
-                            {node.kindLabel}
-                          </span>
-                          {node.isConditional ? (
-                            <span className="rounded-[var(--cipher-radius-xs)] bg-[var(--cipher-surface-elevated)] px-1 py-0.2 text-[10px] font-medium text-[var(--cipher-text-secondary)]">
-                              Conditional
-                            </span>
-                          ) : null}
-                          {node.requiresApproval ? (
-                            <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-[var(--cipher-brass-link)]">
-                              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                              Approval
-                            </span>
-                          ) : null}
-                        </div>
+                        {node.isConditional || node.requiresApproval ? (
+                          <div className="flex flex-wrap items-center gap-1 md:justify-center">
+                            {node.isConditional ? (
+                              <span className="rounded-[var(--cipher-radius-xs)] bg-[var(--cipher-surface-elevated)] px-1 py-0.2 text-[10px] font-medium text-[var(--cipher-text-secondary)]">
+                                Conditional
+                              </span>
+                            ) : null}
+                            {node.requiresApproval ? (
+                              <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-[var(--cipher-brass-link)]">
+                                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                                Approval
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : null}
 
                         <p
                           className={cn(
@@ -540,7 +538,15 @@ export function HorizontalCaseJourney({
                   </span>
                   {selectedNode.timestampIso ? (
                     <span className="text-[var(--cipher-text-muted)]">
-                      · {formatCaseTimestamp(selectedNode.timestampIso).localDisplay}
+                      ·{' '}
+                      <time
+                        dateTime={formatCaseTimestamp(selectedNode.timestampIso).utcIso}
+                        title={
+                          formatCaseTimestamp(selectedNode.timestampIso).localDisplay
+                        }
+                      >
+                        {formatCaseTimestamp(selectedNode.timestampIso).conciseDisplay}
+                      </time>
                     </span>
                   ) : null}
                   {selectedNode.state !== 'pending' &&

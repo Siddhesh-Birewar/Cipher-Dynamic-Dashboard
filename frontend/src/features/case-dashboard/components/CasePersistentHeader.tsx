@@ -132,14 +132,9 @@ export function CasePersistentHeader({
             <h1 className="font-[var(--cipher-font-heading)] text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--cipher-text-primary)] sm:text-[30px]">
               {cleanTitle}
             </h1>
-            {detail.summary ? (
-              <p className="max-w-[740px] pt-0.5 text-[15px] leading-relaxed text-[var(--cipher-text-secondary)]">
-                {detail.summary}
-              </p>
-            ) : null}
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
             <Button
               variant="primary"
               size="sm"
@@ -154,13 +149,15 @@ export function CasePersistentHeader({
             <Button
               variant="ghost"
               size="sm"
-              className="min-h-10 text-[var(--cipher-text-secondary)] sm:min-h-9"
+              aria-label="Technical details"
+              title="Technical details"
+              className="min-h-10 px-2 text-xs text-[var(--cipher-text-muted)] hover:text-[var(--cipher-text-primary)] sm:min-h-9"
               onClick={() => {
                 setTechDrawerOpen(true);
               }}
             >
               <Info className="h-3.5 w-3.5" aria-hidden="true" />
-              Technical details
+              <span className="sr-only">Technical details</span>
             </Button>
           </div>
         </div>

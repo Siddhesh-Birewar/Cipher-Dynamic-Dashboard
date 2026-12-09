@@ -1025,6 +1025,7 @@ export function CaseDetailPage() {
   );
   const [reportFeedback, setReportFeedback] = useState<string | null>(null);
   const [reportError, setReportError] = useState<string | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const analyticsQuery = useQuery({
     queryKey: cipherQueryKeys.grievanceAnalytics(grievanceId),
@@ -1407,12 +1408,26 @@ export function CaseDetailPage() {
       : {};
 
   return (
-    <div className="cipher-workspace">
+    <div
+      className={
+        sidebarCollapsed
+          ? 'cipher-workspace cipher-workspace--collapsed'
+          : 'cipher-workspace'
+      }
+    >
       <CitizenProfileSidebar
         detail={detail}
         intake={intakeQuery.data ?? null}
+        intakeErrorMessage={intakeErrorMessage}
+        onRetryIntake={() => {
+          void intakeQuery.refetch();
+        }}
         communications={communicationsQuery.data ?? null}
         activeTab={activeTab}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => {
+          setSidebarCollapsed((prev) => !prev);
+        }}
         onJumpTab={handleTabChange}
       />
 

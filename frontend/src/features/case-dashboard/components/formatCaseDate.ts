@@ -1,48 +1,59 @@
 export interface FormattedCaseTimestamp {
-  utcIso: string;
+  /** Concise local date/time without seconds or timezone suffix for scannable surfaces. */
+  conciseDisplay: string;
+  /** Full local date/time with seconds and zone label for tooltips and technical views. */
   localDisplay: string;
+  utcIso: string;
   timeZoneLabel: string;
 }
 
-const LOCAL_TIMESTAMP_FORMATTER = new Intl.DateTimeFormat(undefined, {
-  year: 'numeric',
-  month: 'short',
+const SHORT_DATE_FMT = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+const FULL_DATE_FMT = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
   second: '2-digit',
+  hour12: false,
   timeZoneName: 'short',
 });
 
-/**
- * Format an ISO-8601 UTC timestamp for dual authoritative UTC + consistent local display.
- */
 export function formatCaseTimestamp(
-  isoUtc: string | null | undefined,
+  iso: string | null | undefined,
+  fallback = 'Not recorded',
 ): FormattedCaseTimestamp {
-  if (!isoUtc) {
+  if (!iso || typeof iso !== 'string') {
     return {
-      utcIso: 'Unavailable',
-      localDisplay: 'Not recorded',
-      timeZoneLabel: 'UTC',
+      conciseDisplay: fallback,
+      localDisplay: fallback,
+      utcIso: fallback,
+      timeZoneLabel: 'Local time',
     };
   }
-
-  const parsed = new Date(isoUtc);
-  if (Number.isNaN(parsed.getTime())) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
     return {
-      utcIso: isoUtc,
-      localDisplay: isoUtc,
-      timeZoneLabel: 'UTC',
+      conciseDisplay: iso,
+      localDisplay: iso,
+      utcIso: iso,
+      timeZoneLabel: 'Local time',
     };
   }
-
-  const parts = LOCAL_TIMESTAMP_FORMATTER.formatToParts(parsed);
-  const tzPart = parts.find((p) => p.type === 'timeZoneName')?.value ?? 'Local';
-
+  const fullParts = FULL_DATE_FMT.formatToParts(date);
+  const tzPart = fullParts.find((part) => part.type === 'timeZoneName')?.value;
   return {
-    utcIso: isoUtc,
-    localDisplay: LOCAL_TIMESTAMP_FORMATTER.format(parsed),
-    timeZoneLabel: tzPart,
+    conciseDisplay: SHORT_DATE_FMT.format(date),
+    localDisplay: FULL_DATE_FMT.format(date),
+    utcIso: date.toISOString().replace(/\.000Z$/, 'Z'),
+    timeZoneLabel: tzPart ?? 'Local time',
   };
 }

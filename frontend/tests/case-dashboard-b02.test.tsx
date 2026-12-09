@@ -753,7 +753,7 @@ describe('B02 AI Case Intelligence, Runtime Validators & Priority Assessment', (
 
     // Overview tab stays lazy: zero AI or Priority Assessment calls yet.
     expect(
-      await screen.findByRole('heading', { name: /Investigation progress/i }),
+      await screen.findByRole('heading', { name: /Current stage & next action/i }),
     ).toBeInTheDocument();
     expect(aiFetchCount).toBe(0);
     expect(priorityFetchCount).toBe(0);

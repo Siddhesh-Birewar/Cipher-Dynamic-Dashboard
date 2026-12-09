@@ -118,28 +118,17 @@ export function FieldRenderer({ field, value }: FieldRendererProps) {
   return (
     <div
       data-field-id={field.field_id}
-      className="space-y-1 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-3"
+      className="space-y-1 border-b border-[var(--cipher-editorial-row)] py-2.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-[var(--cipher-text-secondary)]">
+        <span className="text-xs font-medium text-[var(--cipher-text-muted)]">
           {field.label}
         </span>
-        <div className="flex items-center gap-1.5">
-          {field.required ? (
-            <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-info)]/35 bg-[var(--cipher-info-subtle)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--cipher-info)]">
-              Required
-            </span>
-          ) : (
-            <span className="text-[10px] uppercase text-[var(--cipher-text-muted)]">
-              Optional
-            </span>
-          )}
-          {field.is_verified_only ? (
-            <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-accent)]/40 bg-[var(--cipher-accent-subtle)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--cipher-accent)]">
-              Officer Verified
-            </span>
-          ) : null}
-        </div>
+        {field.is_verified_only ? (
+          <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-accent)]/35 bg-[var(--cipher-accent-subtle)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--cipher-accent)]">
+            Officer Verified
+          </span>
+        ) : null}
       </div>
       <div className="pt-0.5">{renderValue()}</div>
       {field.description ? (

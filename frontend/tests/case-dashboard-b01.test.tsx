@@ -185,7 +185,7 @@ describe('B01 Case Header, Complainant Information & Authorized Intake Integrati
       }),
     ).toBeInTheDocument();
     expect(screen.getByText('CIP-DEMO-2026-0042')).toBeInTheDocument();
-    expect(screen.getByText(detail.summary)).toBeInTheDocument();
+    expect(screen.queryByText(detail.summary)).not.toBeInTheDocument();
     expect(screen.getByText(/Cybercrime/i)).toBeInTheDocument();
     expect(screen.getByText(/Clarification Requested/i)).toBeInTheDocument();
     expect(screen.getByText(/P1 · Critical Priority/i)).toBeInTheDocument();

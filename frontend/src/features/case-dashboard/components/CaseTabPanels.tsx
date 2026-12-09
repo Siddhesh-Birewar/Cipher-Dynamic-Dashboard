@@ -44,6 +44,7 @@ import {
   formatStageLabel,
   humanizeStageTokens,
 } from '@/shared/utils/grievance-presentation';
+import { humanizeEventTitle } from '@/shared/utils/ds03-presentation';
 import { CaseAnalyticsReportsPanel } from './CaseAnalyticsReportsPanel';
 import {
   CaseAuditHistorySection,
@@ -52,7 +53,6 @@ import {
 import { CaseTimelineSlaTab } from './CaseTimelineSlaTab';
 import { CaseWorkflowWorkspacePanel } from './CaseWorkflowWorkspacePanel';
 import { AiCaseSummaryPanel } from './AiCaseSummaryPanel';
-import { ComplainantInformation } from './ComplainantInformation';
 import { CaseUnavailablePanel } from './CaseUnavailablePanel';
 import { EvidenceManagementPanel } from './EvidenceManagementPanel';
 import { formatCaseTimestamp } from './formatCaseDate';
@@ -619,11 +619,12 @@ export function CaseTabPanels({
               type="button"
               size="sm"
               variant="outline"
+              aria-label="Full statement & provenance — Original statement"
               onClick={() => {
                 setIntakeDrawerOpen(true);
               }}
             >
-              Full statement &amp; provenance
+              Original statement
             </Button>
           }
         >
@@ -711,32 +712,22 @@ export function CaseTabPanels({
           <EditorialDrawer
             open={intakeDrawerOpen}
             onOpenChange={setIntakeDrawerOpen}
-            title="Original Statement, Intake & Clearance"
-            description="Complete read-only citizen narrative, translation, voice/transcription access, and complainant clearance"
+            title="Original Statement & Provenance"
+            description="Complete read-only citizen narrative, translation, voice recording, and transcription"
           >
-            <div className="space-y-4">
-              <OriginalGrievance
-                detail={detail}
-                intake={intake}
-                intakeLoading={intakeLoading}
-                intakeErrorMessage={intakeErrorMessage}
-                onRetryIntake={onRetryIntake}
-              />
-              <ComplainantInformation
-                detail={detail}
-                canViewSensitiveFields={canViewSensitiveFields}
-                intake={intake}
-                intakeLoading={intakeLoading}
-                intakeErrorMessage={intakeErrorMessage}
-                onRetryIntake={onRetryIntake}
-              />
-            </div>
+            <OriginalGrievance
+              detail={detail}
+              intake={intake}
+              intakeLoading={intakeLoading}
+              intakeErrorMessage={intakeErrorMessage}
+              onRetryIntake={onRetryIntake}
+            />
           </EditorialDrawer>
         </EditorialSection>
 
-        {/* 6. Next Recommended Investigation Action */}
+        {/* 6. Merged Current Stage & Next Action */}
         <EditorialSection
-          title="Investigation progress & next action"
+          title="Current stage & next action"
           description={
             activeWorkflow
               ? `${activeStageLabel} · ${String(completedTaskCount)} of ${String(
@@ -744,31 +735,26 @@ export function CaseTabPanels({
                 )} tasks complete`
               : activeStageLabel
           }
+          actions={
+            <Button
+              type="button"
+              size="sm"
+              variant="primary"
+              onClick={() => {
+                onTabChange('workflow');
+              }}
+            >
+              Open investigation
+            </Button>
+          }
         >
-          <div className="space-y-4">
+          <div className="space-y-2.5">
             <div className="cipher-editorial-bar">
               <i style={{ width: `${String(workflowProgressPct)}%` }} />
             </div>
-
-            <div className="cipher-editorial-next flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-[var(--cipher-brass-link)]">
-                  Next recommended action
-                </p>
-                <p className="text-sm font-medium text-[var(--cipher-text-primary)]">
-                  {nextInvestigationText}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  onTabChange('workflow');
-                }}
-                className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--cipher-radius-sm)] bg-[var(--cipher-rail-bg)] px-4 py-2 text-sm font-medium text-[var(--cipher-text-inverse)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--cipher-focus-ring)]"
-              >
-                Open investigation
-              </button>
-            </div>
+            <p className="text-sm text-[var(--cipher-text-primary)]">
+              {nextInvestigationText}
+            </p>
           </div>
         </EditorialSection>
 
@@ -848,24 +834,35 @@ export function CaseTabPanels({
             </p>
           ) : (
             <div className="divide-y divide-[var(--cipher-editorial-line)]">
-              {recentTimeline.slice(0, 3).map((evt, index) => (
-                <div
-                  key={`${evt.created_at}-${String(index)}`}
-                  className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[var(--cipher-text-primary)]">
-                      {humanizeStageTokens(evt.title, overviewStageLabels)}
-                    </p>
-                    <p className="text-xs text-[var(--cipher-text-secondary)]">
-                      {humanizeStageTokens(evt.description, overviewStageLabels)}
-                    </p>
+              {recentTimeline.slice(0, 3).map((evt, index) => {
+                const evtTs = formatCaseTimestamp(evt.created_at);
+                const readableTitle = humanizeEventTitle(
+                  undefined,
+                  humanizeStageTokens(evt.title, overviewStageLabels),
+                );
+                return (
+                  <div
+                    key={`${evt.created_at}-${String(index)}`}
+                    className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-[var(--cipher-text-primary)]">
+                        {readableTitle}
+                      </p>
+                      <p className="text-xs text-[var(--cipher-text-secondary)]">
+                        {humanizeStageTokens(evt.description, overviewStageLabels)}
+                      </p>
+                    </div>
+                    <time
+                      dateTime={evtTs.utcIso}
+                      title={`${evtTs.localDisplay} · UTC: ${evtTs.utcIso}`}
+                      className="shrink-0 text-xs text-[var(--cipher-text-muted)]"
+                    >
+                      {evtTs.conciseDisplay}
+                    </time>
                   </div>
-                  <span className="shrink-0 text-xs text-[var(--cipher-text-muted)]">
-                    {formatCaseTimestamp(evt.created_at).localDisplay}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </EditorialSection>

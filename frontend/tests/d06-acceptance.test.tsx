@@ -1,6 +1,7 @@
 import axe from 'axe-core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { evaluateCondition } from '@/engine/conditions';
@@ -32,7 +33,8 @@ describe('D06 Foundation Acceptance, Parity & Accessibility Checks', () => {
     }
   });
 
-  it('renders an extended schema field cleanly without editing DashboardRenderer/SectionRenderer', () => {
+  it('renders an extended schema field cleanly without editing DashboardRenderer/SectionRenderer', async () => {
+    const user = userEvent.setup();
     const extendedDef: CaseDashboardDefinition = {
       grievance_id: 'CIP-DEMO-2026-0071',
       config_id: 'CASE_CYBER_OTHER_DEFAULT',
@@ -142,10 +144,13 @@ describe('D06 Foundation Acceptance, Parity & Accessibility Checks', () => {
       />,
     );
 
+    await user.click(screen.getByText(/1 optional field not recorded/i));
+    expect(screen.getByText('Not provided')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Edit details/i }));
     expect(
       screen.getByLabelText(/ISP \/ Telecom Escalation Ticket/i),
     ).toBeInTheDocument();
-    expect(screen.getByText('Not provided')).toBeInTheDocument();
   });
 
   it('passes automated axe-core structural checks across login and confirmation dialog', async () => {
