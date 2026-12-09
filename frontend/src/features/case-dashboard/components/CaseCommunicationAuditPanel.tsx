@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Mail, MessageSquarePlus, Settings2 } from 'lucide-react';
+import { Mail, MessageSquarePlus, Settings2, ShieldCheck } from 'lucide-react';
 import type {
   CaseAuditHistoryApiResponse,
   CaseCommunicationWorkspaceApiResponse,
@@ -9,7 +9,7 @@ import type {
   ReviewCitizenResponseRequestApi,
   UpdateContactPreferencesRequestApi,
 } from '@/shared/api';
-import { InformationCard, MetricCard } from '@/shared/components/data-display';
+import { InformationCard } from '@/shared/components/data-display';
 import {
   EditorialDrawer,
   EditorialNotice,
@@ -86,43 +86,100 @@ export function CaseAuditHistorySection({
   auditHistory: CaseAuditHistoryApiResponse | null;
   auditLoading: boolean;
 }) {
-  const hasEntries = (auditHistory?.items?.length ?? 0) > 0;
+  const [auditDrawerOpen, setAuditDrawerOpen] = useState(false);
+  const items = auditHistory?.items ?? [];
+  const hasEntries = items.length > 0;
   const resolvedChainNote =
     hasEntries && auditHistory?.chain_note === 'No chained audit entries recorded yet.'
-      ? `SHA-256 tamper-evident ledger active (${String(auditHistory.total)} entries recorded).`
+      ? `SHA-256 tamper-evident hash chain active (${String(auditHistory.total)} entries recorded).`
       : (auditHistory?.chain_note ??
-        'Append-only structured audit trail excluding tokens and raw PII.');
+        'Append-only tamper-evident audit ledger excluding tokens and raw PII.');
+  const latestEntry = items[0] ?? items[items.length - 1] ?? null;
 
   return (
-    <InformationCard
-      title="Authorized Case Audit History"
-      description={resolvedChainNote}
-    >
-      <div className="space-y-3">
-        {auditHistory ? (
-          <ContentGrid columns={2}>
-            <MetricCard
-              label="Audit Entries"
-              value={String(auditHistory.total)}
-              helperText="Case-scoped records"
-              tone="info"
+    <div className="space-y-3">
+      {/* J06 & J07: Simple tamper-evident integrity strip + expandable hashes + drawer */}
+      <div className="flex flex-col gap-3 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <ShieldCheck
+              className={`h-4 w-4 shrink-0 ${
+                auditHistory?.chain_verified
+                  ? 'text-[var(--cipher-success)]'
+                  : 'text-[var(--cipher-warning)]'
+              }`}
+              aria-hidden="true"
             />
-            <MetricCard
-              label="SHA-256 Chain"
-              value={auditHistory.chain_verified ? 'VERIFIED' : 'CHECK FAILED'}
-              helperText="Application hash-chain"
-              tone={auditHistory.chain_verified ? 'success' : 'warning'}
-            />
-          </ContentGrid>
-        ) : null}
+            <span className="font-semibold text-[var(--cipher-text-primary)]">
+              Tamper-evident SHA-256 audit ledger:{' '}
+              {auditHistory
+                ? auditHistory.chain_verified
+                  ? 'Integrity verified'
+                  : 'Verification check needed'
+                : auditLoading
+                  ? 'Loading…'
+                  : 'Unavailable'}
+            </span>
+            {auditHistory ? (
+              <span className="text-[var(--cipher-text-secondary)]">
+                ({String(auditHistory.total)} entries)
+              </span>
+            ) : null}
+          </div>
+          <p className="text-[var(--cipher-text-secondary)]">{resolvedChainNote}</p>
+        </div>
+
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setAuditDrawerOpen(true);
+          }}
+        >
+          Inspect audit history
+        </Button>
+      </div>
+
+      {auditHistory ? (
+        <details className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-3.5 py-2 text-xs">
+          <summary className="cursor-pointer select-none font-medium text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]">
+            Integrity verification &amp; hash details
+          </summary>
+          <div className="mt-2 space-y-1 font-mono text-[11px] text-[var(--cipher-text-secondary)]">
+            <p>
+              Verification Status:{' '}
+              <span>{auditHistory.chain_verified ? 'VERIFIED' : 'CHECK FAILED'}</span> ·
+              Total Entries: {String(auditHistory.total)}
+            </p>
+            {latestEntry ? (
+              <p className="break-all">
+                Latest Entry #{String(latestEntry.sequence_number ?? '—')}:{' '}
+                {latestEntry.entry_hash} (Prev: {latestEntry.prev_entry_hash})
+              </p>
+            ) : null}
+          </div>
+        </details>
+      ) : null}
+
+      <EditorialDrawer
+        open={auditDrawerOpen}
+        onOpenChange={setAuditDrawerOpen}
+        title="Authorized Case Audit History"
+        description="Chronological tamper-evident application ledger linked via SHA-256 hashes (not claimed immutable against database superuser manipulation)."
+      >
         {auditLoading && !auditHistory ? (
-          <LoadingSkeleton lines={4} label="Loading audit history" />
+          <LoadingSkeleton lines={5} label="Loading audit history" />
+        ) : items.length === 0 ? (
+          <p className="text-xs text-[var(--cipher-text-muted)]">
+            No case-scoped audit entries recorded yet.
+          </p>
         ) : (
-          <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
-            {(auditHistory?.items ?? []).map((entry) => (
+          <div className="space-y-2.5">
+            {items.map((entry) => (
               <div
                 key={entry.audit_entry_id}
-                className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-alt)] p-2.5"
+                className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] p-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -136,23 +193,31 @@ export function CaseAuditHistorySection({
                       </span>
                     ) : null}
                   </div>
-                  <span className="font-mono text-[10px] text-[var(--cipher-text-muted)]">
-                    {entry.correlation_id}
+                  <span className="text-[11px] text-[var(--cipher-text-muted)]">
+                    {formatCaseTimestamp(entry.created_at).localDisplay}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-[var(--cipher-text-primary)]">
                   {entry.reason}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[var(--cipher-text-muted)]">
-                  Actor: {entry.actor_id ?? 'system'} ·{' '}
-                  {formatCaseTimestamp(entry.created_at).localDisplay}
+                <p className="mt-1 text-[11px] text-[var(--cipher-text-muted)]">
+                  Actor: {entry.actor_id ?? 'system'} ({entry.actor_role})
                 </p>
+                <details className="mt-1.5 text-[11px] text-[var(--cipher-text-muted)]">
+                  <summary className="cursor-pointer select-none hover:text-[var(--cipher-text-secondary)]">
+                    Technical hash &amp; correlation
+                  </summary>
+                  <p className="mt-1 break-all font-mono">
+                    Correlation: {entry.correlation_id} · Hash: {entry.entry_hash} · Prev:{' '}
+                    {entry.prev_entry_hash}
+                  </p>
+                </details>
               </div>
             ))}
           </div>
         )}
-      </div>
-    </InformationCard>
+      </EditorialDrawer>
+    </div>
   );
 }
 

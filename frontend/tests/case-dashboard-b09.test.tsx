@@ -265,6 +265,8 @@ describe('CaseAnalyticsReportsPanel (B09 M20/M21)', () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Generate report/i }));
+
     fireEvent.change(screen.getByLabelText('Report Type'), {
       target: { value: 'EVIDENCE_INVENTORY' },
     });

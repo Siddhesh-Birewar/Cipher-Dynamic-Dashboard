@@ -1301,6 +1301,9 @@ export function CaseTabPanels({
             onPreviewReport={onPreviewReport}
             onDownloadPdf={onDownloadPdf}
             onDownloadExport={onDownloadExport}
+            onOpenIntelligence={() => {
+              onTabChange('intelligence');
+            }}
           />
         </EditorialSection>
 
