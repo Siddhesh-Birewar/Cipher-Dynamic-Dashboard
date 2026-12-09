@@ -21,7 +21,7 @@ export function SelectTrigger({
   return (
     <RadixSelect.Trigger
       className={cn(
-        'flex h-9 w-full items-center justify-between gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)] px-3 text-sm text-[var(--cipher-text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cipher-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50',
+        'flex h-9 w-full items-center justify-between gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)] px-3 text-sm text-[var(--cipher-text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cipher-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 [&>span]:truncate',
         className,
       )}
       {...props}
@@ -48,8 +48,9 @@ export function SelectContent({
       <RadixSelect.Content
         position={position}
         className={cn(
-          'z-[var(--cipher-z-popover)] max-h-72 min-w-[8rem] overflow-hidden rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] p-1 text-[var(--cipher-text-primary)] shadow-[var(--cipher-shadow-md)]',
-          position === 'popper' && 'mt-1',
+          'z-[var(--cipher-z-tooltip)] max-h-72 min-w-[8rem] overflow-hidden rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)] p-1 text-[var(--cipher-text-primary)] shadow-[var(--cipher-shadow-md)]',
+          position === 'popper' &&
+            'mt-1 w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-2rem)]',
           className,
         )}
         {...props}

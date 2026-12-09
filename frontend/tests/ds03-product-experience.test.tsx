@@ -1,8 +1,17 @@
+import { useState } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { EditorialDrawer } from '@/shared/components/editorial';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/components/ui';
 import {
   CaseAuditHistorySection,
   CaseCommunicationAuditPanel,
@@ -21,6 +30,21 @@ import type {
   GrievanceDetail,
 } from '@/shared/api';
 import { groupTimelineEvents } from '@/shared/utils/ds03-presentation';
+
+beforeAll(() => {
+  if (typeof Element.prototype.hasPointerCapture !== 'function') {
+    Element.prototype.hasPointerCapture = () => false;
+  }
+  if (typeof Element.prototype.setPointerCapture !== 'function') {
+    Element.prototype.setPointerCapture = () => {};
+  }
+  if (typeof Element.prototype.releasePointerCapture !== 'function') {
+    Element.prototype.releasePointerCapture = () => {};
+  }
+  if (typeof Element.prototype.scrollIntoView !== 'function') {
+    Element.prototype.scrollIntoView = () => {};
+  }
+});
 
 const BASE_DETAIL: GrievanceDetail = {
   grievance_id: 'CIP-EVAL-2026-001',
@@ -603,5 +627,49 @@ describe('DS03 Product Experience Redesign Acceptance Tests', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Registered synthetic evaluation case.')).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
+  });
+
+  it('layers SelectContent above EditorialDrawer modal z-index and selects options cleanly', async () => {
+    const user = userEvent.setup();
+    function DrawerSelectFixture() {
+      const [officer, setOfficer] = useState('');
+      return (
+        <EditorialDrawer open={true} onOpenChange={vi.fn()} title="Officer Assignment">
+          <Select value={officer} onValueChange={setOfficer}>
+            <SelectTrigger aria-label="Assign Investigating Officer">
+              <SelectValue placeholder="Choose eligible officer" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="off_1">A. Deshmukh · District Command Cell</SelectItem>
+              <SelectItem value="off_2">
+                R. Kulkarni · Cybercrime Investigation Cell
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </EditorialDrawer>
+      );
+    }
+
+    render(<DrawerSelectFixture />);
+
+    const drawerDialog = screen.getByRole('dialog', { name: /Officer Assignment/i });
+    expect(drawerDialog.className).toContain('z-[var(--cipher-z-modal)]');
+
+    const trigger = screen.getByRole('combobox', {
+      name: /Assign Investigating Officer/i,
+    });
+    expect(trigger.className).toContain('[&>span]:truncate');
+    await user.click(trigger);
+
+    const listbox = await screen.findByRole('listbox');
+    expect(listbox.className).toContain('z-[var(--cipher-z-tooltip)]');
+    expect(listbox.className).toContain('w-[var(--radix-select-trigger-width)]');
+
+    await user.click(
+      screen.getByRole('option', {
+        name: /R\. Kulkarni · Cybercrime Investigation Cell/i,
+      }),
+    );
+    expect(trigger).toHaveTextContent('R. Kulkarni · Cybercrime Investigation Cell');
   });
 });

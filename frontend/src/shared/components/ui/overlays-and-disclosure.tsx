@@ -173,7 +173,7 @@ export function DropdownMenuContent({
       <RadixDropdownMenu.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-[var(--cipher-z-popover)] min-w-[12rem] rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)] p-1 text-[var(--cipher-text-primary)] shadow-[var(--cipher-shadow-md)]',
+          'z-[var(--cipher-z-tooltip)] min-w-[12rem] rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface)] p-1 text-[var(--cipher-text-primary)] shadow-[var(--cipher-shadow-md)]',
           className,
         )}
         {...props}
