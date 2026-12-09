@@ -404,7 +404,7 @@ export function CaseTimelineSlaTab({
   }
 
   return (
-    <div className="space-y-2 pt-2">
+    <div className="min-w-0 space-y-2 pt-2">
       <h2 className="sr-only">Prediction &amp; SLA</h2>
 
       {/* 1. Temporal Overview & Stage Durations (H05 — 9 separated quantities) */}
@@ -542,8 +542,8 @@ export function CaseTimelineSlaTab({
 
           {/* H05: Stage-duration analysis directly complementing Overview horizontal journey */}
           <div className="border-t border-[var(--cipher-editorial-line)] pt-4">
-            <div className="grid gap-6 lg:grid-cols-2">
-              <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <div className="min-w-0 space-y-3">
                 <h3 className="text-xs font-medium text-[var(--cipher-text-muted)]">
                   Workflow progression
                 </h3>
@@ -599,7 +599,7 @@ export function CaseTimelineSlaTab({
                 )}
               </div>
 
-              <div className="space-y-3">
+              <div className="min-w-0 space-y-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="text-xs font-medium text-[var(--cipher-text-muted)]">
                     Measured time per stage

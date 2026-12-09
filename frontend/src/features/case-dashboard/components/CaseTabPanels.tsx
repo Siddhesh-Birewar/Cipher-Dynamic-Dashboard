@@ -553,12 +553,12 @@ export function CaseTabPanels({
       onValueChange={(nextVal) => {
         onTabChange(nextVal as CaseTabId);
       }}
-      className="space-y-4"
+      className="min-w-0 space-y-4"
     >
-      <div className="overflow-x-auto border-b border-[var(--cipher-editorial-line)]">
+      <div className="min-w-0 max-w-full overflow-x-auto border-b border-[var(--cipher-editorial-line)]">
         <TabsList
           aria-label="Case workspace sections"
-          className="flex w-max min-w-full items-center gap-6 rounded-none border-0 bg-transparent p-0"
+          className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1 rounded-none border-0 bg-transparent p-0"
         >
           {CASE_TABS.map((tab) => (
             <TabsTrigger
