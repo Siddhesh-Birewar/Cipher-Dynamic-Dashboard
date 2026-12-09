@@ -10,6 +10,7 @@ import {
 import { Link } from 'react-router-dom';
 import type { GrievanceDetail } from '@/shared/api';
 import { InformationCard } from '@/shared/components/data-display';
+import { EditorialDrawer } from '@/shared/components/editorial';
 import {
   EmptyState,
   ErrorState,
@@ -96,10 +97,9 @@ export function DuplicateDetectionPanel({
     useState<DuplicateRelationshipType>('CONFIRMED_DUPLICATE');
   const [reviewReason, setReviewReason] = useState('');
 
-  const selectedCandidate: DuplicateCandidateItem | null =
-    data.candidates.find((c) => c.target_grievance_id === selectedCandidateId) ??
-    data.candidates[0] ??
-    null;
+  const selectedCandidate: DuplicateCandidateItem | null = selectedCandidateId
+    ? (data.candidates.find((c) => c.target_grievance_id === selectedCandidateId) ?? null)
+    : null;
 
   const handleReviewSubmit = (event: SyntheticEvent) => {
     event.preventDefault();
@@ -122,6 +122,7 @@ export function DuplicateDetectionPanel({
         : null,
     });
     setReviewReason('');
+    setSelectedCandidateId(null);
   };
 
   return (
@@ -372,92 +373,97 @@ export function DuplicateDetectionPanel({
             </div>
           )}
 
-          {/* Human Review Controls (M10-04) — Authorized Officers Only */}
-          {selectedCandidate &&
-          canMutate &&
-          canReviewDuplicates &&
-          onSubmitDuplicateReview ? (
-            <form
-              onSubmit={handleReviewSubmit}
-              aria-label="Human duplicate relationship review"
-              className="space-y-3 rounded-[var(--cipher-radius-md)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-surface-elevated)]/40 p-3"
+          {/* Human Review Drawer (M10-04 / F09) — Authorized Officers Only */}
+          {canMutate && canReviewDuplicates && onSubmitDuplicateReview ? (
+            <EditorialDrawer
+              open={Boolean(selectedCandidate)}
+              onOpenChange={(open) => {
+                if (!open) {
+                  setSelectedCandidateId(null);
+                }
+              }}
+              title={
+                selectedCandidate
+                  ? `Review Relationship (${selectedCandidate.target_case_reference})`
+                  : 'Review Relationship'
+              }
+              description="Preserves both original records independently; requires documented audit rationale."
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold text-[var(--cipher-text-primary)]">
-                  Human Relationship Review for {selectedCandidate.target_case_reference}
-                </h3>
-                <span className="text-[11px] text-[var(--cipher-text-secondary)]">
-                  Preserves both original records independently
-                </span>
-              </div>
-
-              <div className="grid gap-2 sm:grid-cols-2">
-                <label className="flex flex-col gap-1 text-xs">
-                  <span className="font-medium text-[var(--cipher-text-primary)]">
-                    Target Relationship State
-                  </span>
-                  <select
-                    aria-label="Duplicate review decision"
-                    value={decisionType}
-                    onChange={(e) => {
-                      setDecisionType(e.target.value as DuplicateRelationshipType);
-                    }}
-                    className="h-9 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)] px-2 text-xs text-[var(--cipher-text-primary)]"
-                  >
-                    <option value="CONFIRMED_DUPLICATE">
-                      Confirm Duplicate (Same Incident)
-                    </option>
-                    <option value="RELATED_INCIDENT">
-                      Link as Related Incident (Distinct)
-                    </option>
-                    <option value="DISMISSED">Dismiss Candidate Link</option>
-                    <option value="INSUFFICIENT_INFORMATION">
-                      Mark Insufficient Information
-                    </option>
-                  </select>
-                </label>
-
-                <label className="flex flex-col gap-1 text-xs">
-                  <span className="font-medium text-[var(--cipher-text-primary)]">
-                    Mandatory Audit Rationale (min 10 characters)
-                  </span>
-                  <input
-                    type="text"
-                    value={reviewReason}
-                    onChange={(e) => {
-                      setReviewReason(e.target.value);
-                    }}
-                    placeholder="Document factual verification or reversal rationale..."
-                    className="h-9 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)] px-2.5 text-xs text-[var(--cipher-text-primary)]"
-                  />
-                </label>
-              </div>
-
-              {reviewFeedback ? (
-                <p className="flex items-center gap-1.5 text-xs text-[var(--cipher-success)]">
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  {reviewFeedback}
-                </p>
-              ) : null}
-              {reviewError ? (
-                <p className="flex items-center gap-1.5 text-xs text-[var(--cipher-critical)]">
-                  <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  {reviewError}
-                </p>
-              ) : null}
-
-              <div className="flex justify-end">
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={isSubmittingReview || reviewReason.trim().length < 10}
+              {selectedCandidate ? (
+                <form
+                  onSubmit={handleReviewSubmit}
+                  aria-label="Human duplicate relationship review"
+                  className="space-y-3"
                 >
-                  {isSubmittingReview
-                    ? 'Recording Review...'
-                    : 'Submit Relationship Decision'}
-                </Button>
-              </div>
-            </form>
+                  <div className="grid gap-3">
+                    <label className="flex flex-col gap-1 text-xs">
+                      <span className="font-medium text-[var(--cipher-text-primary)]">
+                        Target Relationship State
+                      </span>
+                      <select
+                        aria-label="Duplicate review decision"
+                        value={decisionType}
+                        onChange={(e) => {
+                          setDecisionType(e.target.value as DuplicateRelationshipType);
+                        }}
+                        className="h-9 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)] px-2 text-xs text-[var(--cipher-text-primary)]"
+                      >
+                        <option value="CONFIRMED_DUPLICATE">
+                          Confirm Duplicate (Same Incident)
+                        </option>
+                        <option value="RELATED_INCIDENT">
+                          Link as Related Incident (Distinct)
+                        </option>
+                        <option value="DISMISSED">Dismiss Candidate Link</option>
+                        <option value="INSUFFICIENT_INFORMATION">
+                          Mark Insufficient Information
+                        </option>
+                      </select>
+                    </label>
+
+                    <label className="flex flex-col gap-1 text-xs">
+                      <span className="font-medium text-[var(--cipher-text-primary)]">
+                        Mandatory Audit Rationale (min 10 characters)
+                      </span>
+                      <input
+                        type="text"
+                        value={reviewReason}
+                        onChange={(e) => {
+                          setReviewReason(e.target.value);
+                        }}
+                        placeholder="Document factual verification or reversal rationale..."
+                        className="h-9 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-border-strong)] bg-[var(--cipher-bg)] px-2.5 text-xs text-[var(--cipher-text-primary)]"
+                      />
+                    </label>
+                  </div>
+
+                  {reviewFeedback ? (
+                    <p className="flex items-center gap-1.5 text-xs text-[var(--cipher-success)]">
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      {reviewFeedback}
+                    </p>
+                  ) : null}
+                  {reviewError ? (
+                    <p className="flex items-center gap-1.5 text-xs text-[var(--cipher-critical)]">
+                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      {reviewError}
+                    </p>
+                  ) : null}
+
+                  <div className="flex justify-end">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={isSubmittingReview || reviewReason.trim().length < 10}
+                    >
+                      {isSubmittingReview
+                        ? 'Recording Review...'
+                        : 'Submit Relationship Decision'}
+                    </Button>
+                  </div>
+                </form>
+              ) : null}
+            </EditorialDrawer>
           ) : null}
 
           {/* Append-only Review & Reversal History */}

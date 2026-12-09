@@ -55,12 +55,12 @@ export function EvidenceInspectorDrawer({
       open={open}
       onOpenChange={onOpenChange}
       title={item.original_display_filename}
-      description={`${item.validated_mime_type} · ${item.media_kind.toUpperCase()} · ${formatCaseTimestamp(item.uploaded_at).localDisplay}`}
+      description={`${item.validated_mime_type} · ${item.media_kind.toUpperCase()} · ${formatCaseTimestamp(item.uploaded_at).conciseDisplay}`}
     >
       <div className="space-y-5 text-xs">
-        <div className="space-y-1 border-b border-[var(--cipher-editorial-line)] pb-4">
+        <div className="space-y-2 border-b border-[var(--cipher-editorial-line)] pb-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--cipher-text-muted)]">
-            Integrity &amp; Security Posture
+            Integrity &amp; Scan Status
           </p>
           <EditorialLine
             label="Storage Status"
@@ -69,34 +69,45 @@ export function EvidenceInspectorDrawer({
             }
           />
           <EditorialLine
-            label="Malware &amp; Quarantine"
+            label="Malware & Quarantine"
             value={`${item.scan_status} · ${item.quarantine_state}`}
           />
           <EditorialLine label="Sensitivity Tier" value={item.sensitivity_level} />
-          <EditorialLine
-            label="Scanner Audit"
-            value={
-              item.scanner_id
-                ? `${item.scanner_id} ${item.scanner_version ?? ''}`.trim()
-                : 'No verified scan recorded'
-            }
-          />
-          <EditorialLine
-            label="SHA-256 Digest"
-            value={
-              <span className="break-all font-mono text-[11px]">
-                {item.sha256_checksum}
-              </span>
-            }
-          />
-          <EditorialLine
-            label="Opaque Storage Ref"
-            value={
-              <span className="break-all font-mono text-[11px]">
-                {item.storage_reference_id}
-              </span>
-            }
-          />
+          <details className="pt-1">
+            <summary className="cursor-pointer select-none text-[11px] font-medium text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]">
+              Security &amp; hash details
+            </summary>
+            <div className="mt-2 space-y-1 rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-2.5 py-2">
+              <EditorialLine
+                label="Scanner Engine"
+                value={
+                  item.scanner_id
+                    ? `${item.scanner_id} ${item.scanner_version ?? ''}`.trim()
+                    : 'No verified scan recorded'
+                }
+              />
+              <EditorialLine
+                label="SHA-256 Digest"
+                value={
+                  <span className="break-all font-mono text-[11px]">
+                    {item.sha256_checksum}
+                  </span>
+                }
+              />
+              <EditorialLine
+                label="Opaque Storage Ref"
+                value={
+                  <span className="break-all font-mono text-[11px]">
+                    {item.storage_reference_id}
+                  </span>
+                }
+              />
+              <EditorialLine
+                label="Uploaded Timestamp"
+                value={formatCaseTimestamp(item.uploaded_at).localDisplay}
+              />
+            </div>
+          </details>
         </div>
 
         {item.rescan_allowed && typeof onRescanEvidence === 'function' ? (
@@ -158,7 +169,7 @@ export function EvidenceInspectorDrawer({
                 <div className="space-y-1.5 pt-1">
                   <p className="inline-flex items-center gap-1.5 font-medium text-[var(--cipher-text-primary)]">
                     <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Audio Stream
+                    Authenticated Audio Playback (HTTP Range Stream)
                   </p>
                   <audio
                     controls
@@ -197,7 +208,11 @@ export function EvidenceInspectorDrawer({
                   onRunOcr(item.evidence_id);
                 }}
               >
-                {isRunningOcr ? 'Extracting…' : 'Run OCR'}
+                {isRunningOcr
+                  ? 'Extracting OCR…'
+                  : ocrRecord?.ocr_status === 'COMPLETED'
+                    ? 'Re-run OCR Extraction'
+                    : 'Run PDF / Local OCR'}
               </Button>
             ) : null}
           </div>
@@ -223,7 +238,7 @@ export function EvidenceInspectorDrawer({
         <div className="space-y-2">
           <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--cipher-text-muted)]">
             <History className="h-3.5 w-3.5" aria-hidden="true" />
-            Access Audit ({String(accessHistory.length)})
+            Evidence Access History ({String(accessHistory.length)})
           </p>
           {accessHistory.length === 0 ? (
             <p className="italic text-[var(--cipher-text-secondary)]">
@@ -239,7 +254,8 @@ export function EvidenceInspectorDrawer({
                   <span className="font-semibold text-[var(--cipher-text-primary)]">
                     {evt.action}
                   </span>{' '}
-                  ({evt.outcome}) · {evt.actor_label} ·{' '}
+                  ({evt.outcome}
+                  {evt.reason_code ? ` · ${evt.reason_code}` : ''}) · {evt.actor_label} ·{' '}
                   {formatCaseTimestamp(evt.occurred_at).localDisplay}
                 </li>
               ))}

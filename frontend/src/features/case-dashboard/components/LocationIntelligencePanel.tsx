@@ -10,6 +10,11 @@ import {
 } from '@/shared/components/feedback';
 import { ContentGrid } from '@/shared/components/layout';
 import { Button } from '@/shared/components/ui';
+import { EditorialDrawer } from '@/shared/components/editorial';
+import {
+  formatJurisdictionCodeHuman,
+  humanizeLocationLabel,
+} from '@/shared/utils/ds03-presentation';
 import { formatCaseTimestamp } from './formatCaseDate';
 import {
   type CaseLocationUpdatePayload,
@@ -412,11 +417,11 @@ export function LocationIntelligencePanel({
                 label: 'Jurisdiction',
                 value: (
                   <span>
-                    {loc.jurisdiction_label} ({loc.jurisdiction_id}) · Dept:{' '}
-                    <span className="font-mono text-xs">{detail.department_id}</span> ·
-                    Resolution:{' '}
+                    {loc.jurisdiction_label ||
+                      formatJurisdictionCodeHuman(loc.jurisdiction_id)}{' '}
+                    ·{' '}
                     <span className="font-medium">
-                      {loc.jurisdiction_resolution_status}
+                      {humanizeLocationLabel(loc.jurisdiction_resolution_status)}
                     </span>
                     {loc.station_or_unit_name ? ` · ${loc.station_or_unit_name}` : ''}
                   </span>
@@ -427,20 +432,23 @@ export function LocationIntelligencePanel({
                 value: coordinateValue,
               },
               {
-                label: 'Source & Verification Status',
+                label: 'Location Source & Verification',
                 value: (
                   <span>
-                    Location: {loc.location_source} · Coords: {coords.coordinate_source} ·
-                    Verification: <strong>{loc.verification_status}</strong>
+                    {humanizeLocationLabel(loc.location_source)} ·{' '}
+                    <strong>{humanizeLocationLabel(loc.verification_status)}</strong>
                   </span>
                 ),
               },
               {
                 label: 'Incident Occurred Timestamp',
                 value: loc.incident_occurred_at ? (
-                  <span>
-                    {formatCaseTimestamp(loc.incident_occurred_at).localDisplay}
-                  </span>
+                  <time
+                    dateTime={formatCaseTimestamp(loc.incident_occurred_at).utcIso}
+                    title={formatCaseTimestamp(loc.incident_occurred_at).localDisplay}
+                  >
+                    {formatCaseTimestamp(loc.incident_occurred_at).conciseDisplay}
+                  </time>
                 ) : (
                   <span className="text-xs italic text-[var(--cipher-text-secondary)]">
                     Not recorded separately from registration time
@@ -449,7 +457,14 @@ export function LocationIntelligencePanel({
               },
               {
                 label: 'Grievance Registration Timestamp',
-                value: <span>{formatCaseTimestamp(loc.registered_at).localDisplay}</span>,
+                value: (
+                  <time
+                    dateTime={formatCaseTimestamp(loc.registered_at).utcIso}
+                    title={formatCaseTimestamp(loc.registered_at).localDisplay}
+                  >
+                    {formatCaseTimestamp(loc.registered_at).conciseDisplay}
+                  </time>
+                ),
               },
               ...(loc.cross_jurisdiction_note
                 ? [
@@ -462,141 +477,170 @@ export function LocationIntelligencePanel({
             ]}
           />
 
-          {/* Authorized Explicit Location Edit Form (strictly gated on can_edit_location) */}
-          {isEditOpen && canEditLocation ? (
-            <form
-              onSubmit={handleSaveLocation}
-              aria-label="Update verified incident location"
-              className="space-y-3 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)]/60 p-3 text-xs"
+          <details className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-3 py-2 text-xs">
+            <summary className="cursor-pointer select-none font-medium text-[var(--cipher-text-secondary)] hover:text-[var(--cipher-text-primary)]">
+              Technical location details
+            </summary>
+            <dl className="mt-2 grid gap-2 font-mono text-[11px] text-[var(--cipher-text-secondary)] sm:grid-cols-2">
+              <div>
+                <dt className="text-[var(--cipher-text-muted)]">
+                  Jurisdiction &amp; Dept
+                </dt>
+                <dd>
+                  {loc.jurisdiction_id} · {detail.department_id}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[var(--cipher-text-muted)]">Coordinate Provenance</dt>
+                <dd>
+                  {loc.location_source} · {coords.coordinate_source} · EPSG:4326
+                </dd>
+              </div>
+            </dl>
+          </details>
+
+          {/* Authorized Explicit Location Edit Drawer (strictly gated on can_edit_location) */}
+          {canEditLocation ? (
+            <EditorialDrawer
+              open={isEditOpen}
+              onOpenChange={(open) => {
+                setEditOpenScope(open ? scopeKey : null);
+              }}
+              title={`Update Incident Location (v${String(payload.record_version)})`}
+              description="Correct or verify geographic location details with mandatory audit justification."
             >
-              <p className="font-semibold text-[var(--cipher-text-primary)]">
-                Authorized Incident Location Update (v{String(payload.record_version)})
-              </p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="space-y-1">
-                  <span className="block font-medium text-[var(--cipher-text-secondary)]">
-                    Coarse Reported Location Label
-                  </span>
+              <form
+                onSubmit={handleSaveLocation}
+                aria-label="Update verified incident location"
+                className="space-y-3 text-xs"
+              >
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="space-y-1">
+                    <span className="block font-medium text-[var(--cipher-text-secondary)]">
+                      Coarse Reported Location Label
+                    </span>
+                    <input
+                      type="text"
+                      value={activeEdit.reportedLabel}
+                      onChange={(e) => {
+                        setEditDraft({
+                          ...activeEdit,
+                          scope: scopeKey,
+                          reportedLabel: e.target.value,
+                        });
+                      }}
+                      className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1.5 text-xs text-[var(--cipher-text-primary)]"
+                      required
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block font-medium text-[var(--cipher-text-secondary)]">
+                      Verification Status
+                    </span>
+                    <select
+                      value={activeEdit.verificationStatus}
+                      onChange={(e) => {
+                        setEditDraft({
+                          ...activeEdit,
+                          scope: scopeKey,
+                          verificationStatus: e.target
+                            .value as LocationVerificationStatus,
+                        });
+                      }}
+                      className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1.5 text-xs text-[var(--cipher-text-primary)]"
+                    >
+                      <option value="UNVERIFIED">UNVERIFIED</option>
+                      <option value="GEOCODER_SUGGESTED">GEOCODER_SUGGESTED</option>
+                      <option value="OFFICER_VERIFIED">OFFICER_VERIFIED</option>
+                      <option value="DISPUTED">DISPUTED</option>
+                    </select>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block font-medium text-[var(--cipher-text-secondary)]">
+                      Latitude (WGS84)
+                    </span>
+                    <input
+                      type="text"
+                      disabled={activeEdit.isOnlineOnly}
+                      value={activeEdit.latitudeText}
+                      onChange={(e) => {
+                        setEditDraft({
+                          ...activeEdit,
+                          scope: scopeKey,
+                          latitudeText: e.target.value,
+                        });
+                      }}
+                      placeholder="e.g. 19.07602"
+                      className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1.5 font-mono text-xs text-[var(--cipher-text-primary)]"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block font-medium text-[var(--cipher-text-secondary)]">
+                      Longitude (WGS84)
+                    </span>
+                    <input
+                      type="text"
+                      disabled={activeEdit.isOnlineOnly}
+                      value={activeEdit.longitudeText}
+                      onChange={(e) => {
+                        setEditDraft({
+                          ...activeEdit,
+                          scope: scopeKey,
+                          longitudeText: e.target.value,
+                        });
+                      }}
+                      placeholder="e.g. 72.87771"
+                      className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1.5 font-mono text-xs text-[var(--cipher-text-primary)]"
+                    />
+                  </label>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs text-[var(--cipher-text-primary)]">
                   <input
-                    type="text"
-                    value={activeEdit.reportedLabel}
+                    type="checkbox"
+                    checked={activeEdit.isOnlineOnly}
                     onChange={(e) => {
                       setEditDraft({
                         ...activeEdit,
                         scope: scopeKey,
-                        reportedLabel: e.target.value,
+                        isOnlineOnly: e.target.checked,
                       });
                     }}
+                  />
+                  Online-only incident (no physical occurrence coordinates)
+                </label>
+                <label className="block space-y-1">
+                  <span className="block font-medium text-[var(--cipher-text-secondary)]">
+                    Audit Reason (Required, min 5 chars)
+                  </span>
+                  <input
+                    type="text"
+                    value={activeEdit.reason}
+                    onChange={(e) => {
+                      setEditDraft({
+                        ...activeEdit,
+                        scope: scopeKey,
+                        reason: e.target.value,
+                      });
+                    }}
+                    placeholder="Describe verified location source or correction"
                     className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1.5 text-xs text-[var(--cipher-text-primary)]"
-                    required
                   />
                 </label>
-                <label className="space-y-1">
-                  <span className="block font-medium text-[var(--cipher-text-secondary)]">
-                    Verification Status
-                  </span>
-                  <select
-                    value={activeEdit.verificationStatus}
-                    onChange={(e) => {
-                      setEditDraft({
-                        ...activeEdit,
-                        scope: scopeKey,
-                        verificationStatus: e.target.value as LocationVerificationStatus,
-                      });
-                    }}
-                    className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1.5 text-xs text-[var(--cipher-text-primary)]"
-                  >
-                    <option value="UNVERIFIED">UNVERIFIED</option>
-                    <option value="GEOCODER_SUGGESTED">GEOCODER_SUGGESTED</option>
-                    <option value="OFFICER_VERIFIED">OFFICER_VERIFIED</option>
-                    <option value="DISPUTED">DISPUTED</option>
-                  </select>
-                </label>
-                <label className="space-y-1">
-                  <span className="block font-medium text-[var(--cipher-text-secondary)]">
-                    Latitude (WGS84)
-                  </span>
-                  <input
-                    type="text"
-                    disabled={activeEdit.isOnlineOnly}
-                    value={activeEdit.latitudeText}
-                    onChange={(e) => {
-                      setEditDraft({
-                        ...activeEdit,
-                        scope: scopeKey,
-                        latitudeText: e.target.value,
-                      });
-                    }}
-                    placeholder="e.g. 19.07602"
-                    className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1.5 font-mono text-xs text-[var(--cipher-text-primary)]"
-                  />
-                </label>
-                <label className="space-y-1">
-                  <span className="block font-medium text-[var(--cipher-text-secondary)]">
-                    Longitude (WGS84)
-                  </span>
-                  <input
-                    type="text"
-                    disabled={activeEdit.isOnlineOnly}
-                    value={activeEdit.longitudeText}
-                    onChange={(e) => {
-                      setEditDraft({
-                        ...activeEdit,
-                        scope: scopeKey,
-                        longitudeText: e.target.value,
-                      });
-                    }}
-                    placeholder="e.g. 72.87771"
-                    className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1.5 font-mono text-xs text-[var(--cipher-text-primary)]"
-                  />
-                </label>
-              </div>
-              <label className="inline-flex items-center gap-2 text-xs text-[var(--cipher-text-primary)]">
-                <input
-                  type="checkbox"
-                  checked={activeEdit.isOnlineOnly}
-                  onChange={(e) => {
-                    setEditDraft({
-                      ...activeEdit,
-                      scope: scopeKey,
-                      isOnlineOnly: e.target.checked,
-                    });
-                  }}
-                />
-                Online-only incident (no physical occurrence coordinates)
-              </label>
-              <label className="block space-y-1">
-                <span className="block font-medium text-[var(--cipher-text-secondary)]">
-                  Audit Reason (Required, min 5 chars)
-                </span>
-                <input
-                  type="text"
-                  value={activeEdit.reason}
-                  onChange={(e) => {
-                    setEditDraft({
-                      ...activeEdit,
-                      scope: scopeKey,
-                      reason: e.target.value,
-                    });
-                  }}
-                  placeholder="Describe verified location source or correction"
-                  className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1.5 text-xs text-[var(--cipher-text-primary)]"
-                />
-              </label>
-              {activeEdit.localError ? (
-                <p role="alert" className="text-xs text-[var(--cipher-critical)]">
-                  {activeEdit.localError}
-                </p>
-              ) : null}
-              <div className="flex items-center gap-2">
-                <Button type="submit" size="sm" disabled={isUpdatingLocation}>
-                  Save Location Update
-                </Button>
-              </div>
-            </form>
+                {activeEdit.localError ? (
+                  <p role="alert" className="text-xs text-[var(--cipher-critical)]">
+                    {activeEdit.localError}
+                  </p>
+                ) : null}
+                <div className="flex items-center gap-2 pt-1">
+                  <Button type="submit" size="sm" disabled={isUpdatingLocation}>
+                    Save Location Update
+                  </Button>
+                </div>
+              </form>
+            </EditorialDrawer>
           ) : null}
 
-          {/* M08-04 Interactive Map when applicable, else honest unavailable state */}
+          {/* M08-04 Interactive Map only when valid physical coordinates exist (E06) */}
           {coords.map_eligible &&
           typeof coords.latitude === 'number' &&
           typeof coords.longitude === 'number' ? (
@@ -612,352 +656,370 @@ export function LocationIntelligencePanel({
               nearbyItems={nearby.items ?? []}
             />
           ) : (
-            <UnavailableState
-              title="Coordinate &amp; Area Map"
-              badgeText={
-                coords.coordinates_visibility === 'REDACTED' ? 'Redacted' : 'Unavailable'
-              }
-              reason={
-                coords.coordinates_visibility === 'REDACTED'
-                  ? 'Map plotting is withheld because exact coordinates are restricted under sensitive clearance rules.'
-                  : (payload.unavailable_reason ??
-                    'Interactive coordinate & radius plot renders only when physical WGS84 coordinates exist.')
-              }
-            />
+            <p
+              role="status"
+              className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-3 py-2 text-xs text-[var(--cipher-text-secondary)]"
+            >
+              <strong>Map view omitted:</strong>{' '}
+              {coords.coordinates_visibility === 'REDACTED'
+                ? 'Exact coordinates are redacted under sensitive clearance rules.'
+                : (payload.unavailable_reason ??
+                  'No physical occurrence coordinates recorded (online-only or coarse area only).')}
+            </p>
           )}
         </div>
       </InformationCard>
 
-      {/* M08-05 Nearby Related Incidents & M08-06 Location-Based Recurrence */}
-      <ContentGrid columns={2}>
-        <InformationCard
-          title="Nearby Related Incidents"
-          description="Authorized bounding-box + Haversine lookup across accessible workspaces"
-          headerAction={
-            onChangeFilters ? (
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <label className="flex items-center gap-1">
-                  <span className="text-[11px] text-[var(--cipher-text-secondary)]">
-                    Radius
-                  </span>
-                  <select
-                    aria-label="Filter nearby radius"
-                    value={filters.radius_meters}
-                    onChange={(e) => {
-                      onChangeFilters({
-                        ...filters,
-                        radius_meters: Number(e.target.value),
-                      });
-                    }}
-                    className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
-                  >
-                    {RADIUS_OPTIONS.map((r) => (
-                      <option key={r} value={r}>
-                        {formatDistanceMeters(r)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="flex items-center gap-1">
-                  <span className="text-[11px] text-[var(--cipher-text-secondary)]">
-                    Window
-                  </span>
-                  <select
-                    aria-label="Filter time window"
-                    value={filters.time_window_days}
-                    onChange={(e) => {
-                      onChangeFilters({
-                        ...filters,
-                        time_window_days: Number(e.target.value),
-                      });
-                    }}
-                    className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
-                  >
-                    {WINDOW_OPTIONS.map((d) => (
-                      <option key={d} value={d}>
-                        {String(d)}d
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="flex items-center gap-1">
-                  <span className="text-[11px] text-[var(--cipher-text-secondary)]">
-                    Time
-                  </span>
-                  <select
-                    aria-label="Filter time basis"
-                    value={filters.time_basis}
-                    onChange={(e) => {
-                      onChangeFilters({
-                        ...filters,
-                        time_basis: e.target.value as LocationTimeBasis,
-                      });
-                    }}
-                    className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
-                  >
-                    <option value="INCIDENT_OCCURRED_AT">Incident Time</option>
-                    <option value="REGISTERED_AT">Registration Time</option>
-                  </select>
-                </label>
-
-                <label className="flex items-center gap-1">
-                  <span className="text-[11px] text-[var(--cipher-text-secondary)]">
-                    Category
-                  </span>
-                  <select
-                    aria-label="Filter category scope"
-                    value={filters.category_filter ?? 'ALL'}
-                    onChange={(e) => {
-                      onChangeFilters({
-                        ...filters,
-                        category_filter: e.target.value === 'ALL' ? null : e.target.value,
-                      });
-                    }}
-                    className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
-                  >
-                    <option value="ALL">All Accessible</option>
-                    <option value={detail.category_id}>Same Category</option>
-                  </select>
-                </label>
-              </div>
-            ) : null
-          }
-        >
-          <div className="space-y-3">
-            {nearby.excluded_missing_timestamp_count > 0 ? (
-              <p className="text-[11px] text-[var(--cipher-text-secondary)]">
-                Note: {String(nearby.excluded_missing_timestamp_count)} nearby accessible
-                case(s) omitted under{' '}
-                <code className="font-mono">{nearby.time_basis}</code> because occurrence
-                timestamps were absent.
-              </p>
-            ) : null}
-
-            {nearby.access_status !== 'AUTHORIZED' ? (
-              <UnavailableState
-                title="Authorized Nearby Incident Query"
-                badgeText={
-                  nearby.access_status === 'RESTRICTED_REDACTION'
-                    ? 'Restricted'
-                    : nearby.access_status === 'UNAUTHORIZED'
-                      ? 'Unauthorized'
-                      : 'Unavailable'
-                }
-                reason={
-                  nearby.unavailable_reason ??
-                  'Nearby cross-case spatial search is unavailable.'
-                }
-              />
-            ) : (nearby.items ?? []).length === 0 ? (
-              <UnavailableState
-                title="No Authorized Nearby Incidents Found"
-                badgeText="0 Matches"
-                reason={`No accessible non-restricted incidents matched within ${formatDistanceMeters(nearby.search_radius_meters ?? filters.radius_meters)} and ${String(nearby.time_window_days ?? filters.time_window_days)}d.`}
-              />
-            ) : (
-              <ul className="space-y-2" aria-label="Authorized nearby related incidents">
-                {(nearby.items ?? []).map((item: NearbyIncidentItem) => (
-                  <li
-                    key={item.grievance_id}
-                    className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)]/50 p-2.5 text-xs"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      {item.can_open_detail ? (
-                        <Link
-                          to={`/dashboard/cases/${item.grievance_id}`}
-                          className="font-mono font-semibold text-[var(--cipher-accent)] underline-offset-2 hover:underline"
+      {/* M08-05 Nearby Related Incidents & M08-06 Location-Based Recurrence (E06/E07) */}
+      {(typeof coords.latitude === 'number' && typeof coords.longitude === 'number') ||
+      (nearby.items ?? []).length > 0 ||
+      (recurrence.status !== 'UNAVAILABLE' &&
+        recurrence.status !== 'INSUFFICIENT_DATA') ? (
+        <details className="rounded-[var(--cipher-radius-md)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-surface)] px-4 py-3">
+          <summary className="cursor-pointer select-none text-sm font-semibold text-[var(--cipher-text-primary)]">
+            Nearby incidents &amp; recurrence analysis (
+            {String((nearby.items ?? []).length)} nearby)
+          </summary>
+          <div className="mt-3">
+            <ContentGrid columns={2}>
+              <InformationCard
+                title="Nearby Related Incidents"
+                description="Authorized bounding-box + Haversine lookup across accessible workspaces"
+                headerAction={
+                  onChangeFilters ? (
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <label className="flex items-center gap-1">
+                        <span className="text-[11px] text-[var(--cipher-text-secondary)]">
+                          Radius
+                        </span>
+                        <select
+                          aria-label="Filter nearby radius"
+                          value={filters.radius_meters}
+                          onChange={(e) => {
+                            onChangeFilters({
+                              ...filters,
+                              radius_meters: Number(e.target.value),
+                            });
+                          }}
+                          className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
                         >
-                          {item.case_reference}
-                        </Link>
-                      ) : (
-                        <span className="font-mono font-semibold text-[var(--cipher-text-primary)]">
-                          {item.case_reference}
-                        </span>
-                      )}
-                      <span className="rounded bg-[var(--cipher-surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--cipher-text-secondary)]">
-                        {formatDistanceMeters(item.distance_meters)} ·{' '}
-                        {item.coordinate_precision} · {item.priority}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-[var(--cipher-text-primary)]">
-                      {item.domain_label} · {item.category_label}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-[var(--cipher-text-secondary)]">
-                      {item.coarse_location_label} · {item.status} · Registered{' '}
-                      {formatCaseTimestamp(item.registered_at).localDisplay} (
-                      {item.match_basis})
-                    </p>
-                    {item.is_uncertain_distance_match && item.uncertainty_note ? (
-                      <p className="mt-1 text-[11px] text-[var(--cipher-warning)]">
-                        Uncertain match: {item.uncertainty_note}
-                      </p>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </InformationCard>
+                          {RADIUS_OPTIONS.map((r) => (
+                            <option key={r} value={r}>
+                              {formatDistanceMeters(r)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
 
-        <InformationCard
-          title="Location-Based Recurrence Analysis"
-          description="Descriptive recurring-location pattern detection requiring officer review"
-        >
-          <div className="space-y-3">
-            {recurrence.stale_review && recurrence.stale_reason ? (
-              <div
-                role="status"
-                className="flex items-start gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-warning)]/40 bg-[var(--cipher-warning-subtle)]/50 px-3 py-2 text-xs text-[var(--cipher-text-primary)]"
+                      <label className="flex items-center gap-1">
+                        <span className="text-[11px] text-[var(--cipher-text-secondary)]">
+                          Window
+                        </span>
+                        <select
+                          aria-label="Filter time window"
+                          value={filters.time_window_days}
+                          onChange={(e) => {
+                            onChangeFilters({
+                              ...filters,
+                              time_window_days: Number(e.target.value),
+                            });
+                          }}
+                          className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
+                        >
+                          {WINDOW_OPTIONS.map((d) => (
+                            <option key={d} value={d}>
+                              {String(d)}d
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="flex items-center gap-1">
+                        <span className="text-[11px] text-[var(--cipher-text-secondary)]">
+                          Time
+                        </span>
+                        <select
+                          aria-label="Filter time basis"
+                          value={filters.time_basis}
+                          onChange={(e) => {
+                            onChangeFilters({
+                              ...filters,
+                              time_basis: e.target.value as LocationTimeBasis,
+                            });
+                          }}
+                          className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
+                        >
+                          <option value="INCIDENT_OCCURRED_AT">Incident Time</option>
+                          <option value="REGISTERED_AT">Registration Time</option>
+                        </select>
+                      </label>
+
+                      <label className="flex items-center gap-1">
+                        <span className="text-[11px] text-[var(--cipher-text-secondary)]">
+                          Category
+                        </span>
+                        <select
+                          aria-label="Filter category scope"
+                          value={filters.category_filter ?? 'ALL'}
+                          onChange={(e) => {
+                            onChangeFilters({
+                              ...filters,
+                              category_filter:
+                                e.target.value === 'ALL' ? null : e.target.value,
+                            });
+                          }}
+                          className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2 py-1 text-xs text-[var(--cipher-text-primary)]"
+                        >
+                          <option value="ALL">All Accessible</option>
+                          <option value={detail.category_id}>Same Category</option>
+                        </select>
+                      </label>
+                    </div>
+                  ) : null
+                }
               >
-                <AlertTriangle
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--cipher-warning)]"
-                  aria-hidden="true"
-                />
-                <span>{recurrence.stale_reason}</span>
-              </div>
-            ) : null}
+                <div className="space-y-3">
+                  {nearby.excluded_missing_timestamp_count > 0 ? (
+                    <p className="text-[11px] text-[var(--cipher-text-secondary)]">
+                      Note: {String(nearby.excluded_missing_timestamp_count)} nearby
+                      accessible case(s) omitted under{' '}
+                      <code className="font-mono">{nearby.time_basis}</code> because
+                      occurrence timestamps were absent.
+                    </p>
+                  ) : null}
 
-            {recurrence.status === 'UNAVAILABLE' ||
-            recurrence.status === 'INSUFFICIENT_DATA' ? (
-              <UnavailableState
-                title="Recurring Location Pattern Assessment"
-                badgeText={
-                  recurrence.status === 'INSUFFICIENT_DATA'
-                    ? 'Insufficient Data'
-                    : 'Unavailable'
-                }
-                reason={
-                  recurrence.unavailable_reason ??
-                  'Recurring location analysis requires verified accessible coordinates.'
-                }
-              />
-            ) : recurrence.status === 'NONE_DETECTED' ? (
-              <UnavailableState
-                title="No Recurrent Location Pattern Detected"
-                badgeText="None Detected"
-                reason={
-                  recurrence.unavailable_reason ??
-                  'Observed authorized non-self case count did not meet configured minimum threshold.'
-                }
-              />
-            ) : (
-              <>
-                <KeyValueList
-                  items={[
-                    {
-                      label: 'Descriptive Pattern Status',
-                      value: (
-                        <span className="inline-flex items-center gap-1.5 font-semibold">
-                          <Radar
-                            className="h-3.5 w-3.5 text-[var(--cipher-warning)]"
-                            aria-hidden="true"
-                          />
-                          <span>
-                            {recurrence.status} · Review:{' '}
-                            {recurrence.officer_review_status}
-                          </span>
-                        </span>
-                      ),
-                    },
-                    {
-                      label: 'Pattern / Assessment ID',
-                      value: (
-                        <span>
-                          {recurrence.pattern_label ?? 'Corridor Pattern'} (
-                          <span className="font-mono text-xs">
-                            {recurrence.assessment_id}
-                          </span>
-                          )
-                        </span>
-                      ),
-                    },
-                    {
-                      label: 'Matched Accessible Cases',
-                      value: `${String(recurrence.matched_incident_count ?? 0)} case(s) (min ${String(recurrence.min_required_count)}) in ${String(recurrence.time_window_days)}d / ${formatDistanceMeters(recurrence.radius_meters)} (${recurrence.time_basis})`,
-                    },
-                    {
-                      label: 'Dominant Category & Uncertainty',
-                      value: `${recurrence.dominant_category_label ?? 'Mixed'} · ${String(recurrence.uncertain_matches_included)} approximate-uncertainty match(es)`,
-                    },
-                  ]}
-                />
+                  {nearby.access_status !== 'AUTHORIZED' ? (
+                    <UnavailableState
+                      title="Authorized Nearby Incident Query"
+                      badgeText={
+                        nearby.access_status === 'RESTRICTED_REDACTION'
+                          ? 'Restricted'
+                          : nearby.access_status === 'UNAUTHORIZED'
+                            ? 'Unauthorized'
+                            : 'Unavailable'
+                      }
+                      reason={
+                        nearby.unavailable_reason ??
+                        'Nearby cross-case spatial search is unavailable.'
+                      }
+                    />
+                  ) : (nearby.items ?? []).length === 0 ? (
+                    <UnavailableState
+                      title="No Authorized Nearby Incidents Found"
+                      badgeText="0 Matches"
+                      reason={`No accessible non-restricted incidents matched within ${formatDistanceMeters(nearby.search_radius_meters ?? filters.radius_meters)} and ${String(nearby.time_window_days ?? filters.time_window_days)}d.`}
+                    />
+                  ) : (
+                    <ul
+                      className="space-y-2"
+                      aria-label="Authorized nearby related incidents"
+                    >
+                      {(nearby.items ?? []).map((item: NearbyIncidentItem) => (
+                        <li
+                          key={item.grievance_id}
+                          className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)]/50 p-2.5 text-xs"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            {item.can_open_detail ? (
+                              <Link
+                                to={`/dashboard/cases/${item.grievance_id}`}
+                                className="font-mono font-semibold text-[var(--cipher-accent)] underline-offset-2 hover:underline"
+                              >
+                                {item.case_reference}
+                              </Link>
+                            ) : (
+                              <span className="font-mono font-semibold text-[var(--cipher-text-primary)]">
+                                {item.case_reference}
+                              </span>
+                            )}
+                            <span className="rounded bg-[var(--cipher-surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--cipher-text-secondary)]">
+                              {formatDistanceMeters(item.distance_meters)} ·{' '}
+                              {item.coordinate_precision} · {item.priority}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[var(--cipher-text-primary)]">
+                            {item.domain_label} · {item.category_label}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-[var(--cipher-text-secondary)]">
+                            {item.coarse_location_label} · {item.status} · Registered{' '}
+                            {formatCaseTimestamp(item.registered_at).localDisplay} (
+                            {item.match_basis})
+                          </p>
+                          {item.is_uncertain_distance_match && item.uncertainty_note ? (
+                            <p className="mt-1 text-[11px] text-[var(--cipher-warning)]">
+                              Uncertain match: {item.uncertainty_note}
+                            </p>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </InformationCard>
 
-                {canReviewPattern ? (
-                  <div className="space-y-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)]/40 p-2.5 text-xs">
-                    <label className="block space-y-1">
-                      <span className="block font-medium text-[var(--cipher-text-secondary)]">
-                        Officer Review Reason (Required)
-                      </span>
-                      <input
-                        type="text"
-                        value={activeReviewState.reason}
-                        onChange={(e) => {
-                          setReviewFormState({
-                            ...activeReviewState,
-                            scope: scopeKey,
-                            reason: e.target.value,
-                          });
-                        }}
-                        placeholder="Record verification rationale (never auto-escalates)"
-                        className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1.5 text-xs text-[var(--cipher-text-primary)]"
+              <InformationCard
+                title="Location-Based Recurrence Analysis"
+                description="Descriptive recurring-location pattern detection requiring officer review"
+              >
+                <div className="space-y-3">
+                  {recurrence.stale_review && recurrence.stale_reason ? (
+                    <div
+                      role="status"
+                      className="flex items-start gap-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-warning)]/40 bg-[var(--cipher-warning-subtle)]/50 px-3 py-2 text-xs text-[var(--cipher-text-primary)]"
+                    >
+                      <AlertTriangle
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--cipher-warning)]"
+                        aria-hidden="true"
                       />
-                    </label>
-                    {activeReviewState.localError ? (
-                      <p role="alert" className="text-xs text-[var(--cipher-critical)]">
-                        {activeReviewState.localError}
-                      </p>
-                    ) : null}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        type="button"
-                        variant="primary"
-                        size="sm"
-                        disabled={isReviewingRecurrence}
-                        onClick={() => {
-                          handleSubmitReview('CONFIRMED_HOTSPOT');
-                        }}
-                      >
-                        Confirm Recurring Pattern
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        disabled={isReviewingRecurrence}
-                        onClick={() => {
-                          handleSubmitReview('DISMISSED_COINCIDENCE');
-                        }}
-                      >
-                        Dismiss Coincidence
-                      </Button>
+                      <span>{recurrence.stale_reason}</span>
                     </div>
+                  ) : null}
+
+                  {recurrence.status === 'UNAVAILABLE' ||
+                  recurrence.status === 'INSUFFICIENT_DATA' ? (
+                    <UnavailableState
+                      title="Recurring Location Pattern Assessment"
+                      badgeText={
+                        recurrence.status === 'INSUFFICIENT_DATA'
+                          ? 'Insufficient Data'
+                          : 'Unavailable'
+                      }
+                      reason={
+                        recurrence.unavailable_reason ??
+                        'Recurring location analysis requires verified accessible coordinates.'
+                      }
+                    />
+                  ) : recurrence.status === 'NONE_DETECTED' ? (
+                    <UnavailableState
+                      title="No Recurrent Location Pattern Detected"
+                      badgeText="None Detected"
+                      reason={
+                        recurrence.unavailable_reason ??
+                        'Observed authorized non-self case count did not meet configured minimum threshold.'
+                      }
+                    />
+                  ) : (
+                    <>
+                      <KeyValueList
+                        items={[
+                          {
+                            label: 'Descriptive Pattern Status',
+                            value: (
+                              <span className="inline-flex items-center gap-1.5 font-semibold">
+                                <Radar
+                                  className="h-3.5 w-3.5 text-[var(--cipher-warning)]"
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  {recurrence.status} · Review:{' '}
+                                  {recurrence.officer_review_status}
+                                </span>
+                              </span>
+                            ),
+                          },
+                          {
+                            label: 'Pattern / Assessment ID',
+                            value: (
+                              <span>
+                                {recurrence.pattern_label ?? 'Corridor Pattern'} (
+                                <span className="font-mono text-xs">
+                                  {recurrence.assessment_id}
+                                </span>
+                                )
+                              </span>
+                            ),
+                          },
+                          {
+                            label: 'Matched Accessible Cases',
+                            value: `${String(recurrence.matched_incident_count ?? 0)} case(s) (min ${String(recurrence.min_required_count)}) in ${String(recurrence.time_window_days)}d / ${formatDistanceMeters(recurrence.radius_meters)} (${recurrence.time_basis})`,
+                          },
+                          {
+                            label: 'Dominant Category & Uncertainty',
+                            value: `${recurrence.dominant_category_label ?? 'Mixed'} · ${String(recurrence.uncertain_matches_included)} approximate-uncertainty match(es)`,
+                          },
+                        ]}
+                      />
+
+                      {canReviewPattern ? (
+                        <div className="space-y-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface-elevated)]/40 p-2.5 text-xs">
+                          <label className="block space-y-1">
+                            <span className="block font-medium text-[var(--cipher-text-secondary)]">
+                              Officer Review Reason (Required)
+                            </span>
+                            <input
+                              type="text"
+                              value={activeReviewState.reason}
+                              onChange={(e) => {
+                                setReviewFormState({
+                                  ...activeReviewState,
+                                  scope: scopeKey,
+                                  reason: e.target.value,
+                                });
+                              }}
+                              placeholder="Record verification rationale (never auto-escalates)"
+                              className="w-full rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-surface)] px-2.5 py-1.5 text-xs text-[var(--cipher-text-primary)]"
+                            />
+                          </label>
+                          {activeReviewState.localError ? (
+                            <p
+                              role="alert"
+                              className="text-xs text-[var(--cipher-critical)]"
+                            >
+                              {activeReviewState.localError}
+                            </p>
+                          ) : null}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                              type="button"
+                              variant="primary"
+                              size="sm"
+                              disabled={isReviewingRecurrence}
+                              onClick={() => {
+                                handleSubmitReview('CONFIRMED_HOTSPOT');
+                              }}
+                            >
+                              Confirm Recurring Pattern
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="sm"
+                              disabled={isReviewingRecurrence}
+                              onClick={() => {
+                                handleSubmitReview('DISMISSED_COINCIDENCE');
+                              }}
+                            >
+                              Dismiss Coincidence
+                            </Button>
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {recurrenceFeedback ? (
+                        <p role="status" className="text-xs text-[var(--cipher-success)]">
+                          {recurrenceFeedback}
+                        </p>
+                      ) : null}
+                      {recurrenceError ? (
+                        <p role="alert" className="text-xs text-[var(--cipher-critical)]">
+                          {recurrenceError}
+                        </p>
+                      ) : null}
+                    </>
+                  )}
+
+                  <div className="space-y-1 border-t border-[var(--cipher-border)] pt-2 text-[11px] text-[var(--cipher-text-secondary)]">
+                    <p>{recurrence.policy_basis_note}</p>
+                    {(recurrence.limitations ?? []).map((item) => (
+                      <p key={item}>• {item}</p>
+                    ))}
                   </div>
-                ) : null}
-
-                {recurrenceFeedback ? (
-                  <p role="status" className="text-xs text-[var(--cipher-success)]">
-                    {recurrenceFeedback}
-                  </p>
-                ) : null}
-                {recurrenceError ? (
-                  <p role="alert" className="text-xs text-[var(--cipher-critical)]">
-                    {recurrenceError}
-                  </p>
-                ) : null}
-              </>
-            )}
-
-            <div className="space-y-1 border-t border-[var(--cipher-border)] pt-2 text-[11px] text-[var(--cipher-text-secondary)]">
-              <p>{recurrence.policy_basis_note}</p>
-              {(recurrence.limitations ?? []).map((item) => (
-                <p key={item}>• {item}</p>
-              ))}
-            </div>
+                </div>
+              </InformationCard>
+            </ContentGrid>
           </div>
-        </InformationCard>
-      </ContentGrid>
+        </details>
+      ) : null}
     </div>
   );
 }

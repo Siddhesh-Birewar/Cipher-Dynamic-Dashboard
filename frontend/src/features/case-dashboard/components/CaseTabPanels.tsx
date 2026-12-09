@@ -938,53 +938,108 @@ export function CaseTabPanels({
       </TabsContent>
 
       {/* TAB 3: AI Summary, Priority Intelligence, Historical Memory & Duplicate Detection */}
-      <TabsContent value="intelligence" className="space-y-2 pt-2">
+      <TabsContent value="intelligence" className="space-y-4 pt-2">
         <h2 className="sr-only">AI &amp; Intelligence</h2>
-        <EditorialSection title="Case summary &amp; priority review">
-          <div className="space-y-4">
-            <AiCaseSummaryPanel
-              detail={detail}
-              canMutate={detail.can_current_user_mutate}
-              rawIntelligence={aiIntelligence}
-              isLoading={aiIntelligenceLoading}
-              errorMessage={aiIntelligenceErrorMessage}
-              onRetry={onRetryAiIntelligence}
-              onSubmitReview={onSubmitAiReview}
-              isSubmittingReview={isSubmittingAiReview}
-              reviewFeedback={aiReviewFeedback}
-              reviewError={aiReviewError}
-            />
+        {(() => {
+          const aiObj =
+            aiIntelligence && typeof aiIntelligence === 'object'
+              ? (aiIntelligence as {
+                  availability_status?: string;
+                  unavailable_reason?: string | null;
+                })
+              : null;
+          const prioObj =
+            priorityAssessment && typeof priorityAssessment === 'object'
+              ? (priorityAssessment as {
+                  availability_status?: string;
+                  unavailable_reason?: string | null;
+                })
+              : null;
+          const bothUnavailable =
+            !aiIntelligenceLoading &&
+            !priorityAssessmentLoading &&
+            !aiIntelligenceErrorMessage &&
+            !priorityAssessmentErrorMessage &&
+            aiObj?.availability_status === 'UNAVAILABLE' &&
+            prioObj?.availability_status === 'UNAVAILABLE';
 
-            <PriorityAssessmentPanel
-              detail={detail}
-              canMutate={detail.can_current_user_mutate}
-              canEscalate={canEscalateCases}
-              rawPriorityAssessment={priorityAssessment}
-              isLoading={priorityAssessmentLoading}
-              errorMessage={priorityAssessmentErrorMessage}
-              onRetry={onRetryPriorityAssessment}
-              onSubmitPriorityOverride={onSubmitPriorityOverride}
-              isSubmittingOverride={isSubmittingPriorityOverride}
-              overrideFeedback={priorityOverrideFeedback}
-              overrideError={priorityOverrideError}
-              onEscalateEmergency={onEscalateEmergency}
-              isEscalatingEmergency={isEscalatingEmergency}
-            />
-          </div>
-        </EditorialSection>
+          if (bothUnavailable) {
+            return (
+              <EditorialSection
+                title="Automated intelligence unavailable"
+                description="AI case summary and automated priority assessment are disabled or unavailable for this record."
+              >
+                <div className="space-y-4">
+                  <div
+                    role="status"
+                    className="rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-editorial-line)] bg-[var(--cipher-bg)] px-3.5 py-2.5 text-xs text-[var(--cipher-text-secondary)]"
+                  >
+                    {aiObj.unavailable_reason ??
+                      prioObj.unavailable_reason ??
+                      'Automated inference is unavailable; human review and manual priority overrides remain active below.'}
+                  </div>
+                  <PriorityAssessmentPanel
+                    detail={detail}
+                    canMutate={detail.can_current_user_mutate}
+                    canEscalate={canEscalateCases}
+                    rawPriorityAssessment={priorityAssessment}
+                    isLoading={priorityAssessmentLoading}
+                    errorMessage={priorityAssessmentErrorMessage}
+                    onRetry={onRetryPriorityAssessment}
+                    onSubmitPriorityOverride={onSubmitPriorityOverride}
+                    isSubmittingOverride={isSubmittingPriorityOverride}
+                    overrideFeedback={priorityOverrideFeedback}
+                    overrideError={priorityOverrideError}
+                    onEscalateEmergency={onEscalateEmergency}
+                    isEscalatingEmergency={isEscalatingEmergency}
+                    suppressUnavailablePanel
+                  />
+                </div>
+              </EditorialSection>
+            );
+          }
 
-        <EditorialSection title="Historical cases &amp; duplicate candidates">
-          <div className="space-y-4">
-            <HistoricalCaseMemoryPanel
-              detail={detail}
-              rawHistoricalMemory={historicalMemory ?? undefined}
-              isLoading={historicalMemoryLoading}
-              errorMessage={historicalMemoryErrorMessage}
-              filters={historicalFilters}
-              onChangeFilters={onChangeHistoricalFilters}
-              onRetry={onRetryHistoricalMemory}
-            />
+          return (
+            <EditorialSection title="Case summary &amp; priority review">
+              <div className="space-y-5">
+                <AiCaseSummaryPanel
+                  detail={detail}
+                  canMutate={detail.can_current_user_mutate}
+                  rawIntelligence={aiIntelligence}
+                  isLoading={aiIntelligenceLoading}
+                  errorMessage={aiIntelligenceErrorMessage}
+                  onRetry={onRetryAiIntelligence}
+                  onSubmitReview={onSubmitAiReview}
+                  isSubmittingReview={isSubmittingAiReview}
+                  reviewFeedback={aiReviewFeedback}
+                  reviewError={aiReviewError}
+                />
 
+                <PriorityAssessmentPanel
+                  detail={detail}
+                  canMutate={detail.can_current_user_mutate}
+                  canEscalate={canEscalateCases}
+                  rawPriorityAssessment={priorityAssessment}
+                  isLoading={priorityAssessmentLoading}
+                  errorMessage={priorityAssessmentErrorMessage}
+                  onRetry={onRetryPriorityAssessment}
+                  onSubmitPriorityOverride={onSubmitPriorityOverride}
+                  isSubmittingOverride={isSubmittingPriorityOverride}
+                  overrideFeedback={priorityOverrideFeedback}
+                  overrideError={priorityOverrideError}
+                  onEscalateEmergency={onEscalateEmergency}
+                  isEscalatingEmergency={isEscalatingEmergency}
+                />
+              </div>
+            </EditorialSection>
+          );
+        })()}
+
+        <EditorialSection
+          title="Related cases &amp; precedents"
+          description="Duplicate signal review and lexical precedent search preserve independent case records."
+        >
+          <div className="space-y-5">
             <DuplicateDetectionPanel
               detail={detail}
               canMutate={detail.can_current_user_mutate}
@@ -997,6 +1052,16 @@ export function CaseTabPanels({
               isSubmittingReview={isSubmittingDuplicateReview}
               reviewFeedback={duplicateReviewFeedback}
               reviewError={duplicateReviewError}
+            />
+
+            <HistoricalCaseMemoryPanel
+              detail={detail}
+              rawHistoricalMemory={historicalMemory ?? undefined}
+              isLoading={historicalMemoryLoading}
+              errorMessage={historicalMemoryErrorMessage}
+              filters={historicalFilters}
+              onChangeFilters={onChangeHistoricalFilters}
+              onRetry={onRetryHistoricalMemory}
             />
           </div>
         </EditorialSection>

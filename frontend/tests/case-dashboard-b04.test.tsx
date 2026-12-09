@@ -192,7 +192,7 @@ describe('B04 M08 Location Intelligence UI & Persistence Integration', () => {
     vi.unstubAllGlobals();
   });
 
-  it('defaults honestly to unavailable state with zero fabricated coordinates or hidden counts', () => {
+  it('defaults honestly to unavailable state with zero fabricated coordinates or hidden counts', async () => {
     const detail = buildDetail();
     renderPanel(
       <LocationIntelligencePanel detail={detail} canViewSensitiveFields={false} />,
@@ -200,7 +200,9 @@ describe('B04 M08 Location Intelligence UI & Persistence Integration', () => {
 
     expect(screen.getByText(/Location & Jurisdiction Context/i)).toBeInTheDocument();
     expect(screen.getByText(/Sector 7 Approximate/i)).toBeInTheDocument();
-    expect(screen.getByText(/District-01 Metro North \(DIST-01\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/District-01 Metro North/i)).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByText(/Technical location details/i));
+    expect(screen.getByText(/DIST-01/i)).toBeInTheDocument();
     expect(
       screen.getByText(/physical coordinates not recorded for this case/i),
     ).toBeInTheDocument();
@@ -273,7 +275,8 @@ describe('B04 M08 Location Intelligence UI & Persistence Integration', () => {
       screen.queryByRole('button', { name: /Update Location/i }),
     ).not.toBeInTheDocument();
 
-    // Filter callbacks fire cleanly.
+    // Expand nearby incidents & filters disclosure before updating radius filter.
+    await user.click(screen.getByText(/Nearby incidents & recurrence analysis/i));
     await user.selectOptions(screen.getByLabelText(/Filter nearby radius/i), '10000');
     expect(onChangeFilters).toHaveBeenCalledWith({
       radius_meters: 10000,

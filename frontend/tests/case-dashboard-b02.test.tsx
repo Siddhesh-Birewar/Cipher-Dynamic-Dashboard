@@ -337,6 +337,7 @@ describe('B02 AI Case Intelligence, Runtime Validators & Priority Assessment', (
       </div>,
     );
 
+    await user.click(screen.getByRole('button', { name: /Change priority/i }));
     await user.click(screen.getByRole('button', { name: 'P1' }));
     await user.type(
       screen.getByLabelText(/Mandatory Override Reason/i),
@@ -350,6 +351,7 @@ describe('B02 AI Case Intelligence, Runtime Validators & Priority Assessment', (
       reason: 'Verified multi-victim escalation threshold.',
       expected_version: 5,
     });
+    await user.keyboard('{Escape}');
 
     const axeResults = await axe.run(container, {
       rules: {
@@ -781,6 +783,7 @@ describe('B02 AI Case Intelligence, Runtime Validators & Priority Assessment', (
     });
 
     // Submit authorized manual priority override -> verifies CSRF + all 5 invalidations.
+    await user.click(screen.getByRole('button', { name: /Change priority/i }));
     await user.click(screen.getByRole('button', { name: 'P1' }));
     await user.type(
       screen.getByLabelText(/Mandatory Override Reason/i),

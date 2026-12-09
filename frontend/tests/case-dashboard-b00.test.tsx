@@ -438,11 +438,11 @@ describe('B00 Individual Case Intelligence Dashboard Layout', () => {
       await screen.findByText(/Location & Jurisdiction Context/i),
     ).toBeInTheDocument();
 
-    // Switch to AI & Intelligence tab (honest unavailable notices).
+    // Switch to AI & Intelligence tab.
     await user.click(screen.getByRole('tab', { name: /Intelligence/i }));
     expect(
       await screen.findByRole('heading', {
-        name: /Assistive Case Summary & Extracted Facts/i,
+        name: /Case summary & priority review/i,
       }),
     ).toBeInTheDocument();
 

@@ -249,50 +249,57 @@ export function AiCaseSummaryPanel({
           </div>
         ) : (
           <div className="space-y-4">
-            {/* Provenance & Confidence Bar */}
-            <KeyValueList
-              items={[
-                {
-                  label: 'Provider & Model',
-                  value: (
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs">
-                      <Cpu
-                        className="h-3.5 w-3.5 text-[var(--cipher-info)]"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {intelligence.provider_id ?? 'Unspecified'} ·{' '}
-                        {intelligence.model_version ?? 'Unversioned'}
-                      </span>
-                    </span>
-                  ),
-                },
-                {
-                  label: 'Data Provenance',
-                  value: PROVENANCE_LABELS[intelligence.data_provenance],
-                },
-                {
-                  label: 'Classification Confidence',
-                  value:
-                    typeof intelligence.classification_confidence === 'number'
-                      ? `${String(Math.round(intelligence.classification_confidence * 100))}% (${calibrationLabel} · ${intelligence.data_provenance})`
-                      : (intelligence.confidence_unavailable_reason ??
-                        'Unavailable (Not provided by model)'),
-                },
-                {
-                  label: 'Assessment Version & Integrity',
-                  value: intelligence.assessment_version
-                    ? `Assessment v${String(intelligence.assessment_version)} (Source grievance v${String(intelligence.source_grievance_version ?? detail.version)})`
-                    : 'Transient / No persisted assessment',
-                },
-                {
-                  label: 'Assessed Timestamp (Local / UTC)',
-                  value: intelligence.assessed_at
-                    ? assessedTs.localDisplay
-                    : 'Not recorded',
-                },
-              ]}
-            />
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--cipher-text-secondary)]">
+              <span className="inline-flex flex-wrap items-center gap-1.5">
+                <strong>Provenance:</strong>{' '}
+                <span>{PROVENANCE_LABELS[intelligence.data_provenance]}</span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {typeof intelligence.classification_confidence === 'number'
+                    ? `${String(Math.round(intelligence.classification_confidence * 100))}% (${calibrationLabel} · ${intelligence.data_provenance})`
+                    : (intelligence.confidence_unavailable_reason ??
+                      'Unavailable (Not provided by model)')}
+                </span>
+              </span>
+              <details className="w-full sm:w-auto">
+                <summary className="cursor-pointer select-none font-medium text-[var(--cipher-text-muted)] hover:text-[var(--cipher-text-primary)]">
+                  Model &amp; provenance
+                </summary>
+                <div className="mt-2">
+                  <KeyValueList
+                    items={[
+                      {
+                        label: 'Provider & Model',
+                        value: (
+                          <span className="inline-flex items-center gap-1.5 font-mono text-xs">
+                            <Cpu
+                              className="h-3.5 w-3.5 text-[var(--cipher-info)]"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {intelligence.provider_id ?? 'Unspecified'} ·{' '}
+                              {intelligence.model_version ?? 'Unversioned'}
+                            </span>
+                          </span>
+                        ),
+                      },
+                      {
+                        label: 'Assessment Version & Integrity',
+                        value: intelligence.assessment_version
+                          ? `Assessment v${String(intelligence.assessment_version)} (Source grievance v${String(intelligence.source_grievance_version ?? detail.version)})`
+                          : 'Transient / No persisted assessment',
+                      },
+                      {
+                        label: 'Assessed Timestamp (Local / UTC)',
+                        value: intelligence.assessed_at
+                          ? assessedTs.localDisplay
+                          : 'Not recorded',
+                      },
+                    ]}
+                  />
+                </div>
+              </details>
+            </div>
 
             {/* Short AI Summary + Officer Corrected Summary kept cleanly separate */}
             <div className="space-y-2 rounded-[var(--cipher-radius-sm)] border border-[var(--cipher-border)] bg-[var(--cipher-bg)] p-3">

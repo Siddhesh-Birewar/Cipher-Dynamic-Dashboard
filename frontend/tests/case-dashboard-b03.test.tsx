@@ -231,37 +231,45 @@ describe('B03 Evidence Management, Security Controls, Media Playback & OCR UI', 
       />,
     );
 
-    // Clean PDF selected by default with untrusted OCR warning & access history.
-    expect(screen.getByText('psp_freeze_receipt.pdf')).toBeInTheDocument();
+    // Click Inspect Metadata & OCR on first attachment -> drawer opens with untrusted OCR warning & access history.
+    const inspectBtns = screen.getAllByRole('button', {
+      name: /Inspect Metadata & OCR/i,
+    });
+    expect(inspectBtns).toHaveLength(3);
+    const pdfInspectBtn = inspectBtns[0];
+    const audioInspectBtn = inspectBtns[1];
+    const pendingInspectBtn = inspectBtns[2];
+    if (!pdfInspectBtn || !audioInspectBtn || !pendingInspectBtn) {
+      throw new Error('Expected three evidence inspection controls.');
+    }
+    await user.click(pdfInspectBtn);
+    expect(screen.getAllByText('psp_freeze_receipt.pdf').length).toBeGreaterThanOrEqual(
+      1,
+    );
     expect(
       screen.getByText(/PSP HOLD REF DEMO-9081 AMOUNT INR 42500/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/Untrusted OCR Output/i)).toBeInTheDocument();
     expect(screen.getByText(/Evidence Access History \(1\)/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Authorized Preview/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Open Authorized Preview/i }),
+    ).toBeInTheDocument();
 
     // Switch selection to M03-03 Audio item -> real <audio controls> renders.
-    const inspectBtns = screen.getAllByRole('button', {
-      name: /Inspect Metadata & OCR/i,
-    });
-    expect(inspectBtns).toHaveLength(3);
-    const audioInspectBtn = inspectBtns[1];
-    const pendingInspectBtn = inspectBtns[2];
-    if (!audioInspectBtn || !pendingInspectBtn) {
-      throw new Error('Expected three evidence inspection controls.');
-    }
+    await user.keyboard('{Escape}');
     await user.click(audioInspectBtn);
     expect(
       screen.getByText(/Authenticated Audio Playback \(HTTP Range Stream\)/i),
     ).toBeInTheDocument();
-    expect(container.querySelector('audio')?.getAttribute('src')).toMatch(
+    expect(document.querySelector('audio')?.getAttribute('src')).toMatch(
       /\/api\/v1\/grievances\/CIP-DEMO-2026-0042\/evidence\/evd_audio_clean\/stream$/,
     );
 
     // Switch to pending scan item -> preview & download MUST stay blocked!
+    await user.keyboard('{Escape}');
     await user.click(pendingInspectBtn);
     expect(
-      screen.getByText(/Preview, streaming playback, and downloads are blocked/i),
+      screen.getByText(/Preview, streaming playback, and downloads remain blocked/i),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('link', { name: /Authorized Preview/i }),
@@ -354,7 +362,8 @@ describe('B03 Evidence Management, Security Controls, Media Playback & OCR UI', 
       />,
     );
 
-    const fileInput = screen.getByLabelText(/Select Allowed Evidence File/i);
+    await user.click(screen.getByRole('button', { name: /Upload evidence/i }));
+    const fileInput = await screen.findByLabelText(/Select Allowed Evidence File/i);
     const badExe = new File(['MZ\x90\x00'], 'malware.exe', {
       type: 'application/octet-stream',
     });
@@ -826,7 +835,8 @@ describe('B03 Evidence Management, Security Controls, Media Playback & OCR UI', 
     expect(await screen.findByText('psp_receipt.pdf')).toBeInTheDocument();
     expect(evidenceCalls).toBeGreaterThanOrEqual(1);
 
-    // Quarantined initially -> Re-run Malware Scan button is shown and releases item cleanly.
+    // Open inspector drawer -> Re-run Malware Scan button releases item cleanly.
+    await user.click(screen.getByRole('button', { name: /Inspect Metadata & OCR/i }));
     await user.click(screen.getByRole('button', { name: /Re-run Malware Scan/i }));
     expect(
       await screen.findByRole('button', { name: /Run PDF \/ Local OCR/i }),
@@ -840,6 +850,7 @@ describe('B03 Evidence Management, Security Controls, Media Playback & OCR UI', 
     expect(screen.getByText(/Untrusted OCR Output/i)).toBeInTheDocument();
     expect(screen.getByText(/UPLOAD_SCAN_CLEAN/i)).toBeInTheDocument();
 
+    await user.keyboard('{Escape}');
     // Sign out redirects cleanly and clears protected grievance & evidence caches.
     await user.click(screen.getByRole('button', { name: /Sign Out/i }));
     expect(

@@ -344,11 +344,20 @@ describe('B05 Historical Case Memory & Duplicate Detection UI + Validators', () 
       screen.getByText('Citation only (no navigable system case link)'),
     ).toBeInTheDocument();
     expect(screen.getByText('SOP_004 · CFCFRMS_SOP.pdf')).toBeInTheDocument();
+    const compareButtons = screen.getAllByRole('button', {
+      name: /Compare Side-by-Side/i,
+    });
+    expect(compareButtons[0]).toBeDefined();
+    if (compareButtons[0]) {
+      await user.click(compareButtons[0]);
+    }
     expect(
-      screen.getByLabelText('Side-by-side historical case comparison'),
+      await screen.findByLabelText('Side-by-side historical case comparison'),
     ).toBeInTheDocument();
+    await user.keyboard('{Escape}');
 
-    // Filter to Verified Resolutions Only removes P01_009901 corpus entry
+    // Expand filters and toggle Verified Resolutions Only -> removes P01_009901 corpus entry
+    await user.click(screen.getByText(/Filter matches & resolution availability/i));
     await user.click(screen.getByLabelText('Verified Resolutions Only'));
     expect(screen.queryByText('P01_009901')).not.toBeInTheDocument();
     expect(screen.getByText('CIP-DEMO-2026-0010')).toBeInTheDocument();
