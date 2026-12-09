@@ -207,6 +207,7 @@ describe('CaseCommunicationAuditPanel (B08)', () => {
     expect(screen.getAllByText('UNAVAILABLE').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('VERIFIED')).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('button', { name: /Compose message/i }));
     fireEvent.change(screen.getByLabelText('Communication subject'), {
       target: { value: 'Follow-up UTR query' },
     });
