@@ -15,6 +15,10 @@ import type {
   GrievanceDetail,
 } from '@/shared/api';
 import { LoadingSkeleton } from '@/shared/components/feedback';
+import {
+  resolveAdministratorName,
+  useAdminNameOverrides,
+} from '@/shared/auth/administratorAliases';
 import { Button } from '@/shared/components/ui';
 import { cn } from '@/shared/utils/cn';
 import {
@@ -134,6 +138,7 @@ export function HorizontalCaseJourney({
   onOpenTimeline,
   className,
 }: HorizontalCaseJourneyProps) {
+  useAdminNameOverrides();
   const validWorkflow =
     workflow && 'stages' in workflow && Array.isArray(workflow.stages) ? workflow : null;
   const validAnalytics =
@@ -182,6 +187,11 @@ export function HorizontalCaseJourney({
     const assignmentTs =
       invTime?.first_assigned_at ??
       findTimelineTimestampForKeyword(detail, consolidatedTimeline, 'ASSIGNMENT');
+    const resolvedOfficerName = detail.assigned_officer_name
+      ? resolveAdministratorName(detail.assigned_officer_name, {
+          actorId: detail.assigned_officer_id,
+        })
+      : '';
     nodes.push({
       id: 'milestone-assignment',
       kind: 'lifecycle',
@@ -189,13 +199,13 @@ export function HorizontalCaseJourney({
       label: hasAssignmentRecord ? 'Assigned' : 'Assignment',
       state: hasAssignmentRecord ? 'completed' : unassignedDelay ? 'delayed' : 'pending',
       statusText: hasAssignmentRecord
-        ? (detail.assigned_officer_name ?? formatDepartmentLabel(detail.department_id))
+        ? resolvedOfficerName || formatDepartmentLabel(detail.department_id)
         : unassignedDelay
           ? 'Unassigned · delayed'
           : 'Awaiting officer',
       timestampIso: hasAssignmentRecord ? assignmentTs : null,
       detailNote: hasAssignmentRecord
-        ? `Assigned to ${detail.assigned_officer_name ?? 'unit officer'} (${formatDepartmentLabel(detail.department_id)}).`
+        ? `Assigned to ${resolvedOfficerName || 'unit officer'} (${formatDepartmentLabel(detail.department_id)}).`
         : `Pending officer assignment within ${formatDepartmentLabel(detail.department_id)}.`,
     });
   }

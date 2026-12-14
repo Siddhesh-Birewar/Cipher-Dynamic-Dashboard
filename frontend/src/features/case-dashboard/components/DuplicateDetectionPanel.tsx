@@ -9,6 +9,10 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { GrievanceDetail } from '@/shared/api';
+import {
+  resolveAdministratorName,
+  useAdminNameOverrides,
+} from '@/shared/auth/administratorAliases';
 import { InformationCard } from '@/shared/components/data-display';
 import { EditorialDrawer } from '@/shared/components/editorial';
 import {
@@ -88,6 +92,7 @@ export function DuplicateDetectionPanel({
   reviewError = null,
   className,
 }: DuplicateDetectionPanelProps) {
+  useAdminNameOverrides();
   const resolvedRaw = rawDuplicateDetection ?? buildUnavailableDuplicateDetection(detail);
   const validation = validateDuplicateDetectionPayload(resolvedRaw, detail.grievance_id);
   const data = validation.payload;
@@ -489,7 +494,10 @@ export function DuplicateDetectionPanel({
                       </span>
                     </div>
                     <p className="mt-0.5 text-[var(--cipher-text-secondary)]">
-                      {item.actor_name} ({item.actor_role}) — {item.reason}
+                      {resolveAdministratorName(item.actor_name, {
+                        actorId: item.actor_id,
+                      })}{' '}
+                      ({item.actor_role}) — {item.reason}
                     </p>
                   </li>
                 ))}

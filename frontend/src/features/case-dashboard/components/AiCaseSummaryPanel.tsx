@@ -10,6 +10,10 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { GrievanceDetail } from '@/shared/api';
+import {
+  resolveAdministratorName,
+  useAdminNameOverrides,
+} from '@/shared/auth/administratorAliases';
 import { InformationCard, KeyValueList } from '@/shared/components/data-display';
 import {
   ErrorState,
@@ -109,6 +113,7 @@ export function AiCaseSummaryPanel({
   reviewError = null,
   className,
 }: AiCaseSummaryPanelProps) {
+  useAdminNameOverrides();
   const [decision, setDecision] =
     useState<OfficerReviewDecisionInput['decision']>('ACCEPTED');
   const [correctedSummary, setCorrectedSummary] = useState('');
@@ -610,7 +615,10 @@ export function AiCaseSummaryPanel({
                         <span className="font-semibold text-[var(--cipher-text-primary)]">
                           {evt.updated_review_status}
                         </span>{' '}
-                        (Assessment v{String(evt.assessment_version)}) by {evt.actor_name}{' '}
+                        (Assessment v{String(evt.assessment_version)}) by{' '}
+                        {resolveAdministratorName(evt.actor_name, {
+                          actorId: evt.actor_id,
+                        })}{' '}
                         · {evt.correction_reason}
                       </li>
                     ))}

@@ -32,6 +32,10 @@ import {
   EditorialNotice,
   EditorialSection,
 } from '@/shared/components/editorial';
+import {
+  resolveAdministratorName,
+  useAdminNameOverrides,
+} from '@/shared/auth/administratorAliases';
 import { ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
 import {
   Button,
@@ -151,6 +155,7 @@ export function CaseWorkflowWorkspacePanel({
   actionFeedback = null,
   actionError = null,
 }: CaseWorkflowWorkspacePanelProps) {
+  useAdminNameOverrides();
   const [activeDrawer, setActiveDrawer] = useState<ActiveWorkflowDrawer>(null);
   const [resolutionDrawerMode, setResolutionDrawerMode] = useState<
     'list' | 'propose' | 'review' | 'outcome'
@@ -1010,7 +1015,9 @@ export function CaseWorkflowWorkspacePanel({
         title="Officer tools"
         description={`${
           detail?.assigned_officer_name
-            ? `Assigned: ${detail.assigned_officer_name}`
+            ? `Assigned: ${resolveAdministratorName(detail.assigned_officer_name, {
+                actorId: detail.assigned_officer_id,
+              })}`
             : 'Unassigned'
         } · Supporting records, coordination, guidance, and task controls.`}
       >
@@ -1302,7 +1309,13 @@ export function CaseWorkflowWorkspacePanel({
             <div className="space-y-4 border-b border-[var(--cipher-editorial-line)] pb-5">
               <EditorialLine
                 label="Assigned Officer"
-                value={detail.assigned_officer_name ?? 'Unassigned'}
+                value={
+                  detail.assigned_officer_name
+                    ? resolveAdministratorName(detail.assigned_officer_name, {
+                        actorId: detail.assigned_officer_id,
+                      })
+                    : 'Unassigned'
+                }
               />
               <CaseAssignmentControl
                 detail={detail}
@@ -1564,7 +1577,11 @@ export function CaseWorkflowWorkspacePanel({
                     {note.body}
                   </p>
                   <p className="text-xs text-[var(--cipher-text-muted)]">
-                    By {note.author_name} ({note.author_role})
+                    By{' '}
+                    {resolveAdministratorName(note.author_name, {
+                      actorId: note.author_actor_id,
+                    })}{' '}
+                    ({note.author_role})
                   </p>
                   {reviseTargetId === note.note_id && onReviseNote ? (
                     <div className="space-y-2 rounded-[var(--cipher-radius-sm)] bg-[var(--cipher-bg)] p-3">
@@ -1795,7 +1812,8 @@ export function CaseWorkflowWorkspacePanel({
                   ) : null}
                   {rec.review_note ? (
                     <p className="text-xs text-[var(--cipher-text-muted)]">
-                      Reviewed by {rec.reviewed_by_name}: {rec.review_note}
+                      Reviewed by {resolveAdministratorName(rec.reviewed_by_name)}:{' '}
+                      {rec.review_note}
                     </p>
                   ) : null}
                 </div>
@@ -1947,9 +1965,15 @@ export function CaseWorkflowWorkspacePanel({
                       Action taken: {prop.action_taken}
                     </p>
                     <p className="text-xs text-[var(--cipher-text-muted)]">
-                      Proposed by {prop.proposed_by_name}
+                      Proposed by{' '}
+                      {resolveAdministratorName(prop.proposed_by_name, {
+                        actorId: prop.proposed_by_actor_id,
+                      })}
                       {prop.reviewed_by_name
-                        ? ` · Reviewed by ${prop.reviewed_by_name}`
+                        ? ` · Reviewed by ${resolveAdministratorName(
+                            prop.reviewed_by_name,
+                            { actorId: prop.reviewed_by_actor_id },
+                          )}`
                         : ''}
                     </p>
                     {(prop.evidence_ids?.length ?? 0) > 0 ? (

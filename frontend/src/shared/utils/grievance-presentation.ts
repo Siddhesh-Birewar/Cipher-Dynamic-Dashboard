@@ -1,3 +1,4 @@
+import { resolveAdministratorName } from '@/shared/auth/administratorAliases';
 import type {
   DomainId,
   PredictionAvailability,
@@ -520,6 +521,7 @@ export function formatRoleLabel(role: string | null | undefined): string {
 export function formatActorDisplay(
   actorName: string | null | undefined,
   actorRole?: string | null,
+  actorId?: string | null,
 ): string {
   const trimmed = (actorName ?? '').trim();
   const isRawActorId =
@@ -528,8 +530,16 @@ export function formatActorDisplay(
     (/^ROLE_/i.test(trimmed) && !trimmed.includes(' ')) ||
     trimmed === 'SYSTEM';
 
+  const resolvedId = actorId ?? (/^actor_/i.test(trimmed) ? trimmed : undefined);
+  if (resolvedId) {
+    const aliasFromId = resolveAdministratorName(undefined, { actorId: resolvedId });
+    if (aliasFromId) {
+      return aliasFromId;
+    }
+  }
+
   if (!isRawActorId) {
-    return trimmed;
+    return resolveAdministratorName(trimmed);
   }
   if (actorRole && actorRole.trim()) {
     return formatRoleLabel(actorRole);

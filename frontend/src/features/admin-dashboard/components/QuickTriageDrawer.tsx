@@ -8,7 +8,12 @@ import {
   fetchGrievanceDetail,
   fetchGrievanceTimeline,
 } from '@/shared/api';
-import { useAuthSession } from '@/shared/auth';
+import {
+  resolveAdministratorName,
+  rewriteAdministratorText,
+  useAdminNameOverrides,
+  useAuthSession,
+} from '@/shared/auth';
 import {
   ErrorState,
   LoadingSkeleton,
@@ -40,6 +45,7 @@ export function QuickTriageDrawer({
   onClose,
 }: QuickTriageDrawerProps) {
   const { refreshSession } = useAuthSession();
+  useAdminNameOverrides();
   const [escalateDialogOpen, setEscalateDialogOpen] = useState(false);
 
   const detailQuery = useQuery({
@@ -256,8 +262,10 @@ export function QuickTriageDrawer({
                   key={evt.event_id}
                   title={evt.title}
                   timestamp={formatShortTimestamp(evt.created_at)}
-                  actor={`${evt.actor_name} (${evt.actor_role})`}
-                  detail={evt.description}
+                  actor={`${resolveAdministratorName(evt.actor_name, {
+                    actorId: evt.actor_id,
+                  })} (${evt.actor_role})`}
+                  detail={rewriteAdministratorText(evt.description)}
                   isLast={idx === timelinePreview.length - 1}
                 />
               ))}

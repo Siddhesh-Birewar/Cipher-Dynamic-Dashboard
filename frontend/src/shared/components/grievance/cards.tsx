@@ -14,6 +14,10 @@ import {
   User,
   Volume2,
 } from 'lucide-react';
+import {
+  resolveAdministratorName,
+  useAdminNameOverrides,
+} from '@/shared/auth/administratorAliases';
 import { Button } from '@/shared/components/ui/button';
 import type { WorkflowStepStatus } from '@/shared/types/grievance';
 import { cn } from '@/shared/utils/cn';
@@ -55,6 +59,8 @@ export function AssignmentIndicator({
   unassignedLabel?: string;
   className?: string;
 }) {
+  useAdminNameOverrides();
+  const displayOfficerName = officerName ? resolveAdministratorName(officerName) : null;
   return (
     <div
       className={cn(
@@ -67,12 +73,12 @@ export function AssignmentIndicator({
       <span aria-hidden="true">/</span>
       <span
         className={
-          officerName
+          displayOfficerName
             ? 'text-[var(--cipher-text-primary)]'
             : 'italic text-[var(--cipher-warning)]'
         }
       >
-        {officerName ?? unassignedLabel}
+        {displayOfficerName ?? unassignedLabel}
       </span>
     </div>
   );

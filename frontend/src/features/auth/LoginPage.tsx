@@ -1,6 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Lock, ShieldAlert, UserCheck } from 'lucide-react';
+import {
+  Lock,
+  MoreVertical,
+  Pencil,
+  RotateCcw,
+  ShieldAlert,
+  UserCheck,
+} from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ApiClientError,
@@ -8,7 +15,14 @@ import {
   fetchDevPersonas,
   type DevelopmentPersonaOption,
 } from '@/shared/api';
-import { useAuthSession } from '@/shared/auth';
+import {
+  registerCanonicalPersonas,
+  resetAdminNameOverride,
+  resolveAdministratorName,
+  setAdminNameOverride,
+  useAdminNameOverrides,
+  useAuthSession,
+} from '@/shared/auth';
 import { InformationCard } from '@/shared/components/data-display';
 import {
   ErrorState,
@@ -16,7 +30,21 @@ import {
   UnavailableState,
 } from '@/shared/components/feedback';
 import { PageContainer, PageHeader } from '@/shared/components/layout';
-import { Button } from '@/shared/components/ui';
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Input,
+  Label,
+} from '@/shared/components/ui';
 import {
   formatJurisdictionScopeLabel,
   formatWorkspaceHumanLabel,
@@ -65,6 +93,14 @@ export function LoginPage() {
   const { status, user, loginWithPersona, logout } = useAuthSession();
   const [signingInId, setSigningInId] = useState<string | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const nameOverrides = useAdminNameOverrides();
+  const [renameTarget, setRenameTarget] = useState<{
+    personaId: string;
+    canonicalName: string;
+    roleLabel: string;
+  } | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [renameError, setRenameError] = useState<string | null>(null);
 
   const devAuthUiAllowed = import.meta.env.DEV;
   const redirectTarget = extractRedirectTarget(location.state);
@@ -74,6 +110,18 @@ export function LoginPage() {
     queryFn: ({ signal }) => fetchDevPersonas(signal),
     enabled: devAuthUiAllowed,
   });
+
+  useEffect(() => {
+    const personas = personasQuery.data?.personas;
+    if (personas && personas.length > 0) {
+      registerCanonicalPersonas(
+        personas.map((p) => ({
+          persona_id: p.persona_id,
+          display_name: p.display_name,
+        })),
+      );
+    }
+  }, [personasQuery.data]);
 
   if (!devAuthUiAllowed) {
     return (
@@ -255,6 +303,10 @@ export function LoginPage() {
           {(personasQuery.data.personas ?? []).map((persona) => {
             const isSigningThis = signingInId === persona.persona_id;
             const isReadOnly = !persona.permissions.can_update_status;
+            const resolvedDisplayName = resolveAdministratorName(persona.display_name, {
+              personaId: persona.persona_id,
+            });
+            const isOverridden = Boolean(nameOverrides[persona.persona_id]);
             const workspaceList =
               (persona as { workspace_ids?: string[] }).workspace_ids ?? [];
             const jurisdictionList =
@@ -268,8 +320,13 @@ export function LoginPage() {
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-sm font-semibold text-[var(--cipher-text-primary)]">
-                      {persona.display_name}
+                      {resolvedDisplayName}
                     </h2>
+                    {isOverridden ? (
+                      <span className="text-[11px] text-[var(--cipher-text-muted)]">
+                        (Renamed)
+                      </span>
+                    ) : null}
                     {persona.sensitive_clearance ? (
                       <span className="rounded-[var(--cipher-radius-xs)] border border-[var(--cipher-critical)]/35 bg-[var(--cipher-critical-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cipher-critical-text)]">
                         Restricted Clearance
@@ -306,12 +363,12 @@ export function LoginPage() {
                   </details>
                 </div>
 
-                <div className="shrink-0">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <Button
                     size="sm"
                     className="min-h-11 sm:min-h-9"
                     disabled={signingInId !== null}
-                    aria-label={`Sign in as ${persona.display_name}`}
+                    aria-label={`Sign in as ${resolvedDisplayName}`}
                     onClick={() => {
                       void handleSelectPersona(persona);
                     }}
@@ -319,12 +376,135 @@ export function LoginPage() {
                     <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     {isSigningThis ? 'Signing in...' : 'Sign in'}
                   </Button>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="min-h-11 w-9 px-0 sm:min-h-9"
+                        aria-label={`Administrator options for ${resolvedDisplayName}`}
+                      >
+                        <MoreVertical className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          setRenameTarget({
+                            personaId: persona.persona_id,
+                            canonicalName: persona.display_name,
+                            roleLabel: persona.role_label,
+                          });
+                          setRenameDraft(resolvedDisplayName);
+                          setRenameError(null);
+                        }}
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        Rename administrator
+                      </DropdownMenuItem>
+                      {isOverridden ? (
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            resetAdminNameOverride(persona.persona_id);
+                          }}
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                          Reset to default name
+                        </DropdownMenuItem>
+                      ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </div>
             );
           })}
         </section>
       ) : null}
+
+      <Dialog
+        open={renameTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRenameTarget(null);
+            setRenameError(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rename administrator</DialogTitle>
+            <DialogDescription>
+              {renameTarget
+                ? `Updates display name across login, queue, headers, assignments, timelines, and case activity for ${renameTarget.roleLabel}. Default: ${renameTarget.canonicalName}`
+                : undefined}
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(event: SyntheticEvent) => {
+              event.preventDefault();
+              if (!renameTarget) return;
+              const trimmed = renameDraft.trim();
+              if (trimmed.length < 2) {
+                setRenameError('Enter a display name of at least 2 characters.');
+                return;
+              }
+              setAdminNameOverride(renameTarget.personaId, trimmed);
+              setRenameTarget(null);
+              setRenameError(null);
+            }}
+            className="space-y-3"
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="admin-rename-input">Administrator Display Name</Label>
+              <Input
+                id="admin-rename-input"
+                value={renameDraft}
+                maxLength={80}
+                onChange={(e) => {
+                  setRenameDraft(e.target.value);
+                  if (renameError) setRenameError(null);
+                }}
+                placeholder="Enter administrator display name..."
+              />
+              {renameError ? (
+                <p role="alert" className="text-xs text-[var(--cipher-critical)]">
+                  {renameError}
+                </p>
+              ) : null}
+            </div>
+            <DialogFooter>
+              {renameTarget && nameOverrides[renameTarget.personaId] ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    resetAdminNameOverride(renameTarget.personaId);
+                    setRenameTarget(null);
+                    setRenameError(null);
+                  }}
+                >
+                  Reset to default
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setRenameTarget(null);
+                  setRenameError(null);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" variant="primary">
+                Save name
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

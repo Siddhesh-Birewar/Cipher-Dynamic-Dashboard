@@ -7,7 +7,11 @@ import {
   updateGrievanceAssignment,
 } from '@/features/admin-dashboard/api/adminApi';
 import { ApiClientError, cipherQueryKeys, type GrievanceDetail } from '@/shared/api';
-import { useAuthSession } from '@/shared/auth';
+import {
+  resolveAdministratorName,
+  useAdminNameOverrides,
+  useAuthSession,
+} from '@/shared/auth';
 import { MutationErrorBanner } from '@/shared/components/editorial';
 import {
   Button,
@@ -35,6 +39,7 @@ export function CaseAssignmentControl({
 }: CaseAssignmentControlProps) {
   const queryClient = useQueryClient();
   const { user } = useAuthSession();
+  useAdminNameOverrides();
   const canAssign = Boolean(user?.permissions.can_assign_cases);
 
   const [selectedOfficerId, setSelectedOfficerId] = useState<string>(
@@ -61,7 +66,11 @@ export function CaseAssignmentControl({
       setLocalError(null);
       setReason('');
       setFeedback(
-        `Assigned to ${res.grievance.assigned_officer_name ?? selectedOfficerId}.`,
+        `Assigned to ${
+          resolveAdministratorName(res.grievance.assigned_officer_name, {
+            actorId: res.grievance.assigned_officer_id,
+          }) || selectedOfficerId
+        }.`,
       );
       void queryClient.invalidateQueries({
         queryKey: cipherQueryKeys.grievanceDetail(detail.grievance_id),
@@ -86,7 +95,11 @@ export function CaseAssignmentControl({
     return (
       <div className="space-y-1 text-xs text-[var(--cipher-text-secondary)]">
         <p className="font-medium text-[var(--cipher-text-primary)]">
-          {detail.assigned_officer_name ?? 'Unassigned'}
+          {detail.assigned_officer_name
+            ? resolveAdministratorName(detail.assigned_officer_name, {
+                actorId: detail.assigned_officer_id,
+              })
+            : 'Unassigned'}
         </p>
         <p>{formatDepartmentLabel(detail.department_id)}</p>
         <p className="text-[11px] text-[var(--cipher-text-muted)]">
@@ -162,7 +175,10 @@ export function CaseAssignmentControl({
           <SelectContent>
             {officers.map((officer) => (
               <SelectItem key={officer.officer_id} value={officer.officer_id}>
-                {officer.display_name} · {formatDepartmentLabel(officer.department_id)}
+                {resolveAdministratorName(officer.display_name, {
+                  actorId: officer.officer_id,
+                })}{' '}
+                · {formatDepartmentLabel(officer.department_id)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -203,7 +219,13 @@ export function CaseAssignmentControl({
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title="Confirm Officer Assignment"
-        description={`Assign ${detail.case_reference} to ${chosenOfficer?.display_name ?? selectedOfficerId}? An audit and timeline event will be recorded.`}
+        description={`Assign ${detail.case_reference} to ${
+          chosenOfficer
+            ? resolveAdministratorName(chosenOfficer.display_name, {
+                actorId: chosenOfficer.officer_id,
+              })
+            : selectedOfficerId
+        }? An audit and timeline event will be recorded.`}
         confirmLabel="Assign Officer"
         onConfirm={() => {
           setConfirmOpen(false);

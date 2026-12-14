@@ -11,6 +11,12 @@ import type {
 } from '@/shared/api';
 import { InformationCard } from '@/shared/components/data-display';
 import {
+  resolveAdministratorName,
+  rewriteAdministratorText,
+  useAdminNameOverrides,
+} from '@/shared/auth/administratorAliases';
+import { formatActorDisplay } from '@/shared/utils/grievance-presentation';
+import {
   EditorialDrawer,
   EditorialNotice,
   EditorialSection,
@@ -86,6 +92,7 @@ export function CaseAuditHistorySection({
   auditHistory: CaseAuditHistoryApiResponse | null;
   auditLoading: boolean;
 }) {
+  useAdminNameOverrides();
   const [auditDrawerOpen, setAuditDrawerOpen] = useState(false);
   const items = auditHistory?.items ?? [];
   const hasEntries = items.length > 0;
@@ -198,10 +205,14 @@ export function CaseAuditHistorySection({
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-[var(--cipher-text-primary)]">
-                  {entry.reason}
+                  {rewriteAdministratorText(entry.reason)}
                 </p>
                 <p className="mt-1 text-[11px] text-[var(--cipher-text-muted)]">
-                  Actor: {entry.actor_id ?? 'system'} ({entry.actor_role})
+                  Actor:{' '}
+                  {entry.actor_id
+                    ? formatActorDisplay(undefined, entry.actor_role, entry.actor_id)
+                    : 'system'}{' '}
+                  ({entry.actor_role})
                 </p>
                 <details className="mt-1.5 text-[11px] text-[var(--cipher-text-muted)]">
                   <summary className="cursor-pointer select-none hover:text-[var(--cipher-text-secondary)]">
@@ -245,6 +256,7 @@ export function CaseCommunicationAuditPanel({
   auditLoading,
   mode = 'full',
 }: CaseCommunicationAuditPanelProps) {
+  useAdminNameOverrides();
   const [composeDrawerOpen, setComposeDrawerOpen] = useState(false);
   const [prefsDrawerOpen, setPrefsDrawerOpen] = useState(false);
 
@@ -588,8 +600,10 @@ export function CaseCommunicationAuditPanel({
 
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--cipher-text-muted)]">
                       <span>
-                        {isInbound ? 'Citizen' : 'Officer'}: {msg.sender_display_name} ·{' '}
-                        {msg.language.toUpperCase()}
+                        {isInbound
+                          ? `Citizen: ${msg.sender_display_name}`
+                          : `Officer: ${resolveAdministratorName(msg.sender_display_name)}`}{' '}
+                        · {msg.language.toUpperCase()}
                         {msg.failure_reason ? ` · Note: ${msg.failure_reason}` : ''}
                       </span>
                       <details className="text-[11px]">
@@ -1034,10 +1048,13 @@ export function CaseCommunicationAuditPanel({
                         ) : null}
                       </div>
                       <p className="mt-1 text-xs text-[var(--cipher-text-secondary)]">
-                        {ev.description}
+                        {rewriteAdministratorText(ev.description)}
                       </p>
                       <p className="mt-1 text-[11px] text-[var(--cipher-text-muted)]">
-                        {ev.actor_name} · {ev.occurred_at} · {ev.source_provenance}
+                        {resolveAdministratorName(ev.actor_name, {
+                          actorId: ev.actor_id,
+                        })}{' '}
+                        · {ev.occurred_at} · {ev.source_provenance}
                       </p>
                     </div>
                   ))}

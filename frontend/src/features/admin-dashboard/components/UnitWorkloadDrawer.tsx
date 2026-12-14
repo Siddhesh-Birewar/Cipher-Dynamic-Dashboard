@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ShieldCheck, Users } from 'lucide-react';
 import { ApiClientError } from '@/shared/api';
+import { resolveAdministratorName, useAdminNameOverrides } from '@/shared/auth';
 import { EditorialDrawer, EditorialLine } from '@/shared/components/editorial';
 import { ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
 import { formatDepartmentLabel } from '@/shared/utils/grievance-presentation';
@@ -12,6 +13,7 @@ export interface UnitWorkloadDrawerProps {
 }
 
 export function UnitWorkloadDrawer({ open, onOpenChange }: UnitWorkloadDrawerProps) {
+  useAdminNameOverrides();
   const officersQuery = useQuery({
     queryKey: adminQueryKeys.eligibleOfficers(),
     queryFn: ({ signal }) => listEligibleOfficers(undefined, signal),
@@ -56,7 +58,9 @@ export function UnitWorkloadDrawer({ open, onOpenChange }: UnitWorkloadDrawerPro
                     aria-hidden="true"
                   />
                   <span className="truncate text-sm font-semibold text-[var(--cipher-text-primary)]">
-                    {officer.display_name}
+                    {resolveAdministratorName(officer.display_name, {
+                      actorId: officer.officer_id,
+                    })}
                   </span>
                 </div>
                 {officer.sensitive_clearance ? (

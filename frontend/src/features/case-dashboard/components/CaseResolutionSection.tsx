@@ -11,6 +11,10 @@ import type {
   GrievanceDetail,
   ResolutionProposalDecisionApi,
 } from '@/shared/api';
+import {
+  resolveAdministratorName,
+  useAdminNameOverrides,
+} from '@/shared/auth/administratorAliases';
 import { EditorialSection } from '@/shared/components/editorial';
 import { Button } from '@/shared/components/ui';
 import { computeResolutionReadiness, formatHumanLabel } from './CaseWorkflowHelpers';
@@ -36,6 +40,7 @@ export function CaseResolutionSection({
   onDecideProposal,
   onOpenManageStatus,
 }: CaseResolutionSectionProps) {
+  useAdminNameOverrides();
   const canMutate = workflow.can_mutate_workflow;
   const canSupervise = workflow.can_approve_checkpoints_and_resolutions;
   const proposals = workflow.resolution_proposals ?? [];
@@ -156,7 +161,9 @@ export function CaseResolutionSection({
                 </p>
                 <p className="text-[var(--cipher-text-secondary)]">
                   Action taken: {latestPending.action_taken} · Proposed by{' '}
-                  {latestPending.proposed_by_name}
+                  {resolveAdministratorName(latestPending.proposed_by_name, {
+                    actorId: latestPending.proposed_by_actor_id,
+                  })}
                   {(latestPending.evidence_ids?.length ?? 0) > 0
                     ? ` · ${String(latestPending.evidence_ids?.length ?? 0)} evidence reference${
                         (latestPending.evidence_ids?.length ?? 0) === 1 ? '' : 's'
@@ -218,7 +225,10 @@ export function CaseResolutionSection({
                 <p className="text-[var(--cipher-text-secondary)]">
                   Action taken: {latestApproved.action_taken}
                   {latestApproved.reviewed_by_name
-                    ? ` · Approved by ${latestApproved.reviewed_by_name}`
+                    ? ` · Approved by ${resolveAdministratorName(
+                        latestApproved.reviewed_by_name,
+                        { actorId: latestApproved.reviewed_by_actor_id },
+                      )}`
                     : ''}
                 </p>
                 {latestApproved.review_note ? (

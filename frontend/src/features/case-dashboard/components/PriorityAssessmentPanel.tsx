@@ -1,6 +1,10 @@
 import { type SyntheticEvent, useId, useState } from 'react';
 import { Gauge, ShieldAlert } from 'lucide-react';
 import type { GrievanceDetail } from '@/shared/api';
+import {
+  resolveAdministratorName,
+  useAdminNameOverrides,
+} from '@/shared/auth/administratorAliases';
 import { InformationCard, KeyValueList } from '@/shared/components/data-display';
 import { EditorialDrawer } from '@/shared/components/editorial';
 import {
@@ -60,6 +64,7 @@ export function PriorityAssessmentPanel({
   suppressUnavailablePanel = false,
   className,
 }: PriorityAssessmentPanelProps) {
+  useAdminNameOverrides();
   const reasonInputId = useId();
   const [overrideDrawerOpen, setOverrideDrawerOpen] = useState(false);
   const assessment: CasePriorityAssessmentResponse =
@@ -409,8 +414,10 @@ export function PriorityAssessmentPanel({
                 {assessment.override_history?.map((ovr, idx) => (
                   <li key={ovr.override_id ?? `ovr-${String(idx)}`}>
                     {ovr.previous_priority} {'->'} {ovr.updated_priority} by{' '}
-                    {ovr.actor_name ?? ovr.actor_id} (v{String(ovr.record_version)}) ·{' '}
-                    {ovr.reason}
+                    {resolveAdministratorName(ovr.actor_name, {
+                      actorId: ovr.actor_id,
+                    }) || ovr.actor_id}{' '}
+                    (v{String(ovr.record_version)}) · {ovr.reason}
                   </li>
                 ))}
               </ul>

@@ -1,3 +1,8 @@
+import {
+  resolveAdministratorName,
+  rewriteAdministratorText,
+} from '@/shared/auth/administratorAliases';
+
 /**
  * Shared DS03 humanization helpers for turning raw backend identifiers into
  * calm, domain-accurate labels while keeping raw identifiers available inside
@@ -323,17 +328,18 @@ export function groupTimelineEvents<T extends TimelineEventCandidate>(
       }
 
       if (burst.length >= 2) {
+        const displayActor = resolveAdministratorName(first.actor_name);
         clusters.push({
           cluster_id: `burst-${first.event_id}`,
           kind: 'task_init_burst',
           title: `${String(burst.length)} investigation tasks initialized`,
-          summary: `Checklist tasks initialized by ${first.actor_name} (${burst
+          summary: `Checklist tasks initialized by ${displayActor} (${burst
             .map((b) => humanizeEventTitle(b.event_type, b.title))
             .slice(0, 2)
             .join(', ')})`,
           category: 'TASK',
           occurred_at: first.occurred_at,
-          actor_name: first.actor_name,
+          actor_name: displayActor,
           actor_role: first.actor_role,
           is_internal_only: burst.every((b) => b.is_internal_only),
           events: burst,
@@ -364,14 +370,15 @@ export function groupTimelineEvents<T extends TimelineEventCandidate>(
 
       if (batch.length >= 2) {
         const firstLabel = humanizeEventTitle(first.event_type, first.title);
+        const displayActor = resolveAdministratorName(first.actor_name);
         clusters.push({
           cluster_id: `cluster-${first.event_id}`,
           kind: 'action_cluster',
           title: `${firstLabel} (+${String(batch.length - 1)} related)`,
-          summary: `${String(batch.length)} co-occurring workflow & lifecycle updates by ${first.actor_name}`,
+          summary: `${String(batch.length)} co-occurring workflow & lifecycle updates by ${displayActor}`,
           category: first.category,
           occurred_at: first.occurred_at,
-          actor_name: first.actor_name,
+          actor_name: displayActor,
           actor_role: first.actor_role,
           is_internal_only: first.is_internal_only,
           events: batch,
@@ -385,11 +392,11 @@ export function groupTimelineEvents<T extends TimelineEventCandidate>(
     clusters.push({
       cluster_id: first.event_id,
       kind: 'single',
-      title: humanizeEventTitle(first.event_type, first.title),
-      summary: first.description,
+      title: rewriteAdministratorText(humanizeEventTitle(first.event_type, first.title)),
+      summary: rewriteAdministratorText(first.description),
       category: first.category,
       occurred_at: first.occurred_at,
-      actor_name: first.actor_name,
+      actor_name: resolveAdministratorName(first.actor_name),
       actor_role: first.actor_role,
       is_internal_only: first.is_internal_only,
       events: [first],

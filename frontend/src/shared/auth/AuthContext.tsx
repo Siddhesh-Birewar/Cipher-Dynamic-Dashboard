@@ -10,14 +10,27 @@ import {
   type AuthSessionResponse,
 } from '@/shared/api';
 import { AuthContext, type AuthContextValue, type AuthStatus } from './authState';
+import {
+  registerCanonicalPersonas,
+  resolveAdministratorName,
+  useAdminNameOverrides,
+} from './administratorAliases';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
+  const nameOverrides = useAdminNameOverrides();
   const [status, setStatus] = useState<AuthStatus>('loading');
   const [session, setSession] = useState<AuthSessionResponse | null>(null);
   const [authError, setAuthError] = useState<ApiClientError | null>(null);
 
   const applyResolvedSession = useCallback((resolved: AuthSessionResponse) => {
+    registerCanonicalPersonas([
+      {
+        persona_id: resolved.user.persona_id,
+        actor_id: resolved.user.actor_id,
+        display_name: resolved.user.display_name,
+      },
+    ]);
     setCsrfToken(resolved.csrf_token);
     setSession(resolved);
     setAuthError(null);
@@ -89,19 +102,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [applyResolvedSession, applySessionError]);
 
-  const value = useMemo<AuthContextValue>(
-    () => ({
+  const value = useMemo<AuthContextValue>(() => {
+    const override = session?.user ? nameOverrides[session.user.persona_id] : undefined;
+    const resolvedUser = session?.user
+      ? {
+          ...session.user,
+          display_name:
+            override ??
+            resolveAdministratorName(session.user.display_name, {
+              personaId: session.user.persona_id,
+              actorId: session.user.actor_id,
+            }),
+        }
+      : null;
+    return {
       status,
       session,
-      user: session?.user ?? null,
+      user: resolvedUser,
       authError,
       isProviderMounted: true,
       loginWithPersona,
       logout,
       refreshSession,
-    }),
-    [authError, loginWithPersona, logout, refreshSession, session, status],
-  );
+    };
+  }, [
+    authError,
+    loginWithPersona,
+    logout,
+    nameOverrides,
+    refreshSession,
+    session,
+    status,
+  ]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

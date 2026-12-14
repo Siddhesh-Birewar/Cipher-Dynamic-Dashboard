@@ -35,6 +35,10 @@ import type {
   WorkflowCheckpointApprovalRequestApi,
   WorkflowStageTransitionRequestApi,
 } from '@/shared/api';
+import {
+  rewriteAdministratorText,
+  useAdminNameOverrides,
+} from '@/shared/auth/administratorAliases';
 import { InformationCard, KeyValueList } from '@/shared/components/data-display';
 import { EditorialDrawer, EditorialSection } from '@/shared/components/editorial';
 import { ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
@@ -460,6 +464,7 @@ export function CaseTabPanels({
   onDownloadPdf,
   onDownloadExport,
 }: CaseTabPanelsProps) {
+  useAdminNameOverrides();
   const [intakeDrawerOpen, setIntakeDrawerOpen] = useState(false);
 
   const fieldValues = (detail.dynamic_fields ?? {}) as Record<string, unknown>;
@@ -856,9 +861,11 @@ export function CaseTabPanels({
             <div className="divide-y divide-[var(--cipher-editorial-line)]">
               {recentTimeline.slice(0, 3).map((evt, index) => {
                 const evtTs = formatCaseTimestamp(evt.created_at);
-                const readableTitle = humanizeEventTitle(
-                  undefined,
-                  humanizeStageTokens(evt.title, overviewStageLabels),
+                const readableTitle = rewriteAdministratorText(
+                  humanizeEventTitle(
+                    undefined,
+                    humanizeStageTokens(evt.title, overviewStageLabels),
+                  ),
                 );
                 return (
                   <div
@@ -870,7 +877,9 @@ export function CaseTabPanels({
                         {readableTitle}
                       </p>
                       <p className="text-xs text-[var(--cipher-text-secondary)]">
-                        {humanizeStageTokens(evt.description, overviewStageLabels)}
+                        {rewriteAdministratorText(
+                          humanizeStageTokens(evt.description, overviewStageLabels),
+                        )}
                       </p>
                     </div>
                     <time

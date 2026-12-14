@@ -1,6 +1,7 @@
 import { useState, type SyntheticEvent } from 'react';
 import { AlertTriangle, Clock, PauseCircle, PlayCircle, ShieldAlert } from 'lucide-react';
 import type { CaseSlaStatusApiResponse } from '@/shared/api';
+import { useAdminNameOverrides } from '@/shared/auth/administratorAliases';
 import {
   Card,
   CardContent,
@@ -109,6 +110,7 @@ export function CaseSlaPanel({
   actionFeedback = null,
   actionError = null,
 }: CaseSlaPanelProps) {
+  useAdminNameOverrides();
   const [activeDrawer, setActiveDrawer] = useState<ActiveSlaDrawer>(null);
   const [reason, setReason] = useState('');
   const [extensionHours, setExtensionHours] = useState('12');

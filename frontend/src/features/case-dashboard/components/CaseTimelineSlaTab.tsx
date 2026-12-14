@@ -35,6 +35,11 @@ import type {
 } from '@/shared/api';
 import { KeyValueList } from '@/shared/components/data-display';
 import {
+  resolveAdministratorName,
+  rewriteAdministratorText,
+  useAdminNameOverrides,
+} from '@/shared/auth/administratorAliases';
+import {
   EditorialFacts,
   EditorialLine,
   EditorialNotice,
@@ -270,6 +275,7 @@ export function CaseTimelineSlaTab({
   onRetryResearchPreview,
   onJumpTab,
 }: CaseTimelineSlaTabProps) {
+  useAdminNameOverrides();
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const [expandedEventIds, setExpandedEventIds] = useState<Record<string, boolean>>({});
   const [expandedClusterIds, setExpandedClusterIds] = useState<Record<string, boolean>>(
@@ -875,7 +881,9 @@ export function CaseTimelineSlaTab({
                             </div>
 
                             <p className="mt-1 text-xs leading-relaxed text-[var(--cipher-text-secondary)]">
-                              {humanizeStageTokens(cluster.summary)}
+                              {rewriteAdministratorText(
+                                humanizeStageTokens(cluster.summary),
+                              )}
                             </p>
 
                             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--cipher-text-muted)]">
@@ -928,7 +936,9 @@ export function CaseTimelineSlaTab({
                                         </time>
                                       </div>
                                       <p className="mt-0.5 text-[var(--cipher-text-secondary)]">
-                                        {humanizeStageTokens(sub.description)}
+                                        {rewriteAdministratorText(
+                                          humanizeStageTokens(sub.description),
+                                        )}
                                       </p>
                                       {subMeta.length > 0 ? (
                                         <dl className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
@@ -946,7 +956,8 @@ export function CaseTimelineSlaTab({
                                       ) : null}
                                       <p className="mt-1 font-mono text-[11px] text-[var(--cipher-text-muted)]">
                                         ID: {sub.event_id} · Type: {sub.event_type} ·{' '}
-                                        Actor: {sub.actor_name} ({sub.actor_role})
+                                        Actor: {resolveAdministratorName(sub.actor_name)}{' '}
+                                        ({sub.actor_role})
                                         {sub.source_provenance
                                           ? ` · Source: ${sub.source_provenance}`
                                           : ''}
@@ -1002,7 +1013,9 @@ export function CaseTimelineSlaTab({
                           </div>
 
                           <p className="mt-1 text-sm leading-relaxed text-[var(--cipher-text-secondary)]">
-                            {humanizeStageTokens(evt.description)}
+                            {rewriteAdministratorText(
+                              humanizeStageTokens(evt.description),
+                            )}
                           </p>
 
                           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--cipher-text-muted)]">
@@ -1074,7 +1087,8 @@ export function CaseTimelineSlaTab({
                               ) : null}
                               <p className="font-mono text-[11px] text-[var(--cipher-text-muted)]">
                                 ID: {evt.event_id} · Type: {evt.event_type} · Actor:{' '}
-                                {evt.actor_name} ({evt.actor_role})
+                                {resolveAdministratorName(evt.actor_name)} (
+                                {evt.actor_role})
                                 {evt.source_provenance
                                   ? ` · Source: ${evt.source_provenance}`
                                   : ''}

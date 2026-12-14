@@ -3,6 +3,10 @@ import { Info, Lock, ShieldAlert, SlidersHorizontal } from 'lucide-react';
 import { FeatureAvailabilityRenderer } from '@/engine/renderer/FeatureAvailabilityRenderer';
 import { WidgetRenderer, type CaseDashboardDefinition } from '@/engine';
 import type { CaseSlaStatusApiResponse, GrievanceDetail } from '@/shared/api';
+import {
+  resolveAdministratorName,
+  useAdminNameOverrides,
+} from '@/shared/auth/administratorAliases';
 import { EditorialDrawer, EditorialLine } from '@/shared/components/editorial';
 import { EmergencyIndicator } from '@/shared/components/grievance';
 import { Button } from '@/shared/components/ui';
@@ -99,6 +103,7 @@ export function CasePersistentHeader({
 }: CasePersistentHeaderProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const [techDrawerOpen, setTechDrawerOpen] = useState(false);
+  useAdminNameOverrides();
 
   const restrictedWidget = definition?.widgets.find(
     (w) => w.widget_type === 'RESTRICTED_NOTICE',
@@ -116,7 +121,11 @@ export function CasePersistentHeader({
   const severityMeta = getSeverityPresentation(detail.severity);
   const statusMeta = getStatusPresentation(detail.status);
   const cleanTitle = cleanCaseHeadingTitle(detail.title, detail.case_reference);
-  const officerLabel = detail.assigned_officer_name?.trim() || 'Unassigned';
+  const officerLabel = detail.assigned_officer_name?.trim()
+    ? resolveAdministratorName(detail.assigned_officer_name, {
+        actorId: detail.assigned_officer_id,
+      })
+    : 'Unassigned';
 
   return (
     <div className="space-y-4">

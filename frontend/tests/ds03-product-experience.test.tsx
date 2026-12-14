@@ -1,9 +1,18 @@
 import { useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  AuthProvider,
+  getAdminNameOverrides,
+  resetAdminNameOverride,
+  resolveAdministratorName,
+  rewriteAdministratorText,
+  setAdminNameOverride,
+} from '@/shared/auth';
 import { EditorialDrawer } from '@/shared/components/editorial';
 import {
   Select,
@@ -12,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui';
+import { LoginPage } from '@/features/auth/LoginPage';
 import {
   CaseAuditHistorySection,
   CaseCommunicationAuditPanel,
@@ -948,5 +958,158 @@ describe('DS03 Product Experience Redesign Acceptance Tests', () => {
     expect(
       screen.getByRole('button', { name: /Propose resolution/i }),
     ).toBeInTheDocument();
+  });
+
+  it('resolves administrator display name overrides across IDs, prefixes, and activity descriptions', () => {
+    try {
+      setAdminNameOverride('DEV_FIN_FRAUD_OFFICER', 'Meera Joshi (Lead Fraud Officer)');
+
+      expect(resolveAdministratorName('M. Joshi (Demo Financial Fraud Officer)')).toBe(
+        'Meera Joshi (Lead Fraud Officer)',
+      );
+      expect(resolveAdministratorName('M. Joshi')).toBe(
+        'Meera Joshi (Lead Fraud Officer)',
+      );
+      expect(
+        resolveAdministratorName('Fallback Name', { personaId: 'DEV_FIN_FRAUD_OFFICER' }),
+      ).toBe('Meera Joshi (Lead Fraud Officer)');
+      expect(
+        resolveAdministratorName('Fallback Name', {
+          actorId: 'actor_dev_fin_fraud_officer',
+        }),
+      ).toBe('Meera Joshi (Lead Fraud Officer)');
+      expect(
+        rewriteAdministratorText(
+          'Assigned to M. Joshi (Demo Financial Fraud Officer). Tasks initialized by M. Joshi.',
+        ),
+      ).toBe(
+        'Assigned to Meera Joshi (Lead Fraud Officer). Tasks initialized by Meera Joshi (Lead Fraud Officer).',
+      );
+
+      resetAdminNameOverride('DEV_FIN_FRAUD_OFFICER');
+      expect(resolveAdministratorName('M. Joshi (Demo Financial Fraud Officer)')).toBe(
+        'M. Joshi (Demo Financial Fraud Officer)',
+      );
+    } finally {
+      resetAdminNameOverride('DEV_FIN_FRAUD_OFFICER');
+    }
+  });
+
+  it('lets users rename and reset each administrator from the LoginPage 3-dot menu', async () => {
+    const user = userEvent.setup();
+    const originalFetch = globalThis.fetch;
+    const mockFetch = vi.fn((input: RequestInfo | URL) => {
+      const url =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.toString()
+            : input.url;
+      if (url.endsWith('/api/v1/auth/me')) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ detail: 'Not authenticated' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      if (url.endsWith('/api/v1/auth/personas')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              auth_mode: 'development',
+              dev_warning: 'Dev personas only',
+              personas: [
+                {
+                  persona_id: 'DEV_FIN_FRAUD_OFFICER',
+                  display_name: 'M. Joshi (Demo Financial Fraud Officer)',
+                  role_label: 'Financial Fraud Investigator',
+                  roles: ['ROLE_OFFICER'],
+                  department_id: 'DEPT-CYBER-FIN-FRAUD',
+                  department_name: 'Online Financial Fraud Unit',
+                  workspace_ids: ['CYBERCRIME_WORKSPACE'],
+                  allowed_domains: ['CYBERCRIME'],
+                  jurisdiction_scopes: ['DIST-01'],
+                  sensitive_clearance: false,
+                  is_active: true,
+                  summary: 'Financial fraud officer.',
+                  permissions: {
+                    can_view_cases: true,
+                    can_update_status: true,
+                    can_assign_cases: false,
+                    can_escalate_cases: false,
+                    can_view_sensitive_fields: false,
+                    can_export_masked: false,
+                    can_edit_location: false,
+                    can_review_location_recurrence: false,
+                    can_review_duplicates: false,
+                  },
+                },
+              ],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+      }
+      return Promise.resolve(new Response('{}', { status: 404 }));
+    });
+
+    globalThis.fetch = mockFetch;
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <MemoryRouter initialEntries={['/login']}>
+            <AuthProvider>
+              <LoginPage />
+            </AuthProvider>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+
+      const menuBtn = await screen.findByRole('button', {
+        name: /Administrator options for M\. Joshi \(Demo Financial Fraud Officer\)/i,
+      });
+      await user.click(menuBtn);
+      await user.click(
+        await screen.findByRole('menuitem', { name: /Rename administrator/i }),
+      );
+
+      const input = await screen.findByLabelText(/Administrator Display Name/i);
+      await user.clear(input);
+      await user.type(input, 'Meera Joshi (Lead Fraud Officer)');
+      await user.click(screen.getByRole('button', { name: /Save name/i }));
+
+      expect(
+        await screen.findByRole('heading', { name: 'Meera Joshi (Lead Fraud Officer)' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {
+          name: 'Sign in as Meera Joshi (Lead Fraud Officer)',
+        }),
+      ).toBeInTheDocument();
+      expect(getAdminNameOverrides()).toEqual({
+        DEV_FIN_FRAUD_OFFICER: 'Meera Joshi (Lead Fraud Officer)',
+      });
+
+      // Reset to default via 3-dot menu
+      await user.click(
+        screen.getByRole('button', {
+          name: /Administrator options for Meera Joshi \(Lead Fraud Officer\)/i,
+        }),
+      );
+      await user.click(
+        await screen.findByRole('menuitem', { name: /Reset to default name/i }),
+      );
+      expect(
+        await screen.findByRole('heading', {
+          name: 'M. Joshi (Demo Financial Fraud Officer)',
+        }),
+      ).toBeInTheDocument();
+    } finally {
+      resetAdminNameOverride('DEV_FIN_FRAUD_OFFICER');
+      globalThis.fetch = originalFetch;
+    }
   });
 });

@@ -7,7 +7,11 @@ import {
   invalidateCrossDashboardCaseQueries,
   type GrievanceDetail,
 } from '@/shared/api';
-import { useAuthSession } from '@/shared/auth';
+import {
+  resolveAdministratorName,
+  useAdminNameOverrides,
+  useAuthSession,
+} from '@/shared/auth';
 import { ErrorState, LoadingSkeleton } from '@/shared/components/feedback';
 import { AssignmentIndicator } from '@/shared/components/grievance';
 import {
@@ -39,6 +43,7 @@ export function QuickTriageAssignment({
 }: QuickTriageAssignmentProps) {
   const queryClient = useQueryClient();
   const { user, refreshSession } = useAuthSession();
+  useAdminNameOverrides();
 
   const canAssign =
     Boolean(user?.permissions.can_assign_cases) &&
@@ -89,7 +94,10 @@ export function QuickTriageAssignment({
       setSelectedTarget('');
       setFeedback(
         response.grievance.assigned_officer_name
-          ? `Assigned to ${response.grievance.assigned_officer_name} (Audit ${response.audit_event_id}).`
+          ? `Assigned to ${resolveAdministratorName(
+              response.grievance.assigned_officer_name,
+              { actorId: response.grievance.assigned_officer_id },
+            )} (Audit ${response.audit_event_id}).`
           : `Case unassigned (Audit ${response.audit_event_id}).`,
       );
       queryClient.setQueryData(
@@ -224,7 +232,9 @@ export function QuickTriageAssignment({
               <SelectContent>
                 {officers.map((officer) => (
                   <SelectItem key={officer.officer_id} value={officer.officer_id}>
-                    {`${officer.display_name} (${officer.department_id}) · ${String(officer.open_case_count)} open (${String(officer.emergency_case_count)} emergency)`}
+                    {`${resolveAdministratorName(officer.display_name, {
+                      actorId: officer.officer_id,
+                    })} (${officer.department_id}) · ${String(officer.open_case_count)} open (${String(officer.emergency_case_count)} emergency)`}
                   </SelectItem>
                 ))}
                 {detail.assigned_officer_id ? (
