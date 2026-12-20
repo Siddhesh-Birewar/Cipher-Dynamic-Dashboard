@@ -1,0 +1,47 @@
+{
+  "bundle_runtime_version": "2.1.0-t12",
+  "bundle_sha256": "0b5860faa2f9b823e09eaacced0d7a28a016e27f991a042fe41f4e9db3ce5377",
+  "bundle_size_bytes": 1568679,
+  "cold_load_ms": 14.511,
+  "latency_benchmarks_ms": {
+    "authorized_synthetic_full_inference": {
+      "batch_n_rows_per_mode": 200,
+      "checkpoint_batch_per_row_ms": 0.4371,
+      "checkpoint_batch_total_ms": 87.415,
+      "checkpoint_p50_ms": 0.6284,
+      "checkpoint_p95_ms": 0.7656,
+      "checkpoint_single_mean_ms": 0.5039,
+      "intake_batch_per_row_ms": 0.4978,
+      "intake_batch_total_ms": 99.564,
+      "intake_p50_ms": 0.6202,
+      "intake_p95_ms": 0.8172,
+      "intake_single_mean_ms": 0.5112
+    },
+    "operational_early_abstention": {
+      "checkpoint_p50_ms": 0.1581,
+      "checkpoint_p95_ms": 0.208,
+      "intake_p50_ms": 0.1591,
+      "intake_p95_ms": 0.2048
+    },
+    "subcomponent_breakdown": {
+      "competing_risk_p50_ms": 0.3419,
+      "feature_transform_p50_ms": 0.0799,
+      "serialization_p50_ms": 0.0107
+    }
+  },
+  "operational_status": "UNAVAILABLE",
+  "parity_verification": {
+    "concurrency_4_workers_exact_match": true,
+    "max_competing_conservation_error": 2.220446049250313e-15,
+    "rows_verified_per_mode": 30,
+    "single_vs_batch_max_abs_diff": 2.220446049250313e-16
+  },
+  "preserved_untouched_splits": [
+    "TEST"
+  ],
+  "release_metadata_sha256": "6db2b0f0ce841d3105214cb41fa83226655cc4bcd59aa1b1177475fcef35bf8c",
+  "runtime_version": "2.1.1-t13-sec",
+  "size_reduction_ratio": 5.76,
+  "test_remained_sealed": true,
+  "upstream_raw_total_bytes": 9035477
+}

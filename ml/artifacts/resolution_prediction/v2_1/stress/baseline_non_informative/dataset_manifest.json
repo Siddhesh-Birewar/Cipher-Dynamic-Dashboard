@@ -1,0 +1,276 @@
+{
+  "artifacts": {
+    "baseline_cases.parquet": {
+      "description": "Baseline synthetic case table (covariates + observed survival/censoring).",
+      "row_count": 500,
+      "sha256": "966a55831c14c2eaed191fea88391a4da8858cf685a7a8793bb3565d365403f1",
+      "size_bytes": 41806
+    },
+    "censor_aware_targets.parquet": {
+      "description": "Censor-aware closure targets & TRAIN-only IPCW metadata with competing flags.",
+      "row_count": 500,
+      "sha256": "6287bf99ddb9ca5d7a4ee3574dc7f26177dce2a827a79efa4704f62144a78c9a",
+      "size_bytes": 34681
+    },
+    "checkpoint_snapshots.parquet": {
+      "description": "Conditional checkpoint t0>0 causal snapshot table (strictly events <= t0).",
+      "row_count": 315,
+      "sha256": "beafefbc5a9421ee13fc7ab2e4ade9099fa22992f151212ef6d1483e4d6b7da1",
+      "size_bytes": 23143
+    },
+    "diagnostic_latent_truth.parquet": {
+      "description": "ISOLATED diagnostic latent truth (sub/competing/censor) \u2014 NOT for training.",
+      "row_count": 500,
+      "sha256": "a73a88f4aef17e9f5d38c56d9035fad6f0c209628bdc133800abb92c9174f3cb",
+      "size_bytes": 32204
+    },
+    "intake_snapshots.parquet": {
+      "description": "Intake-time t0=0 causal snapshot table (zero mid-lifecycle or future fields).",
+      "row_count": 500,
+      "sha256": "81ca03f1786efe64c4d5685296db056a4a6cfdd3c574b216e30bf4ba94d5ad12",
+      "size_bytes": 28570
+    },
+    "lifecycle_events.parquet": {
+      "description": "Chronological observed synthetic workflow progression & closure event log.",
+      "row_count": 2231,
+      "sha256": "6f9893e50c02071be85c3e088412252f0a2e93272780fb907b42cef16b4139f2",
+      "size_bytes": 48595
+    },
+    "milestone_targets.parquet": {
+      "description": "Independent intermediate milestone targets & censored SLA compliance labels.",
+      "row_count": 1000,
+      "sha256": "636ac74911699611694305560ef256cf11b1d44679af195492e6bc2eb9a05898",
+      "size_bytes": 23305
+    },
+    "schema_and_columns.json": {
+      "description": "Machine-readable schema & column governance inventory.",
+      "row_count": 7,
+      "sha256": "af6fbcffe4f32cc3705ead7030cca4e58ae241acbc9ffa7454ecdc454ff8eb97",
+      "size_bytes": 6199
+    }
+  },
+  "chronological_boundaries_utc": {
+    "cal_ascertainment_utc": "2026-12-31T23:59:59+00:00",
+    "cal_end_utc": "2026-10-31T18:16:33.617463+00:00",
+    "test_ascertainment_utc": "2027-09-15T23:59:59+00:00",
+    "test_end_utc": "2027-06-28T17:25:48.244091+00:00",
+    "train_ascertainment_utc": "2026-08-31T23:59:59+00:00",
+    "train_end_utc": "2026-06-30T18:16:14.632549+00:00",
+    "val_ascertainment_utc": "2027-04-15T23:59:59+00:00",
+    "val_end_utc": "2027-02-14T19:26:42.111320+00:00"
+  },
+  "config_hash": "a23e0f2e78c2115c18f4abf4b7bbdd1270ace54e33205ab57cd9187106668de7",
+  "counts": {
+    "case_splits": {
+      "CAL": 75,
+      "TEST": 75,
+      "TRAIN": 300,
+      "VAL": 50
+    },
+    "checkpoint_snapshots": 315,
+    "domains": {
+      "CHILD_PROTECTION": 47,
+      "CYBERCRIME": 171,
+      "GENERAL_GRIEVANCES": 90,
+      "PROPERTY_THEFT": 114,
+      "WOMEN_SAFETY": 78
+    },
+    "intake_snapshots": 500,
+    "lifecycle_events": 2231,
+    "milestone_sla_statuses": {
+      "BREACHED": 76,
+      "MET": 510,
+      "NOT_APPLICABLE": 90,
+      "UNKNOWN": 324
+    },
+    "milestone_states": {
+      "CANCELLED_BY_COMPETING_EVENT": 73,
+      "MISSED_PAST_DEADLINE": 6,
+      "NOT_APPLICABLE": 17,
+      "PENDING_WITHIN_DEADLINE": 324,
+      "TRIGGERED_BREACHED": 70,
+      "TRIGGERED_MET": 510
+    },
+    "milestone_targets": 1000,
+    "outcomes": {
+      "CITIZEN_WITHDRAWAL": 9,
+      "DUPLICATE_CLOSURE": 33,
+      "JURISDICTION_TRANSFER": 18,
+      "SUBSTANTIVE_VERIFIED_RESOLUTION": 328,
+      "UNRESOLVED_OBSERVATION": 112
+    },
+    "snapshot_splits": {
+      "CAL": 126,
+      "TEST": 118,
+      "TRAIN": 490,
+      "VAL": 81
+    },
+    "total_snapshots": 815,
+    "unique_cases": 500
+  },
+  "dataset_id": "CIPHER_SYNTHETIC_V2_BASELINE_NON_INFORMATIVE",
+  "dependency_versions": {
+    "numpy": "2.5.5",
+    "pyarrow": "20.0.0",
+    "pydantic": "2.14.4"
+  },
+  "domain_horizon_support": {
+    "CHILD_PROTECTION": {
+      "168h": {
+        "n_at_risk": 26,
+        "raw_g_hat": 0.961538,
+        "supported": true
+      },
+      "2160h": {
+        "n_at_risk": 0,
+        "raw_g_hat": 0.0,
+        "supported": false
+      },
+      "24h": {
+        "n_at_risk": 26,
+        "raw_g_hat": 1.0,
+        "supported": true
+      },
+      "720h": {
+        "n_at_risk": 0,
+        "raw_g_hat": 0.0,
+        "supported": false
+      },
+      "72h": {
+        "n_at_risk": 26,
+        "raw_g_hat": 0.961538,
+        "supported": true
+      }
+    },
+    "CYBERCRIME": {
+      "168h": {
+        "n_at_risk": 27,
+        "raw_g_hat": 0.759693,
+        "supported": true
+      },
+      "2160h": {
+        "n_at_risk": 0,
+        "raw_g_hat": 0.0,
+        "supported": false
+      },
+      "24h": {
+        "n_at_risk": 104,
+        "raw_g_hat": 0.990385,
+        "supported": true
+      },
+      "720h": {
+        "n_at_risk": 0,
+        "raw_g_hat": 0.0,
+        "supported": false
+      },
+      "72h": {
+        "n_at_risk": 69,
+        "raw_g_hat": 0.919975,
+        "supported": true
+      }
+    },
+    "GENERAL_GRIEVANCES": {
+      "168h": {
+        "n_at_risk": 34,
+        "raw_g_hat": 0.927909,
+        "supported": true
+      },
+      "2160h": {
+        "n_at_risk": 0,
+        "raw_g_hat": 0.0,
+        "supported": false
+      },
+      "24h": {
+        "n_at_risk": 46,
+        "raw_g_hat": 1.0,
+        "supported": true
+      },
+      "720h": {
+        "n_at_risk": 4,
+        "raw_g_hat": 0.618606,
+        "supported": false
+      },
+      "72h": {
+        "n_at_risk": 44,
+        "raw_g_hat": 0.956028,
+        "supported": true
+      }
+    },
+    "PROPERTY_THEFT": {
+      "168h": {
+        "n_at_risk": 49,
+        "raw_g_hat": 0.880734,
+        "supported": true
+      },
+      "2160h": {
+        "n_at_risk": 0,
+        "raw_g_hat": 0.0,
+        "supported": false
+      },
+      "24h": {
+        "n_at_risk": 62,
+        "raw_g_hat": 1.0,
+        "supported": true
+      },
+      "720h": {
+        "n_at_risk": 7,
+        "raw_g_hat": 0.413645,
+        "supported": false
+      },
+      "72h": {
+        "n_at_risk": 58,
+        "raw_g_hat": 0.950793,
+        "supported": true
+      }
+    },
+    "WOMEN_SAFETY": {
+      "168h": {
+        "n_at_risk": 23,
+        "raw_g_hat": 0.873121,
+        "supported": true
+      },
+      "2160h": {
+        "n_at_risk": 0,
+        "raw_g_hat": 0.0,
+        "supported": false
+      },
+      "24h": {
+        "n_at_risk": 40,
+        "raw_g_hat": 1.0,
+        "supported": true
+      },
+      "720h": {
+        "n_at_risk": 0,
+        "raw_g_hat": 0.0,
+        "supported": false
+      },
+      "72h": {
+        "n_at_risk": 40,
+        "raw_g_hat": 0.975,
+        "supported": true
+      }
+    }
+  },
+  "generated_at_utc": "2026-12-06T09:56:29.678463+00:00",
+  "generator_version": "2.1.0-t04",
+  "hazard_family": "LOGNORMAL",
+  "provenance": {
+    "is_demo": false,
+    "is_synthetic": true,
+    "is_training_eligible_experimental": true,
+    "is_training_eligible_operational": false,
+    "source_id": "CIPHER_SYNTHETIC_V2",
+    "source_type": "SYNTHETIC_CALIBRATED_V2"
+  },
+  "reproducible_seed": 20261206,
+  "reproduction_command": "uv run python -m ml.resolution_prediction.cli generate --output-dir /Users/siddheshbirewar/Projects/Cipher-Dynamic-Dashboard-respred-v2/ml/artifacts/resolution_prediction/v2_1 --stress-cases 500",
+  "scenario_id": "BASELINE_NON_INFORMATIVE",
+  "schema_version": "2.1.0-t04",
+  "train_only_censoring_km_global": {
+    "168h": 0.867116,
+    "2160h": 0.05,
+    "24h": 0.996564,
+    "720h": 0.319589,
+    "72h": 0.945983
+  }
+}

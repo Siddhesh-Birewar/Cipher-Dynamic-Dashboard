@@ -1,0 +1,368 @@
+{
+  "audit_by_split": {
+    "CAL": {
+      "checkpoint": {
+        "by_domain_gate_counts": {
+          "CHILD_PROTECTION": {
+            "AVAILABLE": 0,
+            "LIMITED": 0,
+            "UNAVAILABLE": 281
+          },
+          "CYBERCRIME": {
+            "AVAILABLE": 0,
+            "LIMITED": 771,
+            "UNAVAILABLE": 0
+          },
+          "GENERAL_GRIEVANCES": {
+            "AVAILABLE": 231,
+            "LIMITED": 187,
+            "UNAVAILABLE": 0
+          },
+          "PROPERTY_THEFT": {
+            "AVAILABLE": 611,
+            "LIMITED": 83,
+            "UNAVAILABLE": 0
+          },
+          "WOMEN_SAFETY": {
+            "AVAILABLE": 0,
+            "LIMITED": 0,
+            "UNAVAILABLE": 402
+          }
+        },
+        "effective_operational_counts": {
+          "AVAILABLE": 0,
+          "LIMITED": 0,
+          "UNAVAILABLE": 2566
+        },
+        "gate_decision_counts": {
+          "AVAILABLE": 842,
+          "LIMITED": 1041,
+          "UNAVAILABLE": 683
+        },
+        "horizon_decision_counts": {
+          "168": {
+            "LIMITED_CAUTION": 639,
+            "SUPPORTED": 1244,
+            "UNSUPPORTED": 683
+          },
+          "2160": {
+            "LIMITED_CAUTION": 0,
+            "SUPPORTED": 0,
+            "UNSUPPORTED": 2566
+          },
+          "24": {
+            "LIMITED_CAUTION": 639,
+            "SUPPORTED": 1244,
+            "UNSUPPORTED": 683
+          },
+          "72": {
+            "LIMITED_CAUTION": 639,
+            "SUPPORTED": 1244,
+            "UNSUPPORTED": 683
+          },
+          "720": {
+            "LIMITED_CAUTION": 270,
+            "SUPPORTED": 842,
+            "UNSUPPORTED": 1454
+          }
+        },
+        "mode": "checkpoint",
+        "safeguarding_mismatches": 0,
+        "split": "CAL",
+        "survival_ownership_counts": {
+          "NONE": 683,
+          "t08_checkpoint_dedicated_loglogistic": 91,
+          "t08_static_conditional_loglogistic": 1792
+        },
+        "top_reason_codes": {
+          "ELIGIBLE_SUPPORTED_COHORT": 842,
+          "LATE_LANDMARK_336H_CAUTION": 91,
+          "PARTIAL_HORIZON_CYBERCRIME_CAPPED_AT_168H": 771,
+          "PRIOR_TIER_AGGREGATE_FALLBACK_CAUTION": 133,
+          "SAFEGUARDING_DOMAIN_EXCLUDED:CHILD_PROTECTION": 281,
+          "SAFEGUARDING_DOMAIN_EXCLUDED:WOMEN_SAFETY": 402,
+          "SUBGROUP_CRITICAL_SEVERITY_ECE_CAUTION": 190,
+          "SUBGROUP_CYBER_HARASSMENT_LOW_SUPPORT": 55,
+          "SUBGROUP_CYBER_IDENTITY_ECE_CAUTION": 104,
+          "SUBGROUP_CYBER_OTHER_ECE_CAUTION": 76,
+          "SUBGROUP_CYBER_SECURITY_LOW_SUPPORT": 60
+        },
+        "total_rows": 2566
+      },
+      "intake": {
+        "by_domain_gate_counts": {
+          "CHILD_PROTECTION": {
+            "AVAILABLE": 0,
+            "LIMITED": 0,
+            "UNAVAILABLE": 378
+          },
+          "CYBERCRIME": {
+            "AVAILABLE": 0,
+            "LIMITED": 1310,
+            "UNAVAILABLE": 0
+          },
+          "GENERAL_GRIEVANCES": {
+            "AVAILABLE": 328,
+            "LIMITED": 223,
+            "UNAVAILABLE": 0
+          },
+          "PROPERTY_THEFT": {
+            "AVAILABLE": 857,
+            "LIMITED": 71,
+            "UNAVAILABLE": 0
+          },
+          "WOMEN_SAFETY": {
+            "AVAILABLE": 0,
+            "LIMITED": 0,
+            "UNAVAILABLE": 583
+          }
+        },
+        "effective_operational_counts": {
+          "AVAILABLE": 0,
+          "LIMITED": 0,
+          "UNAVAILABLE": 3750
+        },
+        "gate_decision_counts": {
+          "AVAILABLE": 1185,
+          "LIMITED": 1604,
+          "UNAVAILABLE": 961
+        },
+        "horizon_decision_counts": {
+          "168": {
+            "LIMITED_CAUTION": 927,
+            "SUPPORTED": 1862,
+            "UNSUPPORTED": 961
+          },
+          "2160": {
+            "LIMITED_CAUTION": 0,
+            "SUPPORTED": 0,
+            "UNSUPPORTED": 3750
+          },
+          "24": {
+            "LIMITED_CAUTION": 927,
+            "SUPPORTED": 1862,
+            "UNSUPPORTED": 961
+          },
+          "72": {
+            "LIMITED_CAUTION": 927,
+            "SUPPORTED": 1862,
+            "UNSUPPORTED": 961
+          },
+          "720": {
+            "LIMITED_CAUTION": 294,
+            "SUPPORTED": 1185,
+            "UNSUPPORTED": 2271
+          }
+        },
+        "mode": "intake",
+        "safeguarding_mismatches": 0,
+        "split": "CAL",
+        "survival_ownership_counts": {
+          "NONE": 961,
+          "t08_intake_lognormal_aft": 2789
+        },
+        "top_reason_codes": {
+          "ELIGIBLE_SUPPORTED_COHORT": 1185,
+          "PARTIAL_HORIZON_CYBERCRIME_CAPPED_AT_168H": 1310,
+          "PRIOR_TIER_AGGREGATE_FALLBACK_CAUTION": 172,
+          "SAFEGUARDING_DOMAIN_EXCLUDED:CHILD_PROTECTION": 378,
+          "SAFEGUARDING_DOMAIN_EXCLUDED:WOMEN_SAFETY": 583,
+          "SUBGROUP_CRITICAL_SEVERITY_ECE_CAUTION": 331,
+          "SUBGROUP_CYBER_HARASSMENT_LOW_SUPPORT": 111,
+          "SUBGROUP_CYBER_IDENTITY_ECE_CAUTION": 156,
+          "SUBGROUP_CYBER_OTHER_ECE_CAUTION": 136,
+          "SUBGROUP_CYBER_SECURITY_LOW_SUPPORT": 106
+        },
+        "total_rows": 3750
+      }
+    },
+    "VAL": {
+      "checkpoint": {
+        "by_domain_gate_counts": {
+          "CHILD_PROTECTION": {
+            "AVAILABLE": 0,
+            "LIMITED": 0,
+            "UNAVAILABLE": 186
+          },
+          "CYBERCRIME": {
+            "AVAILABLE": 0,
+            "LIMITED": 484,
+            "UNAVAILABLE": 0
+          },
+          "GENERAL_GRIEVANCES": {
+            "AVAILABLE": 133,
+            "LIMITED": 127,
+            "UNAVAILABLE": 0
+          },
+          "PROPERTY_THEFT": {
+            "AVAILABLE": 405,
+            "LIMITED": 78,
+            "UNAVAILABLE": 0
+          },
+          "WOMEN_SAFETY": {
+            "AVAILABLE": 0,
+            "LIMITED": 0,
+            "UNAVAILABLE": 254
+          }
+        },
+        "effective_operational_counts": {
+          "AVAILABLE": 0,
+          "LIMITED": 0,
+          "UNAVAILABLE": 1667
+        },
+        "gate_decision_counts": {
+          "AVAILABLE": 538,
+          "LIMITED": 689,
+          "UNAVAILABLE": 440
+        },
+        "horizon_decision_counts": {
+          "168": {
+            "LIMITED_CAUTION": 423,
+            "SUPPORTED": 804,
+            "UNSUPPORTED": 440
+          },
+          "2160": {
+            "LIMITED_CAUTION": 0,
+            "SUPPORTED": 0,
+            "UNSUPPORTED": 1667
+          },
+          "24": {
+            "LIMITED_CAUTION": 423,
+            "SUPPORTED": 804,
+            "UNSUPPORTED": 440
+          },
+          "72": {
+            "LIMITED_CAUTION": 423,
+            "SUPPORTED": 804,
+            "UNSUPPORTED": 440
+          },
+          "720": {
+            "LIMITED_CAUTION": 205,
+            "SUPPORTED": 538,
+            "UNSUPPORTED": 924
+          }
+        },
+        "mode": "checkpoint",
+        "safeguarding_mismatches": 0,
+        "split": "VAL",
+        "survival_ownership_counts": {
+          "NONE": 440,
+          "t08_checkpoint_dedicated_loglogistic": 86,
+          "t08_static_conditional_loglogistic": 1141
+        },
+        "top_reason_codes": {
+          "ELIGIBLE_SUPPORTED_COHORT": 538,
+          "LATE_LANDMARK_336H_CAUTION": 86,
+          "PARTIAL_HORIZON_CYBERCRIME_CAPPED_AT_168H": 484,
+          "PRIOR_TIER_AGGREGATE_FALLBACK_CAUTION": 90,
+          "SAFEGUARDING_DOMAIN_EXCLUDED:CHILD_PROTECTION": 186,
+          "SAFEGUARDING_DOMAIN_EXCLUDED:WOMEN_SAFETY": 254,
+          "SUBGROUP_CRITICAL_SEVERITY_ECE_CAUTION": 120,
+          "SUBGROUP_CYBER_HARASSMENT_LOW_SUPPORT": 36,
+          "SUBGROUP_CYBER_IDENTITY_ECE_CAUTION": 58,
+          "SUBGROUP_CYBER_OTHER_ECE_CAUTION": 37,
+          "SUBGROUP_CYBER_SECURITY_LOW_SUPPORT": 46
+        },
+        "total_rows": 1667
+      },
+      "intake": {
+        "by_domain_gate_counts": {
+          "CHILD_PROTECTION": {
+            "AVAILABLE": 0,
+            "LIMITED": 0,
+            "UNAVAILABLE": 257
+          },
+          "CYBERCRIME": {
+            "AVAILABLE": 0,
+            "LIMITED": 852,
+            "UNAVAILABLE": 0
+          },
+          "GENERAL_GRIEVANCES": {
+            "AVAILABLE": 216,
+            "LIMITED": 144,
+            "UNAVAILABLE": 0
+          },
+          "PROPERTY_THEFT": {
+            "AVAILABLE": 574,
+            "LIMITED": 66,
+            "UNAVAILABLE": 0
+          },
+          "WOMEN_SAFETY": {
+            "AVAILABLE": 0,
+            "LIMITED": 0,
+            "UNAVAILABLE": 391
+          }
+        },
+        "effective_operational_counts": {
+          "AVAILABLE": 0,
+          "LIMITED": 0,
+          "UNAVAILABLE": 2500
+        },
+        "gate_decision_counts": {
+          "AVAILABLE": 790,
+          "LIMITED": 1062,
+          "UNAVAILABLE": 648
+        },
+        "horizon_decision_counts": {
+          "168": {
+            "LIMITED_CAUTION": 600,
+            "SUPPORTED": 1252,
+            "UNSUPPORTED": 648
+          },
+          "2160": {
+            "LIMITED_CAUTION": 0,
+            "SUPPORTED": 0,
+            "UNSUPPORTED": 2500
+          },
+          "24": {
+            "LIMITED_CAUTION": 600,
+            "SUPPORTED": 1252,
+            "UNSUPPORTED": 648
+          },
+          "72": {
+            "LIMITED_CAUTION": 600,
+            "SUPPORTED": 1252,
+            "UNSUPPORTED": 648
+          },
+          "720": {
+            "LIMITED_CAUTION": 210,
+            "SUPPORTED": 790,
+            "UNSUPPORTED": 1500
+          }
+        },
+        "mode": "intake",
+        "safeguarding_mismatches": 0,
+        "split": "VAL",
+        "survival_ownership_counts": {
+          "NONE": 648,
+          "t08_intake_lognormal_aft": 1852
+        },
+        "top_reason_codes": {
+          "ELIGIBLE_SUPPORTED_COHORT": 790,
+          "PARTIAL_HORIZON_CYBERCRIME_CAPPED_AT_168H": 852,
+          "PRIOR_TIER_AGGREGATE_FALLBACK_CAUTION": 118,
+          "SAFEGUARDING_DOMAIN_EXCLUDED:CHILD_PROTECTION": 257,
+          "SAFEGUARDING_DOMAIN_EXCLUDED:WOMEN_SAFETY": 391,
+          "SUBGROUP_CRITICAL_SEVERITY_ECE_CAUTION": 230,
+          "SUBGROUP_CYBER_HARASSMENT_LOW_SUPPORT": 57,
+          "SUBGROUP_CYBER_IDENTITY_ECE_CAUTION": 111,
+          "SUBGROUP_CYBER_OTHER_ECE_CAUTION": 79,
+          "SUBGROUP_CYBER_SECURITY_LOW_SUPPORT": 63
+        },
+        "total_rows": 2500
+      }
+    }
+  },
+  "operational_predictions_enabled": false,
+  "operational_status": "UNAVAILABLE",
+  "policy_sha256": "86cdb6ca3f29357fe2587e71d8d3b635b1e64520361949c262ba7b90eb4a62bf",
+  "policy_version": "2.1.0-t11",
+  "preserved_untouched_splits": [
+    "TEST"
+  ],
+  "splits_audited": [
+    "VAL",
+    "CAL"
+  ],
+  "test_remained_sealed": true
+}

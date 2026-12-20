@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" style="background:#ffffff;font-family:Arial,sans-serif">
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#111827">Kaplan-Meier Cause-Specific Survival S(t) (TRAIN Split Only)</text>
+<text x="70" y="42" font-size="11" fill="#6b7280">V2.1 Synthetic Cohort — Event: Substantive Resolution</text>
+<rect x="70" y="52" width="515" height="292" fill="#f9fafb" stroke="#d1d5db"/>
+<line x1="70" y1="344.0" x2="585" y2="344.0" stroke="#e5e7eb"/>
+<text x="62" y="348.0" text-anchor="end" font-size="10" fill="#4b5563">0.00</text>
+<line x1="70" y1="271.0" x2="585" y2="271.0" stroke="#e5e7eb"/>
+<text x="62" y="275.0" text-anchor="end" font-size="10" fill="#4b5563">0.25</text>
+<line x1="70" y1="198.0" x2="585" y2="198.0" stroke="#e5e7eb"/>
+<text x="62" y="202.0" text-anchor="end" font-size="10" fill="#4b5563">0.50</text>
+<line x1="70" y1="125.0" x2="585" y2="125.0" stroke="#e5e7eb"/>
+<text x="62" y="129.0" text-anchor="end" font-size="10" fill="#4b5563">0.75</text>
+<line x1="70" y1="52.0" x2="585" y2="52.0" stroke="#e5e7eb"/>
+<text x="62" y="56.0" text-anchor="end" font-size="10" fill="#4b5563">1.00</text>
+<text x="70.0" y="360" text-anchor="middle" font-size="10" fill="#4b5563">0</text>
+<text x="198.8" y="360" text-anchor="middle" font-size="10" fill="#4b5563">540</text>
+<text x="327.5" y="360" text-anchor="middle" font-size="10" fill="#4b5563">1080</text>
+<text x="456.2" y="360" text-anchor="middle" font-size="10" fill="#4b5563">1620</text>
+<text x="585.0" y="360" text-anchor="middle" font-size="10" fill="#4b5563">2160</text>
+<polyline fill="none" stroke="#7c3aed" stroke-width="2.2" points="70.0,52.0 75.7,54.5 87.2,80.3 110.1,146.0 155.8,242.0 241.7,303.7 327.5,324.2 413.3,331.9 585.0,331.9"/>
+<rect x="597" y="62" width="12" height="12" fill="#7c3aed"/>
+<text x="615" y="72" font-size="11" fill="#1f2937">CHILD_PROTECTION</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.2" points="70.0,52.0 75.7,58.5 87.2,113.0 110.1,211.0 155.8,299.8 241.7,332.4 327.5,332.4 413.3,332.4 585.0,332.4"/>
+<rect x="597" y="84" width="12" height="12" fill="#2563eb"/>
+<text x="615" y="94" font-size="11" fill="#1f2937">CYBERCRIME</text>
+<polyline fill="none" stroke="#059669" stroke-width="2.2" points="70.0,52.0 75.7,52.5 87.2,70.3 110.1,139.8 155.8,240.3 241.7,310.1 327.5,331.3 413.3,339.4 585.0,342.6"/>
+<rect x="597" y="106" width="12" height="12" fill="#059669"/>
+<text x="615" y="116" font-size="11" fill="#1f2937">GENERAL_GRIEVANCES</text>
+<polyline fill="none" stroke="#d97706" stroke-width="2.2" points="70.0,52.0 75.7,53.4 87.2,71.8 110.1,141.3 155.8,232.5 241.7,304.8 327.5,324.2 413.3,331.7 585.0,331.7"/>
+<rect x="597" y="128" width="12" height="12" fill="#d97706"/>
+<text x="615" y="138" font-size="11" fill="#1f2937">PROPERTY_THEFT</text>
+<polyline fill="none" stroke="#dc2626" stroke-width="2.2" points="70.0,52.0 75.7,54.3 87.2,87.4 110.1,185.9 155.8,286.2 241.7,330.4 327.5,340.6 413.3,342.0 585.0,342.0"/>
+<rect x="597" y="150" width="12" height="12" fill="#dc2626"/>
+<text x="615" y="160" font-size="11" fill="#1f2937">WOMEN_SAFETY</text>
+<text x="327.5" y="388" text-anchor="middle" font-size="12" fill="#374151">Elapsed Hours Since Registration</text>
+<text x="18" y="198.0" transform="rotate(-90 18,198.0)" text-anchor="middle" font-size="12" fill="#374151">Survival Probability S(t)</text>
+</svg>

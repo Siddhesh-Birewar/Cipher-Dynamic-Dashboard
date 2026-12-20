@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" style="background:#ffffff;font-family:Arial,sans-serif">
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#111827">Aalen-Johansen Cumulative Incidence vs Naive Cause-Specific 1 - KM</text>
+<text x="70" y="42" font-size="11" fill="#6b7280">Naive 1 - KM overestimates substantive probability by ignoring exits</text>
+<rect x="70" y="52" width="515" height="292" fill="#f9fafb" stroke="#d1d5db"/>
+<line x1="70" y1="344.0" x2="585" y2="344.0" stroke="#e5e7eb"/>
+<text x="62" y="348.0" text-anchor="end" font-size="10" fill="#4b5563">0.00</text>
+<line x1="70" y1="271.0" x2="585" y2="271.0" stroke="#e5e7eb"/>
+<text x="62" y="275.0" text-anchor="end" font-size="10" fill="#4b5563">0.25</text>
+<line x1="70" y1="198.0" x2="585" y2="198.0" stroke="#e5e7eb"/>
+<text x="62" y="202.0" text-anchor="end" font-size="10" fill="#4b5563">0.50</text>
+<line x1="70" y1="125.0" x2="585" y2="125.0" stroke="#e5e7eb"/>
+<text x="62" y="129.0" text-anchor="end" font-size="10" fill="#4b5563">0.75</text>
+<line x1="70" y1="52.0" x2="585" y2="52.0" stroke="#e5e7eb"/>
+<text x="62" y="56.0" text-anchor="end" font-size="10" fill="#4b5563">1.00</text>
+<text x="70.0" y="360" text-anchor="middle" font-size="10" fill="#4b5563">0</text>
+<text x="198.8" y="360" text-anchor="middle" font-size="10" fill="#4b5563">540</text>
+<text x="327.5" y="360" text-anchor="middle" font-size="10" fill="#4b5563">1080</text>
+<text x="456.2" y="360" text-anchor="middle" font-size="10" fill="#4b5563">1620</text>
+<text x="585.0" y="360" text-anchor="middle" font-size="10" fill="#4b5563">2160</text>
+<polyline fill="none" stroke="#059669" stroke-width="2.2" points="70.0,344.0 75.7,340.8 87.2,308.9 110.1,233.5 155.8,151.7 241.7,105.1 327.5,92.2 413.3,86.7 585.0,83.7"/>
+<rect x="597" y="62" width="12" height="12" fill="#059669"/>
+<text x="615" y="72" font-size="11" fill="#1f2937">CIF: Substantive</text>
+<polyline fill="none" stroke="#dc2626" stroke-width="2.2" points="70.0,344.0 75.7,340.7 87.2,307.4 110.1,225.0 155.8,132.3 241.7,78.4 327.5,63.4 413.3,57.1 585.0,53.6"/>
+<rect x="597" y="84" width="12" height="12" fill="#dc2626"/>
+<text x="615" y="94" font-size="11" fill="#1f2937">Naive 1 - KM (Biased)</text>
+<polyline fill="none" stroke="#7c3aed" stroke-width="2.2" points="70.0,344.0 75.7,338.2 87.2,326.9 110.1,317.7 155.8,314.1 241.7,313.6 327.5,313.6 413.3,313.6 585.0,313.6"/>
+<rect x="597" y="106" width="12" height="12" fill="#7c3aed"/>
+<text x="615" y="116" font-size="11" fill="#1f2937">CIF: Competing Exits</text>
+<text x="327.5" y="388" text-anchor="middle" font-size="12" fill="#374151">Hours Since Registration</text>
+<text x="18" y="198.0" transform="rotate(-90 18,198.0)" text-anchor="middle" font-size="12" fill="#374151">Cumulative Probability</text>
+</svg>

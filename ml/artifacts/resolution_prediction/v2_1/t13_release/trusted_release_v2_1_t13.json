@@ -1,0 +1,11 @@
+{
+  "allow_pickle_or_joblib": false,
+  "bundle_file_sha256": "0308984babf3edaa36b6ecf6476c64012696d422d9b60ea586e8901c22da3cdd",
+  "bundle_sha256": "0b5860faa2f9b823e09eaacced0d7a28a016e27f991a042fe41f4e9db3ce5377",
+  "manifest_sha256": "feae86585065eb547372df3acad214a9d87d0dd92fc48b73a278322a7e070995",
+  "operational_predictions_enabled": false,
+  "operational_status": "UNAVAILABLE",
+  "release_metadata_sha256": "6db2b0f0ce841d3105214cb41fa83226655cc4bcd59aa1b1177475fcef35bf8c",
+  "release_schema_version": "2.1.1-t13-sec",
+  "runtime_version": "2.1.0-t12"
+}

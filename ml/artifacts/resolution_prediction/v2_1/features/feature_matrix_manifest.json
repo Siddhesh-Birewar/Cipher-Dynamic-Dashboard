@@ -1,0 +1,181 @@
+{
+  "ablation_dimensions": {
+    "checkpoint": {
+      "full": 77,
+      "minimal_taxonomy_only": 32,
+      "no_geography": 53,
+      "no_pendency_priors": 68,
+      "no_severity": 70
+    },
+    "intake": {
+      "full": 72,
+      "minimal_taxonomy_only": 31,
+      "no_geography": 48,
+      "no_pendency_priors": 63,
+      "no_severity": 65
+    }
+  },
+  "artifacts": {
+    "checkpoint_cal_features.parquet": {
+      "col_count": 81,
+      "row_count": 2566,
+      "sha256": "2e9dcda02c5a1971bc3d6e9741f181b1b408fb3132e6a3e0a945cb14138b3eda",
+      "size_bytes": 108219
+    },
+    "checkpoint_cal_targets.parquet": {
+      "col_count": 33,
+      "row_count": 2566,
+      "sha256": "3160d2018bb13fa3037b616888507f5a164de2b8c3283ac8059d4c128911cae0",
+      "size_bytes": 184399
+    },
+    "checkpoint_test_features.parquet": {
+      "col_count": 81,
+      "row_count": 2519,
+      "sha256": "27805ffe5660795e983da27e82b46ba086aa1d80283adb71dc0f24629e04a8b9",
+      "size_bytes": 106363
+    },
+    "checkpoint_test_targets.parquet": {
+      "col_count": 33,
+      "row_count": 2519,
+      "sha256": "f4a6da618fd8abcc6be825be8fbab8af3e064cbe52b94406a983d40bffdc8714",
+      "size_bytes": 174564
+    },
+    "checkpoint_train_features.parquet": {
+      "col_count": 81,
+      "row_count": 10197,
+      "sha256": "ebe7224e73ab2aaaf965f654daaedb3c38f2047f2b8697175b044e7fc3e2530f",
+      "size_bytes": 339513
+    },
+    "checkpoint_train_targets.parquet": {
+      "col_count": 33,
+      "row_count": 10197,
+      "sha256": "8c93112b8a06bb93aaf2f5d4d630718ca516759d0e9063fb55793eda8e2e95af",
+      "size_bytes": 626595
+    },
+    "checkpoint_transformer.json": {
+      "sha256": "2aa3d4915b214c206fc32e5ec1a4b4075ef0c142e52238ea9a62a7a2369af846",
+      "size_bytes": 6627
+    },
+    "checkpoint_val_features.parquet": {
+      "col_count": 81,
+      "row_count": 1667,
+      "sha256": "1dfcb93de9ffb8c6127836ee6ddf5f3a6d55501ebf40f4b003c069c56287ca57",
+      "size_bytes": 80373
+    },
+    "checkpoint_val_targets.parquet": {
+      "col_count": 33,
+      "row_count": 1667,
+      "sha256": "ece3b0a5dc243d37aabc35f3f8899d2b554c89d58e7c7c576e034ce3ca935d1a",
+      "size_bytes": 119722
+    },
+    "intake_cal_features.parquet": {
+      "col_count": 75,
+      "row_count": 3750,
+      "sha256": "616969b131cac5719042a3650bcf3b3edb6d9a56a18dcd3f12ac6054a17b37da",
+      "size_bytes": 134836
+    },
+    "intake_cal_targets.parquet": {
+      "col_count": 44,
+      "row_count": 3750,
+      "sha256": "fbd634ac4b884effe1a2f918a22897df19a8cd34109877f7a9eb6671c2315222",
+      "size_bytes": 255239
+    },
+    "intake_test_features.parquet": {
+      "col_count": 75,
+      "row_count": 3750,
+      "sha256": "c794ab58d5cbd5db987c4672e4e7332746d00827b34232257cc5d0b3ea58207f",
+      "size_bytes": 133308
+    },
+    "intake_test_targets.parquet": {
+      "col_count": 44,
+      "row_count": 3750,
+      "sha256": "fc5f7bb50e38cc3f43b552cbd4510016b714d2921a67130d15908aa2036329ca",
+      "size_bytes": 253452
+    },
+    "intake_train_features.parquet": {
+      "col_count": 75,
+      "row_count": 15000,
+      "sha256": "3cc372b105c8980e39d5003af111e648fbbab932dbfb5c58b797f69d789fdc1d",
+      "size_bytes": 452353
+    },
+    "intake_train_targets.parquet": {
+      "col_count": 44,
+      "row_count": 15000,
+      "sha256": "2537fe3db36c39273cb2f75cc67f6fabc670852bfa620b4e179ed7302e97884e",
+      "size_bytes": 862147
+    },
+    "intake_transformer.json": {
+      "sha256": "f87c704e6619e9a97668cdf5ff7261b3c12c90200787336f9beef38d33cc8a01",
+      "size_bytes": 6166
+    },
+    "intake_val_features.parquet": {
+      "col_count": 75,
+      "row_count": 2500,
+      "sha256": "00ba8c3c54e85b6c185e22188adb9ddad0f4544455c39d518633253d7484551e",
+      "size_bytes": 98720
+    },
+    "intake_val_targets.parquet": {
+      "col_count": 44,
+      "row_count": 2500,
+      "sha256": "b92416d588c7430857a6aded0bb6559376a435cd022bd95bf5e56dc407032561",
+      "size_bytes": 180434
+    }
+  },
+  "checkpoint_feature_count": 77,
+  "config_hash": "a23e0f2e78c2115c18f4abf4b7bbdd1270ace54e33205ab57cd9187106668de7",
+  "feature_schema_version": "2.1.0-t05",
+  "intake_feature_count": 72,
+  "parity_checks": {
+    "batch_vs_single_max_abs_diff": 0.0,
+    "json_reload_max_abs_diff": 0.0,
+    "within_1e_12_tolerance": true
+  },
+  "provenance": {
+    "is_demo": false,
+    "is_synthetic": true,
+    "is_training_eligible_experimental": true,
+    "is_training_eligible_operational": false,
+    "source_id": "CIPHER_SYNTHETIC_V2",
+    "source_type": "SYNTHETIC_CALIBRATED_V2"
+  },
+  "shapes": {
+    "checkpoint": {
+      "CAL": [
+        2566,
+        77
+      ],
+      "TEST": [
+        2519,
+        77
+      ],
+      "TRAIN": [
+        10197,
+        77
+      ],
+      "VAL": [
+        1667,
+        77
+      ]
+    },
+    "intake": {
+      "CAL": [
+        3750,
+        72
+      ],
+      "TEST": [
+        3750,
+        72
+      ],
+      "TRAIN": [
+        15000,
+        72
+      ],
+      "VAL": [
+        2500,
+        72
+      ]
+    }
+  },
+  "source_dataset_hash": "0cbe9ddf729adda7f4872fd084a6dd2e308008be5fbe575650528da3cedf6d64",
+  "transformer_version": "2.1.0-t05"
+}

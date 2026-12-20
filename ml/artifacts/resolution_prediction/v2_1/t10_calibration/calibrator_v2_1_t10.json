@@ -1,0 +1,165 @@
+{
+  "base_model_bundle_hashes": {
+    "t06_checkpoint_sha256": "e6fe711f52ddf9ebc9c0bdf61d65897d278fa9cadcb61dff3841839b6edfb8c3",
+    "t06_intake_sha256": "3c9a5043b757dbb72a381679e12df56fc5b1f42ab8df977616c8f624fda2c2ee",
+    "t08_checkpoint_sha256": "f436553fade728b2caa4735b3da83c067465d168190f70b87f3d833f315b0eca",
+    "t08_intake_sha256": "5e809a0a8dc7ad140cc0fb82b7819db90da5c380769fdbcb13d3ba21652c5b03"
+  },
+  "calibration_partition": "CAL",
+  "calibrator_sha256": "b4289de67f0851e06cb403e432dcb23794421fb47ca6107ffda54d47d2d94298",
+  "calibrator_version": "2.1.0-t10",
+  "competing_risk_calibrators": {
+    "checkpoint": {
+      "method": "identity"
+    },
+    "intake": {
+      "method": "identity"
+    }
+  },
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pyarrow": "20.0.0",
+    "pydantic": "2.14.4",
+    "scikit-learn": "1.7.2",
+    "scipy": "1.18.1",
+    "xgboost": "3.0.5"
+  },
+  "frozen_candidate_architecture": {
+    "checkpoint_conditional_primary": "static_conditional_loglogistic",
+    "checkpoint_dedicated_comparators": [
+      "loglogistic",
+      "weibull",
+      "cox_ph"
+    ],
+    "competing_risk_primary": "competing_cox",
+    "empirical_fallback_reference": "aalen_johansen",
+    "intake_survival_comparator": "cox_ph",
+    "intake_survival_primary": "lognormal",
+    "point_benchmarks": [
+      "ridge",
+      "xgb"
+    ],
+    "research_only_interval_comparator": "quantile_hgb",
+    "statutory_sla_milestone_prediction": "UNIMPLEMENTED"
+  },
+  "interval_calibrators": {
+    "checkpoint__loglogistic__p10_p90": {
+      "fit_ess": 1039.01,
+      "fit_n_events": 1291,
+      "log_scale_margin": -0.06059254,
+      "method": "ipcw_cqr_log_scale",
+      "nominal_coverage": 0.8
+    },
+    "checkpoint__loglogistic__p25_p75": {
+      "fit_ess": 1039.01,
+      "fit_n_events": 1291,
+      "log_scale_margin": -0.03410124,
+      "method": "ipcw_cqr_log_scale",
+      "nominal_coverage": 0.5
+    },
+    "checkpoint__quantile_hgb__p25_p75": {
+      "method": "identity_quantile",
+      "nominal_coverage": 0.5
+    },
+    "checkpoint__weibull__p25_p75": {
+      "fit_ess": 1039.01,
+      "fit_n_events": 1291,
+      "log_scale_margin": -0.04263904,
+      "method": "ipcw_cqr_log_scale",
+      "nominal_coverage": 0.5
+    },
+    "intake__cox_ph__p25_p75": {
+      "fit_ess": 1548.02,
+      "fit_n_events": 1781,
+      "log_scale_margin": -0.0186648,
+      "method": "ipcw_cqr_log_scale",
+      "nominal_coverage": 0.5
+    },
+    "intake__lognormal__p10_p90": {
+      "fit_ess": 1580.44,
+      "fit_n_events": 1902,
+      "log_scale_margin": -0.02096138,
+      "method": "ipcw_cqr_log_scale",
+      "nominal_coverage": 0.8
+    },
+    "intake__lognormal__p25_p75": {
+      "method": "identity_quantile",
+      "nominal_coverage": 0.5
+    },
+    "intake__quantile_hgb__p25_p75": {
+      "method": "identity_quantile",
+      "nominal_coverage": 0.5
+    }
+  },
+  "numerical_tolerances": {
+    "conservation_tol": 1e-10,
+    "monotonicity_tol": 1e-10,
+    "probability_bounds": [
+      1e-07,
+      0.9999999
+    ]
+  },
+  "operational_status": "UNAVAILABLE",
+  "preserved_untouched_splits": [
+    "TEST"
+  ],
+  "provenance": {
+    "is_demo": false,
+    "is_synthetic": true,
+    "is_training_eligible_experimental": true,
+    "is_training_eligible_operational": false,
+    "source_id": "CIPHER_SYNTHETIC_V2",
+    "source_type": "SYNTHETIC_CALIBRATED_V2"
+  },
+  "source_config_hash": "a23e0f2e78c2115c18f4abf4b7bbdd1270ace54e33205ab57cd9187106668de7",
+  "source_dataset_hash": "0cbe9ddf729adda7f4872fd084a6dd2e308008be5fbe575650528da3cedf6d64",
+  "source_feature_manifest_sha256": "fc643b615ec9dfb9ba1768b819d2cd28bf6108b5cd47e2b80d8720faaf460b23",
+  "splits_loaded": [
+    "CAL"
+  ],
+  "subgroup_restrictions": {
+    "cybercrime_720h_unsupported": true,
+    "min_screening_ess": 50.0,
+    "safeguarding_unavailable_domains": [
+      "CHILD_PROTECTION",
+      "WOMEN_SAFETY"
+    ]
+  },
+  "supported_horizons": [
+    24,
+    72,
+    168,
+    720
+  ],
+  "survival_calibrators": {
+    "checkpoint__cox_ph": {
+      "method": "identity"
+    },
+    "checkpoint__loglogistic": {
+      "method": "identity"
+    },
+    "checkpoint__static_conditional_loglogistic": {
+      "method": "identity"
+    },
+    "checkpoint__static_conditional_lognormal": {
+      "method": "identity"
+    },
+    "checkpoint__weibull": {
+      "method": "identity"
+    },
+    "intake__cox_ph": {
+      "method": "identity"
+    },
+    "intake__lognormal": {
+      "method": "identity"
+    }
+  },
+  "test_remained_sealed": true,
+  "transformer_hashes": {
+    "checkpoint_sha256": "476d3fc0c178ce38089537d09ae825d4413d2019a0a8522f61ad7e9bc865de32",
+    "intake_sha256": "e2e42baec7af3b3183f53f7cad9107c1697a7f1f94d85430e4f4ed4e90fb7bdc"
+  },
+  "unsupported_horizons": [
+    2160
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "artifacts": [
+    {
+      "format": "portable_calibrator_json",
+      "name": "calibrator_v2_1_t10.json",
+      "sha256": "1963460a1d47c453e36473f826e37e4ef77601690879eb12cfef49730e3f0435",
+      "size_bytes": 4764
+    },
+    {
+      "format": "portable_eval_report_json",
+      "name": "t10_cal_evaluation_report.json",
+      "sha256": "409dff005d02336f5a9e706bafe0d237b8f5e15acc23bf9259c742f82eedae8a",
+      "size_bytes": 552580
+    },
+    {
+      "format": "svg_plot",
+      "name": "reliability_plots/checkpoint__static_conditional_loglogistic_168h_reliability.svg",
+      "sha256": "c37505cfc6abf4d68c04daf00b8b27b7241ecacb1482acc05e71a0a5994b6353",
+      "size_bytes": 2793
+    },
+    {
+      "format": "svg_plot",
+      "name": "reliability_plots/checkpoint_competing_f1_168h_reliability.svg",
+      "sha256": "7b9a00474353851a7a5d365b563c7bb806d40b33998e0206d060a2ee3458749b",
+      "size_bytes": 2527
+    },
+    {
+      "format": "svg_plot",
+      "name": "reliability_plots/intake__cox_ph_168h_reliability.svg",
+      "sha256": "a31feb8acbf77bf3aa50698c42acd777125d3461687af4a2f3ccacb2552931e5",
+      "size_bytes": 2769
+    },
+    {
+      "format": "svg_plot",
+      "name": "reliability_plots/intake__lognormal_168h_reliability.svg",
+      "sha256": "593d16c9eb051c1bf654b641c2412ca8abaae17a83a17f1c1575effd90e4b8cf",
+      "size_bytes": 2768
+    },
+    {
+      "format": "svg_plot",
+      "name": "reliability_plots/intake_competing_f1_168h_reliability.svg",
+      "sha256": "1c79a3fe758c6590099c154a8e4f61aecad0cad5f4241ccfe37fbb74d5d21768",
+      "size_bytes": 2649
+    }
+  ],
+  "base_model_bundle_hashes": {
+    "t06_checkpoint_sha256": "e6fe711f52ddf9ebc9c0bdf61d65897d278fa9cadcb61dff3841839b6edfb8c3",
+    "t06_intake_sha256": "3c9a5043b757dbb72a381679e12df56fc5b1f42ab8df977616c8f624fda2c2ee",
+    "t08_checkpoint_sha256": "f436553fade728b2caa4735b3da83c067465d168190f70b87f3d833f315b0eca",
+    "t08_intake_sha256": "5e809a0a8dc7ad140cc0fb82b7819db90da5c380769fdbcb13d3ba21652c5b03"
+  },
+  "calibrator_sha256": "b4289de67f0851e06cb403e432dcb23794421fb47ca6107ffda54d47d2d94298",
+  "calibrator_version": "2.1.0-t10",
+  "manifest_sha256": "00807939605f8882886ccfe7e2d49eca88078cf3618007a8e36c37b3992d913e",
+  "operational_status": "UNAVAILABLE",
+  "preserved_untouched_splits": [
+    "TEST"
+  ],
+  "serialization_policy": "100% portable JSON + SVG plots; zero serving pickle/joblib.",
+  "source_config_hash": "a23e0f2e78c2115c18f4abf4b7bbdd1270ace54e33205ab57cd9187106668de7",
+  "source_feature_manifest_sha256": "fc643b615ec9dfb9ba1768b819d2cd28bf6108b5cd47e2b80d8720faaf460b23",
+  "splits_loaded": [
+    "CAL"
+  ],
+  "test_remained_sealed": true,
+  "total_artifact_bytes": 570850,
+  "transformer_hashes": {
+    "checkpoint_sha256": "476d3fc0c178ce38089537d09ae825d4413d2019a0a8522f61ad7e9bc865de32",
+    "intake_sha256": "e2e42baec7af3b3183f53f7cad9107c1697a7f1f94d85430e4f4ed4e90fb7bdc"
+  }
+}

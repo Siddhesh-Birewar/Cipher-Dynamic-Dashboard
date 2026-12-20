@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="380" viewBox="0 0 520 380">
+<rect width="100%" height="100%" fill="#0f172a"/>
+<text x="260.0" y="26" fill="#f8fafc" font-family="sans-serif" font-size="13" text-anchor="middle">intake cox_ph 168h (method=identity)</text>
+<line x1="60" y1="330.0" x2="495" y2="45.0" stroke="#64748b" stroke-dasharray="4,4"/>
+<rect x="60" y="45" width="435" height="285" fill="none" stroke="#475569"/>
+<line x1="147.0" y1="330.0" x2="147.0" y2="45.0" stroke="#1e293b"/>
+<line x1="60" y1="273.0" x2="495" y2="273.0" stroke="#1e293b"/>
+<line x1="234.0" y1="330.0" x2="234.0" y2="45.0" stroke="#1e293b"/>
+<line x1="60" y1="216.0" x2="495" y2="216.0" stroke="#1e293b"/>
+<line x1="321.0" y1="330.0" x2="321.0" y2="45.0" stroke="#1e293b"/>
+<line x1="60" y1="159.0" x2="495" y2="159.0" stroke="#1e293b"/>
+<line x1="408.0" y1="330.0" x2="408.0" y2="45.0" stroke="#1e293b"/>
+<line x1="60" y1="101.99999999999999" x2="495" y2="101.99999999999999" stroke="#1e293b"/>
+<polyline fill="none" stroke="#f97316" stroke-width="2.5" points="95.6,330.0 127.1,304.6 169.8,269.2 214.0,231.1 257.0,195.3 300.8,181.0 342.9,144.3 384.8,106.6 422.2,74.1 453.2,184.5"/>
+<circle cx="95.6" cy="330.0" r="4" fill="#f97316"/>
+<circle cx="127.1" cy="304.6" r="4" fill="#f97316"/>
+<circle cx="169.8" cy="269.2" r="4" fill="#f97316"/>
+<circle cx="214.0" cy="231.1" r="4" fill="#f97316"/>
+<circle cx="257.0" cy="195.3" r="4" fill="#f97316"/>
+<circle cx="300.8" cy="181.0" r="4" fill="#f97316"/>
+<circle cx="342.9" cy="144.3" r="4" fill="#f97316"/>
+<circle cx="384.8" cy="106.6" r="4" fill="#f97316"/>
+<circle cx="422.2" cy="74.1" r="4" fill="#f97316"/>
+<circle cx="453.2" cy="184.5" r="4" fill="#f97316"/>
+<polyline fill="none" stroke="#22d3ee" stroke-width="2.5" points="95.6,330.0 127.1,304.6 169.8,269.2 214.0,231.1 257.0,195.3 300.8,181.0 342.9,144.3 384.8,106.6 422.2,74.1 453.2,184.5"/>
+<circle cx="95.6" cy="330.0" r="4" fill="#22d3ee"/>
+<circle cx="127.1" cy="304.6" r="4" fill="#22d3ee"/>
+<circle cx="169.8" cy="269.2" r="4" fill="#22d3ee"/>
+<circle cx="214.0" cy="231.1" r="4" fill="#22d3ee"/>
+<circle cx="257.0" cy="195.3" r="4" fill="#22d3ee"/>
+<circle cx="300.8" cy="181.0" r="4" fill="#22d3ee"/>
+<circle cx="342.9" cy="144.3" r="4" fill="#22d3ee"/>
+<circle cx="384.8" cy="106.6" r="4" fill="#22d3ee"/>
+<circle cx="422.2" cy="74.1" r="4" fill="#22d3ee"/>
+<circle cx="453.2" cy="184.5" r="4" fill="#22d3ee"/>
+<text x="72" y="65" fill="#f97316" font-family="sans-serif" font-size="11">Raw (ECE=0.026898)</text>
+<text x="72" y="83" fill="#22d3ee" font-family="sans-serif" font-size="11">OOF Cal (ECE=0.026898)</text>
+<text x="260.0" y="366" fill="#cbd5e1" font-family="sans-serif" font-size="11" text-anchor="middle">Predicted Probability</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="380" viewBox="0 0 520 380">
+<rect width="100%" height="100%" fill="#0f172a"/>
+<text x="260.0" y="26" fill="#f8fafc" font-family="sans-serif" font-size="13" text-anchor="middle">checkpoint Competing Cox F1 168h (method=identity)</text>
+<line x1="60" y1="330.0" x2="495" y2="45.0" stroke="#64748b" stroke-dasharray="4,4"/>
+<rect x="60" y="45" width="435" height="285" fill="none" stroke="#475569"/>
+<line x1="147.0" y1="330.0" x2="147.0" y2="45.0" stroke="#1e293b"/>
+<line x1="60" y1="273.0" x2="495" y2="273.0" stroke="#1e293b"/>
+<line x1="234.0" y1="330.0" x2="234.0" y2="45.0" stroke="#1e293b"/>
+<line x1="60" y1="216.0" x2="495" y2="216.0" stroke="#1e293b"/>
+<line x1="321.0" y1="330.0" x2="321.0" y2="45.0" stroke="#1e293b"/>
+<line x1="60" y1="159.0" x2="495" y2="159.0" stroke="#1e293b"/>
+<line x1="408.0" y1="330.0" x2="408.0" y2="45.0" stroke="#1e293b"/>
+<line x1="60" y1="101.99999999999999" x2="495" y2="101.99999999999999" stroke="#1e293b"/>
+<polyline fill="none" stroke="#f97316" stroke-width="2.5" points="137.1,295.9 170.5,283.4 212.9,221.3 254.4,208.2 297.2,176.0 339.5,142.0 383.8,116.2 428.4,75.3"/>
+<circle cx="137.1" cy="295.9" r="4" fill="#f97316"/>
+<circle cx="170.5" cy="283.4" r="4" fill="#f97316"/>
+<circle cx="212.9" cy="221.3" r="4" fill="#f97316"/>
+<circle cx="254.4" cy="208.2" r="4" fill="#f97316"/>
+<circle cx="297.2" cy="176.0" r="4" fill="#f97316"/>
+<circle cx="339.5" cy="142.0" r="4" fill="#f97316"/>
+<circle cx="383.8" cy="116.2" r="4" fill="#f97316"/>
+<circle cx="428.4" cy="75.3" r="4" fill="#f97316"/>
+<polyline fill="none" stroke="#22d3ee" stroke-width="2.5" points="137.1,295.9 170.5,283.4 212.9,221.3 254.4,208.2 297.2,176.0 339.5,142.0 383.8,116.2 428.4,75.3"/>
+<circle cx="137.1" cy="295.9" r="4" fill="#22d3ee"/>
+<circle cx="170.5" cy="283.4" r="4" fill="#22d3ee"/>
+<circle cx="212.9" cy="221.3" r="4" fill="#22d3ee"/>
+<circle cx="254.4" cy="208.2" r="4" fill="#22d3ee"/>
+<circle cx="297.2" cy="176.0" r="4" fill="#22d3ee"/>
+<circle cx="339.5" cy="142.0" r="4" fill="#22d3ee"/>
+<circle cx="383.8" cy="116.2" r="4" fill="#22d3ee"/>
+<circle cx="428.4" cy="75.3" r="4" fill="#22d3ee"/>
+<text x="72" y="65" fill="#f97316" font-family="sans-serif" font-size="11">Raw (ECE=0.031487)</text>
+<text x="72" y="83" fill="#22d3ee" font-family="sans-serif" font-size="11">OOF Cal (ECE=0.031487)</text>
+<text x="260.0" y="366" fill="#cbd5e1" font-family="sans-serif" font-size="11" text-anchor="middle">Predicted Probability</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" style="background:#ffffff;font-family:Arial,sans-serif">
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#111827">Administrative Censoring Rate (%) Across V2.1 Stress Scenarios</text>
+<text x="70" y="42" font-size="11" fill="#6b7280">500-case deterministic cohorts per scenario</text>
+<rect x="70" y="52" width="620" height="228" fill="#f9fafb" stroke="#d1d5db"/>
+<rect x="99.5" y="150.1" width="96.1" height="129.9" fill="#2563eb"/>
+<text x="147.5" y="144.1" text-anchor="middle" font-size="10" fill="#111827">22.4</text>
+<text x="147.5" y="298" text-anchor="middle" font-size="10" fill="#374151">BASELINE_NON_I</text>
+<rect x="254.4" y="122.3" width="96.1" height="157.7" fill="#2563eb"/>
+<text x="302.5" y="116.3" text-anchor="middle" font-size="10" fill="#111827">27.2</text>
+<text x="302.5" y="298" text-anchor="middle" font-size="10" fill="#374151">HEAVY_TAIL_MIX</text>
+<rect x="409.4" y="175.7" width="96.1" height="104.3" fill="#2563eb"/>
+<text x="457.5" y="169.7" text-anchor="middle" font-size="10" fill="#111827">18.0</text>
+<text x="457.5" y="298" text-anchor="middle" font-size="10" fill="#374151">MISSING_PRIORS</text>
+<rect x="564.5" y="81.7" width="96.1" height="198.3" fill="#2563eb"/>
+<text x="612.5" y="75.7" text-anchor="middle" font-size="10" fill="#111827">34.2</text>
+<text x="612.5" y="298" text-anchor="middle" font-size="10" fill="#374151">SURGE_CENSORIN</text>
+<text x="18" y="166.0" transform="rotate(-90 18,166.0)" text-anchor="middle" font-size="12" fill="#374151">Censoring %</text>
+</svg>

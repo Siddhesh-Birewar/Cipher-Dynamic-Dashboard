@@ -1,0 +1,1316 @@
+{
+  "t03_before_audit": {
+    "dataset_id": "CIPHER_SYNTHETIC_V2_BASELINE_NON_INFORMATIVE",
+    "schema_version": "2.0.0-t03",
+    "generator_version": "2.0.0-t03",
+    "config_hash": "286aa6753115e6a28ee2f29fcc53cb56451edab92ddc513f18f9aa63e0710c8b",
+    "counts": {
+      "case_splits": {
+        "CAL": 3750,
+        "TEST": 3750,
+        "TRAIN": 15000,
+        "VAL": 2500
+      },
+      "checkpoint_snapshots": 18707,
+      "domains": {
+        "CHILD_PROTECTION": 2545,
+        "CYBERCRIME": 8784,
+        "GENERAL_GRIEVANCES": 3788,
+        "PROPERTY_THEFT": 6168,
+        "WOMEN_SAFETY": 3715
+      },
+      "intake_snapshots": 25000,
+      "lifecycle_events": 113547,
+      "milestone_sla_statuses": {
+        "BREACHED": 4266,
+        "MET": 25629,
+        "NOT_APPLICABLE": 3554,
+        "UNKNOWN": 16551
+      },
+      "milestone_states": {
+        "CANCELLED_BY_COMPETING_EVENT": 2841,
+        "MISSED_PAST_DEADLINE": 220,
+        "NOT_APPLICABLE": 766,
+        "PENDING_WITHIN_DEADLINE": 16551,
+        "TRIGGERED_BREACHED": 3993,
+        "TRIGGERED_MET": 25629
+      },
+      "milestone_targets": 50000,
+      "outcomes": {
+        "CITIZEN_WITHDRAWAL": 417,
+        "DUPLICATE_CLOSURE": 1289,
+        "JURISDICTION_TRANSFER": 728,
+        "SUBSTANTIVE_VERIFIED_RESOLUTION": 17372,
+        "UNRESOLVED_OBSERVATION": 5194
+      },
+      "snapshot_splits": {
+        "CAL": 6548,
+        "TEST": 6593,
+        "TRAIN": 26154,
+        "VAL": 4412
+      },
+      "total_snapshots": 43707,
+      "unique_cases": 25000
+    },
+    "operational_training_eligible_rows": 0,
+    "non_synthetic_rows": 0,
+    "duplicate_ids": {
+      "cases": 0,
+      "intake_snapshots": 0,
+      "checkpoint_snapshots": 0
+    },
+    "non_finite_float_count": 0,
+    "null_counts": {
+      "sub_cohort_tag": 21212,
+      "resolved_state": 1597,
+      "police_pendency_prior_pct": 1632,
+      "court_pendency_prior_pct": 21957,
+      "recovery_rate_prior_pct": 10048
+    },
+    "latent_leak_cols": [],
+    "cross_split_case_overlaps": 0,
+    "cross_split_group_overlaps": 0,
+    "has_explicit_ascertainment_cutoffs": false,
+    "outcome_overlap_past_next_split_count": 3646,
+    "lifecycle_event_past_ascertainment_count": 0,
+    "checkpoint_strictly_prior_to_exit": true,
+    "checkpoint_corr_t0_y_on_survivors": 0.77199,
+    "officer_assign_corr_on_y_gt_6h": 0.00422,
+    "false_negative_unknown_milestones": 0,
+    "censor_targets_row_count": 25000,
+    "truth_row_count": 25000
+  },
+  "t04_after_audit": {
+    "dataset_id": "CIPHER_SYNTHETIC_V2_BASELINE_NON_INFORMATIVE",
+    "schema_version": "2.1.0-t04",
+    "generator_version": "2.1.0-t04",
+    "config_hash": "a23e0f2e78c2115c18f4abf4b7bbdd1270ace54e33205ab57cd9187106668de7",
+    "counts": {
+      "case_splits": {
+        "CAL": 3750,
+        "TEST": 3750,
+        "TRAIN": 15000,
+        "VAL": 2500
+      },
+      "checkpoint_snapshots": 16949,
+      "domains": {
+        "CHILD_PROTECTION": 2545,
+        "CYBERCRIME": 8784,
+        "GENERAL_GRIEVANCES": 3788,
+        "PROPERTY_THEFT": 6168,
+        "WOMEN_SAFETY": 3715
+      },
+      "intake_snapshots": 25000,
+      "lifecycle_events": 113622,
+      "milestone_sla_statuses": {
+        "BREACHED": 4266,
+        "MET": 25629,
+        "NOT_APPLICABLE": 3554,
+        "UNKNOWN": 16551
+      },
+      "milestone_states": {
+        "CANCELLED_BY_COMPETING_EVENT": 2841,
+        "MISSED_PAST_DEADLINE": 220,
+        "NOT_APPLICABLE": 766,
+        "PENDING_WITHIN_DEADLINE": 16551,
+        "TRIGGERED_BREACHED": 3993,
+        "TRIGGERED_MET": 25629
+      },
+      "milestone_targets": 50000,
+      "outcomes": {
+        "CITIZEN_WITHDRAWAL": 417,
+        "DUPLICATE_CLOSURE": 1289,
+        "JURISDICTION_TRANSFER": 728,
+        "SUBSTANTIVE_VERIFIED_RESOLUTION": 17370,
+        "UNRESOLVED_OBSERVATION": 5196
+      },
+      "snapshot_splits": {
+        "CAL": 6316,
+        "TEST": 6269,
+        "TRAIN": 25197,
+        "VAL": 4167
+      },
+      "total_snapshots": 41949,
+      "unique_cases": 25000
+    },
+    "operational_training_eligible_rows": 0,
+    "non_synthetic_rows": 0,
+    "duplicate_ids": {
+      "cases": 0,
+      "intake_snapshots": 0,
+      "checkpoint_snapshots": 0
+    },
+    "non_finite_float_count": 0,
+    "null_counts": {
+      "sub_cohort_tag": 21212,
+      "resolved_state": 1597,
+      "police_pendency_prior_pct": 1632,
+      "court_pendency_prior_pct": 21957,
+      "recovery_rate_prior_pct": 10048
+    },
+    "latent_leak_cols": [],
+    "cross_split_case_overlaps": 0,
+    "cross_split_group_overlaps": 0,
+    "has_explicit_ascertainment_cutoffs": true,
+    "outcome_overlap_past_next_split_count": 0,
+    "lifecycle_event_past_ascertainment_count": 0,
+    "checkpoint_strictly_prior_to_exit": true,
+    "checkpoint_corr_t0_y_on_survivors": 0.37344,
+    "officer_assign_corr_on_y_gt_6h": -0.00749,
+    "false_negative_unknown_milestones": 0,
+    "censor_targets_row_count": 25000,
+    "truth_row_count": 25000
+  },
+  "km_by_domain_train": {
+    "CHILD_PROTECTION": {
+      "train_n": 1497,
+      "km_median_hours": 254.4355,
+      "at_horizons": {
+        "24h": {
+          "survival": 0.991284,
+          "ci_lower": 0.986567,
+          "ci_upper": 0.996002,
+          "nelson_aalen": 0.008751,
+          "n_at_risk": 1471
+        },
+        "72h": {
+          "survival": 0.902986,
+          "ci_lower": 0.887704,
+          "ci_upper": 0.918268,
+          "nelson_aalen": 0.102011,
+          "n_at_risk": 1261
+        },
+        "168h": {
+          "survival": 0.67799,
+          "ci_lower": 0.652823,
+          "ci_upper": 0.703157,
+          "nelson_aalen": 0.388444,
+          "n_at_risk": 836
+        },
+        "720h": {
+          "survival": 0.138107,
+          "ci_lower": 0.115272,
+          "ci_upper": 0.160941,
+          "nelson_aalen": 1.976179,
+          "n_at_risk": 86
+        },
+        "2160h": {
+          "survival": 0.041485,
+          "ci_lower": 0.020012,
+          "ci_upper": 0.062957,
+          "nelson_aalen": 3.148394,
+          "n_at_risk": 8
+        }
+      }
+    },
+    "CYBERCRIME": {
+      "train_n": 5300,
+      "km_median_hours": 152.7342,
+      "at_horizons": {
+        "24h": {
+          "survival": 0.977778,
+          "ci_lower": 0.973744,
+          "ci_upper": 0.981813,
+          "nelson_aalen": 0.02247,
+          "n_at_risk": 4927
+        },
+        "72h": {
+          "survival": 0.79126,
+          "ci_lower": 0.779624,
+          "ci_upper": 0.802896,
+          "nelson_aalen": 0.234101,
+          "n_at_risk": 3496
+        },
+        "168h": {
+          "survival": 0.455466,
+          "ci_lower": 0.440165,
+          "ci_upper": 0.470767,
+          "nelson_aalen": 0.786288,
+          "n_at_risk": 1632
+        },
+        "720h": {
+          "survival": 0.03987,
+          "ci_lower": 0.025273,
+          "ci_upper": 0.054468,
+          "nelson_aalen": 3.205048,
+          "n_at_risk": 9
+        },
+        "2160h": {
+          "survival": 0.03987,
+          "ci_lower": 0.025273,
+          "ci_upper": 0.054468,
+          "nelson_aalen": 3.205048,
+          "n_at_risk": 9
+        }
+      }
+    },
+    "GENERAL_GRIEVANCES": {
+      "train_n": 2334,
+      "km_median_hours": 256.9197,
+      "at_horizons": {
+        "24h": {
+          "survival": 0.998273,
+          "ci_lower": 0.996582,
+          "ci_upper": 0.999964,
+          "nelson_aalen": 0.001728,
+          "n_at_risk": 2298
+        },
+        "72h": {
+          "survival": 0.937409,
+          "ci_lower": 0.927329,
+          "ci_upper": 0.947489,
+          "nelson_aalen": 0.06462,
+          "n_at_risk": 2023
+        },
+        "168h": {
+          "survival": 0.699246,
+          "ci_lower": 0.679556,
+          "ci_upper": 0.718937,
+          "nelson_aalen": 0.357649,
+          "n_at_risk": 1392
+        },
+        "720h": {
+          "survival": 0.116099,
+          "ci_lower": 0.10082,
+          "ci_upper": 0.131377,
+          "nelson_aalen": 2.151064,
+          "n_at_risk": 175
+        },
+        "2160h": {
+          "survival": 0.004859,
+          "ci_lower": 0.000265,
+          "ci_upper": 0.009452,
+          "nelson_aalen": 5.21699,
+          "n_at_risk": 4
+        }
+      }
+    },
+    "PROPERTY_THEFT": {
+      "train_n": 3676,
+      "km_median_hours": 271.3945,
+      "at_horizons": {
+        "24h": {
+          "survival": 0.995358,
+          "ci_lower": 0.993156,
+          "ci_upper": 0.997559,
+          "nelson_aalen": 0.004653,
+          "n_at_risk": 3632
+        },
+        "72h": {
+          "survival": 0.932091,
+          "ci_lower": 0.923773,
+          "ci_upper": 0.940409,
+          "nelson_aalen": 0.070315,
+          "n_at_risk": 3171
+        },
+        "168h": {
+          "survival": 0.694092,
+          "ci_lower": 0.678213,
+          "ci_upper": 0.709971,
+          "nelson_aalen": 0.365082,
+          "n_at_risk": 2106
+        },
+        "720h": {
+          "survival": 0.13414,
+          "ci_lower": 0.119445,
+          "ci_upper": 0.148836,
+          "nelson_aalen": 2.007308,
+          "n_at_risk": 215
+        },
+        "2160h": {
+          "survival": 0.042286,
+          "ci_lower": 0.028016,
+          "ci_upper": 0.056556,
+          "nelson_aalen": 3.148699,
+          "n_at_risk": 11
+        }
+      }
+    },
+    "WOMEN_SAFETY": {
+      "train_n": 2193,
+      "km_median_hours": 184.7327,
+      "at_horizons": {
+        "24h": {
+          "survival": 0.992152,
+          "ci_lower": 0.988435,
+          "ci_upper": 0.995868,
+          "nelson_aalen": 0.007878,
+          "n_at_risk": 2124
+        },
+        "72h": {
+          "survival": 0.878746,
+          "ci_lower": 0.864612,
+          "ci_upper": 0.892881,
+          "nelson_aalen": 0.129225,
+          "n_at_risk": 1749
+        },
+        "168h": {
+          "survival": 0.541411,
+          "ci_lower": 0.518887,
+          "ci_upper": 0.563936,
+          "nelson_aalen": 0.61335,
+          "n_at_risk": 959
+        },
+        "720h": {
+          "survival": 0.046611,
+          "ci_lower": 0.034284,
+          "ci_upper": 0.058937,
+          "nelson_aalen": 3.056865,
+          "n_at_risk": 39
+        },
+        "2160h": {
+          "survival": 0.006949,
+          "ci_lower": 0.000122,
+          "ci_upper": 0.013775,
+          "nelson_aalen": 4.851009,
+          "n_at_risk": 4
+        }
+      }
+    }
+  },
+  "aalen_johansen_cif_by_domain_train": {
+    "CHILD_PROTECTION": {
+      "72h": {
+        "overall_survival": 0.876081,
+        "cif_substantive": 0.095384,
+        "cif_competing": 0.028536,
+        "naive_cs_substantive": 0.097014,
+        "overestimation_bias": 0.00163,
+        "n_at_risk": 1261
+      },
+      "168h": {
+        "overall_survival": 0.629082,
+        "cif_substantive": 0.307422,
+        "cif_competing": 0.063496,
+        "naive_cs_substantive": 0.32201,
+        "overestimation_bias": 0.014589,
+        "n_at_risk": 836
+      },
+      "720h": {
+        "overall_survival": 0.121306,
+        "cif_substantive": 0.795526,
+        "cif_competing": 0.083167,
+        "naive_cs_substantive": 0.861893,
+        "overestimation_bias": 0.066367,
+        "n_at_risk": 86
+      },
+      "1440h": {
+        "overall_survival": 0.036438,
+        "cif_substantive": 0.880394,
+        "cif_competing": 0.083167,
+        "naive_cs_substantive": 0.958515,
+        "overestimation_bias": 0.078121,
+        "n_at_risk": 8
+      }
+    },
+    "CYBERCRIME": {
+      "72h": {
+        "overall_survival": 0.721183,
+        "cif_substantive": 0.195314,
+        "cif_competing": 0.083503,
+        "naive_cs_substantive": 0.20874,
+        "overestimation_bias": 0.013426,
+        "n_at_risk": 3496
+      },
+      "168h": {
+        "overall_survival": 0.395881,
+        "cif_substantive": 0.493738,
+        "cif_competing": 0.110381,
+        "naive_cs_substantive": 0.544534,
+        "overestimation_bias": 0.050796,
+        "n_at_risk": 1632
+      },
+      "720h": {
+        "overall_survival": 0.034193,
+        "cif_substantive": 0.851055,
+        "cif_competing": 0.114753,
+        "naive_cs_substantive": 0.96013,
+        "overestimation_bias": 0.109075,
+        "n_at_risk": 9
+      },
+      "1440h": {
+        "overall_survival": 0.034193,
+        "cif_substantive": 0.851055,
+        "cif_competing": 0.114753,
+        "naive_cs_substantive": 0.96013,
+        "overestimation_bias": 0.109075,
+        "n_at_risk": 9
+      }
+    },
+    "GENERAL_GRIEVANCES": {
+      "72h": {
+        "overall_survival": 0.883686,
+        "cif_substantive": 0.06021,
+        "cif_competing": 0.056104,
+        "naive_cs_substantive": 0.062591,
+        "overestimation_bias": 0.002381,
+        "n_at_risk": 2023
+      },
+      "168h": {
+        "overall_survival": 0.627845,
+        "cif_substantive": 0.278526,
+        "cif_competing": 0.093629,
+        "naive_cs_substantive": 0.300754,
+        "overestimation_bias": 0.022228,
+        "n_at_risk": 1392
+      },
+      "720h": {
+        "overall_survival": 0.100598,
+        "cif_substantive": 0.790017,
+        "cif_competing": 0.109384,
+        "naive_cs_substantive": 0.883901,
+        "overestimation_bias": 0.093884,
+        "n_at_risk": 175
+      },
+      "1440h": {
+        "overall_survival": 0.013572,
+        "cif_substantive": 0.877044,
+        "cif_competing": 0.109384,
+        "naive_cs_substantive": 0.984337,
+        "overestimation_bias": 0.107293,
+        "n_at_risk": 18
+      }
+    },
+    "PROPERTY_THEFT": {
+      "72h": {
+        "overall_survival": 0.891578,
+        "cif_substantive": 0.066188,
+        "cif_competing": 0.042234,
+        "naive_cs_substantive": 0.067909,
+        "overestimation_bias": 0.001721,
+        "n_at_risk": 3171
+      },
+      "168h": {
+        "overall_survival": 0.635215,
+        "cif_substantive": 0.288163,
+        "cif_competing": 0.076622,
+        "naive_cs_substantive": 0.305908,
+        "overestimation_bias": 0.017744,
+        "n_at_risk": 2106
+      },
+      "720h": {
+        "overall_survival": 0.116351,
+        "cif_substantive": 0.78373,
+        "cif_competing": 0.099919,
+        "naive_cs_substantive": 0.86586,
+        "overestimation_bias": 0.082129,
+        "n_at_risk": 215
+      },
+      "1440h": {
+        "overall_survival": 0.036678,
+        "cif_substantive": 0.863403,
+        "cif_competing": 0.099919,
+        "naive_cs_substantive": 0.957714,
+        "overestimation_bias": 0.094311,
+        "n_at_risk": 11
+      }
+    },
+    "WOMEN_SAFETY": {
+      "72h": {
+        "overall_survival": 0.833316,
+        "cif_substantive": 0.116895,
+        "cif_competing": 0.049789,
+        "naive_cs_substantive": 0.121254,
+        "overestimation_bias": 0.004359,
+        "n_at_risk": 1749
+      },
+      "168h": {
+        "overall_survival": 0.49345,
+        "cif_substantive": 0.428944,
+        "cif_competing": 0.077606,
+        "naive_cs_substantive": 0.458589,
+        "overestimation_bias": 0.029644,
+        "n_at_risk": 959
+      },
+      "720h": {
+        "overall_survival": 0.040961,
+        "cif_substantive": 0.86994,
+        "cif_competing": 0.0891,
+        "naive_cs_substantive": 0.953389,
+        "overestimation_bias": 0.08345,
+        "n_at_risk": 39
+      },
+      "1440h": {
+        "overall_survival": 0.006106,
+        "cif_substantive": 0.904794,
+        "cif_competing": 0.0891,
+        "naive_cs_substantive": 0.993051,
+        "overestimation_bias": 0.088257,
+        "n_at_risk": 4
+      }
+    }
+  },
+  "overall_train_aalen_johansen": {
+    "72h": {
+      "overall_survival": 0.821085,
+      "cif_substantive": 0.120279,
+      "cif_competing": 0.058636,
+      "naive_cs_substantive": 0.125426,
+      "overestimation_bias": 0.005147,
+      "n_at_risk": 11694
+    },
+    "168h": {
+      "overall_survival": 0.53146,
+      "cif_substantive": 0.378507,
+      "cif_competing": 0.090033,
+      "naive_cs_substantive": 0.407651,
+      "overestimation_bias": 0.029144,
+      "n_at_risk": 6920
+    },
+    "720h": {
+      "overall_survival": 0.077695,
+      "cif_substantive": 0.818316,
+      "cif_competing": 0.103988,
+      "naive_cs_substantive": 0.909735,
+      "overestimation_bias": 0.091419,
+      "n_at_risk": 512
+    },
+    "1440h": {
+      "overall_survival": 0.014977,
+      "cif_substantive": 0.881035,
+      "cif_competing": 0.103988,
+      "naive_cs_substantive": 0.9826,
+      "overestimation_bias": 0.101565,
+      "n_at_risk": 26
+    }
+  },
+  "stratified_dev_summary": {
+    "domain_id": {
+      "CHILD_PROTECTION": {
+        "n": 2132,
+        "substantive_rate": 0.6815,
+        "admin_censoring_rate": 0.2406,
+        "competing_risk_rate": 0.0779,
+        "missing_police_prior_rate": 0.6388,
+        "observed_p25_h": 101.29,
+        "observed_median_h": 191.03,
+        "observed_p75_h": 339.85,
+        "observed_p95_h": 753.13
+      },
+      "CYBERCRIME": {
+        "n": 7462,
+        "substantive_rate": 0.6453,
+        "admin_censoring_rate": 0.2478,
+        "competing_risk_rate": 0.1069,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 56.22,
+        "observed_median_h": 107.13,
+        "observed_p75_h": 192.76,
+        "observed_p95_h": 393.75
+      },
+      "GENERAL_GRIEVANCES": {
+        "n": 3245,
+        "substantive_rate": 0.7824,
+        "admin_censoring_rate": 0.1122,
+        "competing_risk_rate": 0.1054,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 112.67,
+        "observed_median_h": 211.27,
+        "observed_p75_h": 386.4,
+        "observed_p95_h": 859.41
+      },
+      "PROPERTY_THEFT": {
+        "n": 5244,
+        "substantive_rate": 0.6695,
+        "admin_censoring_rate": 0.237,
+        "competing_risk_rate": 0.0934,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 106.24,
+        "observed_median_h": 199.91,
+        "observed_p75_h": 362.49,
+        "observed_p95_h": 793.74
+      },
+      "WOMEN_SAFETY": {
+        "n": 3167,
+        "substantive_rate": 0.7651,
+        "admin_censoring_rate": 0.1503,
+        "competing_risk_rate": 0.0846,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 81.06,
+        "observed_median_h": 145.99,
+        "observed_p75_h": 255.74,
+        "observed_p95_h": 529.57
+      }
+    },
+    "category_id": {
+      "CYBER_FINANCIAL_FRAUD": {
+        "n": 4602,
+        "substantive_rate": 0.6397,
+        "admin_censoring_rate": 0.2505,
+        "competing_risk_rate": 0.1097,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 57.31,
+        "observed_median_h": 107.55,
+        "observed_p75_h": 192.7,
+        "observed_p95_h": 394.02
+      },
+      "CYBER_HARASSMENT_SOCIAL": {
+        "n": 601,
+        "substantive_rate": 0.6489,
+        "admin_censoring_rate": 0.2396,
+        "competing_risk_rate": 0.1115,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 54.17,
+        "observed_median_h": 102.43,
+        "observed_p75_h": 200.47,
+        "observed_p95_h": 390.9
+      },
+      "CYBER_IDENTITY_THEFT": {
+        "n": 885,
+        "substantive_rate": 0.6418,
+        "admin_censoring_rate": 0.2576,
+        "competing_risk_rate": 0.1006,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 56.65,
+        "observed_median_h": 109.73,
+        "observed_p75_h": 193.11,
+        "observed_p95_h": 393.15
+      },
+      "CYBER_OTHER": {
+        "n": 755,
+        "substantive_rate": 0.6675,
+        "admin_censoring_rate": 0.2397,
+        "competing_risk_rate": 0.0927,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 54.31,
+        "observed_median_h": 102.59,
+        "observed_p75_h": 177.58,
+        "observed_p95_h": 404.33
+      },
+      "CYBER_SECURITY_ATTACKS": {
+        "n": 619,
+        "substantive_rate": 0.6607,
+        "admin_censoring_rate": 0.231,
+        "competing_risk_rate": 0.1082,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 51.45,
+        "observed_median_h": 107.87,
+        "observed_p75_h": 197.59,
+        "observed_p95_h": 379.05
+      },
+      "PROPERTY_THEFT_OTHER": {
+        "n": 5244,
+        "substantive_rate": 0.6695,
+        "admin_censoring_rate": 0.237,
+        "competing_risk_rate": 0.0934,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 106.24,
+        "observed_median_h": 199.91,
+        "observed_p75_h": 362.49,
+        "observed_p95_h": 793.74
+      },
+      "RESTRICTED_CSAM": {
+        "n": 2132,
+        "substantive_rate": 0.6815,
+        "admin_censoring_rate": 0.2406,
+        "competing_risk_rate": 0.0779,
+        "missing_police_prior_rate": 0.6388,
+        "observed_p25_h": 101.29,
+        "observed_median_h": 191.03,
+        "observed_p75_h": 339.85,
+        "observed_p95_h": 753.13
+      },
+      "RESTRICTED_ONLINE_SEXUAL_ABUSE": {
+        "n": 771,
+        "substantive_rate": 0.7652,
+        "admin_censoring_rate": 0.144,
+        "competing_risk_rate": 0.0908,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 84.14,
+        "observed_median_h": 144.06,
+        "observed_p75_h": 263.77,
+        "observed_p95_h": 538.34
+      },
+      "RESTRICTED_SEXUALLY_EXPLICIT": {
+        "n": 684,
+        "substantive_rate": 0.7705,
+        "admin_censoring_rate": 0.1506,
+        "competing_risk_rate": 0.0789,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 82.4,
+        "observed_median_h": 151.38,
+        "observed_p75_h": 263.12,
+        "observed_p95_h": 544.12
+      },
+      "RESTRICTED_SEXUALLY_OBSCENE": {
+        "n": 656,
+        "substantive_rate": 0.7561,
+        "admin_censoring_rate": 0.154,
+        "competing_risk_rate": 0.0899,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 80.72,
+        "observed_median_h": 142.22,
+        "observed_p75_h": 258.93,
+        "observed_p95_h": 543.38
+      },
+      "RESTRICTED_WOMEN_HARASSMENT_ONLINE": {
+        "n": 1056,
+        "substantive_rate": 0.767,
+        "admin_censoring_rate": 0.1525,
+        "competing_risk_rate": 0.0805,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 78.2,
+        "observed_median_h": 146.22,
+        "observed_p75_h": 243.59,
+        "observed_p95_h": 505.28
+      },
+      "SENIOR_CITIZENS": {
+        "n": 1795,
+        "substantive_rate": 0.7799,
+        "admin_censoring_rate": 0.1109,
+        "competing_risk_rate": 0.1092,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 114.94,
+        "observed_median_h": 204.26,
+        "observed_p75_h": 388.59,
+        "observed_p95_h": 868.43
+      },
+      "UNCLASSIFIED": {
+        "n": 1450,
+        "substantive_rate": 0.7855,
+        "admin_censoring_rate": 0.1138,
+        "competing_risk_rate": 0.1007,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 109.67,
+        "observed_median_h": 218.02,
+        "observed_p75_h": 381.11,
+        "observed_p95_h": 833.7
+      }
+    },
+    "severity_tier": {
+      "CRITICAL": {
+        "n": 3842,
+        "substantive_rate": 0.766,
+        "admin_censoring_rate": 0.1528,
+        "competing_risk_rate": 0.0812,
+        "missing_police_prior_rate": 0.1765,
+        "observed_p25_h": 64.24,
+        "observed_median_h": 125.02,
+        "observed_p75_h": 219.64,
+        "observed_p95_h": 498.46
+      },
+      "HIGH": {
+        "n": 6110,
+        "substantive_rate": 0.7226,
+        "admin_censoring_rate": 0.183,
+        "competing_risk_rate": 0.0944,
+        "missing_police_prior_rate": 0.0779,
+        "observed_p25_h": 72.23,
+        "observed_median_h": 138.32,
+        "observed_p75_h": 246.69,
+        "observed_p95_h": 548.31
+      },
+      "LOW": {
+        "n": 3420,
+        "substantive_rate": 0.6067,
+        "admin_censoring_rate": 0.2807,
+        "competing_risk_rate": 0.1126,
+        "missing_police_prior_rate": 0.0067,
+        "observed_p25_h": 106.46,
+        "observed_median_h": 204.04,
+        "observed_p75_h": 382.23,
+        "observed_p95_h": 843.32
+      },
+      "MEDIUM": {
+        "n": 7878,
+        "substantive_rate": 0.6738,
+        "admin_censoring_rate": 0.2259,
+        "competing_risk_rate": 0.1003,
+        "missing_police_prior_rate": 0.0235,
+        "observed_p25_h": 87.84,
+        "observed_median_h": 166.44,
+        "observed_p75_h": 306.37,
+        "observed_p95_h": 660.16
+      }
+    },
+    "jurisdiction_tier": {
+      "METRO_CITY": {
+        "n": 8037,
+        "substantive_rate": 0.7138,
+        "admin_censoring_rate": 0.1911,
+        "competing_risk_rate": 0.0951,
+        "missing_police_prior_rate": 0.0,
+        "observed_p25_h": 71.55,
+        "observed_median_h": 137.91,
+        "observed_p75_h": 253.87,
+        "observed_p95_h": 577.48
+      },
+      "STATE_UT": {
+        "n": 13213,
+        "substantive_rate": 0.6815,
+        "admin_censoring_rate": 0.2202,
+        "competing_risk_rate": 0.0984,
+        "missing_police_prior_rate": 0.1031,
+        "observed_p25_h": 86.13,
+        "observed_median_h": 164.47,
+        "observed_p75_h": 298.35,
+        "observed_p95_h": 661.8
+      }
+    },
+    "intake_channel": {
+      "HELPLINE_112": {
+        "n": 3019,
+        "substantive_rate": 0.7026,
+        "admin_censoring_rate": 0.208,
+        "competing_risk_rate": 0.0894,
+        "missing_police_prior_rate": 0.0679,
+        "observed_p25_h": 76.83,
+        "observed_median_h": 145.32,
+        "observed_p75_h": 274.03,
+        "observed_p95_h": 620.84
+      },
+      "HELPLINE_1930": {
+        "n": 5151,
+        "substantive_rate": 0.7115,
+        "admin_censoring_rate": 0.1932,
+        "competing_risk_rate": 0.0953,
+        "missing_police_prior_rate": 0.067,
+        "observed_p25_h": 75.09,
+        "observed_median_h": 147.48,
+        "observed_p75_h": 265.44,
+        "observed_p95_h": 608.24
+      },
+      "PORTAL": {
+        "n": 10167,
+        "substantive_rate": 0.6861,
+        "admin_censoring_rate": 0.2145,
+        "competing_risk_rate": 0.0993,
+        "missing_police_prior_rate": 0.0631,
+        "observed_p25_h": 82.44,
+        "observed_median_h": 158.18,
+        "observed_p75_h": 291.69,
+        "observed_p95_h": 648.61
+      },
+      "STATION_DESK": {
+        "n": 2913,
+        "substantive_rate": 0.6794,
+        "admin_censoring_rate": 0.22,
+        "competing_risk_rate": 0.1006,
+        "missing_police_prior_rate": 0.0584,
+        "observed_p25_h": 81.85,
+        "observed_median_h": 160.34,
+        "observed_p75_h": 288.69,
+        "observed_p95_h": 666.97
+      }
+    },
+    "has_initial_evidence": {
+      "False": {
+        "n": 8851,
+        "substantive_rate": 0.673,
+        "admin_censoring_rate": 0.2297,
+        "competing_risk_rate": 0.0973,
+        "missing_police_prior_rate": 0.0714,
+        "observed_p25_h": 91.22,
+        "observed_median_h": 175.08,
+        "observed_p75_h": 319.18,
+        "observed_p95_h": 705.21
+      },
+      "True": {
+        "n": 12399,
+        "substantive_rate": 0.7084,
+        "admin_censoring_rate": 0.1945,
+        "competing_risk_rate": 0.097,
+        "missing_police_prior_rate": 0.0589,
+        "observed_p25_h": 72.7,
+        "observed_median_h": 140.5,
+        "observed_p75_h": 255.78,
+        "observed_p95_h": 580.11
+      }
+    },
+    "outcome_type": {
+      "CITIZEN_WITHDRAWAL": {
+        "n": 356,
+        "substantive_rate": 0.0,
+        "admin_censoring_rate": 0.0,
+        "competing_risk_rate": 1.0,
+        "missing_police_prior_rate": 0.0506,
+        "observed_p25_h": 58.18,
+        "observed_median_h": 95.98,
+        "observed_p75_h": 150.02,
+        "observed_p95_h": 301.61
+      },
+      "DUPLICATE_CLOSURE": {
+        "n": 1088,
+        "substantive_rate": 0.0,
+        "admin_censoring_rate": 0.0,
+        "competing_risk_rate": 1.0,
+        "missing_police_prior_rate": 0.0579,
+        "observed_p25_h": 20.14,
+        "observed_median_h": 37.25,
+        "observed_p75_h": 67.43,
+        "observed_p95_h": 160.44
+      },
+      "JURISDICTION_TRANSFER": {
+        "n": 620,
+        "substantive_rate": 0.0,
+        "admin_censoring_rate": 0.0,
+        "competing_risk_rate": 1.0,
+        "missing_police_prior_rate": 0.0371,
+        "observed_p25_h": 51.0,
+        "observed_median_h": 87.36,
+        "observed_p75_h": 149.31,
+        "observed_p95_h": 283.12
+      },
+      "SUBSTANTIVE_VERIFIED_RESOLUTION": {
+        "n": 14741,
+        "substantive_rate": 1.0,
+        "admin_censoring_rate": 0.0,
+        "competing_risk_rate": 0.0,
+        "missing_police_prior_rate": 0.0596,
+        "observed_p25_h": 92.62,
+        "observed_median_h": 164.83,
+        "observed_p75_h": 288.42,
+        "observed_p95_h": 608.16
+      },
+      "UNRESOLVED_OBSERVATION": {
+        "n": 4445,
+        "substantive_rate": 0.0,
+        "admin_censoring_rate": 1.0,
+        "competing_risk_rate": 0.0,
+        "missing_police_prior_rate": 0.0853,
+        "observed_p25_h": 82.39,
+        "observed_median_h": 178.07,
+        "observed_p75_h": 360.55,
+        "observed_p95_h": 846.24
+      }
+    },
+    "top_states": {
+      "A&N Islands": {
+        "n": 1689,
+        "substantive_rate": 0.6915,
+        "admin_censoring_rate": 0.2173,
+        "competing_risk_rate": 0.0912,
+        "missing_police_prior_rate": 0.0971,
+        "observed_p25_h": 85.85,
+        "observed_median_h": 164.4,
+        "observed_p75_h": 294.22,
+        "observed_p95_h": 618.85
+      },
+      "Gujarat": {
+        "n": 1580,
+        "substantive_rate": 0.7506,
+        "admin_censoring_rate": 0.1589,
+        "competing_risk_rate": 0.0905,
+        "missing_police_prior_rate": 0.019,
+        "observed_p25_h": 59.32,
+        "observed_median_h": 107.45,
+        "observed_p75_h": 199.93,
+        "observed_p95_h": 468.17
+      },
+      "Tamil Nadu": {
+        "n": 1257,
+        "substantive_rate": 0.6404,
+        "admin_censoring_rate": 0.2586,
+        "competing_risk_rate": 0.101,
+        "missing_police_prior_rate": 0.0103,
+        "observed_p25_h": 82.46,
+        "observed_median_h": 163.48,
+        "observed_p75_h": 293.75,
+        "observed_p95_h": 644.49
+      },
+      "Andhra Pradesh": {
+        "n": 1068,
+        "substantive_rate": 0.6507,
+        "admin_censoring_rate": 0.2406,
+        "competing_risk_rate": 0.1086,
+        "missing_police_prior_rate": 0.0936,
+        "observed_p25_h": 96.21,
+        "observed_median_h": 185.26,
+        "observed_p75_h": 333.02,
+        "observed_p95_h": 750.08
+      },
+      "Uttar Pradesh": {
+        "n": 1036,
+        "substantive_rate": 0.7683,
+        "admin_censoring_rate": 0.1535,
+        "competing_risk_rate": 0.0782,
+        "missing_police_prior_rate": 0.0174,
+        "observed_p25_h": 57.35,
+        "observed_median_h": 104.39,
+        "observed_p75_h": 198.71,
+        "observed_p95_h": 448.24
+      },
+      "Karnataka": {
+        "n": 992,
+        "substantive_rate": 0.745,
+        "admin_censoring_rate": 0.1724,
+        "competing_risk_rate": 0.0827,
+        "missing_police_prior_rate": 0.0333,
+        "observed_p25_h": 63.37,
+        "observed_median_h": 114.71,
+        "observed_p75_h": 218.84,
+        "observed_p95_h": 474.44
+      },
+      "Maharashtra": {
+        "n": 924,
+        "substantive_rate": 0.6548,
+        "admin_censoring_rate": 0.2522,
+        "competing_risk_rate": 0.0931,
+        "missing_police_prior_rate": 0.0335,
+        "observed_p25_h": 88.83,
+        "observed_median_h": 171.94,
+        "observed_p75_h": 318.48,
+        "observed_p95_h": 683.39
+      },
+      "Arunachal Pradesh": {
+        "n": 856,
+        "substantive_rate": 0.6262,
+        "admin_censoring_rate": 0.271,
+        "competing_risk_rate": 0.1028,
+        "missing_police_prior_rate": 0.0981,
+        "observed_p25_h": 101.56,
+        "observed_median_h": 187.41,
+        "observed_p75_h": 347.86,
+        "observed_p95_h": 703.88
+      },
+      "Bihar": {
+        "n": 838,
+        "substantive_rate": 0.6575,
+        "admin_censoring_rate": 0.2375,
+        "competing_risk_rate": 0.105,
+        "missing_police_prior_rate": 0.0895,
+        "observed_p25_h": 89.75,
+        "observed_median_h": 168.44,
+        "observed_p75_h": 304.35,
+        "observed_p95_h": 643.56
+      },
+      "Kerala": {
+        "n": 819,
+        "substantive_rate": 0.6813,
+        "admin_censoring_rate": 0.2198,
+        "competing_risk_rate": 0.0989,
+        "missing_police_prior_rate": 0.0244,
+        "observed_p25_h": 76.7,
+        "observed_median_h": 135.55,
+        "observed_p75_h": 238.1,
+        "observed_p95_h": 484.92
+      }
+    },
+    "split_counts_only": {
+      "CAL": 3750,
+      "TEST": 3750,
+      "TRAIN": 15000,
+      "VAL": 2500
+    }
+  },
+  "milestone_sla_summary": {
+    "M_CYBER_GOLDEN_FREEZE_24H": {
+      "BREACHED": 1514,
+      "MET": 3705,
+      "NOT_APPLICABLE": 139,
+      "UNKNOWN": 73
+    },
+    "M_BNSS_PROGRESS_90D": {
+      "UNKNOWN": 13633,
+      "NOT_APPLICABLE": 1902,
+      "MET": 5677
+    },
+    "M_CPGRAMS_21D": {
+      "MET": 1352,
+      "UNKNOWN": 252,
+      "NOT_APPLICABLE": 106,
+      "BREACHED": 1
+    },
+    "M_MWPSC_TRIBUNAL_90D": {
+      "MET": 1227,
+      "UNKNOWN": 2182,
+      "NOT_APPLICABLE": 379
+    },
+    "M_CYBER_EFIR_72H": {
+      "MET": 3112,
+      "NOT_APPLICABLE": 84,
+      "BREACHED": 45,
+      "UNKNOWN": 112
+    },
+    "M_POCSO_CWC_REPORT_24H": {
+      "MET": 2238,
+      "BREACHED": 286,
+      "NOT_APPLICABLE": 8,
+      "UNKNOWN": 13
+    },
+    "M_PROP_SCENE_VIDEO_24H": {
+      "BREACHED": 1715,
+      "MET": 4420,
+      "NOT_APPLICABLE": 20,
+      "UNKNOWN": 13
+    },
+    "M_NCII_TAKEDOWN_24H": {
+      "MET": 2479,
+      "BREACHED": 445,
+      "NOT_APPLICABLE": 779,
+      "UNKNOWN": 12
+    },
+    "M_SENIOR_BEAT_CHECK_168H": {
+      "MET": 1419,
+      "UNKNOWN": 261,
+      "BREACHED": 260,
+      "NOT_APPLICABLE": 137
+    }
+  },
+  "ipcw_diagnostics": {
+    "domain_conditional_censoring_needed": true,
+    "domain_max_train_follow_up_hours": {
+      "CHILD_PROTECTION": 1410.05,
+      "CYBERCRIME": 717.56,
+      "GENERAL_GRIEVANCES": 2288.54,
+      "PROPERTY_THEFT": 1437.58,
+      "WOMEN_SAFETY": 1322.88
+    },
+    "floor_sensitivity": {
+      "floor_0.02": {
+        "max_weight": 22.6525,
+        "p95_weight": 1.8633,
+        "mean_weight": 1.2569,
+        "kish_ess": 12692.5,
+        "ess_ratio": 0.861,
+        "pct_clipped_events": 0.0
+      },
+      "floor_0.05": {
+        "max_weight": 20.0,
+        "p95_weight": 1.8633,
+        "mean_weight": 1.2567,
+        "kish_ess": 12742.2,
+        "ess_ratio": 0.8644,
+        "pct_clipped_events": 0.007
+      },
+      "floor_0.10": {
+        "max_weight": 10.0,
+        "p95_weight": 1.8633,
+        "mean_weight": 1.2549,
+        "kish_ess": 13032.5,
+        "ess_ratio": 0.8841,
+        "pct_clipped_events": 0.047
+      }
+    },
+    "horizon_ipcw_summary": {
+      "24h": {
+        "supported_weight_count": 20685,
+        "unsupported_domains": [],
+        "max_weight": 1.0132,
+        "p95_weight": 1.0132,
+        "kish_ess": 20684.3
+      },
+      "72h": {
+        "supported_weight_count": 19057,
+        "unsupported_domains": [],
+        "max_weight": 1.0936,
+        "p95_weight": 1.0936,
+        "kish_ess": 19043.2
+      },
+      "168h": {
+        "supported_weight_count": 17294,
+        "unsupported_domains": [],
+        "max_weight": 1.2864,
+        "p95_weight": 1.2864,
+        "kish_ess": 17203.3
+      },
+      "720h": {
+        "supported_weight_count": 10239,
+        "unsupported_domains": [
+          "CYBERCRIME"
+        ],
+        "max_weight": 2.3639,
+        "p95_weight": 1.9986,
+        "kish_ess": 9781.2
+      },
+      "2160h": {
+        "supported_weight_count": 0,
+        "unsupported_domains": [
+          "CHILD_PROTECTION",
+          "CYBERCRIME",
+          "GENERAL_GRIEVANCES",
+          "PROPERTY_THEFT",
+          "WOMEN_SAFETY"
+        ],
+        "max_weight": 0.0,
+        "p95_weight": 0.0,
+        "kish_ess": 0.0
+      }
+    }
+  },
+  "non_circularity": {
+    "deadline_proximity_density_0_5h": {
+      "24h": 0.003576,
+      "72h": 0.003529,
+      "168h": 0.002306,
+      "504h": 0.000282
+    },
+    "severity_latent_medians_diagnostic_only": {
+      "LOW": 296.6,
+      "MEDIUM": 226.58,
+      "HIGH": 175.14,
+      "CRITICAL": 149.17
+    },
+    "single_feature_log_y_r2_train": {
+      "domain_id": 0.1023,
+      "severity_tier": 0.0297,
+      "jurisdiction_tier": 0.0068,
+      "has_initial_evidence": 0.0129
+    }
+  },
+  "stress_scenario_comparison": {
+    "BASELINE_NON_INFORMATIVE": {
+      "n": 500,
+      "substantive_rate": 0.656,
+      "admin_censoring_rate": 0.224,
+      "competing_risk_rate": 0.12,
+      "missing_police_prior_rate": 0.068,
+      "observed_p25_h": 79.89,
+      "observed_median_h": 147.87,
+      "observed_p75_h": 278.09,
+      "observed_p95_h": 604.58,
+      "hazard_family": "LOGNORMAL",
+      "max_ipcw_event_weight": 20.0,
+      "g_720h_global": 0.3196
+    },
+    "HEAVY_TAIL_MIXTURE": {
+      "n": 500,
+      "substantive_rate": 0.614,
+      "admin_censoring_rate": 0.272,
+      "competing_risk_rate": 0.114,
+      "missing_police_prior_rate": 0.068,
+      "observed_p25_h": 95.39,
+      "observed_median_h": 175.39,
+      "observed_p75_h": 329.69,
+      "observed_p95_h": 865.65,
+      "hazard_family": "MIXTURE_LOGNORMAL",
+      "max_ipcw_event_weight": 20.0,
+      "g_720h_global": 0.3752
+    },
+    "MISSING_PRIORS_STRESS": {
+      "n": 500,
+      "substantive_rate": 0.706,
+      "admin_censoring_rate": 0.18,
+      "competing_risk_rate": 0.114,
+      "missing_police_prior_rate": 0.248,
+      "observed_p25_h": 59.66,
+      "observed_median_h": 136.89,
+      "observed_p75_h": 300.82,
+      "observed_p95_h": 662.55,
+      "hazard_family": "WEIBULL",
+      "max_ipcw_event_weight": 20.0,
+      "g_720h_global": 0.5105
+    },
+    "SURGE_CENSORING_SHIFT": {
+      "n": 500,
+      "substantive_rate": 0.558,
+      "admin_censoring_rate": 0.342,
+      "competing_risk_rate": 0.1,
+      "missing_police_prior_rate": 0.068,
+      "observed_p25_h": 35.7,
+      "observed_median_h": 93.46,
+      "observed_p75_h": 239.52,
+      "observed_p95_h": 525.47,
+      "hazard_family": "PIECEWISE_EXPONENTIAL",
+      "max_ipcw_event_weight": 13.895,
+      "g_720h_global": 0.1146
+    }
+  },
+  "plots_generated": [
+    "aalen_johansen_cif.svg",
+    "censoring_km_by_domain.svg",
+    "domain_median_durations.svg",
+    "km_survival_by_domain.svg",
+    "stress_scenario_comparison.svg"
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "base_model_bundle_hashes": {
+    "t06_checkpoint_sha256": "e6fe711f52ddf9ebc9c0bdf61d65897d278fa9cadcb61dff3841839b6edfb8c3",
+    "t06_intake_sha256": "3c9a5043b757dbb72a381679e12df56fc5b1f42ab8df977616c8f624fda2c2ee",
+    "t08_checkpoint_sha256": "f436553fade728b2caa4735b3da83c067465d168190f70b87f3d833f315b0eca",
+    "t08_intake_sha256": "5e809a0a8dc7ad140cc0fb82b7819db90da5c380769fdbcb13d3ba21652c5b03"
+  },
+  "calibrator_file_sha256": "1963460a1d47c453e36473f826e37e4ef77601690879eb12cfef49730e3f0435",
+  "calibrator_sha256": "b4289de67f0851e06cb403e432dcb23794421fb47ca6107ffda54d47d2d94298",
+  "checkpoint_ownership_policy": {
+    "beyond_336h_landmark_policy": "UNAVAILABLE (LANDMARK_OUTSIDE_VALIDATED_RANGE_GT_336H)",
+    "calibrated_interval_owner": "t08_checkpoint_dedicated_loglogistic",
+    "competing_cif_owner": "t08_checkpoint_competing_cox",
+    "early_landmarks_le_252h_survival_owner": "t08_static_conditional_loglogistic",
+    "late_landmark_252h_to_336h_survival_owner": "t08_checkpoint_dedicated_loglogistic"
+  },
+  "core_calibrated_horizons_hours": [
+    24,
+    72,
+    168
+  ],
+  "empirical_validation_requirements": {
+    "discrimination_and_calibration_gates": {
+      "max_target_primary_ece_168h": 0.05,
+      "min_brier_skill_score": 0.0,
+      "require_competing_risk_conservation_tol": 1e-10,
+      "require_zero_cif_monotonicity_violations": true,
+      "require_zero_quantile_ordering_violations": true,
+      "require_zero_survival_monotonicity_violations": true
+    },
+    "minimum_eval_support": {
+      "min_ess": 50.0,
+      "min_events": 10,
+      "min_n": 50,
+      "min_non_events": 10
+    },
+    "real_world_operational_prerequisites": [
+      "PASS T14 frozen sealed TEST validation cleanly with zero protocol breaches.",
+      "Complete shadow-mode evaluation on >=500 real operational cases per target domain (zero synthetic training data leakage).",
+      "Confirm empirical subgroup ECE <= 0.05 (or re-fit lightweight domain recalibrator on clean operational calibration split) and independent safeguarding board sign-off before enabling CHILD_PROTECTION or WOMEN_SAFETY."
+    ],
+    "uncertainty_contract_gates": {
+      "formal_finite_sample_guarantee": false,
+      "max_supported_quantile_horizon_hours": 720.0,
+      "required_uncertainty_disclosure": "Asymptotic IPCW-estimated coverage conditional on independent censoring within domain and <=720h support; finite-sample guarantees are NOT established.",
+      "unattained_cif_quantile_policy": "EXPLICIT_NULL_UNAVAILABLE"
+    },
+    "version": "2.1.0-t11"
+  },
+  "max_calibrated_quantile_horizon_hours": 720.0,
+  "missing_prior_fallback_policy": "Missing police pendency prior or prior_resolution_basis=MISSING routes to LIMITED (HISTORICAL_MEDIAN: t06_aalen_johansen_stratum_prior), suppressing covariate AFT/Cox point & interval extrapolation; recovery_rate_prior_pct=None is permitted cleanly on GENERAL_GRIEVANCES.",
+  "operational_predictions_enabled": false,
+  "operational_status": "UNAVAILABLE",
+  "policy_sha256": "86cdb6ca3f29357fe2587e71d8d3b635b1e64520361949c262ba7b90eb4a62bf",
+  "policy_version": "2.1.0-t11",
+  "preserved_untouched_splits": [
+    "TEST"
+  ],
+  "safeguarding_excluded_domains": [
+    "CHILD_PROTECTION",
+    "WOMEN_SAFETY"
+  ],
+  "severity_cautions": {
+    "CRITICAL": "SUBGROUP_CRITICAL_SEVERITY_ECE_CAUTION"
+  },
+  "source_config_hash": "a23e0f2e78c2115c18f4abf4b7bbdd1270ace54e33205ab57cd9187106668de7",
+  "splits_audited": [
+    "VAL",
+    "CAL"
+  ],
+  "subgroup_caution_categories": {
+    "CYBER_HARASSMENT_SOCIAL": {
+      "checkpoint_168h_ess": 42.53,
+      "checkpoint_below_min_ess": true,
+      "intake_168h_ece": 0.117985,
+      "reason_code": "SUBGROUP_CYBER_HARASSMENT_LOW_SUPPORT"
+    },
+    "CYBER_IDENTITY_THEFT": {
+      "checkpoint_168h_ess": 81.04,
+      "checkpoint_below_min_ess": false,
+      "intake_168h_ece": 0.088814,
+      "reason_code": "SUBGROUP_CYBER_IDENTITY_ECE_CAUTION"
+    },
+    "CYBER_OTHER": {
+      "checkpoint_168h_ess": 62.01,
+      "checkpoint_below_min_ess": false,
+      "intake_168h_ece": 0.084956,
+      "reason_code": "SUBGROUP_CYBER_OTHER_ECE_CAUTION"
+    },
+    "CYBER_SECURITY_ATTACKS": {
+      "checkpoint_168h_ess": 41.4,
+      "checkpoint_below_min_ess": true,
+      "intake_168h_ece": 0.067072,
+      "reason_code": "SUBGROUP_CYBER_SECURITY_LOW_SUPPORT"
+    }
+  },
+  "supported_domains": [
+    "CYBERCRIME",
+    "GENERAL_GRIEVANCES",
+    "PROPERTY_THEFT"
+  ],
+  "supported_horizons_hours": [
+    24,
+    72,
+    168,
+    720,
+    2160
+  ],
+  "test_remained_sealed": true,
+  "transformer_hashes": {
+    "checkpoint_sha256": "476d3fc0c178ce38089537d09ae825d4413d2019a0a8522f61ad7e9bc865de32",
+    "intake_sha256": "e2e42baec7af3b3183f53f7cad9107c1697a7f1f94d85430e4f4ed4e90fb7bdc"
+  }
+}

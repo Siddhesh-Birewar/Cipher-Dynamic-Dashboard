@@ -1,0 +1,57 @@
+{
+  "acceptance_gates": {
+    "A_engineering_verification": {
+      "checkpoint_offline_vs_runtime_max_diff": 0.5448167062213329,
+      "intake_offline_vs_runtime_max_diff": 0.5323466893971645,
+      "leakage_security_and_abstention_ok": true,
+      "offline_vs_runtime_parity_ok": false,
+      "single_vs_batch_parity_ok": true,
+      "source_authority": "T11/T12/T13 runtime & leakage contracts",
+      "status": "FAIL"
+    },
+    "B_synthetic_predictive_performance": {
+      "checkpoint_168h_bss": 0.15124,
+      "checkpoint_168h_ece": 0.032497,
+      "checkpoint_uno_c": 0.678485,
+      "intake_168h_bss": 0.161267,
+      "intake_168h_ece": 0.019505,
+      "intake_uno_c": 0.695079,
+      "source_authority": "T09/T10/EMPIRICAL_VALIDATION_REQUIREMENTS (synthetic benchmark)",
+      "status": "PASS"
+    },
+    "C_mathematical_probability_consistency": {
+      "checkpoint_post_json_max_err": 5.995204332975845e-15,
+      "checkpoint_pre_json_max_err": 6.217248937900877e-15,
+      "intake_post_json_max_err": 7.216449660063518e-15,
+      "intake_pre_json_max_err": 8.326672684688674e-15,
+      "source_authority": "T08/T10/T13 product-integral conservation & monotonicity invariants",
+      "status": "PASS"
+    },
+    "D_uncertainty_limitations": {
+      "checkpoint_p50_abs_gap": 0.001531,
+      "formal_finite_sample_guarantee": false,
+      "intake_p50_abs_gap": 0.000777,
+      "intake_p80_abs_gap": 0.008341,
+      "status": "PASS"
+    },
+    "E_subgroup_applicability": {
+      "flagged_slices_ece_over_0_05": [
+        "category_id=CYBER_HARASSMENT_SOCIAL",
+        "category_id=CYBER_IDENTITY_THEFT",
+        "category_id=CYBER_SECURITY_ATTACKS",
+        "category_id=CYBER_OTHER",
+        "severity_tier=CRITICAL",
+        "prior_availability=TIER_AGGREGATE_FALLBACK"
+      ],
+      "routing_invariants_exact": true,
+      "status": "PARTIAL"
+    },
+    "F_empirical_operational_validation": {
+      "reason": "No genuine Indian operational grievance lifecycles evaluated; Stage B requires >= 500 resolved/censored real operational cases per domain.",
+      "status": "BLOCKED"
+    }
+  },
+  "evaluation_version": "2.1.0-t14",
+  "metrics_output_path": "/Users/siddheshbirewar/Projects/Cipher-Dynamic-Dashboard-integration/.planning/tracks/resolution-prediction/T14_FINAL_METRICS.json",
+  "metrics_sha256": "664b40456ad3bdc32043d7b20ceb45f84ae4737b35997b91ef405f9854c9279c"
+}

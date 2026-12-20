@@ -1,0 +1,26 @@
+{
+  "bundle_file_sha256": "0308984babf3edaa36b6ecf6476c64012696d422d9b60ea586e8901c22da3cdd",
+  "bundle_sha256": "0b5860faa2f9b823e09eaacced0d7a28a016e27f991a042fe41f4e9db3ce5377",
+  "bundle_size_bytes": 1568679,
+  "manifest_sha256": "feae86585065eb547372df3acad214a9d87d0dd92fc48b73a278322a7e070995",
+  "operational_status": "UNAVAILABLE",
+  "preserved_untouched_splits": [
+    "TEST"
+  ],
+  "runtime_version": "2.1.0-t12",
+  "serialization_policy": "100% portable JSON; zero pickle/joblib/catboost binaries.",
+  "size_reduction_ratio": 5.76,
+  "test_remained_sealed": true,
+  "upstream_hashes": {
+    "checkpoint_transformer_sha256": "476d3fc0c178ce38089537d09ae825d4413d2019a0a8522f61ad7e9bc865de32",
+    "feature_manifest_sha256": "fc643b615ec9dfb9ba1768b819d2cd28bf6108b5cd47e2b80d8720faaf460b23",
+    "intake_transformer_sha256": "e2e42baec7af3b3183f53f7cad9107c1697a7f1f94d85430e4f4ed4e90fb7bdc",
+    "t06_checkpoint_sha256": "e6fe711f52ddf9ebc9c0bdf61d65897d278fa9cadcb61dff3841839b6edfb8c3",
+    "t06_intake_sha256": "3c9a5043b757dbb72a381679e12df56fc5b1f42ab8df977616c8f624fda2c2ee",
+    "t08_checkpoint_sha256": "f436553fade728b2caa4735b3da83c067465d168190f70b87f3d833f315b0eca",
+    "t08_intake_sha256": "5e809a0a8dc7ad140cc0fb82b7819db90da5c380769fdbcb13d3ba21652c5b03",
+    "t10_calibrator_sha256": "b4289de67f0851e06cb403e432dcb23794421fb47ca6107ffda54d47d2d94298",
+    "t11_policy_sha256": "86cdb6ca3f29357fe2587e71d8d3b635b1e64520361949c262ba7b90eb4a62bf"
+  },
+  "upstream_raw_total_bytes": 9035477
+}

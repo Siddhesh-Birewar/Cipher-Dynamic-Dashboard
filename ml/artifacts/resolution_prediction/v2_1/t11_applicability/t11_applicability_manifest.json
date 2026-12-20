@@ -1,0 +1,34 @@
+{
+  "artifacts": [
+    {
+      "format": "portable_policy_json",
+      "name": "applicability_policy_v2_1_t11.json",
+      "sha256": "c9a83cd188f83ad0c42189a120c7fbc56467e9b23b549af7859d68a4b1034b8d",
+      "size_bytes": 4781
+    },
+    {
+      "format": "portable_audit_json",
+      "name": "t11_gate_audit_report.json",
+      "sha256": "34c55337451d3ab24051888a91f2b88622f285383d387b6dc8b2b0a5a2a777e7",
+      "size_bytes": 10605
+    }
+  ],
+  "calibrator_sha256": "b4289de67f0851e06cb403e432dcb23794421fb47ca6107ffda54d47d2d94298",
+  "manifest_sha256": "b7416c3a79d7ca6ea51201019dca7db6d9c88e0489b3437ed638b923ffe8ec65",
+  "operational_status": "UNAVAILABLE",
+  "policy_sha256": "86cdb6ca3f29357fe2587e71d8d3b635b1e64520361949c262ba7b90eb4a62bf",
+  "policy_version": "2.1.0-t11",
+  "preserved_untouched_splits": [
+    "TEST"
+  ],
+  "splits_audited": [
+    "VAL",
+    "CAL"
+  ],
+  "test_remained_sealed": true,
+  "total_artifact_bytes": 15386,
+  "transformer_hashes": {
+    "checkpoint_sha256": "476d3fc0c178ce38089537d09ae825d4413d2019a0a8522f61ad7e9bc865de32",
+    "intake_sha256": "e2e42baec7af3b3183f53f7cad9107c1697a7f1f94d85430e4f4ed4e90fb7bdc"
+  }
+}

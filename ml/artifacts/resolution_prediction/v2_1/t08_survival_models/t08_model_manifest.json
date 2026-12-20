@@ -1,0 +1,72 @@
+{
+  "artifacts": [
+    {
+      "format": "xgboost_native_json",
+      "name": "intake_full_xgb_cox.json",
+      "sha256": "4fec144c2d66ace6ae0ad268151e8af6fb61d24632b7583fb6913aa785714dc2",
+      "size_bytes": 96777
+    },
+    {
+      "format": "xgboost_native_json",
+      "name": "intake_no_geography_xgb_cox.json",
+      "sha256": "4cea794a1c1d81ca182a797ea412de1d6bcffd051f011f3237df1d61fab4a548",
+      "size_bytes": 168567
+    },
+    {
+      "format": "portable_survival_json",
+      "name": "intake_survival_v2_1_t08.json",
+      "sha256": "5e809a0a8dc7ad140cc0fb82b7819db90da5c380769fdbcb13d3ba21652c5b03",
+      "size_bytes": 5143233
+    },
+    {
+      "format": "xgboost_native_json",
+      "name": "checkpoint_full_xgb_cox.json",
+      "sha256": "2304cc757ca22afce886490bcf0a37bf29c7c7ccbd7a4edd153af58228cccc20",
+      "size_bytes": 169445
+    },
+    {
+      "format": "xgboost_native_json",
+      "name": "checkpoint_no_geography_xgb_cox.json",
+      "sha256": "ad1ab46d99e65ee38dc5dcc6fc8d717d3c07ef09f374bd6bcb2e3cda1221d020",
+      "size_bytes": 170445
+    },
+    {
+      "format": "portable_survival_json",
+      "name": "checkpoint_survival_v2_1_t08.json",
+      "sha256": "f436553fade728b2caa4735b3da83c067465d168190f70b87f3d833f315b0eca",
+      "size_bytes": 3546135
+    }
+  ],
+  "cal_and_test_untouched": true,
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pyarrow": "20.0.0",
+    "pydantic": "2.14.4",
+    "scikit-learn": "1.7.2",
+    "scipy": "1.18.1",
+    "xgboost": "3.0.5"
+  },
+  "manifest_sha256": "cfd594b69fcfec22af967a054264982543011608f708234848c2ef5c0e933fb2",
+  "model_version": "2.1.0-t08",
+  "preserved_untouched_splits": [
+    "CAL",
+    "TEST"
+  ],
+  "provenance": {
+    "is_demo": false,
+    "is_synthetic": true,
+    "is_training_eligible_experimental": true,
+    "is_training_eligible_operational": false,
+    "source_id": "CIPHER_SYNTHETIC_V2",
+    "source_type": "SYNTHETIC_CALIBRATED_V2"
+  },
+  "seed": 202608,
+  "serialization_policy": "100% portable JSON coefficients/hazards + XGBoost native JSON; zero pickle or joblib files emitted.",
+  "source_config_hash": "a23e0f2e78c2115c18f4abf4b7bbdd1270ace54e33205ab57cd9187106668de7",
+  "source_feature_manifest_sha256": "fc643b615ec9dfb9ba1768b819d2cd28bf6108b5cd47e2b80d8720faaf460b23",
+  "splits_loaded": [
+    "TRAIN",
+    "VAL"
+  ],
+  "total_artifact_bytes": 9294602
+}
